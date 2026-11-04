@@ -1,0 +1,91 @@
+# P0 findings
+
+Started 2026-11-02 on branch `rebuild`. Dev machine: macOS arm64, Node 24.19.0, npm 11.17.0, Python 3.9.6.
+
+| Task | Status |
+|---|---|
+| P0-1 Toolchain compatibility | Done (dev machine) |
+| P0-2 Pod access and inventory | **Blocked: needs a Pod** |
+| P0-3 SQLite driver spike | **Blocked: needs a Pod.** Dev-machine evidence below narrows it |
+| P0-4 Firewall capability | **Blocked: needs a Pod** |
+| P0-5 Franken fixtures | **Blocked: needs a Pod** |
+| P0-6 12-hour duration cap | **Blocked: needs a Pod** |
+| P0-7 Real DB snapshots | **Blocked: needs a Pod** |
+| P0-8 Fork identity | Done |
+| P0-9 Baseline tests | Done: everything passes |
+| P0-10 RAW record inventory | **Blocked: needs a Pod** |
+
+Gate P0 is not passed: D3 and D11 need Pod access.
+
+---
+
+## P0-1 Toolchain compatibility
+
+**Observed:** `typescript-eslint` 8.72.1 and `@typescript-eslint/typescript-estree` both declare `typescript: >=4.8.4 <6.1.0`. Installing TS 7.0.2 next to it fails with `ERESOLVE`. Forcing the install with `--legacy-peer-deps` installs, but ESLint then throws at runtime: `Error: typescript-eslint does not support TS 7.0` (upstream issue #10940 tracks support for TS 7.1+). TS 7.0 does not ship a JS compiler API.
+
+**Decision:** run both compilers side by side.
+
+```json
+"typescript": "npm:@typescript/typescript6@^6.0.2",
+"@typescript/native": "npm:typescript@^7.0.2",
+"typescript-eslint": "^8.72.1",
+"eslint": "^10.14.0"
+```
+
+- `npx tsc` runs TS 7.0.2 (a native binary behind a JS shim). This is the typecheck and build compiler.
+- `require('typescript')` resolves to 6.0.3, which is what typescript-eslint loads. `npx tsc6` is also available.
+- `@typescript/typescript6` was checked with `npm view`: version 6.0.2, bin `tsc6`.
+- Checked in a scratch project: tsc 7 typechecked a file using zod 4, a tRPC router and a Drizzle table, and caught a deliberate type error. ESLint with `strictTypeChecked`, `stylisticTypeChecked` and `projectService: true` reported a deliberate floating promise.
+- Revisit when typescript-eslint supports TS 7.1.
+
+**Other findings**
+- **`skipLibCheck: true` is required.** Without it, tRPC's types fail (`Cannot find name 'AsyncDisposable'`) and so do Drizzle's bundled gel driver types (`Cannot find module 'gel'`).
+- Vitest 5.1.0 ran a trivial test. Importing `.ts` paths needs `allowImportingTsExtensions` (with `noEmit`) or a bundler resolution setup. Settle this in P1-2.
+- Versions moved since the plan was written (2026-10-30 → 2026-11-02): hono 4.13.16, `@hono/node-server` 2.1.6, `@trpc/*` 11.23.0, vitest 5.1.0, `@vitejs/plugin-react` 6.2.1, tailwind 4.3.4, `@tanstack/react-query` 5.105.3, better-sqlite3 13.0.3, tsdown 0.23.4, esbuild 0.28.2, recharts 3.10.1. Pin exact versions in P1-1.
+
+## P0-3 SQLite driver: evidence so far (dev machine only)
+
+**Observed on the dev machine, not on a Pod:**
+- `better-sqlite3` 13.0.3 has no install script. It ships prebuilt binaries inside the package, including `linux-arm64` and `linuxmusl-arm64`, and loads the right one at runtime. That removes the "native build on the Pod" failure mode in R1. It does not prove the glibc on the Pod is new enough. P0-2's `ldd --version` answers that.
+- `node:sqlite` on Node 24.19.0 printed no `ExperimentalWarning` (checked with a `process.on('warning')` listener). The Pod's Volta pin is 24.11.0. **Verify** the warning and stability level there.
+- npm 11 blocks dependency install scripts by default (`npm warn allow-scripts`). Today this skips `prisma`'s preinstall and `fsevents`. If the Pod's npm is 11, any dependency that needs an install script has to be approved explicitly. better-sqlite3 13 does not need one.
+
+D3 is still open. It needs the on-Pod install plus the concurrent-write test with the Python streamer running.
+
+## P0-8 Fork identity
+
+The repo URL is the placeholder `OWNER/eightless`. It lives in one TS constant (`app/src/lib/repository.ts`) and one variable per script (`GITHUB_REPO` in `scripts/install.sh` and `scripts/update.sh`). `update.sh` runs on the Pod and fetches `install.sh` over curl, so the two scripts cannot share a file.
+
+Changes:
+- **Sentry DSNs come from the environment. With none set, Sentry is disabled.**
+  - Server: `SENTRY_DSN`, checked inside `initSentry()`. No DSN means no `Sentry.init`, including when the UI toggle is turned on.
+  - App: `VITE_SENTRY_DSN` at build time.
+  - Python: `SENTRY_DSN` in `biometrics/get_logger.py`. This edit is outside P6's list of allowed Python changes. P0-8's acceptance grep needs it, because the Python DSN was not in the plan's list of upstream references. Behavior: with no DSN it skips both the init and the `/api/services` check. With a DSN set, the old behavior is unchanged, including "enable Sentry if the check fails". Checked by patching `_is_sentry_enabled` and `sentry_sdk.init`.
+- Update check, docs link and issues link in the app point to `GITHUB_REPO`.
+- Removed the PayPal and Discord components from Settings (`Donate.tsx`, `DiscordLink.tsx` and their images). Changed the update-failed message from "Reach out on Discord" to "Run fs-debug on the Pod". Removed the Discord and donation sections from `README.md`. `INSTALLATION.md` now uses the fork install URL and says to open an issue.
+- Rebuilt `server/dist` and `server/public`.
+
+**Acceptance:** `grep -rniE "throwaway31265|ingest.us.sentry.io|paypal" . --exclude-dir=node_modules --exclude-dir=.git` matches only `docs/rebuild/HANDOFF.md`, which mentions upstream deliberately.
+
+**Left for P9-7 (upstream content that the grep does not cover):** the README's demo-site link, ChatGPT support bot link and "Supporters / Sentry.io" section; `CONTRIBUTING.md` (upstream's policy); Discord URLs in source comments in `server/src/8sleep/loadDeviceStatus.ts` (they cite where a Pod 5 guess came from, so they stay as provenance). The Vite Sentry plugin (`org: 'free-sleep'`) and `sentry-cli --org free-sleep` still name upstream's Sentry org. Without an auth token they upload nothing. P1-9 removes them.
+
+## P0-9 Baseline tests (before any rebuild code)
+
+All pass on the dev machine with the tree at `e517213`:
+
+| Check | Result |
+|---|---|
+| `server`: `npx tsc --noEmit` | pass |
+| `server`: `npm run lint` | pass |
+| `app`: `npx tsc -b` | pass |
+| `app`: `npm run lint` | pass |
+| `node --test tests/scheduling.test.mjs` | 4/4 pass |
+| `python -m unittest discover -s biometrics/tests` (3.9.6, cbor2 5.6.5) | 34 pass |
+| `python -m unittest discover -s scripts/tests` | 23 pass |
+
+No failures existed before the rebuild started.
+
+**Build reproducibility (observed):**
+- `server`: `npm run build:pr` reproduces the committed `server/dist` byte for byte.
+- `app`: `npm run build` (prod) reproduces the committed `server/public` byte for byte. **`npm run build:pr`, which is what CI runs, does not.** It changes `server/public/index.js` (about 180 lines), so CI's dirty-tree check fails on any PR whose committed UI was built with `build`. This was already true before the rebuild. P1-6 replaces the CI workflow and should build exactly what gets committed.
+- The prod app build runs `@sentry/vite-plugin`, which by default sends telemetry to Sentry. Running the build during this check sent that telemetry once. P1-9 removes the plugin.
