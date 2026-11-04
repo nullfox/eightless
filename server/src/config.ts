@@ -1,0 +1,28 @@
+import path from 'node:path';
+import { z } from 'zod';
+
+const EnvSchema = z.object({
+  /** `local` is a dev machine (no Pod hardware); `prod` is the Pod. */
+  ENV: z.enum(['local', 'prod']),
+  /** Persistent data root, `/persistent/free-sleep-data/` on the Pod. Relative paths resolve from the cwd. */
+  DATA_FOLDER: z.string().min(1),
+});
+
+export type Config = {
+  env: 'local' | 'prod';
+  dataFolder: string;
+  /** Fixed: the Python streamer and shell scripts call 127.0.0.1:3000. */
+  port: 3000;
+  /** Built SPA, `server/public/`. */
+  publicDir: string;
+};
+
+export function loadConfig(env: NodeJS.ProcessEnv, serverDir: string): Config {
+  const parsed = EnvSchema.parse(env);
+  return {
+    env: parsed.ENV,
+    dataFolder: path.resolve(parsed.DATA_FOLDER),
+    port: 3000,
+    publicDir: path.join(serverDir, 'public'),
+  };
+}
