@@ -1,0 +1,68 @@
+import js from '@eslint/js';
+import { defineConfig, globalIgnores } from 'eslint/config';
+import globals from 'globals';
+import tseslint from 'typescript-eslint';
+
+export default defineConfig(
+  globalIgnores([
+    '**/legacy/',
+    'server/dist/',
+    'server/public/',
+    'biometrics/',
+    'scripts/python/',
+    // Replaced by Vitest suites in P1-5.
+    'tests/scheduling.test.mjs',
+    'coverage/',
+  ]),
+  js.configs.recommended,
+  tseslint.configs.strictTypeChecked,
+  tseslint.configs.stylisticTypeChecked,
+  {
+    languageOptions: {
+      parserOptions: {
+        projectService: true,
+        tsconfigRootDir: import.meta.dirname,
+      },
+    },
+    rules: {
+      '@typescript-eslint/no-explicit-any': 'error',
+      '@typescript-eslint/no-non-null-assertion': 'error',
+      '@typescript-eslint/no-floating-promises': 'error',
+      '@typescript-eslint/no-misused-promises': 'error',
+      '@typescript-eslint/consistent-type-imports': 'error',
+      '@typescript-eslint/switch-exhaustiveness-check': 'error',
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            { name: 'moment', message: 'Use Luxon on the server, Intl/date-fns in the app.' },
+            {
+              name: 'moment-timezone',
+              message: 'Use Luxon on the server, Intl/date-fns in the app.',
+            },
+            { name: 'lodash', message: 'Use the standard library.' },
+            { name: 'axios', message: 'Use tRPC (app) or fetch.' },
+          ],
+          patterns: [
+            { group: ['moment/*', 'lodash/*', 'lodash.*'], message: 'Use the standard library.' },
+            { group: ['@mui/*'], message: 'The app uses Tailwind and shadcn/ui.' },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    // Config files are plain JS outside any tsconfig.
+    files: ['**/*.js', '**/*.mjs'],
+    extends: [tseslint.configs.disableTypeChecked],
+    languageOptions: { globals: globals.node },
+  },
+  {
+    files: ['server/**/*.ts'],
+    languageOptions: { globals: globals.node },
+  },
+  {
+    files: ['app/**/*.{ts,tsx}'],
+    languageOptions: { globals: globals.browser },
+  },
+);
