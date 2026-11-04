@@ -2,10 +2,10 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { test } from 'node:test';
-import { isPowerScheduleDurationValid } from '../app/src/pages/SchedulePage/scheduleValidation.ts';
-import { DAYS_OF_WEEK, getDayIndexForSchedule } from '../server/src/jobs/scheduleTiming.ts';
+import { isPowerScheduleDurationValid } from '../app/legacy/src/pages/SchedulePage/scheduleValidation.ts';
+import { DAYS_OF_WEEK, getDayIndexForSchedule } from '../server/legacy/src/jobs/scheduleTiming.ts';
 
-const requireServer = createRequire(new URL('../server/package.json', import.meta.url));
+const requireServer = createRequire(new URL('../server/legacy/package.json', import.meta.url));
 const { RecurrenceRule } = requireServer('node-schedule');
 
 test('power schedules accept any duration under 24 hours, during the day or overnight', () => {
