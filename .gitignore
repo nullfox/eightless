@@ -22,3 +22,8 @@ app/dist/
 /server/free-sleep-data/*
 
 !.gitkeep
+
+# Rebuild tooling
+coverage/
+playwright-report/
+test-results/
