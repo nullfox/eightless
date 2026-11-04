@@ -9,6 +9,7 @@ import { Card, Typography } from '@mui/material';
 import moment from 'moment-timezone';
 import { useTheme } from '@mui/material/styles';
 import { VitalsRecord } from '@api/vitals.ts';
+import { GITHUB_REPO_URL } from '@lib/repository.ts';
 import { useResizeDetector } from 'react-resize-detector';
 
 type Metric = 'heart_rate' | 'hrv' | 'breathing_rate';
@@ -42,7 +43,7 @@ const Banner = ({ metric }: BannerProps) => {
       text: <Typography>Heart rate data has been validated with six participants, and accuracy may be limited.
         You can help improve future accuracy by contributing your own data for validation or
         by experimenting and improving the algorithm yourself.
-        See the <Link href='https://github.com/throwaway31265/free-sleep?tab=readme-ov-file#biometrics-'>documentation</Link>
+        See the <Link href={ `${GITHUB_REPO_URL}?tab=readme-ov-file#biometrics-` }>documentation</Link>
         &nbsp;for details on current measurement accuracy.
       </Typography>,
     },

@@ -19,6 +19,8 @@ print_json_if_exists() {
 }
 print_json_if_exists "/home/dac/free-sleep/server/src/serverInfo.json" "Server info"
 
+# The fork's GitHub repository. OWNER/eightless is a placeholder until the repo exists.
+GITHUB_REPO="OWNER/eightless"
 BACKUP_PATH="/home/dac/free-sleep-backup"
 APP_DIR="/home/dac/free-sleep"
 
@@ -57,7 +59,7 @@ fi
 echo "Attempting to reinstall free-sleep..."
 update_succeeded=false
 # Check the download separately: running an empty script after a failed curl exits successfully.
-if installer_source=$(curl -fsSL https://raw.githubusercontent.com/throwaway31265/free-sleep/main/scripts/install.sh) \
+if installer_source=$(curl -fsSL "https://raw.githubusercontent.com/$GITHUB_REPO/main/scripts/install.sh") \
   && [ -n "$installer_source" ] \
   && /bin/bash -c "$installer_source" \
   && [ -d "$APP_DIR" ]; then

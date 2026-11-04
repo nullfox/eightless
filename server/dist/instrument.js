@@ -1,14 +1,20 @@
 
-!function(){try{var e="undefined"!=typeof window?window:"undefined"!=typeof global?global:"undefined"!=typeof globalThis?globalThis:"undefined"!=typeof self?self:{},n=(new e.Error).stack;n&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[n]="d4fdce12-9fc3-53be-8ae5-541aae713a8f")}catch(e){}}();
+!function(){try{var e="undefined"!=typeof window?window:"undefined"!=typeof global?global:"undefined"!=typeof globalThis?globalThis:"undefined"!=typeof self?self:{},n=(new e.Error).stack;n&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[n]="762ffcd2-f86d-5961-adb5-08f1e23db42f")}catch(e){}}();
 import * as Sentry from '@sentry/node';
 import servicesDB from './db/services.js';
 import serverInfo from './serverInfo.json' with { type: 'json' };
 import logger from './logger.js';
 const inDevMode = process.env.MODE === 'dev' || process.env.ENV === 'local';
+// Sentry is opt-in: with no SENTRY_DSN in the environment the SDK is never initialized.
 export const initSentry = () => {
+    const dsn = process.env.SENTRY_DSN;
+    if (!dsn) {
+        logger.debug('SENTRY_DSN not set, Sentry stays disabled');
+        return;
+    }
     logger.debug('Initializing sentry...');
     Sentry.init({
-        dsn: 'https://228d64fe4724349cb4a82b982c7b1133@o4510246020710401.ingest.us.sentry.io/4510252638666752',
+        dsn,
         // Preserve the restrictive data collection used before Sentry 11.
         dataCollection: {
             userInfo: false,
@@ -41,4 +47,4 @@ if (servicesDB.data.sentryLogging.enabled) {
     initSentry();
 }
 //# sourceMappingURL=instrument.js.map
-//# debugId=d4fdce12-9fc3-53be-8ae5-541aae713a8f
+//# debugId=762ffcd2-f86d-5961-adb5-08f1e23db42f

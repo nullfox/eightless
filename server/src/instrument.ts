@@ -7,10 +7,16 @@ import logger from './logger.js';
 
 const inDevMode = process.env.MODE === 'dev' || process.env.ENV === 'local';
 
+// Sentry is opt-in: with no SENTRY_DSN in the environment the SDK is never initialized.
 export const initSentry = () => {
+  const dsn = process.env.SENTRY_DSN;
+  if (!dsn) {
+    logger.debug('SENTRY_DSN not set, Sentry stays disabled');
+    return;
+  }
   logger.debug('Initializing sentry...');
   Sentry.init({
-    dsn: 'https://228d64fe4724349cb4a82b982c7b1133@o4510246020710401.ingest.us.sentry.io/4510252638666752',
+    dsn,
     // Preserve the restrictive data collection used before Sentry 11.
     dataCollection: {
       userInfo: false,

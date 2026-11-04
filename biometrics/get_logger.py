@@ -170,10 +170,12 @@ def _is_sentry_enabled():
 
 
 def _init_sentry():
-    if _is_sentry_enabled():
+    # Sentry is opt-in: it needs a DSN from the environment as well as the UI toggle.
+    dsn = os.environ.get('SENTRY_DSN')
+    if dsn and _is_sentry_enabled():
 
         sentry_sdk.init(
-            dsn="https://71dec16dc7338369a770c424783d1712@o4510246020710401.ingest.us.sentry.io/4510252550979584",
+            dsn=dsn,
             # Add data like request headers and IP for users,
             # see https://docs.sentry.io/platforms/python/data-management/data-collected/ for more info
             send_default_pii=False,

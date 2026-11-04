@@ -1,6 +1,7 @@
 import Alert from '@mui/material/Alert';
 import Link from '@mui/material/Link';
 import { useDeviceStatus } from '@api/deviceStatus.ts';
+import { GITHUB_REPO_URL } from '@lib/repository.ts';
 
 
 
@@ -19,7 +20,7 @@ export default function WaterNotification() {
       <Alert severity="warning">
         { `Unhandled deviceStatus.waterLevel: '${deviceStatus?.waterLevel}'` }
         <br />
-        Please create an issue and included the message above <Link href='https://github.com/throwaway31265/free-sleep/issues'>here</Link>
+        Please create an issue and included the message above <Link href={ `${GITHUB_REPO_URL}/issues` }>here</Link>
       </Alert>
     );
   }

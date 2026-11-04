@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import axios from 'axios';
 import serverInfo from '../../../server/src/serverInfo.json';
 import semver from 'semver';
+import { GITHUB_REPO } from '@lib/repository.ts';
 
 export type ServerInfo = {
   version: string;
@@ -16,7 +17,7 @@ type LatestVersion = {
 
 export const getLatestVersion = async () => {
   return axios.get<LatestVersion>(
-    'https://raw.githubusercontent.com/throwaway31265/free-sleep/main/server/src/serverInfo.json'
+    `https://raw.githubusercontent.com/${GITHUB_REPO}/main/server/src/serverInfo.json`
   );
 };
 

@@ -2,12 +2,6 @@
 
 ## 👀 [Demo App](https://free-sleep.vercel.app/)
 
-## 💬 [Discord Server](https://discord.gg/JpArXnBgEj)
-- Support
-- Feature requests
-- Updates
-- Contributing
-
 ## [🤖 Custom ChatGPT Support Bot](https://chatgpt.com/g/g-68fb217791dc8191b82d2d0ae7b29940-free-sleep-bot)
 
 - A custom ChatGPT with Free Sleep documentation and related resources. It can help troubleshoot installations, answer setup questions, and guide you through common issues.
@@ -107,17 +101,6 @@ Vitals are inserted once every 60 seconds & you can access the raw data @ <POD_I
 
 ---
 
-## Support
-
-If you find this project helpful and would like to support its continued development, you can send a tip to my Bitcoin address or PayPal
-
-- [PayPal](https://paypal.me/realfreesleep)
-- BTC Address: `bc1qjapkufh65gs68v2mkvrzq2ney3vnvv87jdxxg6`
-
-Thank you for your support!
-
-
----
 ## Supporters
 
 ### Sentry.io 

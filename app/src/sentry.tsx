@@ -14,7 +14,9 @@ import { USER_ID_KEY, HUB_VERSION_KEY, COVER_VERSION_KEY } from '@state/appStore
 
 
 export const initSentry = () => {
-  if (import.meta.env.VITE_ENV === 'prod') {
+  // Sentry is opt-in: no DSN at build time means no SDK init.
+  const dsn: unknown = import.meta.env.VITE_SENTRY_DSN;
+  if (import.meta.env.VITE_ENV === 'prod' && typeof dsn === 'string' && dsn !== '') {
     // For some reason, the build assets do not have access to VITE_ENV
     // eslint-disable-next-line no-console
     console.log('Initializing Sentry...');
@@ -31,7 +33,7 @@ export const initSentry = () => {
     };
 
     Sentry.init({
-      dsn: 'https://ddadf73739b2b5dfa084cf8e2734c8a7@o4510246020710401.ingest.us.sentry.io/4510246033817600',
+      dsn,
       integrations: [
         Sentry.reactRouterV7BrowserTracingIntegration({
           useEffect: React.useEffect,
