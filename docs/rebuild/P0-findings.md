@@ -193,3 +193,31 @@ Built on `better-sqlite3` (D3's default) while D3 waits for the on-Pod spike.
 **P4-6 (12-hour cap) is not done:** it depends on P0-6 on hardware. Until then a power-on still sends 43200 s, as before, so a schedule longer than 12 hours may turn off early, as it may today.
 
 **Gate:** 8-day replay across fall back passes (see the commit). Rehearsed on real time with the bundle against a fake Franken.
+
+---
+
+## Findings and decisions recorded during P5, P6, P8 and P9
+
+**P5 (API)**
+- The bundle stopped starting once Sentry's server SDK was bundled: a bundled module declares `createRequire`, colliding with the esbuild banner. Fixed; CI's build job now starts `dist/server.mjs` and requires `/api/health`, because every test runs the sources.
+- Internal REST v1 is documented in `server/INTERNAL_API.md` with contract tests per caller. New: `GET /api/internal/context` (P6-1) and `POST /api/internal/token` (`fs-token`), both loopback only. `POST /api/services` is now loopback only (the new UI uses tRPC).
+- Presence is restored from `presence_events` at start. The old in-memory value reset to "absent" on every restart, and Python only posts on change, so the old server reported "absent" until the next transition.
+- `metrics.summary` (8.1) is not built; the morning brief (P8-11) covers its only consumer.
+- `services.enableBiometrics` runs `sudo /bin/sh /home/dac/free-sleep/scripts/enable_biometrics.sh` detached (sudoers line kept). The old UI only told users to run it over SSH; unverified on hardware.
+- Health on a laptop reads `degraded`: no `nmcli`, so Wi-Fi is unknown (reported as 0, as the old server did).
+
+**P6 (Python seam)**
+- `biometrics/` no longer reads LowDB files or `serverInfo.json`; it calls `/api/internal/context`. Until this lands on a Pod, `service_health.is_biometrics_enabled` reads the frozen `servicesDB.json` copy, so a biometrics toggle in the new server would not reach Python.
+- `biometrics/get_logger.py` still hard-codes `/Users/ds/...` as its macOS dev data path (outside P6's allowed edits).
+
+**P8 (Autopilot)**
+- Every number in `PROFILE_PARAMETERS` is the plan's untuned starting point. P8-1 (watching a real night for vitals cadence and latency) needs a Pod.
+- Safety review: `docs/rebuild/autopilot-safety.md`. The clock-gate test first passed with the gate removed; fixed.
+- `alarmTemperature` is used only as Autopilot's pre-wake ceiling; the alarm job itself still does not set a temperature (as before).
+
+**P9 (scripts), from its off-device work**
+- iptables path uses two chains (`FREESLEEP_IN`, `FREESLEEP_OUT`) instead of one: one chain cannot use `-s` inbound and `-d` outbound, and `-i` is invalid in a chain jumped to from OUTPUT.
+- New allowances: 169.254/16, fc00::/7 (was fd00::/8), ff02::/16 for IPv6 neighbour discovery.
+- install.sh had a latent bug: the fork's zip unpacks to `eightless-main`, not `free-sleep-main`.
+- **Migration hazard, needs a decision with Pod access:** on a Pod with nft whose boot still restores old saved iptables rules, those rules keep blocking after our unblock, and update.sh's download would fail. Old IPv6 rules also persist on the iptables path, as they always have.
+- P0-2 must check: which units load the saved firewall files at boot, whether `/persistent` is mounted early enough, that `/run` is cleared on boot, whether logind kills the `--test` timer when SSH closes, the Pod's `sh` (bash or busybox), and `npm ci --workspace` under the Pod's npm.
