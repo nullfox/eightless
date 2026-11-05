@@ -1,10 +1,11 @@
 import type { DeviceStatus, Settings, SideSettings, SideStatus } from '@free-sleep/shared';
-import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { afterEach, describe, expect, test } from 'vitest';
+import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 import { clockTimeAt, formatTime } from '@/lib/time';
 import { renderWithApi, type ApiCall, type FakeResponses } from '@/test/renderWithApi';
 import '@/test/resizeObserver';
 import { ControlPage } from './ControlPage.tsx';
+import { TAP_BATCH_MS } from './TemperatureControl.tsx';
 
 const TIME_ZONE = 'America/Los_Angeles';
 
@@ -121,24 +122,31 @@ describe('ControlPage', () => {
     });
   });
 
-  test('the + and - buttons send the next target', async () => {
+  test('the + and - buttons show each tap at once and send one change 2 s after the last', async () => {
     const { calls } = renderControl();
-    fireEvent.click(await screen.findByRole('button', { name: 'Increase temperature' }));
-    await waitFor(() => {
-      expect(mutations(calls, 'device.setSide')).toEqual([
-        { side: 'left', targetTemperatureF: 81 },
-      ]);
-    });
-    await waitFor(() => {
-      expect(screen.getByRole('slider').getAttribute('aria-valuenow')).toBe('80');
-    });
-    fireEvent.click(screen.getByRole('button', { name: 'Decrease temperature' }));
-    await waitFor(() => {
-      expect(mutations(calls, 'device.setSide')).toContainEqual({
-        side: 'left',
-        targetTemperatureF: 79,
+    const increase = await screen.findByRole('button', { name: 'Increase temperature' });
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      fireEvent.click(increase);
+      fireEvent.click(increase);
+      fireEvent.click(screen.getByRole('button', { name: 'Decrease temperature' }));
+      fireEvent.click(increase);
+      expect(screen.getByRole('slider').getAttribute('aria-valuenow')).toBe('82');
+      act(() => {
+        vi.advanceTimersByTime(TAP_BATCH_MS - 1);
       });
-    });
+      expect(mutations(calls, 'device.setSide')).toEqual([]);
+      act(() => {
+        vi.advanceTimersByTime(1);
+      });
+      await waitFor(() => {
+        expect(mutations(calls, 'device.setSide')).toEqual([
+          { side: 'left', targetTemperatureF: 82 },
+        ]);
+      });
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   test('the power button turns the side off at once and tells the Pod', async () => {

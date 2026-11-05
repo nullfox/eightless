@@ -18,7 +18,7 @@ lives now. Paths are under `app/src/`. Tick each row when reviewed.
 | [ ] | Heating/cooling handle styling (`Slider.module.scss`) | Dropped | The read-out's "Warming to"/"Cooling to" says the same. |
 | [ ] | Read-out: "Cooling to"/"Warming to" ("Cool to"/"Warm to" while adjusting), target, "Off", "Currently at" | `TemperatureControl.tsx` `Readout` | Same wording ("Currently 72°F"). |
 | [ ] | "Turns off at" / "Turns on at" | `TemperatureControl.tsx` `Readout` | From the planner (`schedules.preview`) instead of today's weekday schedule, so overnight schedules and away mode are right. Shows the date when more than a day away. |
-| [ ] | − / + buttons (hidden when off or away, disabled at 55/110 °F) | `TemperatureControl.tsx` | No 2 s debounce: each tap sends its target at once (optimistic). |
+| [ ] | − / + buttons (hidden when off or away, disabled at 55/110 °F) | `TemperatureControl.tsx` | Same 2 s batching (owner's decision): each tap shows at once, one change is sent 2 s after the last tap. Taps still waiting are sent when the side changes or the page closes. |
 | [ ] | Power button Turn on / Turn off (hidden in away mode) | `PowerButton.tsx` | Optimistic; disabled while its own change is pending. |
 | [ ] | "Analyze sleep" for 20 s after turning off (biometrics enabled) | `PowerButton.tsx` | `jobs.run { job: 'analyzeSleep', side }`. |
 | [ ] | "Analyzing sleep, results will appear in the data tab" for 2 min | `PowerButton.tsx` | |

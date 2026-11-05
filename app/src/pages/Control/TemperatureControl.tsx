@@ -6,7 +6,7 @@ import {
 } from '@free-sleep/shared';
 import { useQuery } from '@tanstack/react-query';
 import { Minus, Plus } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { formatTemperature, temperatureColor } from '@/lib/temperature';
 import { formatDateTime, formatTime } from '@/lib/time';
@@ -17,6 +17,9 @@ import { DAY_SECONDS, useUpcomingEvents } from './useUpcomingEvents.ts';
 
 type Props = { side: Side; status: SideStatus; format: TemperatureFormat; away: boolean };
 
+/** How long the +/- buttons wait after the last tap before sending, as the old app did. */
+export const TAP_BATCH_MS = 2000;
+
 /** The dial, the +/- buttons and the target/current read-out for one side. */
 export function TemperatureControl({ side, status, format, away }: Props) {
   const setSide = useSetSide();
@@ -24,21 +27,49 @@ export function TemperatureControl({ side, status, format, away }: Props) {
   const [adjusting, setAdjusting] = useState<number>();
   const shown = adjusting ?? status.targetTemperatureF;
   const disabled = !status.isOn || away;
+  // +/- taps waiting to be sent as one change.
+  const pendingTaps = useRef<{ side: Side; value: number; timer: ReturnType<typeof setTimeout> }>(
+    undefined,
+  );
 
-  const commit = (value: number) => {
-    if (value === status.targetTemperatureF) {
-      setAdjusting(undefined);
-      return;
-    }
-    setAdjusting(value);
+  const send = (target: Side, value: number) => {
     setSide.mutate(
-      { side, targetTemperatureF: value },
+      { side: target, targetTemperatureF: value },
       {
         onSettled: () => {
           setAdjusting(undefined);
         },
       },
     );
+  };
+
+  /** Sends the batched taps now, if any. */
+  const flushTaps = () => {
+    const pending = pendingTaps.current;
+    if (pending === undefined) return;
+    clearTimeout(pending.timer);
+    pendingTaps.current = undefined;
+    send(pending.side, pending.value);
+  };
+
+  // Taps still waiting when the side changes or the page closes are sent, not dropped.
+  useEffect(() => flushTaps, [side]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const commit = (value: number) => {
+    if (pendingTaps.current !== undefined) clearTimeout(pendingTaps.current.timer);
+    pendingTaps.current = undefined;
+    if (value === status.targetTemperatureF) {
+      setAdjusting(undefined);
+      return;
+    }
+    setAdjusting(value);
+    send(side, value);
+  };
+
+  const tap = (value: number) => {
+    setAdjusting(value);
+    if (pendingTaps.current !== undefined) clearTimeout(pendingTaps.current.timer);
+    pendingTaps.current = { side, value, timer: setTimeout(flushTaps, TAP_BATCH_MS) };
   };
 
   return (
@@ -67,7 +98,7 @@ export function TemperatureControl({ side, status, format, away }: Props) {
             aria-label="Decrease temperature"
             disabled={shown <= TEMPERATURE_F.min}
             onClick={() => {
-              commit(shown - 1);
+              tap(shown - 1);
             }}
           >
             <Minus className="size-5" />
@@ -78,7 +109,7 @@ export function TemperatureControl({ side, status, format, away }: Props) {
             aria-label="Increase temperature"
             disabled={shown >= TEMPERATURE_F.max}
             onClick={() => {
-              commit(shown + 1);
+              tap(shown + 1);
             }}
           >
             <Plus className="size-5" />
