@@ -1397,7 +1397,7 @@ var FRANKEN_COMMAND_NAMES = [
   "DEVICE_STATUS",
   "ALARM_CLEAR"
 ];
-var GITHUB_REPO = "OWNER/eightless";
+var GITHUB_REPO = "nullfox/eightless";
 
 // ../shared/src/timeZones.ts
 var TIME_ZONES = [
@@ -21454,6 +21454,19 @@ var HealthSchema = external_exports.object({
   status: HealthStatusSchema,
   components: external_exports.array(HealthComponentSchema)
 });
+var SystemSampleSchema = external_exports.object({
+  at: external_exports.number().int(),
+  reason: external_exports.enum(["interval", "before-reboot"]),
+  bootId: external_exports.string(),
+  uptimeSeconds: external_exports.number().int(),
+  memAvailableBytes: external_exports.number().int(),
+  serverRssBytes: external_exports.number().int(),
+  load1m: external_exports.number(),
+  diskFreeBytes: external_exports.number().int(),
+  frankenReconnects: external_exports.number().int(),
+  statusReadFailures: external_exports.number().int()
+});
+var SampleRangeSchema = external_exports.strictObject({ from: external_exports.number().int(), to: external_exports.number().int() }).refine((range) => range.from <= range.to, "from must not be after to");
 var JobHealthSchema = external_exports.object({ status: ServiceStatusSchema, message: external_exports.string() });
 
 // ../shared/src/schemas/autopilot.ts
@@ -28262,8 +28275,8 @@ var ForeignKeyBuilder = class {
   _onDelete = "no action";
   constructor(config3, actions) {
     this.reference = () => {
-      const { name, columns, foreignColumns } = config3();
-      return { name, columns, foreignTable: foreignColumns[0].table, foreignColumns };
+      const { name, columns: columns2, foreignColumns } = config3();
+      return { name, columns: columns2, foreignTable: foreignColumns[0].table, foreignColumns };
     };
     if (actions) {
       this._onUpdate = actions.onUpdate;
@@ -28295,8 +28308,8 @@ var ForeignKey = class {
   onUpdate;
   onDelete;
   getName() {
-    const { name, columns, foreignColumns } = this.reference();
-    const columnNames = columns.map((column) => column.name);
+    const { name, columns: columns2, foreignColumns } = this.reference();
+    const columnNames = columns2.map((column) => column.name);
     const foreignColumnNames = foreignColumns.map((column) => column.name);
     const chunks = [
       this.table[TableName],
@@ -28314,13 +28327,13 @@ function iife(fn2, ...args) {
 }
 
 // ../node_modules/drizzle-orm/pg-core/unique-constraint.js
-function uniqueKeyName(table, columns) {
-  return `${table[TableName]}_${columns.join("_")}_unique`;
+function uniqueKeyName(table, columns2) {
+  return `${table[TableName]}_${columns2.join("_")}_unique`;
 }
 var UniqueConstraintBuilder = class {
-  constructor(columns, name) {
+  constructor(columns2, name) {
     this.name = name;
-    this.columns = columns;
+    this.columns = columns2;
   }
   static [entityKind] = "PgUniqueConstraintBuilder";
   /** @internal */
@@ -28343,14 +28356,14 @@ var UniqueOnConstraintBuilder = class {
   constructor(name) {
     this.name = name;
   }
-  on(...columns) {
-    return new UniqueConstraintBuilder(columns, this.name);
+  on(...columns2) {
+    return new UniqueConstraintBuilder(columns2, this.name);
   }
 };
 var UniqueConstraint = class {
-  constructor(table, columns, nullsNotDistinct, name) {
+  constructor(table, columns2, nullsNotDistinct, name) {
     this.table = table;
-    this.columns = columns;
+    this.columns = columns2;
     this.name = name ?? uniqueKeyName(this.table, this.columns.map((column) => column.name));
     this.nullsNotDistinct = nullsNotDistinct;
   }
@@ -29236,14 +29249,14 @@ var TableAliasProxyHandler = class {
       };
     }
     if (prop === Table.Symbol.Columns) {
-      const columns = target[Table.Symbol.Columns];
-      if (!columns) {
-        return columns;
+      const columns2 = target[Table.Symbol.Columns];
+      if (!columns2) {
+        return columns2;
       }
       const proxiedColumns = {};
-      Object.keys(columns).map((key) => {
+      Object.keys(columns2).map((key) => {
         proxiedColumns[key] = new Proxy(
-          columns[key],
+          columns2[key],
           new ColumnAliasProxyHandler(new Proxy(target, this))
         );
       });
@@ -29378,9 +29391,9 @@ var QueryPromise = class {
 };
 
 // ../node_modules/drizzle-orm/utils.js
-function mapResultRow(columns, row, joinsNotNullableMap) {
+function mapResultRow(columns2, row, joinsNotNullableMap) {
   const nullifyMap = {};
-  const result = columns.reduce(
+  const result = columns2.reduce(
     (result2, { path: path8, field }, columnIndex) => {
       let decoder;
       if (is(field, Column)) {
@@ -29555,8 +29568,8 @@ var PrimaryKeyBuilder = class {
   columns;
   /** @internal */
   name;
-  constructor(columns, name) {
-    this.columns = columns;
+  constructor(columns2, name) {
+    this.columns = columns2;
     this.name = name;
   }
   /** @internal */
@@ -29565,9 +29578,9 @@ var PrimaryKeyBuilder = class {
   }
 };
 var PrimaryKey = class {
-  constructor(table, columns, name) {
+  constructor(table, columns2, name) {
     this.table = table;
-    this.columns = columns;
+    this.columns = columns2;
     this.name = name;
   }
   static [entityKind] = "PgPrimaryKey";
@@ -30105,6 +30118,7 @@ __export(schema_exports, {
   settings: () => settings,
   sideSettings: () => sideSettings,
   sleepRecords: () => sleepRecords,
+  systemSamples: () => systemSamples,
   vitals: () => vitals
 });
 
@@ -30145,8 +30159,8 @@ var ForeignKeyBuilder2 = class {
   _onDelete;
   constructor(config3, actions) {
     this.reference = () => {
-      const { name, columns, foreignColumns } = config3();
-      return { name, columns, foreignTable: foreignColumns[0].table, foreignColumns };
+      const { name, columns: columns2, foreignColumns } = config3();
+      return { name, columns: columns2, foreignTable: foreignColumns[0].table, foreignColumns };
     };
     if (actions) {
       this._onUpdate = actions.onUpdate;
@@ -30178,8 +30192,8 @@ var ForeignKey2 = class {
   onUpdate;
   onDelete;
   getName() {
-    const { name, columns, foreignColumns } = this.reference();
-    const columnNames = columns.map((column) => column.name);
+    const { name, columns: columns2, foreignColumns } = this.reference();
+    const columnNames = columns2.map((column) => column.name);
     const foreignColumnNames = foreignColumns.map((column) => column.name);
     const chunks = [
       this.table[TableName],
@@ -30193,10 +30207,10 @@ var ForeignKey2 = class {
 function foreignKey(config3) {
   function mappedConfig() {
     if (typeof config3 === "function") {
-      const { name, columns, foreignColumns } = config3();
+      const { name, columns: columns2, foreignColumns } = config3();
       return {
         name,
-        columns,
+        columns: columns2,
         foreignColumns
       };
     }
@@ -30206,13 +30220,13 @@ function foreignKey(config3) {
 }
 
 // ../node_modules/drizzle-orm/sqlite-core/unique-constraint.js
-function uniqueKeyName2(table, columns) {
-  return `${table[TableName]}_${columns.join("_")}_unique`;
+function uniqueKeyName2(table, columns2) {
+  return `${table[TableName]}_${columns2.join("_")}_unique`;
 }
 var UniqueConstraintBuilder2 = class {
-  constructor(columns, name) {
+  constructor(columns2, name) {
     this.name = name;
-    this.columns = columns;
+    this.columns = columns2;
   }
   static [entityKind] = "SQLiteUniqueConstraintBuilder";
   /** @internal */
@@ -30229,14 +30243,14 @@ var UniqueOnConstraintBuilder2 = class {
   constructor(name) {
     this.name = name;
   }
-  on(...columns) {
-    return new UniqueConstraintBuilder2(columns, this.name);
+  on(...columns2) {
+    return new UniqueConstraintBuilder2(columns2, this.name);
   }
 };
 var UniqueConstraint2 = class {
-  constructor(table, columns, name) {
+  constructor(table, columns2, name) {
     this.table = table;
-    this.columns = columns;
+    this.columns = columns2;
     this.name = name ?? uniqueKeyName2(this.table, this.columns.map((column) => column.name));
   }
   static [entityKind] = "SQLiteUniqueConstraint";
@@ -30729,8 +30743,8 @@ var SelectionProxyHandler = class _SelectionProxyHandler {
     if (typeof prop === "symbol") {
       return subquery[prop];
     }
-    const columns = is(subquery, Subquery) ? subquery._.selectedFields : is(subquery, View) ? subquery[ViewBaseConfig].selectedFields : subquery;
-    const value = columns[prop];
+    const columns2 = is(subquery, Subquery) ? subquery._.selectedFields : is(subquery, View) ? subquery[ViewBaseConfig].selectedFields : subquery;
+    const value = columns2[prop];
     if (is(value, SQL.Aliased)) {
       if (this.config.sqlAliasedBehavior === "sql" && !value.isSelectionField) {
         return value.sql;
@@ -30795,9 +30809,9 @@ var SQLiteTable = class extends Table {
   /** @internal */
   [Table.Symbol.ExtraConfigBuilder] = void 0;
 };
-function sqliteTableBase(name, columns, extraConfig, schema, baseName = name) {
+function sqliteTableBase(name, columns2, extraConfig, schema, baseName = name) {
   const rawTable = new SQLiteTable(name, schema, baseName);
-  const parsedColumns = typeof columns === "function" ? columns(getSQLiteColumnBuilders()) : columns;
+  const parsedColumns = typeof columns2 === "function" ? columns2(getSQLiteColumnBuilders()) : columns2;
   const builtColumns = Object.fromEntries(
     Object.entries(parsedColumns).map(([name2, colBuilderBase]) => {
       const colBuilder = colBuilderBase;
@@ -30815,8 +30829,8 @@ function sqliteTableBase(name, columns, extraConfig, schema, baseName = name) {
   }
   return table;
 }
-var sqliteTable = (name, columns, extraConfig) => {
-  return sqliteTableBase(name, columns, extraConfig);
+var sqliteTable = (name, columns2, extraConfig) => {
+  return sqliteTableBase(name, columns2, extraConfig);
 };
 
 // ../node_modules/drizzle-orm/sqlite-core/indexes.js
@@ -30826,18 +30840,18 @@ var IndexBuilderOn = class {
     this.unique = unique;
   }
   static [entityKind] = "SQLiteIndexBuilderOn";
-  on(...columns) {
-    return new IndexBuilder(this.name, columns, this.unique);
+  on(...columns2) {
+    return new IndexBuilder(this.name, columns2, this.unique);
   }
 };
 var IndexBuilder = class {
   static [entityKind] = "SQLiteIndexBuilder";
   /** @internal */
   config;
-  constructor(name, columns, unique) {
+  constructor(name, columns2, unique) {
     this.config = {
       name,
-      columns,
+      columns: columns2,
       unique,
       where: void 0
     };
@@ -30881,8 +30895,8 @@ var PrimaryKeyBuilder2 = class {
   columns;
   /** @internal */
   name;
-  constructor(columns, name) {
-    this.columns = columns;
+  constructor(columns2, name) {
+    this.columns = columns2;
     this.name = name;
   }
   /** @internal */
@@ -30891,9 +30905,9 @@ var PrimaryKeyBuilder2 = class {
   }
 };
 var PrimaryKey2 = class {
-  constructor(table, columns, name) {
+  constructor(table, columns2, name) {
     this.table = table;
-    this.columns = columns;
+    this.columns = columns2;
     this.name = name;
   }
   static [entityKind] = "SQLitePrimaryKey";
@@ -30963,9 +30977,9 @@ var SQLiteDeleteBase = class extends QueryPromise {
     this.config.where = where;
     return this;
   }
-  orderBy(...columns) {
-    if (typeof columns[0] === "function") {
-      const orderBy = columns[0](
+  orderBy(...columns2) {
+    if (typeof columns2[0] === "function") {
+      const orderBy = columns2[0](
         new Proxy(
           this.config.table[Table.Symbol.Columns],
           new SelectionProxyHandler({ sqlAliasedBehavior: "alias", sqlBehavior: "sql" })
@@ -30974,7 +30988,7 @@ var SQLiteDeleteBase = class extends QueryPromise {
       const orderByArray = Array.isArray(orderBy) ? orderBy : [orderBy];
       this.config.orderBy = orderByArray;
     } else {
-      const orderByArray = columns;
+      const orderByArray = columns2;
       this.config.orderBy = orderByArray;
     }
     return this;
@@ -31413,8 +31427,8 @@ var SQLiteDialect = class {
     select
   }) {
     const valuesSqlList = [];
-    const columns = table[Table.Symbol.Columns];
-    const colEntries = Object.entries(columns).filter(
+    const columns2 = table[Table.Symbol.Columns];
+    const colEntries = Object.entries(columns2).filter(
       ([_, col]) => !col.shouldDisableInsert()
     );
     const insertOrder = colEntries.map(([, column]) => sql.identifier(this.casing.getColumnCasing(column)));
@@ -32262,9 +32276,9 @@ var SQLiteSelectQueryBuilderBase = class extends TypedQueryBuilder {
     this.config.having = having;
     return this;
   }
-  groupBy(...columns) {
-    if (typeof columns[0] === "function") {
-      const groupBy = columns[0](
+  groupBy(...columns2) {
+    if (typeof columns2[0] === "function") {
+      const groupBy = columns2[0](
         new Proxy(
           this.config.fields,
           new SelectionProxyHandler({ sqlAliasedBehavior: "alias", sqlBehavior: "sql" })
@@ -32272,13 +32286,13 @@ var SQLiteSelectQueryBuilderBase = class extends TypedQueryBuilder {
       );
       this.config.groupBy = Array.isArray(groupBy) ? groupBy : [groupBy];
     } else {
-      this.config.groupBy = columns;
+      this.config.groupBy = columns2;
     }
     return this;
   }
-  orderBy(...columns) {
-    if (typeof columns[0] === "function") {
-      const orderBy = columns[0](
+  orderBy(...columns2) {
+    if (typeof columns2[0] === "function") {
+      const orderBy = columns2[0](
         new Proxy(
           this.config.fields,
           new SelectionProxyHandler({ sqlAliasedBehavior: "alias", sqlBehavior: "sql" })
@@ -32291,7 +32305,7 @@ var SQLiteSelectQueryBuilderBase = class extends TypedQueryBuilder {
         this.config.orderBy = orderByArray;
       }
     } else {
-      const orderByArray = columns;
+      const orderByArray = columns2;
       if (this.config.setOperators.length > 0) {
         this.config.setOperators.at(-1).orderBy = orderByArray;
       } else {
@@ -32791,9 +32805,9 @@ var SQLiteUpdateBase = class extends QueryPromise {
     this.config.where = where;
     return this;
   }
-  orderBy(...columns) {
-    if (typeof columns[0] === "function") {
-      const orderBy = columns[0](
+  orderBy(...columns2) {
+    if (typeof columns2[0] === "function") {
+      const orderBy = columns2[0](
         new Proxy(
           this.config.table[Table.Symbol.Columns],
           new SelectionProxyHandler({ sqlAliasedBehavior: "alias", sqlBehavior: "sql" })
@@ -32802,7 +32816,7 @@ var SQLiteUpdateBase = class extends QueryPromise {
       const orderByArray = Array.isArray(orderBy) ? orderBy : [orderBy];
       this.config.orderBy = orderByArray;
     } else {
-      const orderByArray = columns;
+      const orderByArray = columns2;
       this.config.orderBy = orderByArray;
     }
     return this;
@@ -33094,14 +33108,14 @@ var BaseSQLiteDatabase = class {
     this.query = {};
     const query = this.query;
     if (this._.schema) {
-      for (const [tableName, columns] of Object.entries(this._.schema)) {
+      for (const [tableName, columns2] of Object.entries(this._.schema)) {
         query[tableName] = new RelationalQueryBuilder(
           resultKind,
           schema.fullSchema,
           this._.schema,
           this._.tableNamesMap,
           schema.fullSchema[tableName],
-          columns,
+          columns2,
           dialect,
           session
         );
@@ -33831,6 +33845,29 @@ var autopilotDecisions = sqliteTable(
   },
   (table) => [index("autopilot_decisions_side_decided_at_idx").on(table.side, table.decidedAt)]
 );
+var systemSamples = sqliteTable(
+  "system_samples",
+  {
+    id: integer2("id").primaryKey({ autoIncrement: true }),
+    /** Epoch seconds. */
+    at: integer2("at").notNull(),
+    reason: text("reason", { enum: ["interval", "before-reboot"] }).notNull(),
+    /** Changes on every boot, whatever caused it. */
+    bootId: text("boot_id").notNull(),
+    uptimeSeconds: integer2("uptime_seconds").notNull(),
+    memAvailableBytes: integer2("mem_available_bytes").notNull(),
+    serverRssBytes: integer2("server_rss_bytes").notNull(),
+    load1m: real("load_1m").notNull(),
+    diskFreeBytes: integer2("disk_free_bytes").notNull(),
+    frankenReconnects: integer2("franken_reconnects").notNull(),
+    statusReadFailures: integer2("status_read_failures").notNull()
+  },
+  (table) => [
+    index("system_samples_at_idx").on(table.at),
+    index("system_samples_boot_id_idx").on(table.bootId, table.at),
+    check2("system_samples_reason", sql`${table.reason} IN ('interval', 'before-reboot')`)
+  ]
+);
 
 // src/db/repositories/autopilot.ts
 var ParamsSchema = external_exports.strictObject({
@@ -33899,11 +33936,11 @@ function pruneDecisions(db3, before) {
 }
 
 // src/db/repositories/metrics.ts
-function inRange(range, columns) {
+function inRange(range, columns2) {
   const conditions = [];
-  if (range.side !== void 0) conditions.push(eq(columns.side, range.side));
-  if (range.from !== void 0) conditions.push(gte(columns.from, range.from));
-  if (range.to !== void 0) conditions.push(lte(columns.to, range.to));
+  if (range.side !== void 0) conditions.push(eq(columns2.side, range.side));
+  if (range.from !== void 0) conditions.push(gte(columns2.from, range.from));
+  if (range.to !== void 0) conditions.push(lte(columns2.to, range.to));
   return and(...conditions);
 }
 function parseIntervals(column, json3) {
@@ -34017,13 +34054,13 @@ function prunePresenceEvents(db3, before) {
   db3.delete(presenceEvents).where(lt(presenceEvents.timestamp, before)).run();
 }
 function presenceEventsAround(db3, side, range) {
-  const columns = {
+  const columns2 = {
     side: presenceEvents.side,
     timestamp: presenceEvents.timestamp,
     present: presenceEvents.present
   };
-  const before = db3.select(columns).from(presenceEvents).where(and(eq(presenceEvents.side, side), lt(presenceEvents.timestamp, range.from))).orderBy(desc(presenceEvents.timestamp), desc(presenceEvents.id)).get();
-  const inside = db3.select(columns).from(presenceEvents).where(
+  const before = db3.select(columns2).from(presenceEvents).where(and(eq(presenceEvents.side, side), lt(presenceEvents.timestamp, range.from))).orderBy(desc(presenceEvents.timestamp), desc(presenceEvents.id)).get();
+  const inside = db3.select(columns2).from(presenceEvents).where(
     and(
       eq(presenceEvents.side, side),
       gte(presenceEvents.timestamp, range.from),
@@ -34155,6 +34192,8 @@ function planEvents(input2) {
       const alarmAt = at3(alarmDate, alarm.time);
       const overrideExpiry2 = parseExpiry(settings2[side].scheduleOverrides.alarm.expiresAt);
       if (overrideExpiry2 !== void 0 && alarmAt < overrideExpiry2) return;
+      const movedDate = movedAlarmDate(side);
+      if (movedDate && formatLocalDate(movedDate) === formatLocalDate(alarmDate)) return;
       add({
         key: key("alarm", side, alarmDate, alarm.time, anchor2),
         at: alarmAt,
@@ -34196,13 +34235,18 @@ function planEvents(input2) {
       }
     }
   }
+  function movedAlarmDate(side) {
+    const override = settings2[side].scheduleOverrides.alarm;
+    if (override.disabled || override.timeOverride === "") return void 0;
+    const expiry = parseExpiry(override.expiresAt);
+    if (expiry === void 0) return void 0;
+    const date5 = localDateOf(expiry, zone);
+    return at3(date5, override.timeOverride) > expiry ? addDays(date5, -1) : date5;
+  }
   function planAlarmOverride(side) {
     const override = settings2[side].scheduleOverrides.alarm;
-    if (settings2[side].awayMode || override.disabled || override.timeOverride === "") return;
-    const expiry = parseExpiry(override.expiresAt);
-    if (expiry === void 0) return;
-    let date5 = localDateOf(expiry, zone);
-    if (at3(date5, override.timeOverride) > expiry) date5 = addDays(date5, -1);
+    const date5 = movedAlarmDate(side);
+    if (settings2[side].awayMode || date5 === void 0) return;
     const weekday = DAYS_OF_WEEK[weekdayIndex(date5)];
     if (weekday === void 0) throw new Error("weekday out of range");
     const { alarm } = schedules[side][weekday];
@@ -38600,6 +38644,9 @@ var FakeDriver = class {
   connectionState() {
     return { kind: "connected", since: 0 };
   }
+  reconnectCount() {
+    return 0;
+  }
   async close() {
     return Promise.resolve();
   }
@@ -38643,12 +38690,17 @@ var FrankenConnection = class {
   queue = Promise.resolve();
   state;
   closed = false;
+  connects = 0;
   constructor(options) {
     this.options = options;
     this.state = { kind: "connecting", since: options.now() };
   }
   connectionState() {
     return this.state;
+  }
+  /** Connections after the first one. */
+  reconnectCount() {
+    return Math.max(0, this.connects - 1);
   }
   /** Sends one framed message and resolves with the next frame. Requests run one at a time. */
   request(message) {
@@ -38721,6 +38773,7 @@ var FrankenConnection = class {
       try {
         const socket = await this.waitForSocket();
         this.adopt(socket);
+        this.connects++;
         this.state = { kind: "connected", since: this.options.now() };
         return socket;
       } catch (error63) {
@@ -38862,6 +38915,7 @@ function createFrankenDriver(connection) {
     setHubSettings: (settings2) => send("SET_SETTINGS", encodeHubSettings(settings2)),
     rawCommand: (command, arg) => connection.request(encodeRequest(command, arg)),
     connectionState: () => connection.connectionState(),
+    reconnectCount: () => connection.reconnectCount(),
     close: () => connection.close()
   };
 }
@@ -38888,6 +38942,7 @@ var DriverMonitor = class {
   currentState = { kind: "starting" };
   timer;
   running = false;
+  failedPolls = 0;
   constructor(options) {
     this.driver = options.driver;
     this.intervalMs = options.intervalMs;
@@ -38904,6 +38959,10 @@ var DriverMonitor = class {
   }
   state() {
     return this.currentState;
+  }
+  /** Status reads that failed since start(). */
+  failedPollCount() {
+    return this.failedPolls;
   }
   /** One poll: reads status and emits events. Throws if the driver does. */
   async pollOnce() {
@@ -38923,6 +38982,7 @@ var DriverMonitor = class {
       try {
         await this.pollOnce();
       } catch (error63) {
+        this.failedPolls++;
         this.currentState = {
           kind: "failed",
           since: this.now(),
@@ -43515,6 +43575,36 @@ function isAuthorized(request2) {
   );
 }
 
+// src/db/repositories/systemSamples.ts
+var columns = {
+  at: systemSamples.at,
+  reason: systemSamples.reason,
+  bootId: systemSamples.bootId,
+  uptimeSeconds: systemSamples.uptimeSeconds,
+  memAvailableBytes: systemSamples.memAvailableBytes,
+  serverRssBytes: systemSamples.serverRssBytes,
+  load1m: systemSamples.load1m,
+  diskFreeBytes: systemSamples.diskFreeBytes,
+  frankenReconnects: systemSamples.frankenReconnects,
+  statusReadFailures: systemSamples.statusReadFailures
+};
+function addSystemSample(db3, sample) {
+  db3.insert(systemSamples).values(sample).run();
+}
+function pruneSystemSamples(db3, before) {
+  db3.delete(systemSamples).where(lt(systemSamples.at, before)).run();
+}
+function systemSamplesBetween(db3, range) {
+  return db3.select(columns).from(systemSamples).where(and(gte(systemSamples.at, range.from), lte(systemSamples.at, range.to))).orderBy(asc(systemSamples.at), asc(systemSamples.id)).all();
+}
+function currentBootSamples(db3) {
+  const latest = db3.select(columns).from(systemSamples).orderBy(desc(systemSamples.id)).get();
+  if (!latest) return void 0;
+  const first = db3.select(columns).from(systemSamples).where(eq(systemSamples.bootId, latest.bootId)).orderBy(asc(systemSamples.id)).get();
+  if (!first) throw new Error("the latest sample has no boot");
+  return { first, latest };
+}
+
 // src/device/deviceStatus.ts
 function composeDeviceStatus(status, context2) {
   const side = (name) => {
@@ -43831,6 +43921,16 @@ function createInternalRest(deps2, remoteAddress) {
     if (!parsed.success) return badRequest(context2, parsed.error);
     setApiTokenHash(deps2.db, parsed.data.token === null ? null : hashToken(parsed.data.token));
     return context2.body(null, 204);
+  });
+  api.get("/internal/samples", (context2) => {
+    const denied = loopbackOnly(context2);
+    if (denied) return denied;
+    const parsed = SampleRangeSchema.safeParse({
+      from: Number(context2.req.query("from")),
+      to: Number(context2.req.query("to"))
+    });
+    if (!parsed.success) return badRequest(context2, parsed.error);
+    return context2.json(systemSamplesBetween(deps2.db, parsed.data));
   });
   api.all("/*", (context2) => context2.json({ error: { message: "Not Found" } }, 404));
   return api;
@@ -44238,6 +44338,52 @@ var updatePod = (run2) => run2("sudo", ["/bin/systemctl", "start", "free-sleep-u
 function startBiometricsInstall(scriptPath) {
   const child = spawn("sudo", ["/bin/sh", scriptPath], { detached: true, stdio: "ignore" });
   child.unref();
+}
+
+// src/system/samples.ts
+import { readFileSync as readFileSync3, statfsSync } from "node:fs";
+import os from "node:os";
+var SAMPLE_INTERVAL_MS = 10 * 60 * 1e3;
+var RETENTION_SECONDS3 = 90 * 24 * 60 * 60;
+function readMachine(dataFolder) {
+  const disk = statfsSync(dataFolder);
+  const [load1m = 0] = os.loadavg();
+  return {
+    bootId: process.platform === "linux" ? readFileSync3("/proc/sys/kernel/random/boot_id", "utf8").trim() : "local",
+    uptimeSeconds: Math.floor(os.uptime()),
+    // On Linux, libuv reports MemAvailable (not MemFree).
+    memAvailableBytes: os.freemem(),
+    serverRssBytes: process.memoryUsage.rss(),
+    load1m,
+    diskFreeBytes: disk.bavail * disk.bsize
+  };
+}
+function createSampler(deps2) {
+  let timer;
+  const record2 = (reason) => {
+    const at3 = deps2.now();
+    addSystemSample(deps2.db, { at: at3, reason, ...deps2.readMachine(), ...deps2.counters() });
+    pruneSystemSamples(deps2.db, at3 - RETENTION_SECONDS3);
+  };
+  const recordInterval = () => {
+    try {
+      record2("interval");
+    } catch (error63) {
+      console.error("System sample failed:", error63);
+    }
+  };
+  return {
+    record: record2,
+    start: () => {
+      if (timer) return;
+      recordInterval();
+      timer = setInterval(recordInterval, SAMPLE_INTERVAL_MS);
+    },
+    stop: () => {
+      clearInterval(timer);
+      timer = void 0;
+    }
+  };
 }
 
 // ../node_modules/@sentry/conventions/dist/attributes.mjs
@@ -72504,7 +72650,7 @@ function patchWithDefineProperty(consoleObj, level) {
 // ../node_modules/@sentry/node/build/esm/integrations/context.js
 import { execFile as execFile3 } from "node:child_process";
 import { readFile as readFile2, readdir } from "node:fs";
-import * as os from "node:os";
+import * as os2 from "node:os";
 import { join as join4 } from "node:path";
 import { promisify } from "node:util";
 var readFileAsync = promisify(readFile2);
@@ -72592,7 +72738,7 @@ function _updateContext(contexts) {
     }
   }
   if (contexts.device?.free_memory) {
-    contexts.device.free_memory = os.freemem();
+    contexts.device.free_memory = os2.freemem();
   }
   return contexts;
 }
@@ -72667,12 +72813,12 @@ function getDynamicSpanAttributes(appContext, deviceContext) {
     }
   }
   if (deviceContext?.free_memory != null) {
-    attrs["device.free_memory"] = os.freemem();
+    attrs["device.free_memory"] = os2.freemem();
   }
   return attrs;
 }
 async function getOsContext() {
-  const platformId = os.platform();
+  const platformId = os2.platform();
   switch (platformId) {
     case "darwin":
       return getDarwinInfo();
@@ -72681,7 +72827,7 @@ async function getOsContext() {
     default:
       return {
         name: PLATFORM_NAMES[platformId] || platformId,
-        version: os.release()
+        version: os2.release()
       };
   }
 }
@@ -72719,19 +72865,19 @@ function getDeviceContext(deviceOpt) {
   const device = {};
   let uptime2;
   try {
-    uptime2 = os.uptime();
+    uptime2 = os2.uptime();
   } catch {
   }
   if (typeof uptime2 === "number") {
     device.boot_time = new Date(Date.now() - uptime2 * 1e3).toISOString();
   }
-  device.arch = os.arch();
+  device.arch = os2.arch();
   if (deviceOpt === true || deviceOpt.memory) {
-    device.memory_size = os.totalmem();
-    device.free_memory = os.freemem();
+    device.memory_size = os2.totalmem();
+    device.free_memory = os2.freemem();
   }
   if (deviceOpt === true || deviceOpt.cpu) {
-    const cpuInfo = os.cpus();
+    const cpuInfo = os2.cpus();
     const firstCpu = cpuInfo?.[0];
     if (firstCpu) {
       device.processor_count = cpuInfo.length;
@@ -72780,9 +72926,9 @@ function matchFirst(regex, text2) {
 }
 async function getDarwinInfo() {
   const darwinInfo = {
-    kernel_version: os.release(),
+    kernel_version: os2.release(),
     name: "Mac OS X",
-    version: `10.${Number(os.release().split(".")[0]) - 4}`
+    version: `10.${Number(os2.release().split(".")[0]) - 4}`
   };
   try {
     const output3 = await new Promise((resolve3, reject) => {
@@ -72806,7 +72952,7 @@ function getLinuxDistroId(name) {
 }
 async function getLinuxInfo() {
   const linuxInfo = {
-    kernel_version: os.release(),
+    kernel_version: os2.release(),
     name: "Linux"
   };
   try {
@@ -73256,7 +73402,7 @@ var localVariablesIntegration = (options = {}) => {
 };
 
 // ../node_modules/@sentry/node/build/esm/integrations/modules.js
-import { readFileSync as readFileSync3 } from "node:fs";
+import { readFileSync as readFileSync4 } from "node:fs";
 import { join as join5 } from "node:path";
 var moduleCache;
 var INTEGRATION_NAME48 = "Modules";
@@ -73295,7 +73441,7 @@ function _getModules() {
 function getPackageJson() {
   try {
     const filePath = join5(process.cwd(), "package.json");
-    const packageJson = JSON.parse(readFileSync3(filePath, "utf8"));
+    const packageJson = JSON.parse(readFileSync4(filePath, "utf8"));
     return packageJson;
   } catch {
     return {};
@@ -74145,7 +74291,7 @@ function getSpotlightConfig(optionsSpotlight) {
 }
 
 // ../node_modules/@sentry/node/build/esm/sdk/client.js
-import * as os2 from "node:os";
+import * as os3 from "node:os";
 
 // ../node_modules/@sentry/opentelemetry/build/esm/index.js
 import { AsyncLocalStorage as AsyncLocalStorage2 } from "node:async_hooks";
@@ -74731,7 +74877,7 @@ function registerPrepareSpanScope(client) {
 
 // ../node_modules/@sentry/server-runtime-injection/build/esm/register.js
 import { createHash as createHash2 } from "node:crypto";
-import { existsSync as existsSync4, readFileSync as readFileSync6 } from "node:fs";
+import { existsSync as existsSync4, readFileSync as readFileSync7 } from "node:fs";
 import * as require$$13 from "node:module";
 import { join as join8, dirname as dirname3 } from "node:path";
 import { pathToFileURL as pathToFileURL2, fileURLToPath as fileURLToPath3 } from "node:url";
@@ -76550,7 +76696,7 @@ import require$$3 from "node:url";
 // ../node_modules/@sentry/server-runtime-injection/build/esm/vendored/@apm-js-collab/tracing-hooks/lib/get-package-version.js
 import require$$02 from "node:fs";
 import require$$1 from "node:path";
-var { readFileSync: readFileSync4 } = require$$02;
+var { readFileSync: readFileSync5 } = require$$02;
 var { join: join6 } = require$$1;
 var packageVersions = /* @__PURE__ */ new Map();
 function getPackageVersion(baseDir) {
@@ -76559,7 +76705,7 @@ function getPackageVersion(baseDir) {
   }
   try {
     const packageJsonPath = join6(baseDir, "package.json");
-    const jsonFile = readFileSync4(packageJsonPath);
+    const jsonFile = readFileSync5(packageJsonPath);
     const { version: version4 } = JSON.parse(jsonFile);
     packageVersions.set(baseDir, version4);
     return version4;
@@ -76665,10 +76811,10 @@ var ModulePatch = class {
   }
 };
 function dump(code, filename) {
-  const os3 = require$$7;
+  const os4 = require$$7;
   const path8 = require$$12;
   const fs2 = require$$03;
-  const base = process.env.TRACING_DUMP_DIR ?? os3.tmpdir();
+  const base = process.env.TRACING_DUMP_DIR ?? os4.tmpdir();
   const dirname4 = path8.dirname(filename);
   const basename2 = path8.basename(filename);
   const targetDir = path8.join(base, dirname4.slice(path8.parse(dirname4).root.length));
@@ -76684,7 +76830,7 @@ var ModulePatch$1 = /* @__PURE__ */ getDefaultExportFromCjs(tracingHooks);
 import { fileURLToPath as fileURLToPath2 } from "node:url";
 import { dirname as dirname2, join as join7 } from "node:path";
 import { MessageChannel } from "node:worker_threads";
-import { readFileSync as readFileSync5 } from "node:fs";
+import { readFileSync as readFileSync6 } from "node:fs";
 var debug3 = createDebug("@apm-js-collab/tracing-hooks:esm-hook");
 var transformers = null;
 var packages = null;
@@ -76738,7 +76884,7 @@ function loadSync(url2, context2, nextLoad) {
   }
   if (result.format === "commonjs") {
     const parsedUrl = new URL(result.responseURL ?? url2);
-    result.source ??= readFileSync5(parsedUrl);
+    result.source ??= readFileSync6(parsedUrl);
   }
   return loadResult(url2, result);
 }
@@ -76793,7 +76939,7 @@ function nearestPackageType(dir) {
   if (packageTypes.has(dir)) return packageTypes.get(dir);
   let type;
   try {
-    type = JSON.parse(readFileSync5(join7(dir, "package.json"), "utf8")).type;
+    type = JSON.parse(readFileSync6(join7(dir, "package.json"), "utf8")).type;
   } catch {
     const parent = dirname2(dir);
     if (parent !== dir) type = nearestPackageType(parent);
@@ -76821,7 +76967,7 @@ function getPackageType(dir) {
   const packageJsonPath = join8(dir, "package.json");
   if (existsSync4(packageJsonPath)) {
     try {
-      type = JSON.parse(readFileSync6(packageJsonPath, "utf8")).type;
+      type = JSON.parse(readFileSync7(packageJsonPath, "utf8")).type;
     } catch {
       type = void 0;
     }
@@ -76991,7 +77137,7 @@ import { threadId, isMainThread as isMainThread2 } from "worker_threads";
 var DEFAULT_CLIENT_REPORT_FLUSH_INTERVAL_MS = 6e4;
 var NodeClient = class extends ServerRuntimeClient {
   constructor(options) {
-    const serverName = options.includeServerName === false ? void 0 : options.serverName || global.process.env.SENTRY_NAME || os2.hostname();
+    const serverName = options.includeServerName === false ? void 0 : options.serverName || global.process.env.SENTRY_NAME || os3.hostname();
     const clientOptions = {
       ...options,
       platform: "node",
@@ -78379,6 +78525,9 @@ function createSystemRouter(deps2) {
       update: await deps2.checkForUpdate()
     })),
     health: publicProcedure.query(() => deps2.health()),
+    /** The first and latest sample since the Pod last booted; null before the first sample. */
+    currentBoot: publicProcedure.query(() => currentBootSamples(deps2.db) ?? null),
+    samples: protectedProcedure.input(SampleRangeSchema).query(({ input: input2 }) => systemSamplesBetween(deps2.db, input2)),
     logFiles: protectedProcedure.query(() => listLogFiles(deps2.logFolders)),
     logs: protectedProcedure.input(external_exports.strictObject({ name: external_exports.string().min(1).max(255) })).query(async ({ input: input2 }) => {
       const tail = await readLogTail(deps2.logFolders, input2.name, LOG_LIMITS);
@@ -78447,6 +78596,15 @@ var monitor = new DriverMonitor({
   intervalMs: (status) => statusPollIntervalMs(status && coverModelFromSensorLabel(status.sensorLabel)),
   now: now2
 });
+var sampler = createSampler({
+  db: db2,
+  now: now2,
+  readMachine: () => readMachine(config2.dataFolder),
+  counters: () => ({
+    frankenReconnects: driver.reconnectCount(),
+    statusReadFailures: monitor.failedPollCount()
+  })
+});
 var hubModel = "Version not found";
 detectHubModel().then(
   (model) => hubModel = model,
@@ -78509,7 +78667,20 @@ if (initialized) {
   scheduler = new SchedulerRunner({
     db: db2,
     now: now2,
-    actions: createEventActions({ deviceService, alarms, driver, reboot: commands.reboot, python }),
+    actions: createEventActions({
+      deviceService,
+      alarms,
+      driver,
+      reboot: () => {
+        try {
+          sampler.record("before-reboot");
+        } catch (error63) {
+          console.error("System sample before reboot failed:", error63);
+        }
+        return commands.reboot();
+      },
+      python
+    }),
     loadContext: () => ({
       settings: getSettings(db2),
       schedules: getSchedules(db2),
@@ -78528,6 +78699,7 @@ if (initialized) {
   autopilot.start(5 * 60 * 1e3);
 }
 monitor.start();
+sampler.start();
 var deps = {
   db: db2,
   driver,
@@ -78574,6 +78746,7 @@ var server = serve({ fetch: app.fetch, port: config2.port }, (info) => {
 function shutdown(signal) {
   console.log(`Received ${signal}, shutting down`);
   monitor.stop();
+  sampler.stop();
   scheduler?.stop();
   autopilot?.stop();
   clearInterval(wifiTimer);
