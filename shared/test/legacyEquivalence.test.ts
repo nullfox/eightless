@@ -28,7 +28,8 @@ function isSafeParser(value: unknown): value is SafeParser {
   );
 }
 
-const LEGACY_SERVER_SRC = path.resolve(import.meta.dirname, '../../server/legacy/src');
+// Copies of the old server's schemas (legacy/README.md).
+const LEGACY_SERVER_SRC = path.resolve(import.meta.dirname, 'legacy');
 
 // Legacy schemas are loaded at runtime so their Zod 3 sources are not typechecked against Zod 4.
 async function legacySchema(file: string, exportName: string): Promise<SafeParser> {

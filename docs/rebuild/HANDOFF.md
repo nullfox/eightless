@@ -369,7 +369,7 @@ Surface is in section 8.
 - [ ] **P5-8 Health.** `system.health` and `GET /api/health`: one object with `status: ok | degraded | failed` and component entries `{ name, status, message, since }` for: http, database, migrations, legacyImport, driver, driverMonitor, scheduler (per job kind), clock, python venv present, streamer (from `service_health`), wifi, autopilot. Replaces `serverStatus.ts`'s singleton. `GET /api/serverStatus` (old shape) is kept as an adapter for `debug.sh`. *Accept:* each component can be forced to failed in a test and shows up.
 - [ ] **P5-9 Logs.** Port the `/logs` tail feature (read the old `routes/logs/logs.ts`). Bound the response size. *Accept:* test with a large file.
 - [ ] **P5-10 System actions.** `system.reboot` (`sudo /sbin/reboot`) and `system.update` (`sudo systemctl start free-sleep-update.service --no-block`), both via `execFile` with fixed arguments. *Accept:* tests assert the exact argv with a fake executor.
-- [ ] **P5-12 Delete the old REST routes** (`server/src/routes/*`) once the new UI is live and Internal REST v1 tests pass.
+- [x] **P5-12 Delete the old REST routes** (`server/src/routes/*`) once the new UI is live and Internal REST v1 tests pass.
 
 **Gate P5:** all procedures covered; contract tests for Internal REST v1 pass; a real Pod dev session drives the API through `curl` and a generated tRPC client script.
 
@@ -399,7 +399,7 @@ Product requirement: this app is used in a dark bedroom on a phone, often one-ha
 - [ ] **P7-5 Time handling.** Use `Intl.DateTimeFormat` and `date-fns` with the Pod's configured time zone from settings. Remove `moment-timezone`. *Accept:* tests for display at DST boundaries.
 - [ ] **P7-6 Accessibility pass.** `jsx-a11y` clean; keyboard reachable; focus visible; colour contrast AA in both themes; reduced-motion respected. Run `design:accessibility-review` or an equivalent manual WCAG 2.1 AA audit. *Accept:* audit notes attached to the PR.
 - [ ] **P7-8 E2E.** Playwright against `npm run dev` (FakeDriver, temp DB): set temperature and see it reflected; power toggle; edit and save a schedule and reload; away mode; token prompt; Autopilot toggle and decision list. *Accept:* suite green in CI.
-- [ ] **P7-9 Delete `app/src` old code and MUI** once parity is signed off.
+- [x] **P7-9 Delete `app/src` old code and MUI** once parity is signed off.
 
 ### P8. Autopilot, Tier 1
 

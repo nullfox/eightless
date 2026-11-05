@@ -1,5 +1,5 @@
 // What a brand-new install starts with. Ported from the old server's LowDB defaults
-// (server/legacy/src/db/{settings,schedules,services}.ts).
+// (upstream e517213, server/src/db/{settings,schedules,services}.ts).
 import type { DailySchedule, Schedules, Settings, SideSettings } from '@free-sleep/shared';
 import type { FeatureFlags } from './repositories/featureFlags.ts';
 

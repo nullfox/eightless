@@ -7,7 +7,7 @@ import tseslint from 'typescript-eslint';
 
 export default defineConfig(
   globalIgnores([
-    '**/legacy/',
+    'shared/test/legacy/',
     'server/dist/',
     'server/public/',
     'biometrics/',

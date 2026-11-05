@@ -12,7 +12,7 @@
 - `app/`: React 19 + Tailwind 4 with our own components on Radix primitives (no shadcn/ui, by the owner's decision), built into `server/public/` (committed). See `app/README_APP.md`.
 - `biometrics/`: Python stream processing, sleep detection, vitals; writes metrics rows into SQLite. Node owns the schema.
 - `scripts/`: Pod install/update/reset/firewall/service helpers (run as root or via sudo on Yocto).
-- `server/legacy/`, `app/legacy/`: the old Express/MUI code, kept for reference until parity sign-off; not built or linted.
+- The old Express/MUI code was deleted after the owner's parity sign-off (2026-11-05); it is upstream commit `e517213` (`server/src`, `app/src`). Its Zod 3 schemas stay in `shared/test/legacy/` as the reference for the equivalence test.
 
 ## Common Commands
 - Everything: `npm ci`, then `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test`, `npm run build`, `npm run e2e`

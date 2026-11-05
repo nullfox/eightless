@@ -1,5 +1,5 @@
 # Code the rebuild does not reformat (see HANDOFF.md section 1, "Surgical changes").
-**/legacy/
+shared/test/legacy/
 server/dist/
 server/public/
 biometrics/

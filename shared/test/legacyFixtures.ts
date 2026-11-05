@@ -1,5 +1,5 @@
 // Documents in the shape the old server stores and serves. The settings, schedules and services
-// values are the old defaults (server/legacy/src/db/{settings,schedules,services}.ts) with a few
+// values are the old defaults (upstream e517213, server/src/db/{settings,schedules,services}.ts) with a few
 // fields changed so every branch of each schema is exercised.
 
 const sideSettings = (name: string) => ({

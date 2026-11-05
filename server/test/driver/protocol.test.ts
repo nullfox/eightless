@@ -36,7 +36,7 @@ describe('requests and framing', () => {
 });
 
 describe('temperature conversion', () => {
-  // The old server's conversion (server/legacy/src/8sleep/loadDeviceStatus.ts), as the oracle.
+  // The old server's conversion (upstream e517213, server/src/8sleep/loadDeviceStatus.ts), as the oracle.
   const legacyTempInF = (level: number) =>
     level === 0
       ? 83
