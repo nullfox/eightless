@@ -159,3 +159,37 @@ Built on `better-sqlite3` (D3's default) while D3 waits for the on-Pod spike.
 - Pod 3 and Pod 5 model rules.
 
 **Rehearsed without hardware:** the bundle in prod mode against a standalone fake Franken on a temp dac.sock polled status, detected a double-tap and sent `TEMP_LEVEL_LEFT 96`.
+
+---
+
+## Findings and decisions recorded during P4
+
+**Old scheduler behavior, observed by running node-schedule from `server/legacy`** (not inferred):
+
+| Case | Old | New |
+|---|---|---|
+| 02:30 on the spring-forward night | did not fire that day | fires at 03:00 (plan 7.2) |
+| 01:30 on the fall-back night | fired twice | fires once, first occurrence (plan 7.2) |
+| priming at 00:xx, reboot at hour -1 | never fired (`nextInvocationDate` null) | **kept: no reboot**, rather than a new 23:xx reboot the night before |
+| clock gate | year ≥ 2025, gave up after 20 tries × 5 s | year ≥ 2025, checked every tick |
+
+**Old behavior read from the code and kept:**
+- Reboot and calibration are only scheduled when daily priming is on (the plan described reboot as depending on `rebootDaily` alone).
+- Temperature steps run whenever the side is not away, with or without the power schedule.
+- **Likely upstream bug, kept and flagged for the owner:** moving tonight's alarm *earlier* rings at the new time *and* the scheduled time. The scheduled alarm is skipped only while the override is unexpired, and the UI sets `expiresAt` to the new time + 2 minutes. Moving it later works as expected. Evidence is the code only; no user report.
+- `alarm.duration` is seconds (10-180 in the UI; vibration lasts at least 10 s). `alarmTemperature` is stored but never used by the old server; P8's pre-wake rule mentions it.
+
+**New behavior the plan asked for:** `scheduleOverrides.temperatureSchedules.disabled` pauses steps until `expiresAt`. The old server never read it and nothing writes it today.
+
+**Runner deviations from plan 7.3 (reasoned):**
+- The cursor (`kv_meta.scheduler_not_before`) moves only on first start and on edits. Advancing it every tick would put a failed state event below it and end its retries; the ledger prevents re-runs.
+- After downtime, superseded state events are resolved in time order, not "power then temperature", so an older step cannot override a newer power-on temperature.
+- P4-4's example (step 22:10, saved 22:35) is already outside the 20-minute grace; the test uses 22:20 so it fails without the edit rule.
+- P4-7 health is per-kind state on the runner (`health()`) plus the `job_runs` ledger; persisting to `service_health` waits for that table.
+- `job_runs.status` adds `skipped` and `superseded`.
+
+**Python jobs (most of P6-2)** are implemented here because the analysis and calibration jobs need them: `execFile` with fixed argv, 10-minute timeout, single flight, 4 KB stderr tail. Reporting to `service_health` and the Python-side P6 items remain.
+
+**P4-6 (12-hour cap) is not done:** it depends on P0-6 on hardware. Until then a power-on still sends 43200 s, as before, so a schedule longer than 12 hours may turn off early, as it may today.
+
+**Gate:** 8-day replay across fall back passes (see the commit). Rehearsed on real time with the bundle against a fake Franken.
