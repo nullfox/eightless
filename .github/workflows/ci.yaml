@@ -59,8 +59,16 @@ jobs:
         run: python -m pip install -r biometrics/requirements.txt "cbor2==${{ matrix.cbor-version }}"
       - name: Test biometrics
         run: python -m unittest discover -s biometrics/tests -v
-      - name: Test maintenance and dependency installation
+      - name: Test scripts (maintenance, dependencies, firewall, install, fs_token)
         run: python -m unittest discover -s scripts/tests -v
+
+  shellcheck:
+    name: Shellcheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      # shellcheck is preinstalled on the Ubuntu runners. -x follows the firewall scripts' `source`.
+      - run: shellcheck --version && shellcheck -x scripts/*.sh scripts/firewall/*.sh
 
   build:
     name: Build
