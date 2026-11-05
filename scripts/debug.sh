@@ -30,9 +30,9 @@ log_if_exists() {
   if [ -f "$file_path" ]; then
     local content
     content=$(cat "$file_path")
-    printf "$label: $content\n"
+    printf '%s: %s\n' "$label" "$content"
   else
-    printf "$label: Not found ($file_path)\n"
+    printf '%s: Not found (%s)\n' "$label" "$file_path"
   fi
 }
 
@@ -54,7 +54,8 @@ check_service_status() {
 
 check_free_sleep_install() {
   local base_dir="/home/dac/free-sleep"
-  local node_modules_dir="$base_dir/server/node_modules"
+  # npm workspaces install the server's dependencies at the repository root.
+  local node_modules_dir="$base_dir/node_modules"
 
   if [ ! -d "$base_dir" ]; then
     print_red "  - $base_dir does not exist. ❌"
@@ -88,7 +89,7 @@ print_json_if_exists() {
 check_local_server() {
   local base_url="http://localhost:3000"
   local device_status_url="$base_url/api/deviceStatus"
-  local server_status_url="$base_url/api/serverStatus"
+  local health_url="$base_url/api/health"
 
   # Try to reach the base URL with a short timeout
   if curl -fs --connect-timeout 3 "$base_url" > /dev/null 2>&1; then
@@ -101,16 +102,37 @@ check_local_server() {
       curl -fs "$device_status_url" | sed 's/^/      /' | sed 's/^/\x1b[0;90m/' | sed 's/$/\x1b[0m/'
     fi
 
-    print_green "  - Fetching $server_status_url ..."
-    # Print and indent JSON nicely if python3 is available
-    if command -v python3 >/dev/null 2>&1; then
-      curl -fs "$server_status_url" | python3 -m json.tool | sed 's/^/      /' | sed 's/^/\x1b[0;90m/' | sed 's/$/\x1b[0m/'
-    else
-      curl -fs "$server_status_url" | sed 's/^/      /' | sed 's/^/\x1b[0;90m/' | sed 's/$/\x1b[0m/'
-    fi
+    print_green "  - Fetching $health_url ..."
+    # No -f: the body explains a 503 (status "failed"), so print it whatever the status code.
+    local health_body
+    health_body=$(curl -s -w '\nHTTP %{http_code}' "$health_url")
+    printf '%s\n' "$health_body" | sed 's/^/      /' | sed 's/^/\x1b[0;90m/' | sed 's/$/\x1b[0m/'
   else
     print_red "  - Server not reachable at $base_url ❌"
   fi
+}
+
+# Prints the row count of every table in the database. Uses python3's sqlite3 module because the
+# sqlite3 command-line tool may not be installed on the Pod. Opens the file read-only.
+print_database_row_counts() {
+  local database_path="/persistent/free-sleep-data/free-sleep.db"
+
+  if [ ! -f "$database_path" ]; then
+    print_red "  - $database_path not found ❌"
+    return
+  fi
+  print_green "  - $database_path"
+  python3 - "$database_path" <<'EOF' 2>&1 | sed 's/^/      /' | sed 's/^/\x1b[0;90m/' | sed 's/$/\x1b[0m/'
+import sqlite3
+import sys
+
+connection = sqlite3.connect('file:%s?mode=ro' % sys.argv[1], uri=True)
+tables = [row[0] for row in connection.execute(
+    "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name")]
+for table in tables:
+    count = connection.execute('SELECT COUNT(*) FROM "%s"' % table.replace('"', '""')).fetchone()[0]
+    print('%s: %d rows' % (table, count))
+EOF
 }
 
 
@@ -121,9 +143,9 @@ tail_if_exists() {
   if [ -f "$file_path" ]; then
     local content
     content=$(cat "$file_path")
-    printf "$label: $content"
+    printf '%s: %s' "$label" "$content"
   else
-    printf "$label: Not found ($file_path)"
+    printf '%s: Not found (%s)' "$label" "$file_path"
   fi
 }
 
@@ -159,6 +181,8 @@ printf "\n\nFree Sleep Status\n"
 print_json_if_exists "/home/dac/free-sleep/server/src/serverInfo.json" "Server info"
 check_free_sleep_install
 check_local_server
+printf "\n\nDatabase\n"
+print_database_row_counts
 
 echo "--------------------------------------------- END REPORT ---------------------------------------------"
 

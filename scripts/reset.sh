@@ -8,7 +8,7 @@ print_yellow() {
 print_yellow "WARNING: This will permanently delete all Free Sleep data located at /persistent/free-sleep-data/"
 print_yellow "This includes schedules, biometrics, and settings."
 print_yellow "After deleting, this will attempt to reinstall free-sleep"
-read -p "Are you sure you want to continue? (y/N): " confirm
+read -r -p "Are you sure you want to continue? (y/N): " confirm
 
 
 if [[ "$confirm" =~ ^[Yy]$ ]]; then

@@ -1,0 +1,126 @@
+"""install.sh's health gate and update.sh's restore, with stub commands. Run with python3 -m unittest discover -s scripts/tests."""
+
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+
+
+scripts_path = Path(__file__).resolve().parents[1]
+
+
+class InstallHealthTests(unittest.TestCase):
+    def setUp(self):
+        self.temporary_folder = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temporary_folder.cleanup)
+        self.folder = Path(self.temporary_folder.name)
+        self.commands = self.folder / 'commands'
+        self.commands.mkdir()
+        self.log = self.folder / 'commands.log'
+        self.log.touch()
+        self.environment = dict(os.environ, PATH=str(self.commands) + ':' + os.environ['PATH'],
+                                COMMAND_LOG=str(self.log), CURL_COUNT=str(self.folder / 'curl-count'))
+        # Answers /api/health with failure until call number $HEALTHY_AFTER (never, when unset).
+        self.write_executable(self.commands / 'curl', '''#!/bin/sh
+count=$(($(cat "$CURL_COUNT" 2>/dev/null || echo 0) + 1))
+echo "$count" > "$CURL_COUNT"
+printf 'curl %s\\n' "$*" >> "$COMMAND_LOG"
+[ -n "${HEALTHY_AFTER:-}" ] && [ "$count" -ge "$HEALTHY_AFTER" ]
+''')
+        for name in ('systemctl', 'journalctl', 'sleep'):
+            self.write_executable(self.commands / name,
+                                  '#!/bin/sh\nprintf "%s %s\\n" "' + name + '" "$*" >> "$COMMAND_LOG"\n')
+
+    def write_executable(self, path, source):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(source)
+        path.chmod(0o755)
+        return path
+
+    def health_gate(self):
+        # Run only the installer's health gate; the rest needs a Pod.
+        installer = (scripts_path / 'install.sh').read_text()
+        gate = installer.split('# Wait for the server to report healthy', 1)[1].split('# Finish', 1)[0]
+        return 'set -euo pipefail\nDEST=/persistent/free-sleep-data/free-sleep-copy.db\n# Wait' + gate
+
+    def run_gate(self, **environment):
+        return subprocess.run(['bash'], input=self.health_gate(), text=True, capture_output=True,
+                              env=dict(self.environment, **environment))
+
+    def test_install_succeeds_once_health_answers_200(self):
+        result = self.run_gate(HEALTHY_AFTER='3')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        calls = self.log.read_text().splitlines()
+        self.assertEqual([call for call in calls if call.startswith('curl')],
+                         ['curl -fs --max-time 5 -o /dev/null http://127.0.0.1:3000/api/health'] * 3)
+        self.assertNotIn('systemctl', self.log.read_text())
+
+    def test_install_fails_and_stops_the_new_server_when_never_healthy(self):
+        result = self.run_gate()
+        self.assertEqual(result.returncode, 1)
+        calls = self.log.read_text().splitlines()
+        self.assertEqual(calls.count('sleep 2'), 44)
+        self.assertIn('systemctl stop free-sleep free-sleep-stream', calls)
+        self.assertIn('did not report healthy within 90 seconds', result.stdout)
+
+
+class UpdateRestoreTests(unittest.TestCase):
+    """update.sh with /home/dac moved to a temporary folder and the installer download stubbed."""
+
+    def setUp(self):
+        self.temporary_folder = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temporary_folder.cleanup)
+        self.folder = Path(self.temporary_folder.name)
+        self.home = self.folder / 'home'
+        self.release = self.home / 'free-sleep'
+        self.commands = self.folder / 'commands'
+        self.log = self.folder / 'commands.log'
+        self.log.touch()
+        for name in ('unblock_internet_access', 'block_internet_access'):
+            self.write_executable(self.release / f'scripts/{name}.sh',
+                                  '#!/bin/sh\necho "%s $(cat %s/release)" >> "$COMMAND_LOG"\n' % (name, self.release))
+        (self.release / 'release').write_text('old')
+        self.write_executable(self.commands / 'systemctl', '#!/bin/sh\nprintf "systemctl %s\\n" "$*" >> "$COMMAND_LOG"\n'
+                              '[ "$1" = is-active ] && exit 1\nexit 0\n')
+        # The downloaded installer: puts a new release in place, then exits with $INSTALL_EXIT.
+        self.write_executable(self.commands / 'curl', '''#!/bin/sh
+cat <<EOF
+mkdir -p %(release)s && cp -r %(backup)s/scripts %(release)s/ && echo new > %(release)s/release
+exit ${INSTALL_EXIT}
+EOF
+''' % {'release': self.release, 'backup': self.home / 'free-sleep-backup'})
+        self.update_script = self.write_executable(self.folder / 'update.sh', (scripts_path / 'update.sh').read_text()
+                                                   .replace('/home/dac/', str(self.home) + '/')
+                                                   .replace('/persistent/', str(self.folder / 'persistent') + '/'))
+
+    def write_executable(self, path, source):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(source)
+        path.chmod(0o755)
+        return path
+
+    def run_update(self, install_exit):
+        return subprocess.run(['bash', str(self.update_script)], text=True, capture_output=True,
+                              env=dict(os.environ, PATH=str(self.commands) + ':' + os.environ['PATH'],
+                                       COMMAND_LOG=str(self.log), INSTALL_EXIT=str(install_exit)))
+
+    def test_failed_install_restores_the_previous_release_and_fails(self):
+        result = self.run_update(install_exit=1)
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual((self.release / 'release').read_text().strip(), 'old')
+        self.assertFalse((self.home / 'free-sleep-backup').exists())
+        calls = self.log.read_text().splitlines()
+        self.assertIn('systemctl start free-sleep', calls)
+        self.assertEqual(calls[-1], 'block_internet_access old')
+
+    def test_successful_install_keeps_the_new_release(self):
+        result = self.run_update(install_exit=0)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual((self.release / 'release').read_text().strip(), 'new')
+        self.assertFalse((self.home / 'free-sleep-backup').exists())
+        self.assertEqual(self.log.read_text().splitlines()[-1], 'block_internet_access new')
+
+
+if __name__ == '__main__':
+    unittest.main()

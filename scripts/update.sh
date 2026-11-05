@@ -6,7 +6,6 @@ set -e
 # Name of the backup folder with a timestamp
 print_json_if_exists() {
   local file_path="$1"
-  local label="$2"
 
   if [ -f "$file_path" ]; then
     python3 -m json.tool "$file_path" \
@@ -57,6 +56,8 @@ if [ -d /home/dac/free-sleep ]; then
 fi
 
 echo "Attempting to reinstall free-sleep..."
+# install.sh exits non-zero unless the new server answers GET /api/health with 200 within 90 seconds
+# (it migrates the database on start), so a release that cannot start is rolled back here too.
 update_succeeded=false
 # Check the download separately: running an empty script after a failed curl exits successfully.
 if installer_source=$(curl -fsSL "https://raw.githubusercontent.com/$GITHUB_REPO/main/scripts/install.sh") \

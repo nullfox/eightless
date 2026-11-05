@@ -28,20 +28,16 @@ fi
 
 echo "Downloading CPython Lib for version ${MAJOR_MINOR_INCREMENTAL_VERSION}..."
 echo "Using URL: $REPO_URL"
-curl -L -o cpython_lib.zip "$REPO_URL"
-
 # Check if download was successful
-if [ $? -ne 0 ]; then
+if ! curl -L -o cpython_lib.zip "$REPO_URL"; then
     echo "Error: Failed to download CPython Lib from $REPO_URL"
     exit 1
 fi
 
 
 echo "Unzipping..."
-unzip -o -q cpython_lib.zip -d "$TARGET_DIR"
-
 # Check if unzip was successful
-if [ $? -ne 0 ]; then
+if ! unzip -o -q cpython_lib.zip -d "$TARGET_DIR"; then
   echo "Error unzipping cpython_lib.zip"
   exit 1
 fi
@@ -63,6 +59,7 @@ fi
 
 find "$ACTUAL_LIB_DIR" -type f -print0 | while IFS= read -r -d $'\0' file; do
     # Construct the destination path relative to the Lib directory itself
+    # shellcheck disable=SC2001 # Kept as sed; a parameter expansion would match differently.
     relative_path=$(echo "$file" | sed "s|$ACTUAL_LIB_DIR/||")
     dest_file="$PYTHON_LIB_DIR/$relative_path"
     dest_dir=$(dirname "$dest_file")
