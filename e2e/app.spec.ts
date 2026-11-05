@@ -2,6 +2,7 @@
 import { networkInterfaces } from 'node:os';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { SERVER_PORT } from './ports.ts';
 
 const PAGES = [
   ['/', 'Temperature'],
@@ -144,6 +145,52 @@ for (const [path, name] of PAGES) {
   });
 }
 
+// The longest side names allowed (20 characters) must not widen any page past the phone screen.
+test('no page scrolls sideways on a phone, even with the longest side names @layout', async ({
+  page,
+  request,
+}) => {
+  const longest = { left: 'Bartholomew-Ignatius', right: 'Maximiliana Ottoline' };
+  const update = (left: string, right: string) =>
+    request.post('/trpc/settings.update', {
+      data: { left: { name: left }, right: { name: right } },
+    });
+  expect((await update(longest.left, longest.right)).ok()).toBe(true);
+  // Both sides on at three-digit targets: the longest status lines ("100° warming").
+  const power = (isOn: boolean) =>
+    Promise.all(
+      (['left', 'right'] as const).map((side) =>
+        request.post('/trpc/device.setSide', {
+          data: { side, isOn, targetTemperatureF: 105 },
+        }),
+      ),
+    );
+  await power(true);
+  // 360 px: the narrowest phones still common.
+  await page.setViewportSize({ width: 360, height: 780 });
+  try {
+    const overflowByPage: Record<string, number> = {};
+    for (const [path] of PAGES) {
+      await page.goto(path);
+      await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
+      await page.waitForLoadState('networkidle');
+      overflowByPage[path] = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      if (path === '/') {
+        await expect(page.getByText('105° warming').first()).toBeVisible();
+        // The power button stays on screen at the top right.
+        const power = await page.getByRole('button', { name: /^Turn (on|off)$/ }).boundingBox();
+        expect(power && power.x + power.width).toBeLessThanOrEqual(360);
+      }
+    }
+    expect(overflowByPage).toEqual(Object.fromEntries(PAGES.map(([path]) => [path, 0])));
+  } finally {
+    await update('Left', 'Right');
+    await power(false);
+  }
+});
+
 test('the launch splash shows once per session and a tap skips it', async ({ page }) => {
   // Undo the beforeEach for the first load only.
   await page.addInitScript(() => {
@@ -171,10 +218,14 @@ test('a write without the API token opens the token prompt', async ({ page, requ
   const token = 'e2e-token-long-enough';
   // Loopback from the test runner: allowed to set the token.
   expect(
-    (await request.post('http://127.0.0.1:3000/api/internal/token', { data: { token } })).status(),
+    (
+      await request.post(`http://127.0.0.1:${String(SERVER_PORT)}/api/internal/token`, {
+        data: { token },
+      })
+    ).status(),
   ).toBe(204);
   try {
-    await page.goto(`http://${lanAddress ?? ''}:3000/`);
+    await page.goto(`http://${lanAddress ?? ''}:${String(SERVER_PORT)}/`);
     await page.getByRole('button', { name: /Turn (on|off)/ }).click();
     const prompt = page.getByRole('dialog', { name: 'API token required' });
     await expect(prompt).toBeVisible();
@@ -184,6 +235,8 @@ test('a write without the API token opens the token prompt', async ({ page, requ
     await page.getByRole('button', { name: /Turn (on|off)/ }).click();
     await expect(prompt).toBeHidden();
   } finally {
-    await request.post('http://127.0.0.1:3000/api/internal/token', { data: { token: null } });
+    await request.post(`http://127.0.0.1:${String(SERVER_PORT)}/api/internal/token`, {
+      data: { token: null },
+    });
   }
 });

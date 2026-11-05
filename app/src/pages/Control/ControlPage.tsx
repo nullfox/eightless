@@ -67,7 +67,8 @@ function SideControl({ side }: { side: Side }) {
       {(away || !sideStatus) && <Backdrop temperatureF={undefined} />}
       <div className="flex min-w-0 flex-col">
         <h1 className="sr-only">Temperature</h1>
-        <div className="flex items-start justify-between gap-4">
+        {/* A grid, so long side names shrink and cut off rather than push the power button out. */}
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4">
           <SideTabs settings={settings.data} status={status.data} />
           {!away && sideStatus && <PowerButton power={power} />}
         </div>

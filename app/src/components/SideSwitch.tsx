@@ -28,7 +28,7 @@ export function SideSwitch({ showTemperature = false }: { showTemperature?: bool
         if (isSide(value)) setSide(value);
       }}
       aria-label="Bed side"
-      className="w-auto"
+      className="w-auto min-w-0"
     >
       {LEFT_TO_RIGHT.map((bedSide) => {
         const name = settings.data?.[bedSide].name ?? (bedSide === 'left' ? 'Left' : 'Right');
@@ -38,7 +38,7 @@ export function SideSwitch({ showTemperature = false }: { showTemperature?: bool
             key={bedSide}
             value={bedSide}
             variant="default"
-            className="max-w-40 flex-none gap-2 px-4 text-sm"
+            className="max-w-40 min-w-0 flex-initial gap-2 px-4 text-sm"
           >
             <span className="min-w-0 truncate">{name}</span>
             {showTemperature && sideStatus && side !== bedSide && (

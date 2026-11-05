@@ -21,7 +21,11 @@ export function SideTabs({ settings, status }: Props) {
   const { side: selected, setSide } = useSelectedSide();
   const format = settings?.temperatureFormat ?? 'fahrenheit';
   return (
-    <div role="group" aria-label="Bed side" className="flex min-w-0 gap-6">
+    <div
+      role="group"
+      aria-label="Bed side"
+      className="grid min-w-0 grid-cols-[minmax(0,auto)_minmax(0,auto)] justify-start gap-6"
+    >
       {LEFT_TO_RIGHT.map((side) => {
         const isSelected = side === selected;
         const sideStatus = status?.[side];
@@ -54,7 +58,7 @@ export function SideTabs({ settings, status }: Props) {
             </span>
             <span
               className={cn(
-                'min-h-4 font-mono text-xs whitespace-nowrap',
+                'min-h-4 max-w-full truncate font-mono text-xs',
                 !isSelected && 'text-white/80',
               )}
             >

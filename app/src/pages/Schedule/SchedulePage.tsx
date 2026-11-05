@@ -78,7 +78,7 @@ export function SchedulePage() {
   return (
     <div className="flex flex-col gap-4.5">
       <div className="flex items-center justify-between gap-3">
-        <h1 className="text-[30px] font-semibold tracking-[-0.03em]">Schedule</h1>
+        <h1 className="shrink-0 text-[30px] font-semibold tracking-[-0.03em]">Schedule</h1>
         <SideSwitch />
       </div>
       <fieldset disabled={save.isPending} className="contents">

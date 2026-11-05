@@ -34,10 +34,8 @@ export function SleepTab() {
   return (
     <div className="flex flex-col gap-4.5">
       <div className="flex items-center justify-between gap-3">
-        <h1 className="text-[30px] font-semibold tracking-[-0.03em]">Sleep</h1>
-        <div className="w-48">
-          <SideSwitch />
-        </div>
+        <h1 className="shrink-0 text-[30px] font-semibold tracking-[-0.03em]">Sleep</h1>
+        <SideSwitch />
       </div>
       {settings.data ? (
         <ErrorBoundary label="Sleep">
