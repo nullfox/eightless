@@ -51,7 +51,9 @@ export class DriverMonitor {
 
   subscribe(listener: (event: MonitorEvent) => void): () => void {
     this.listeners.add(listener);
-    return () => this.listeners.delete(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
   }
 
   latest(): PodStatus | undefined {

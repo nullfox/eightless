@@ -59,9 +59,10 @@ export function saveSettings(db: Db, value: Settings): void {
 
 /** The stored token hash (D8), or null when writes need no token. Not part of the settings document. */
 export function getApiTokenHash(db: Db): string | null {
-  const row = db.select({ apiTokenHash: settings.apiTokenHash }).from(settings).get();
-  if (!row) throw new Error('No settings row: the database has not been initialized');
-  return row.apiTokenHash;
+  // No settings row (a failed legacy import) means no token was ever set.
+  return (
+    db.select({ apiTokenHash: settings.apiTokenHash }).from(settings).get()?.apiTokenHash ?? null
+  );
 }
 
 export function setApiTokenHash(db: Db, hash: string | null): void {

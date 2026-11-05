@@ -7,6 +7,7 @@ import {
   type AlarmVibration,
   type FrankenCommand,
   type HubSettings,
+  type HubSettingsUpdate,
   type PodStatus,
   type SideHardwareStatus,
   type TapCounts,
@@ -77,9 +78,7 @@ const SETTINGS_KEYS = [
 ] as const;
 
 /** SET_SETTINGS argument: only the given keys, in a fixed order. */
-export function encodeHubSettings(
-  settings: Partial<Pick<HubSettings, 'gainLeft' | 'gainRight' | 'ledBrightness'>>,
-): string {
+export function encodeHubSettings(settings: HubSettingsUpdate): string {
   const payload: Record<string, number> = {};
   for (const [name, key] of SETTINGS_KEYS) {
     const value = settings[name];

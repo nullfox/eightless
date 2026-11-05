@@ -73,6 +73,18 @@ jobs:
           cache: 'npm'
       - run: npm ci
       - run: npm run build
+      # Tests run the sources; this proves the committed bundle itself starts and answers.
+      - name: The bundle starts
+        working-directory: server
+        run: |
+          data_folder="$(mktemp -d)"
+          ENV=local DATA_FOLDER="$data_folder" node dist/server.mjs &
+          for attempt in $(seq 1 30); do
+            if curl -fs http://127.0.0.1:3000/api/health; then kill %1; exit 0; fi
+            sleep 1
+          done
+          echo "dist/server.mjs did not answer /api/health"
+          exit 1
       - name: Committed build output matches the sources
         run: |
           if [ -n "$(git status --porcelain)" ]; then

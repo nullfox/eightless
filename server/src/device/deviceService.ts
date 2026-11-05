@@ -3,7 +3,11 @@
 import type { Settings, Side } from '@free-sleep/shared';
 import type { PodDriver } from '../driver/podDriver.ts';
 
-export type SideUpdate = { isOn?: boolean; targetTemperatureF?: number; secondsRemaining?: number };
+export type SideUpdate = {
+  isOn?: boolean | undefined;
+  targetTemperatureF?: number | undefined;
+  secondsRemaining?: number | undefined;
+};
 
 export type DeviceService = ReturnType<typeof createDeviceService>;
 

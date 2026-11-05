@@ -15,8 +15,9 @@ await build({
   sourcemap: true,
   external,
   // Bundled CommonJS dependencies may call require(); give the ESM bundle one.
+  // A unique local name: bundled modules may import createRequire themselves.
   banner: {
-    js: "import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);",
+    js: "import { createRequire as createBundleRequire } from 'node:module'; const require = createBundleRequire(import.meta.url);",
   },
   logLevel: 'info',
 });

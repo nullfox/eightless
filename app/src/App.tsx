@@ -14,7 +14,7 @@ export function App() {
       )}
       {version.status === 'success' && (
         <p>
-          Server {version.data.version} ({version.data.branch})
+          Server {version.data.current.version} ({version.data.current.branch})
         </p>
       )}
     </main>

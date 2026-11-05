@@ -145,3 +145,32 @@ export function listMovement(db: Db, range: MetricsRange): MovementRecord[] {
     .all();
   return MovementRecordSchema.array().parse(rows);
 }
+
+/**
+ * Moves a sleep record's window (the old PUT /api/metrics/sleep/:id): the period is recomputed,
+ * and times exited is the number of absences that fall wholly inside the new window.
+ */
+export function updateSleepWindow(
+  db: Db,
+  update: { id: number; enteredBedAt: number; leftBedAt: number },
+): SleepRecordResult | undefined {
+  const row = db.select().from(sleepRecords).where(eq(sleepRecords.id, update.id)).get();
+  if (!row) return undefined;
+  const absences = parseIntervals('not_present_intervals', row.notPresentIntervals);
+  if (!absences.success) throw new Error(`Sleep record ${String(update.id)}: ${absences.reason}`);
+  const timesExitedBed = absences.data.filter(
+    ([start, end]) => start >= update.enteredBedAt && end <= update.leftBedAt,
+  ).length;
+  db.update(sleepRecords)
+    .set({
+      enteredBedAt: update.enteredBedAt,
+      leftBedAt: update.leftBedAt,
+      sleepPeriodSeconds: update.leftBedAt - update.enteredBedAt,
+      timesExitedBed,
+    })
+    .where(eq(sleepRecords.id, update.id))
+    .run();
+  return listSleepRecords(db, {}).find(
+    (result) => (result.status === 'valid' ? result.record.id : result.id) === update.id,
+  );
+}

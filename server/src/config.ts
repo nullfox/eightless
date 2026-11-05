@@ -8,6 +8,10 @@ const EnvSchema = z.object({
   DATA_FOLDER: z.string().min(1),
   /** Development only (P3-7): append raw Franken request/response pairs to this file. */
   FRANKEN_RECORD_FILE: z.string().min(1).optional(),
+  /** Opt-in error reporting (P1-9); with none, Sentry never starts. */
+  SENTRY_DSN: z.url().optional(),
+  /** A cross-origin client allowed to call the API (the old ALLOWED_ORIGIN). */
+  ALLOWED_ORIGIN: z.string().min(1).optional(),
 });
 
 export type Config = {
@@ -22,6 +26,8 @@ export type Config = {
   /** `server/drizzle/`, applied at start. */
   migrationsFolder: string;
   frankenRecordFile: string | undefined;
+  sentryDsn: string | undefined;
+  allowedOrigin: string | undefined;
 };
 
 export function loadConfig(env: NodeJS.ProcessEnv, serverDir: string): Config {
@@ -35,5 +41,7 @@ export function loadConfig(env: NodeJS.ProcessEnv, serverDir: string): Config {
     databaseFile: path.join(dataFolder, 'free-sleep.db'),
     migrationsFolder: path.join(serverDir, 'drizzle'),
     frankenRecordFile: parsed.FRANKEN_RECORD_FILE,
+    sentryDsn: parsed.SENTRY_DSN,
+    allowedOrigin: parsed.ALLOWED_ORIGIN,
   };
 }

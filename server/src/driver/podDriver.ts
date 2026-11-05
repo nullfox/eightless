@@ -22,6 +22,13 @@ export type SideHardwareStatus = {
 
 export type HubSettings = { v: number; gainLeft: number; gainRight: number; ledBrightness: number };
 
+/** Only the given keys are sent. */
+export type HubSettingsUpdate = {
+  gainLeft?: number | undefined;
+  gainRight?: number | undefined;
+  ledBrightness?: number | undefined;
+};
+
 export type PodStatus = {
   left: SideHardwareStatus;
   right: SideHardwareStatus;
@@ -85,9 +92,7 @@ export type PodDriver = {
   prime(): Promise<void>;
   setAlarm(side: Side, alarm: AlarmVibration): Promise<void>;
   clearAlarm(): Promise<void>;
-  setHubSettings(
-    settings: Partial<Pick<HubSettings, 'gainLeft' | 'gainRight' | 'ledBrightness'>>,
-  ): Promise<void>;
+  setHubSettings(settings: HubSettingsUpdate): Promise<void>;
   /** Sends any command from the table; for device.rawCommand. Returns the raw response. */
   rawCommand(command: FrankenCommand, arg: string): Promise<string>;
   connectionState(): ConnectionState;

@@ -9,7 +9,7 @@ import {
   type AlarmVibration,
   type ConnectionState,
   type FrankenCommand,
-  type HubSettings,
+  type HubSettingsUpdate,
   type PodDriver,
   type PodStatus,
   type SideHardwareStatus,
@@ -23,7 +23,7 @@ export type DriverCall =
   | { method: 'prime' }
   | { method: 'setAlarm'; side: Side; alarm: AlarmVibration }
   | { method: 'clearAlarm' }
-  | { method: 'setHubSettings'; settings: Partial<HubSettings> }
+  | { method: 'setHubSettings'; settings: HubSettingsUpdate }
   | { method: 'rawCommand'; command: FrankenCommand; arg: string };
 
 type SideState = {
@@ -145,7 +145,7 @@ export class FakeDriver implements PodDriver {
     return Promise.resolve();
   }
 
-  async setHubSettings(settings: Partial<HubSettings>): Promise<void> {
+  async setHubSettings(settings: HubSettingsUpdate): Promise<void> {
     this.record({ method: 'setHubSettings', settings });
     if (settings.ledBrightness !== undefined) this.ledBrightness = settings.ledBrightness;
     return Promise.resolve();

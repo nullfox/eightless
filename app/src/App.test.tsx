@@ -21,7 +21,13 @@ function renderWithServer(respond: () => Response) {
 
 test('shows the server version', async () => {
   renderWithServer(() =>
-    Response.json([{ result: { data: { version: '3.0.3', branch: 'main' } } }]),
+    Response.json([
+      {
+        result: {
+          data: { current: { version: '3.0.3', branch: 'main' }, update: { reason: 'offline' } },
+        },
+      },
+    ]),
   );
   expect(await screen.findByText('Server 3.0.3 (main)')).toBeDefined();
 });

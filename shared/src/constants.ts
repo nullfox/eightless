@@ -35,3 +35,6 @@ export const FRANKEN_COMMAND_NAMES = [
   'DEVICE_STATUS',
   'ALARM_CLEAR',
 ] as const;
+
+/** The fork's GitHub repository. `OWNER/eightless` is a placeholder until the repo exists. */
+export const GITHUB_REPO = 'OWNER/eightless';
