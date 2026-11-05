@@ -28,7 +28,7 @@ export function Slider({
           aria-label={ariaLabel}
           aria-labelledby={ariaLabelledby}
           className={cn(
-            'border-primary bg-background relative block size-5 rounded-full border-2 after:absolute after:-inset-3',
+            'bg-primary relative block size-6 rounded-full shadow-[0_2px_8px_rgb(0_0_0/0.4)] after:absolute after:-inset-2.5',
             FOCUS_RING,
           )}
         />

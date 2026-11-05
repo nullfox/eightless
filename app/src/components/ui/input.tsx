@@ -7,7 +7,7 @@ export function Input({ className, type = 'text', ...props }: ComponentProps<'in
     <input
       type={type}
       className={cn(
-        'border-input placeholder:text-muted-foreground aria-invalid:border-destructive min-h-11 w-full min-w-0 rounded-lg border bg-transparent px-3 text-base disabled:opacity-50',
+        'placeholder:text-muted-foreground aria-invalid:ring-destructive min-h-11 w-full min-w-0 rounded-xl border-0 bg-white/10 px-4 text-base disabled:opacity-50 aria-invalid:ring-2',
         FOCUS_RING,
         className,
       )}
