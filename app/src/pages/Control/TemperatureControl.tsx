@@ -2,170 +2,188 @@ import {
   TEMPERATURE_F,
   type Side,
   type SideStatus,
+  type SideUpdate,
   type TemperatureFormat,
 } from '@free-sleep/shared';
-import { useQuery } from '@tanstack/react-query';
 import { Minus, Plus } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { formatTemperature, temperatureColor } from '@/lib/temperature';
-import { formatDateTime, formatTime } from '@/lib/time';
-import { useTRPC } from '@/lib/trpc';
-import { TemperatureDial } from './TemperatureDial.tsx';
+import { FOCUS_RING } from '@/components/ui/focus';
+import { cn } from '@/lib/utils';
+import { Backdrop } from './Backdrop.tsx';
+import { formatDegrees, heading } from './wording.ts';
+import { TemperatureRuler } from './TemperatureRuler.tsx';
 import { useSetSide } from './useDeviceStatus.ts';
-import { DAY_SECONDS, useUpcomingEvents } from './useUpcomingEvents.ts';
 
-type Props = { side: Side; status: SideStatus; format: TemperatureFormat; away: boolean };
+type Props = { side: Side; status: SideStatus; format: TemperatureFormat };
 
 /** How long the +/- buttons wait after the last tap before sending, as the old app did. */
 export const TAP_BATCH_MS = 2000;
 
-/** The dial, the +/- buttons and the target/current read-out for one side. */
-export function TemperatureControl({ side, status, format, away }: Props) {
+/** Fixed one-tap targets (°F). */
+const PRESETS = [
+  { name: 'Cool', temperatureF: 62 },
+  { name: 'Neutral', temperatureF: 80 },
+  { name: 'Warm', temperatureF: 95 },
+] as const;
+
+const READOUT_LABEL = {
+  cooling: ['Cooling to', 'Cool to'],
+  warming: ['Warming to', 'Warm to'],
+  holding: ['Holding at', 'Hold at'],
+} as const;
+
+const ROUND_BUTTON = cn(
+  'flex size-16 shrink-0 items-center justify-center rounded-[22px] bg-white/12 transition-colors active:bg-white/18 disabled:opacity-50 [&_svg]:size-7',
+  FOCUS_RING,
+);
+
+/**
+ * The read-out, the ruler, the +/- buttons and the presets for one side, and the page's
+ * temperature-coloured background (it follows the target while it is being changed).
+ */
+export function TemperatureControl({ side, status, format }: Props) {
   const setSide = useSetSide();
   // A target the user has picked that the Pod has not confirmed yet.
   const [adjusting, setAdjusting] = useState<number>();
   const shown = adjusting ?? status.targetTemperatureF;
-  const disabled = !status.isOn || away;
+  const disabled = !status.isOn;
   // +/- taps waiting to be sent as one change.
   const pendingTaps = useRef<{ side: Side; value: number; timer: ReturnType<typeof setTimeout> }>(
     undefined,
   );
 
-  const send = (target: Side, value: number) => {
-    setSide.mutate(
-      { side: target, targetTemperatureF: value },
-      {
-        onSettled: () => {
-          setAdjusting(undefined);
-        },
+  const send = (update: SideUpdate & { targetTemperatureF: number }) => {
+    setSide.mutate(update, {
+      onSettled: () => {
+        // A newer adjustment started meanwhile keeps showing.
+        setAdjusting((current) => (current === update.targetTemperatureF ? undefined : current));
       },
-    );
+    });
+  };
+
+  const cancelTaps = () => {
+    if (pendingTaps.current !== undefined) clearTimeout(pendingTaps.current.timer);
+    pendingTaps.current = undefined;
   };
 
   /** Sends the batched taps now, if any. */
   const flushTaps = () => {
     const pending = pendingTaps.current;
     if (pending === undefined) return;
-    clearTimeout(pending.timer);
-    pendingTaps.current = undefined;
-    send(pending.side, pending.value);
+    cancelTaps();
+    send({ side: pending.side, targetTemperatureF: pending.value });
   };
 
   // Taps still waiting when the side changes or the page closes are sent, not dropped.
   useEffect(() => flushTaps, [side]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // The ruler moving supersedes waiting taps.
+  const preview = (value: number) => {
+    cancelTaps();
+    setAdjusting(value);
+  };
+
   const commit = (value: number) => {
-    if (pendingTaps.current !== undefined) clearTimeout(pendingTaps.current.timer);
-    pendingTaps.current = undefined;
+    cancelTaps();
     if (value === status.targetTemperatureF) {
       setAdjusting(undefined);
       return;
     }
     setAdjusting(value);
-    send(side, value);
+    send({ side, targetTemperatureF: value });
   };
 
   const tap = (value: number) => {
     setAdjusting(value);
-    if (pendingTaps.current !== undefined) clearTimeout(pendingTaps.current.timer);
+    cancelTaps();
     pendingTaps.current = { side, value, timer: setTimeout(flushTaps, TAP_BATCH_MS) };
   };
 
+  // A preset also turns the side on, in the same change.
+  const choosePreset = (value: number) => {
+    cancelTaps();
+    setAdjusting(value);
+    send(
+      status.isOn
+        ? { side, targetTemperatureF: value }
+        : { side, isOn: true, targetTemperatureF: value },
+    );
+  };
+
+  const label =
+    READOUT_LABEL[heading(shown, status.currentTemperatureF)][adjusting === undefined ? 0 : 1];
+
   return (
-    <div className="relative">
-      <TemperatureDial
+    <div className="flex flex-col">
+      <Backdrop temperatureF={status.isOn ? shown : undefined} />
+      <div className="mt-10 flex flex-col items-center gap-1 text-center min-[900px]:mt-16">
+        <p className="min-h-4.5 font-mono text-xs tracking-[0.14em] text-white/80 uppercase">
+          {status.isOn ? label : 'Standby'}
+        </p>
+        <p className="text-[156px] leading-[0.95] font-medium tracking-[-0.07em] tabular-nums min-[900px]:text-[200px]">
+          {status.isOn ? formatDegrees(shown, format) : 'Off'}
+        </p>
+        <p className="min-h-5 text-[15px] text-white/80">
+          Bed is {formatDegrees(status.currentTemperatureF, format)}
+        </p>
+      </div>
+      <TemperatureRuler
         value={shown}
-        currentTemperatureF={status.currentTemperatureF}
         format={format}
         disabled={disabled}
-        onChange={setAdjusting}
+        onChange={preview}
         onCommit={commit}
-      >
-        <Readout
-          side={side}
-          status={status}
-          shown={shown}
-          format={format}
-          adjusting={adjusting !== undefined}
-        />
-      </TemperatureDial>
-      {!disabled && (
-        <div className="absolute inset-x-0 bottom-[4%] flex justify-center gap-24">
-          <Button
-            variant="outline"
-            className="size-12 rounded-full"
-            aria-label="Decrease temperature"
-            disabled={shown <= TEMPERATURE_F.min}
-            onClick={() => {
-              tap(shown - 1);
-            }}
-          >
-            <Minus className="size-5" />
-          </Button>
-          <Button
-            variant="outline"
-            className="size-12 rounded-full"
-            aria-label="Increase temperature"
-            disabled={shown >= TEMPERATURE_F.max}
-            onClick={() => {
-              tap(shown + 1);
-            }}
-          >
-            <Plus className="size-5" />
-          </Button>
+        className="-mx-5 mt-10 min-[900px]:mx-0 min-[900px]:mt-11 min-[900px]:rounded-[18px]"
+      />
+      <div className="mt-5.5 flex items-center gap-2.5">
+        <button
+          type="button"
+          className={ROUND_BUTTON}
+          aria-label="Decrease temperature"
+          disabled={disabled || shown <= TEMPERATURE_F.min}
+          onClick={() => {
+            tap(shown - 1);
+          }}
+        >
+          <Minus aria-hidden />
+        </button>
+        <div className="grid flex-1 grid-cols-3 gap-1.5">
+          {PRESETS.map((preset) => {
+            const selected = status.isOn && shown === preset.temperatureF;
+            return (
+              <button
+                key={preset.name}
+                type="button"
+                aria-pressed={selected}
+                className={cn(
+                  'flex h-16 min-w-0 flex-col items-center justify-center gap-0.5 rounded-[18px] transition-colors',
+                  selected ? 'bg-white text-[#111111]' : 'bg-white/12 active:bg-white/18',
+                  FOCUS_RING,
+                )}
+                onClick={() => {
+                  choosePreset(preset.temperatureF);
+                }}
+              >
+                <span className="text-[15px] font-semibold">
+                  {formatDegrees(preset.temperatureF, format)}
+                </span>
+                <span className="text-[11px] font-medium">{preset.name}</span>
+              </button>
+            );
+          })}
         </div>
-      )}
+        <button
+          type="button"
+          className={ROUND_BUTTON}
+          aria-label="Increase temperature"
+          disabled={disabled || shown >= TEMPERATURE_F.max}
+          onClick={() => {
+            tap(shown + 1);
+          }}
+        >
+          <Plus aria-hidden />
+        </button>
+      </div>
     </div>
-  );
-}
-
-type ReadoutProps = {
-  side: Side;
-  status: SideStatus;
-  shown: number;
-  format: TemperatureFormat;
-  adjusting: boolean;
-};
-
-function Readout({ side, status, shown, format, adjusting }: ReadoutProps) {
-  const trpc = useTRPC();
-  const settings = useQuery(trpc.settings.get.queryOptions());
-  const upcoming = useUpcomingEvents();
-  const direction =
-    shown < status.currentTemperatureF ? 'Cool' : shown > status.currentTemperatureF ? 'Warm' : '';
-  const verb = direction === '' ? '' : adjusting ? `${direction} to` : `${direction}ing to`;
-
-  const nextKind = status.isOn ? 'power-off' : 'power-on';
-  const nextPower = upcoming.data?.find((event) => event.kind === nextKind && event.side === side);
-  const timeZone = settings.data?.timeZone;
-  const withinDay =
-    nextPower !== undefined && nextPower.at - upcoming.dataUpdatedAt / 1000 < DAY_SECONDS;
-
-  return (
-    <>
-      <p className="text-muted-foreground min-h-5 text-sm">{status.isOn ? verb : ''}</p>
-      <p className="text-6xl font-medium tracking-tighter tabular-nums">
-        {status.isOn ? formatTemperature(shown, format) : 'Off'}
-      </p>
-      {status.isOn && (
-        <p className="text-muted-foreground flex items-center gap-1.5 text-xs">
-          <span
-            aria-hidden
-            className="size-1.5 rounded-full"
-            style={{ backgroundColor: temperatureColor(shown) }}
-          />
-          Currently {formatTemperature(status.currentTemperatureF, format)}
-        </p>
-      )}
-      {nextPower && timeZone && (
-        <p className="text-muted-foreground mt-1 text-xs">
-          {status.isOn ? 'Turns off' : 'Turns on'}{' '}
-          {withinDay
-            ? `at ${formatTime(nextPower.at, timeZone)}`
-            : formatDateTime(nextPower.at, timeZone)}
-        </p>
-      )}
-    </>
   );
 }

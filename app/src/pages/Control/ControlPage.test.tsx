@@ -2,6 +2,7 @@ import type { DeviceStatus, Settings, SideSettings, SideStatus } from '@free-sle
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { clockTimeAt, formatTime } from '@/lib/time';
+import { useUiStore } from '@/state/uiStore';
 import { renderWithApi, type ApiCall, type FakeResponses } from '@/test/renderWithApi';
 import '@/test/resizeObserver';
 import { ControlPage } from './ControlPage.tsx';
@@ -73,27 +74,53 @@ function renderControl(responses: FakeResponses = {}) {
       'device.setSide': null,
       'device.clearAlarm': null,
       'alarm.setOverride': settings(),
+      'settings.update': settings(),
       ...responses,
     },
   });
 }
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  useUiStore.setState({ side: undefined });
+});
+
+// jsdom has no pointer capture; the ruler only needs the calls to exist.
+Element.prototype.setPointerCapture = () => undefined;
+Element.prototype.releasePointerCapture = () => undefined;
+
+const bedSides = () => screen.getByRole('group', { name: 'Bed side' });
 
 const mutations = (calls: ApiCall[], path: string) =>
   calls.filter((call) => call.path === path).map((call) => call.input);
 
 describe('ControlPage', () => {
-  test('shows target, current temperature and the other side', async () => {
+  test('shows target, bed temperature and both sides', async () => {
     renderControl();
     const slider = await screen.findByRole('slider', { name: 'Target temperature' });
     expect(slider.getAttribute('aria-valuenow')).toBe('80');
     expect(slider.getAttribute('aria-valuetext')).toBe('80°F');
     expect(screen.getByText('Warming to')).toBeDefined();
-    expect(screen.getByText('Currently 72°F')).toBeDefined();
-    expect(screen.getByText('Active')).toBeDefined();
-    const sam = screen.getByRole('radio', { name: /Sam/ });
+    expect(screen.getByText('Bed is 72°')).toBeDefined();
+    const ben = within(bedSides()).getByRole('button', { name: /Ben/ });
+    expect(ben.getAttribute('aria-pressed')).toBe('true');
+    expect(within(ben).getByText('80° warming')).toBeDefined();
+    expect(within(ben).getByText('(my side)')).toBeDefined();
+    const sam = within(bedSides()).getByRole('button', { name: /Sam/ });
     expect(within(sam).getByText('Off')).toBeDefined();
+  });
+
+  test('tapping the other side selects it', async () => {
+    renderControl();
+    await screen.findByRole('slider', { name: 'Target temperature' });
+    fireEvent.click(within(bedSides()).getByRole('button', { name: /Sam/ }));
+    const slider = await screen.findByRole('slider', { name: 'Target temperature' });
+    await waitFor(() => {
+      expect(slider.getAttribute('aria-valuenow')).toBe('75');
+    });
+    expect(slider.getAttribute('aria-disabled')).toBe('true');
+    expect(screen.getByText('Standby')).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Turn on' })).toBeDefined();
   });
 
   test('keyboard changes preview on the slider and send one update on release', async () => {
@@ -108,6 +135,131 @@ describe('ControlPage', () => {
       expect(mutations(calls, 'device.setSide')).toEqual([
         { side: 'left', targetTemperatureF: 82 },
       ]);
+    });
+  });
+
+  test('PageUp and PageDown move by 5', async () => {
+    const { calls } = renderControl();
+    const slider = await screen.findByRole('slider', { name: 'Target temperature' });
+    fireEvent.keyDown(slider, { key: 'PageUp' });
+    fireEvent.keyDown(slider, { key: 'PageUp' });
+    fireEvent.keyDown(slider, { key: 'PageDown' });
+    expect(slider.getAttribute('aria-valuenow')).toBe('85');
+    fireEvent.keyUp(slider, { key: 'PageDown' });
+    await waitFor(() => {
+      expect(mutations(calls, 'device.setSide')).toEqual([
+        { side: 'left', targetTemperatureF: 85 },
+      ]);
+    });
+  });
+
+  test('dragging the ruler previews each degree and sends one change on release', async () => {
+    const { calls } = renderControl();
+    const ruler = await screen.findByRole('slider', { name: 'Target temperature' });
+    fireEvent.pointerDown(ruler, { pointerId: 1, clientX: 200 });
+    // The scale follows the finger: moving it left brings warmer degrees to the centre.
+    fireEvent.pointerMove(ruler, { pointerId: 1, clientX: 176 });
+    expect(ruler.getAttribute('aria-valuenow')).toBe('82');
+    fireEvent.pointerMove(ruler, { pointerId: 1, clientX: 140 });
+    expect(ruler.getAttribute('aria-valuenow')).toBe('85');
+    expect(mutations(calls, 'device.setSide')).toEqual([]);
+    fireEvent.pointerUp(ruler, { pointerId: 1, clientX: 140 });
+    await waitFor(() => {
+      expect(mutations(calls, 'device.setSide')).toEqual([
+        { side: 'left', targetTemperatureF: 85 },
+      ]);
+    });
+  });
+
+  test('dragging the ruler replaces taps that are still waiting', async () => {
+    const { calls } = renderControl();
+    const ruler = await screen.findByRole('slider', { name: 'Target temperature' });
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      fireEvent.click(screen.getByRole('button', { name: 'Increase temperature' }));
+      fireEvent.pointerDown(ruler, { pointerId: 1, clientX: 200 });
+      fireEvent.pointerMove(ruler, { pointerId: 1, clientX: 236 });
+      fireEvent.pointerUp(ruler, { pointerId: 1, clientX: 236 });
+      act(() => {
+        vi.advanceTimersByTime(TAP_BATCH_MS);
+      });
+      await waitFor(() => {
+        expect(mutations(calls, 'device.setSide')).toEqual([
+          { side: 'left', targetTemperatureF: 78 },
+        ]);
+      });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  test('the ruler does nothing while the side is off', async () => {
+    const { calls } = renderControl({
+      'device.status': status({ left: sideStatus({ isOn: false }) }),
+    });
+    const ruler = await screen.findByRole('slider', { name: 'Target temperature' });
+    expect(ruler.getAttribute('aria-disabled')).toBe('true');
+    fireEvent.keyDown(ruler, { key: 'ArrowUp' });
+    fireEvent.keyUp(ruler, { key: 'ArrowUp' });
+    fireEvent.pointerDown(ruler, { pointerId: 1, clientX: 200 });
+    fireEvent.pointerMove(ruler, { pointerId: 1, clientX: 100 });
+    fireEvent.pointerUp(ruler, { pointerId: 1, clientX: 100 });
+    expect(ruler.getAttribute('aria-valuenow')).toBe('80');
+    expect(screen.getByText('Off', { selector: 'p' })).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Increase temperature' })).toHaveProperty(
+      'disabled',
+      true,
+    );
+    expect(mutations(calls, 'device.setSide')).toEqual([]);
+  });
+
+  test('a preset sets the target, and the matching preset is selected', async () => {
+    const { calls } = renderControl();
+    await screen.findByRole('slider', { name: 'Target temperature' });
+    expect(screen.getByRole('button', { name: /Neutral/ }).getAttribute('aria-pressed')).toBe(
+      'true',
+    );
+    fireEvent.click(screen.getByRole('button', { name: /Cool/ }));
+    expect(screen.getByRole('slider').getAttribute('aria-valuenow')).toBe('62');
+    expect(screen.getByRole('button', { name: /Cool/ }).getAttribute('aria-pressed')).toBe('true');
+    await waitFor(() => {
+      expect(mutations(calls, 'device.setSide')).toEqual([
+        { side: 'left', targetTemperatureF: 62 },
+      ]);
+    });
+  });
+
+  test('a preset turns an off side on in the same change', async () => {
+    const { calls } = renderControl({
+      'device.status': status({ left: sideStatus({ isOn: false }) }),
+      'settings.get': settings({ temperatureFormat: 'celsius' }),
+    });
+    // 95 °F shown in °C.
+    fireEvent.click(await screen.findByRole('button', { name: /^35°\s*Warm$/ }));
+    await waitFor(() => {
+      expect(mutations(calls, 'device.setSide')).toEqual([
+        { side: 'left', isOn: true, targetTemperatureF: 95 },
+      ]);
+    });
+  });
+
+  test("tonight's strip shows the next power change and opens the schedule", async () => {
+    const now = Math.floor(Date.now() / 1000);
+    const offAt = now + 6 * 3600;
+    const changeAt = now + 2 * 3600;
+    const { router } = renderControl({
+      'schedules.preview': [
+        { key: 'temp:left', at: changeAt, kind: 'set-temperature', side: 'left', temperatureF: 62 },
+        { key: 'off:right', at: now + 3600, kind: 'power-off', side: 'right' },
+        { key: 'off:left', at: offAt, kind: 'power-off', side: 'left' },
+      ],
+    });
+    const strip = await screen.findByRole('link', {
+      name: `Off at ${formatTime(offAt, TIME_ZONE)} · 62° at ${formatTime(changeAt, TIME_ZONE)}`,
+    });
+    fireEvent.click(strip);
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/schedules');
     });
   });
 
@@ -159,13 +311,59 @@ describe('ControlPage', () => {
     });
   });
 
-  test('away mode disables the dial and hides the power button', async () => {
-    renderControl({ 'settings.get': settings({ left: sideSettings('Ben', true) }) });
+  test('away mode replaces the controls with a card that turns it off', async () => {
+    const { calls } = renderControl({
+      'settings.get': settings({ left: sideSettings('Ben', true) }),
+    });
+    expect(await screen.findByRole('heading', { name: 'Away mode is on' })).toBeDefined();
+    expect(screen.queryByRole('slider')).toBeNull();
+    expect(screen.queryByRole('button', { name: /Turn (on|off)$/ })).toBeNull();
+    expect(within(bedSides()).getByText('Away')).toBeDefined();
+    fireEvent.click(screen.getByRole('button', { name: 'Turn off away mode' }));
+    await waitFor(() => {
+      expect(mutations(calls, 'settings.update')).toEqual([{ left: { awayMode: false } }]);
+    });
+  });
+
+  test('the other side being away is noted', async () => {
+    renderControl({ 'settings.get': settings({ right: sideSettings('Sam', true) }) });
     expect(
-      await screen.findByText('This side is in away mode, temperature control is unavailable.'),
+      await screen.findByText(
+        'The other side is in away mode, temperature settings will apply to both sides.',
+      ),
     ).toBeDefined();
-    expect(screen.getByRole('slider').getAttribute('aria-disabled')).toBe('true');
-    expect(screen.queryByRole('button', { name: /Turn (on|off)/ })).toBeNull();
+  });
+
+  test('turning off offers a sleep analysis when biometrics are on', async () => {
+    const { calls } = renderControl({
+      'services.get': { biometrics: { enabled: true }, sentryLogging: { enabled: false } },
+      'jobs.run': null,
+    });
+    fireEvent.click(await screen.findByRole('button', { name: 'Turn off' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Analyze sleep' }));
+    expect(
+      await screen.findByText('Analyzing sleep, results will appear in the Sleep tab.'),
+    ).toBeDefined();
+    await waitFor(() => {
+      expect(mutations(calls, 'jobs.run')).toEqual([{ job: 'analyzeSleep', side: 'left' }]);
+    });
+  });
+
+  test('an unreachable Pod offers to reconnect', async () => {
+    let reachable = false;
+    const { calls } = renderControl({
+      'device.status': () => {
+        if (!reachable) throw new Error('offline');
+        return status();
+      },
+    });
+    expect(
+      await screen.findByText('Unable to reach your Pod. Try connecting again.'),
+    ).toBeDefined();
+    reachable = true;
+    fireEvent.click(screen.getByRole('button', { name: 'Reconnect' }));
+    expect(await screen.findByRole('slider', { name: 'Target temperature' })).toBeDefined();
+    expect(calls.filter((call) => call.path === 'device.status').length).toBeGreaterThan(1);
   });
 
   test('low water and priming are shown', async () => {

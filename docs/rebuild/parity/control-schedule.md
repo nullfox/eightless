@@ -10,26 +10,26 @@ lives now. Paths are under `app/src/`. Tick each row when reviewed.
 
 | | Old control or notice | Now | Notes |
 |---|---|---|---|
-| [x] | Side switch with side names and the other side's target or "Off" (`SideControl showTemp`) | `components/SideSwitch.tsx` (`showTemperature`) | Toggle group bound to `uiStore.side`, remembered in the browser under the old `side` key. |
-| [x] | Status chip: Connecting / Active / Standby | `ControlPage.tsx` badge | Adds "Offline" when the status query fails. |
+| [x] | Side switch with side names and the other side's target or "Off" (`SideControl showTemp`) | `Control/SideTabs.tsx` | Redesign: both side names in the header with a state line ("66° cooling", "Off", "Away") and a mark on the Pod's "my side"; tapping one selects it (`useSelectedSide`). Wide screens also list both sides in `SidesCard.tsx`. |
+| [x] | Status chip: Connecting / Active / Standby | `SideTabs.tsx` state line, `TemperatureControl.tsx` read-out | Redesign: no chip. The header says each side's state, the read-out says "Standby" when off; loading shows the skeleton and a failed status query the Reconnect notice. |
 | [x] | Loading skeleton | `ControlPage.tsx` | |
 | [x] | "Unable to reach your Pod" + Reconnect | `ControlPage.tsx` | Reconnect refetches `device.status`. |
-| [x] | Circular slider (`react-circular-slider-svg`) | `TemperatureDial.tsx`, `dialGeometry.ts` | Rebuilt: SVG `role="slider"`, `aria-valuemin/max/now/valuetext`, arrows ±1 °F, PageUp/Down ±5, Home/End, pointer capture, whole ring is the hit area. One mutation on release. The old slider had two handles (current and target, either drag set the target); now one target handle plus a dot for the current temperature. |
-| [x] | Slider disabled when off, in away mode, or updating | `TemperatureDial.tsx` `disabled` | Not disabled while a change is in flight; changes are optimistic. |
-| [x] | Arc colour by target (`getTemperatureColor`) | `lib/temperature.ts` `temperatureColor` | Same thresholds and colours. |
+| [x] | Circular slider (`react-circular-slider-svg`) | `TemperatureRuler.tsx`, `ruler.ts` | Redesign: a horizontal ruler (ticks every °F, labels every 5) centred on the target, scrubbed sideways. `role="slider"`, `aria-valuemin/max/now/valuetext`, arrows ±1 °F, PageUp/Down ±5, Home/End, pointer capture. One mutation on release. |
+| [x] | Slider disabled when off, in away mode, or updating | `TemperatureRuler.tsx` `disabled` | Disabled when off; in away mode the away card replaces the controls. Not disabled while a change is in flight; changes are optimistic. |
+| [x] | Arc colour by target (`getTemperatureColor`) | `Control/Backdrop.tsx` | Redesign: the whole page takes the target's colour (`temperatureColor`) while the side is on. |
 | [x] | Heating/cooling handle styling (`Slider.module.scss`) | Dropped | The read-out's "Warming to"/"Cooling to" says the same. |
-| [x] | Read-out: "Cooling to"/"Warming to" ("Cool to"/"Warm to" while adjusting), target, "Off", "Currently at" | `TemperatureControl.tsx` `Readout` | Same wording ("Currently 72°F"). |
-| [x] | "Turns off at" / "Turns on at" | `TemperatureControl.tsx` `Readout` | From the planner (`schedules.preview`) instead of today's weekday schedule, so overnight schedules and away mode are right. Shows the date when more than a day away. |
-| [x] | − / + buttons (hidden when off or away, disabled at 55/110 °F) | `TemperatureControl.tsx` | Same 2 s batching (owner's decision): each tap shows at once, one change is sent 2 s after the last tap. Taps still waiting are sent when the side changes or the page closes. |
-| [x] | Power button Turn on / Turn off (hidden in away mode) | `PowerButton.tsx` | Optimistic; disabled while its own change is pending. |
+| [x] | Read-out: "Cooling to"/"Warming to" ("Cool to"/"Warm to" while adjusting), target, "Off", "Currently at" | `TemperatureControl.tsx` | Same verbs, plus "Holding at" when target and bed match and "Standby" when off. "Currently 72°F" is now "Bed is 72°". |
+| [x] | "Turns off at" / "Turns on at" | `Tonight.tsx`, `tonightPlan.ts` | Redesign: a strip ("Off at 7:00 AM · 62° at 2:00 AM") that opens the Schedule page; wide screens show tonight as temperature segments. From the planner (`schedules.preview`) instead of today's weekday schedule, so overnight schedules and away mode are right. Shows the date when more than a day away. |
+| [x] | − / + buttons (hidden when off or away, disabled at 55/110 °F) | `TemperatureControl.tsx` | Same 2 s batching (owner's decision): each tap shows at once, one change is sent 2 s after the last tap. Taps still waiting are sent when the side changes or the page closes; moving the ruler replaces them. Redesign: disabled (not hidden) when off, with Cool 62°, Neutral 80° and Warm 95° presets between them (a preset also turns the side on). |
+| [x] | Power button Turn on / Turn off (hidden in away mode) | `PowerButton.tsx` | Round button in the header, named "Turn on"/"Turn off". Optimistic; disabled while its own change is pending. |
 | [x] | "Analyze sleep" for 20 s after turning off (biometrics enabled) | `PowerButton.tsx` | `jobs.run { job: 'analyzeSleep', side }`. |
-| [x] | "Analyzing sleep, results will appear in the data tab" for 2 min | `PowerButton.tsx` | |
+| [x] | "Analyzing sleep, results will appear in the data tab" for 2 min | `PowerButton.tsx` | Now says "Sleep tab", the tab's new name. |
 | [x] | Priming notice | `Notices.tsx` `PrimingNotice` | From `device.status.isPriming`. |
 | [x] | Alarm notice "Alarm at [time]" + Disable | `AlarmNotice.tsx` | Next alarm for the side within a day, from the planner. "Disable" is now "Skip tonight". |
 | [x] | Alarm notice "Alarm is disabled" + Enable | `AlarmNotice.tsx` | "Tonight's alarm is off" + "Turn back on" (`alarm.clearOverride`). |
 | [x] | Override dialog (time, Save disabled when unchanged) | `AlarmNotice.tsx` move dialog | `alarm.setOverride { mode: 'move' }`; the server computes the expiry. |
 | [x] | Enable/disable confirmation dialog | `AlarmNotice.tsx` alert dialog | Skip sends `alarm.setOverride { mode: 'skip', time }` with the last alarm time within the day, so a moved-earlier alarm and the scheduled one are both covered. The old dialog sent a 12-hour `hh:mm` time (bug). |
-| [x] | Away notices (both / other / this side) | `Notices.tsx` `AwayNotice` | Same three messages. |
+| [x] | Away notices (both / other / this side) | `Notices.tsx` `AwayNotice`, `AwayCard.tsx` | Both / other: same messages. This side: the away card replaces the controls and has "Turn off away mode". |
 | [x] | Water low; unhandled water value with "create an issue" link | `Notices.tsx` `WaterNotice` | Link uses `GITHUB_REPO` (`nullfox/eightless`). |
 | [x] | Alarm dismissal dialog (pulsing icon, Dismiss Alarm) | `AlarmDismissal.tsx` | `device.clearAlarm`; closes at once (optimistic). Pulse only with `motion-safe`. |
 | [x] | Refetch on side change and 1–1.5 s delayed refetch after each change | `useDeviceStatus.ts` | Replaced by `device.onStatus` (polling every 5 s while the stream is not delivering), optimistic cache updates and invalidation. |
