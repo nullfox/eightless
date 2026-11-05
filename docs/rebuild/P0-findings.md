@@ -108,3 +108,20 @@ Decision-table rows updated in `HANDOFF.md`: TypeScript, Build (server), Dev TS 
   - `sleepRecordSchema` uses `.datetime()`, which rejects UTC offsets, but the old loader returns offset timestamps, so a sleep-record update echoing the API's values likely fails validation. Unverified against a running server; P2-7 / P5-3.
   - `timeZone` defaults to `'UTC'` and the schema rejects `null`, so the old `timeZone === null` guards can never fire. Relevant to P2-5 and planner rule 7.2 ("time zone not set").
   - `vitalsRecordSchema` bounds heart rate to 30–90 bpm; it is only used as a type today, but if P2-7 validates vitals rows with it, readings above 90 would be reported invalid.
+
+---
+
+## Findings and decisions recorded during P2
+
+Built on `better-sqlite3` (D3's default) while D3 waits for the on-Pod spike.
+
+- **better-sqlite3 needs glibc ≥ 2.34 on the Pod.** Observed: its `prebuilds/linux-arm64.node` references `GLIBC_2.34` (highest symbol version). Node 24 itself only needs 2.28, so a Pod can run Node and still fail to load the driver. P0-2's `ldd --version` decides; below 2.34, D3 goes to the fallback.
+- **No compiler needed.** The package sets `gypfile: false` and picks a bundled binary at runtime (`lib/binding.js`); npm 11's "install: node-gyp rebuild" warning is inferred from `binding.gyp` and does not run.
+- **Fallback cost, corrected.** Drizzle 0.45 has no `node:sqlite` adapter, only the async `sqlite-proxy`. The repositories are synchronous like better-sqlite3, so moving to an async driver changes `db/connection.ts`, the repositories and their callers, not only the connection module (an earlier summary said otherwise).
+- **D5 checked.** In a clean clone, `npm ci --omit=dev --workspace @free-sleep/server` installed 10 packages (better-sqlite3 plus a few prod dependencies of the other linked workspaces, such as `zod` and `@trpc/*`), and the committed bundle started and answered tRPC with only those. Not minimal, but harmless.
+- **Migrations folder** is read from `server/drizzle/` in place (it ships in the repo zip), not copied into `dist/` as rule 4.5 suggested.
+- **Oracle for "matches Prisma".** Until real snapshots exist (P0-7), `server/test/fixtures/prisma-baseline.sql` is a dump of a database made by the legacy `prisma migrate deploy`, with rows in `biometrics/db.py`'s formats. Against it: fresh-file `sqlite_master` text is identical; `drizzle-kit pull` matches the declared schema for all three tables; migrating leaves rows, `_prisma_migrations` and schema unchanged.
+- **Tables deferred to their consumers:** `service_health` (P5-5/P6-2), `job_runs` (P4-2), `presence_events` (P5-6), `autopilot_*` (P8). Nothing ships before P10, so they are still new-table migrations when added.
+- **Legacy import validates with the shared schemas**, which are proven equal to the legacy ones (P1-4). If they diverge, `importLegacyJson.ts` needs its own copies; its round-trip test against `test/fixtures/lowdb/` would fail first.
+- **Python gate** was run by hand: the real `insert_vitals`, `insert_sleep_records` and `insert_movement_df` against a fresh and a migrated-Prisma database, read back as valid by the new repository. `biometrics/get_logger.py` hard-codes `/Users/ds/...` as the macOS data path, so the harness patched `sqlite3.connect` and the log file handler rather than editing biometrics. Worth turning into a CI contract test once P6 touches the Python side.
+- **Still to rehearse with real data (P0-7):** the import round trip and the migration on a Pod's actual `free-sleep.db` and JSON files.
