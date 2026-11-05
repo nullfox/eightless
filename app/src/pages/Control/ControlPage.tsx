@@ -1,4 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
+import { AutopilotBadge } from '@/components/autopilot/AutopilotBadge';
+import { MorningBrief } from '@/components/autopilot/MorningBrief';
 import { Thermometer } from 'lucide-react';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { SideSwitch } from '@/components/SideSwitch';
@@ -74,6 +76,13 @@ export function ControlPage() {
           )}
         </CardContent>
       </Card>
+      <ErrorBoundary label="Autopilot">
+        <AutopilotBadge
+          side={side}
+          temperatureFormat={settings.data?.temperatureFormat ?? 'fahrenheit'}
+        />
+        <MorningBrief side={side} />
+      </ErrorBoundary>
       <div className="flex flex-col gap-3">
         {status.data?.isPriming === true && <PrimingNotice />}
         <ErrorBoundary label="The alarm notice">

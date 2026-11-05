@@ -221,3 +221,13 @@ Built on `better-sqlite3` (D3's default) while D3 waits for the on-Pod spike.
 - install.sh had a latent bug: the fork's zip unpacks to `eightless-main`, not `free-sleep-main`.
 - **Migration hazard, needs a decision with Pod access:** on a Pod with nft whose boot still restores old saved iptables rules, those rules keep blocking after our unblock, and update.sh's download would fail. Old IPv6 rules also persist on the iptables path, as they always have.
 - P0-2 must check: which units load the saved firewall files at boot, whether `/persistent` is mounted early enough, that `/run` is cleared on boot, whether logind kills the `--test` timer when SSH closes, the Pod's `sh` (bash or busybox), and `npm ci --workspace` under the Pod's npm.
+
+---
+
+## P7 decisions
+
+- **No shadcn/ui (owner, 2026-11-05).** The scaffold first used shadcn/ui; it was removed with everything it brought (its CLI-generated files, the `shadcn` and `cn` packages, its stylesheet, `tw-animate-css`, the Geist font, `components.json`; 162 packages left the install). `app/src/components/ui/` now holds our own components with the same file and export names, so the pages did not change. Radix primitives remain only where behavior is hard (dialog, alert dialog, select, tabs, switch, slider, toggle group, accordion). Theme tokens are ours (`app/src/index.css`), dark first, with a system font stack (nothing to download on an offline Pod).
+- **Accessibility, observed with axe in Playwright** (all five pages, dark and light): fixed unnamed slider thumbs (the name now goes on each focusable thumb), low-contrast muted text in light mode, and day tabs whose name did not contain their visible text. Every control is at least 44 px (shadcn's slider thumb hit area was 28 px). Guard check: removing the thumb name failed the Autopilot e2e test; the page-level axe tests alone did not catch it because that slider only renders with Autopilot on, so the Autopilot test now runs axe too.
+- **Dev proxy and auth:** behind the Vite proxy every request reaches the server from loopback, which is always allowed, so the token prompt never appears in `npm run dev`. The e2e test loads the built app from the server's LAN address to cover it.
+- **Recharts** is used for charts without the planned mid-range-phone performance check (needs a device).
+- **Parity checklists** (P7-2): `docs/rebuild/parity/control-schedule.md`, `docs/rebuild/parity/data-settings-status.md`. They need the owner's sign-off before P7-9 (deleting `app/legacy`) and P5-12 (deleting `server/legacy`).

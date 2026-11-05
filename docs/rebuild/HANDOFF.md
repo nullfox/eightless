@@ -218,7 +218,7 @@ Versions were the latest published on 2026-10-30 (`npm view <pkg> version`). **V
 | Frontend | React | 19.3.1 | |
 | Bundler | Vite + `@vitejs/plugin-react` | 8.3.5 / 6.1.2 | |
 | CSS | Tailwind CSS + `@tailwindcss/vite` | 4.3.3 | CSS-first config, design tokens as CSS variables. |
-| Components | shadcn/ui (copied into repo) | CLI 4.23.0 | Radix or Base UI primitives, `lucide-react`, `class-variance-authority`, `tailwind-merge`. |
+| Components | own components on Radix primitives | n/a | **Changed 2026-11-05 by the owner: no shadcn/ui.** `app/src/components/ui/` holds our own Tailwind components; Radix (`radix-ui`) only for dialog, alert dialog, select, tabs, switch, slider, toggle group, accordion; `lucide-react` icons, `tailwind-merge` for class overrides, `sonner` for toasts. |
 | Routing | `react-router` | 8.5.1 | Existing app uses `react-router-dom` 7. Use the current `react-router` package. |
 | Server state | `@tanstack/react-query` | 5.105.0 | Via the tRPC integration. |
 | Client-only state | Zustand | 5.0.16 | Only for transient UI state (selected side, schedule editor draft). |

@@ -81,7 +81,7 @@ Vitals are stored in 5-minute buckets; the Data page shows them, and the API ser
 - **Server** (`server/`): Node 24, Hono, tRPC, SQLite (Drizzle, better-sqlite3), a planner + ledger scheduler, and a
   typed driver for the Pod's `dac.sock`. Bundled to `server/dist/server.mjs`. Python and the shell scripts use a
   small frozen REST surface documented in [server/INTERNAL_API.md](server/INTERNAL_API.md).
-- **App** (`app/`): React 19, Tailwind 4, shadcn/ui, TanStack Query over tRPC. Built into `server/public/`.
+- **App** (`app/`): React 19, Tailwind 4, our own components on Radix primitives, TanStack Query over tRPC. Built into `server/public/`.
 - **Shared** (`shared/`): the Zod schemas both sides use.
 - **Biometrics** (`biometrics/`): Python; unchanged algorithms. See [biometrics/BIOMETRICS.md](biometrics/BIOMETRICS.md).
 

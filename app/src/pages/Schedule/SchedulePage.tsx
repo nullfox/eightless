@@ -98,9 +98,9 @@ export function SchedulePage() {
             if (isDay(value)) setPickedDay(value);
           }}
         >
-          <TabsList aria-label="Day of the week" className="w-full group-data-horizontal/tabs:h-11">
+          <TabsList aria-label="Day of the week" className="w-full">
             {DAYS_OF_WEEK.map((option) => (
-              <TabsTrigger key={option} value={option} aria-label={dayName(option)}>
+              <TabsTrigger key={option} value={option}>
                 {shortDayName(option)}
               </TabsTrigger>
             ))}

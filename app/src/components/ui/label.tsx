@@ -1,18 +1,9 @@
-import * as React from 'react';
-import { cn } from 'cn';
-import { Label as LabelPrimitive } from 'radix-ui';
+import type { ComponentProps } from 'react';
+import { cn } from '@/lib/utils';
 
-function Label({ className, ...props }: React.ComponentProps<typeof LabelPrimitive.Root>) {
-  return (
-    <LabelPrimitive.Root
-      data-slot="label"
-      className={cn(
-        'flex items-center gap-2 text-sm leading-none font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50',
-        className,
-      )}
-      {...props}
-    />
-  );
+/** Callers pass htmlFor (or wrap the control), so the lint rule cannot see the association here. */
+export function Label({ className, ...props }: ComponentProps<'label'>) {
+  const classes = cn('text-sm font-medium leading-none select-none', className);
+  // eslint-disable-next-line jsx-a11y-x/label-has-associated-control
+  return <label className={classes} {...props} />;
 }
-
-export { Label };

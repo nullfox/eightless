@@ -82,9 +82,9 @@ function renderSchedule(responses: FakeResponses = {}) {
 }
 
 async function openMonday() {
-  fireEvent.mouseDown(await screen.findByRole('tab', { name: 'Monday' }));
+  fireEvent.mouseDown(await screen.findByRole('tab', { name: 'Mon' }));
   await waitFor(() => {
-    expect(screen.getByRole('tab', { name: 'Monday' }).getAttribute('aria-selected')).toBe('true');
+    expect(screen.getByRole('tab', { name: 'Mon' }).getAttribute('aria-selected')).toBe('true');
   });
 }
 
