@@ -78131,6 +78131,7 @@ function createAutopilotRouter(deps2) {
     tonight: publicProcedure.input(SideInput).query(({ input: input2 }) => {
       const now3 = deps2.now();
       return {
+        now: now3,
         config: getAutopilotConfig(deps2.db, input2.side),
         baselineF: scheduledTargetAt(context2(), input2.side, now3) ?? null,
         decisions: listDecisions(deps2.db, input2.side, { from: now3 - 16 * 3600, to: now3 })
@@ -78146,7 +78147,11 @@ function createAutopilotRouter(deps2) {
         input2.side
       );
       const { timeZone, temperatureFormat } = getSettings(deps2.db);
-      return { summary, lines: morningBrief(summary, { timeZone, temperatureFormat }) };
+      return {
+        now: deps2.now(),
+        summary,
+        lines: morningBrief(summary, { timeZone, temperatureFormat })
+      };
     })
   });
 }

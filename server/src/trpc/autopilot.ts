@@ -51,6 +51,7 @@ export function createAutopilotRouter(deps: ApiDeps) {
     tonight: publicProcedure.input(SideInput).query(({ input }) => {
       const now = deps.now();
       return {
+        now,
         config: getAutopilotConfig(deps.db, input.side),
         baselineF: scheduledTargetAt(context(), input.side, now) ?? null,
         decisions: listDecisions(deps.db, input.side, { from: now - 16 * 3600, to: now }),
@@ -73,7 +74,11 @@ export function createAutopilotRouter(deps: ApiDeps) {
         input.side,
       );
       const { timeZone, temperatureFormat } = getSettings(deps.db);
-      return { summary, lines: morningBrief(summary, { timeZone, temperatureFormat }) };
+      return {
+        now: deps.now(),
+        summary,
+        lines: morningBrief(summary, { timeZone, temperatureFormat }),
+      };
     }),
   });
 }
