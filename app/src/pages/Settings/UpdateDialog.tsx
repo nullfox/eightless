@@ -1,4 +1,4 @@
-// Confirms and starts a Free Sleep update, then polls device.status until the new version
+// Confirms and starts an eightless update, then polls device.status until the new version
 // answers (as the old dialog did). The server is down while it updates, so failed polls are
 // expected.
 import { useMutation, useQuery } from '@tanstack/react-query';
@@ -21,18 +21,18 @@ function describe(view: UpdateView, current: string, latest: string) {
   switch (view.kind) {
     case 'confirm':
       return {
-        title: 'Update Free Sleep?',
+        title: 'Update eightless?',
         description: `Update from ${current} to ${latest}? This takes about 3 minutes and this page is unavailable while it runs.`,
       };
     case 'updating':
       return {
-        title: 'Updating Free Sleep…',
+        title: 'Updating eightless…',
         description: `Updating from ${current} to ${latest}. This page is unavailable until the update finishes, usually about 3 minutes. If it takes much longer, run fs-debug on the Pod for details.`,
       };
     case 'done':
       return {
         title: 'Update completed',
-        description: `Free Sleep ${latest} is running. Reload the page to use it.`,
+        description: `eightless ${latest} is running. Reload the page to use it.`,
       };
     case 'failed':
       return { title: 'Update did not start', description: view.message };

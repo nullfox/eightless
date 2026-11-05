@@ -70,7 +70,7 @@ function SoftwareRow({ build }: { build: { version: string; branch: string } | u
 
   return (
     <SettingRow
-      label="Free Sleep"
+      label="eightless"
       hint={
         <span className="flex flex-col">
           {build && (
