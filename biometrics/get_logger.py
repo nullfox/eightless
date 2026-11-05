@@ -14,6 +14,7 @@ import sentry_sdk
 
 LoggerName = Literal['sleep-analyzer', 'calibrate-sensor', 'free-sleep-stream']
 LOGGER_NAMES: List[LoggerName] = list(get_args(LoggerName))
+CONTEXT_URL = 'http://127.0.0.1:3000/api/internal/context'
 
 
 class BaseLogger(logging.Logger):
@@ -114,6 +115,12 @@ def _build_logger(logger: BaseLogger, name: LoggerName):
 
 
 
+def load_context() -> dict:
+    """Fetches identity, versions and feature toggles from the server's loopback-only context endpoint."""
+    with urllib.request.urlopen(CONTEXT_URL, timeout=5) as response:
+        return json.load(response)
+
+
 def _load_sentry_tags():
     try:
         sentry_tags = {
@@ -123,29 +130,13 @@ def _load_sentry_tags():
             "hubVersion": "error",
             "coverVersion": "error",
         }
-        settings_db_file_path = '/persistent/free-sleep-data/lowdb/settingsDB.json'
-        if os.path.isfile(settings_db_file_path):
-            print('Loading settingsDB.json...')
-            with open(settings_db_file_path) as file:
-                settings = json.load(file)
-            sentry_tags['user_id'] = settings['id']
-
-        server_info_file_path = '/home/dac/free-sleep/server/src/serverInfo.json'
-        if os.path.isfile(server_info_file_path):
-            print('Loading serverInfo.json...')
-
-            with open(server_info_file_path) as file:
-                server_info = json.load(file)
-
-            sentry_tags['version'] = server_info['version']
-            sentry_tags['branch'] = server_info['branch']
-
-
-        with urllib.request.urlopen("http://127.0.0.1:3000/api/deviceStatus", timeout=5) as response:
-            data = json.load(response)
-            sentry_tags['hubVersion'] = data['hubVersion']
-            sentry_tags['coverVersion'] = data['coverVersion']
-            return sentry_tags
+        context = load_context()
+        sentry_tags['user_id'] = context['userId']
+        sentry_tags['version'] = context['version']
+        sentry_tags['branch'] = context['branch']
+        sentry_tags['hubVersion'] = context['hubVersion']
+        sentry_tags['coverVersion'] = context['coverVersion']
+        return sentry_tags
 
     except Exception as error:
         print('Failed to load Sentry tags!')
@@ -156,11 +147,7 @@ def _load_sentry_tags():
 def _is_sentry_enabled():
     try:
         print('Checking if sentry is enabled...')
-        services_url = "http://127.0.0.1:3000/api/services"
-
-        with urllib.request.urlopen(services_url, timeout=5) as response:
-            data = json.load(response)
-            return data["sentryLogging"]["enabled"]
+        return load_context()['sentryEnabled']
     except Exception as error:
         print('Failed to check if Sentry is enabled, enabling Sentry!')
         print(error)
