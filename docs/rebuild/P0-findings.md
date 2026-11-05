@@ -125,3 +125,37 @@ Built on `better-sqlite3` (D3's default) while D3 waits for the on-Pod spike.
 - **Legacy import validates with the shared schemas**, which are proven equal to the legacy ones (P1-4). If they diverge, `importLegacyJson.ts` needs its own copies; its round-trip test against `test/fixtures/lowdb/` would fail first.
 - **Python gate** was run by hand: the real `insert_vitals`, `insert_sleep_records` and `insert_movement_df` against a fresh and a migrated-Prisma database, read back as valid by the new repository. `biometrics/get_logger.py` hard-codes `/Users/ds/...` as the macOS data path, so the harness patched `sqlite3.connect` and the log file handler rather than editing biometrics. Worth turning into a CI contract test once P6 touches the Python side.
 - **Still to rehearse with real data (P0-7):** the import round trip and the migration on a Pod's actual `free-sleep.db` and JSON files.
+
+---
+
+## Findings and decisions recorded during P3
+
+**P3-1 call-site map.** Every hardware call in the old server and its replacement:
+
+| Old call site | Old command(s) | New |
+|---|---|---|
+| `updateDeviceStatus` `isOn` | `LEFT/RIGHT_TEMP_DURATION` 43200 / 0 | `PodDriver.setPower` via `DeviceService.updateSide` |
+| `updateDeviceStatus` `targetTemperatureF` | `TEMP_LEVEL_LEFT/RIGHT` | `setTargetTemperature` via `updateSide` |
+| `updateDeviceStatus` `secondsRemaining` | `LEFT/RIGHT_TEMP_DURATION` n | `setRemainingSeconds` via `updateSide` |
+| `updateDeviceStatus` `isAlarmVibrating: false` | `ALARM_CLEAR` | `clearAlarm` (vibrating flag: P4-5 alarm port) |
+| `updateDeviceStatus` `isPriming` | `PRIME` | `prime` |
+| `updateDeviceStatus` `settings` | `SET_SETTINGS` (CBOR) | `setHubSettings` |
+| `executeAlarm` | `ALARM_LEFT/RIGHT` (CBOR) | `setAlarm` (min-10 s duration, away/off checks: P4-5) |
+| `routes/execute` | any command | `rawCommand` (`device.rawCommand`, protected, P5) |
+| `getDeviceStatus` (routes, monitor, alarm, Sentry tags) | `DEVICE_STATUS` | `getStatus` |
+
+**Behavior changes, all deliberate:**
+- A target that is not an integer 55-110 °F, non-positive seconds, or an alarm intensity outside 1-100 is rejected before anything reaches dac.sock. The old server would send, e.g., level 104 for a double-tap at 110 °F. A tap past a limit now does nothing; fractional tap amounts round the new target to whole °F.
+- `secondsRemaining: 0` was a silent no-op in the old `updateDeviceStatus`; the driver now rejects it (turning a side off is `setPower(side, false)`).
+- Gestures fire only when a counter changes from a known previous value, so a first poll or a counter that reappears cannot change the temperature by itself.
+- The connection's state changes to `connecting` as soon as a timed-out socket is dropped, not when Node later emits `close`.
+
+**Plan correction.** P3-2's property "level -> °F -> level within 1 level" cannot hold: one °F spans about 3.6 levels, so the drift is up to 2 (asserted). °F -> level -> °F is exact for every integer °F, which is what the API relies on.
+
+**Unverified until a Pod is available (P3 gate, P0-5):**
+- Every Franken fixture is synthetic (`server/test/fixtures/franken/synthetic/`); quoting of `sensorLabel` and `settings` is a guess.
+- Whether Franken ever sends unsolicited frames (ported behavior hands them to the next request).
+- What the set commands reply (ignored, as before). `FRANKEN_RECORD_FILE=<path>` records real pairs for fixtures.
+- Pod 3 and Pod 5 model rules.
+
+**Rehearsed without hardware:** the bundle in prod mode against a standalone fake Franken on a temp dac.sock polled status, detected a double-tap and sent `TEMP_LEVEL_LEFT 96`.
