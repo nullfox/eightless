@@ -1,0 +1,3 @@
+#!/bin/sh
+# Format check and lint on staged files. Installed by `npm install` (core.hooksPath=.githooks).
+exec npx --no-install lint-staged

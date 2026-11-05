@@ -15,7 +15,8 @@
     "test": "npm run test --workspaces --if-present",
     "build": "npm run build --workspaces --if-present",
     "dev": "concurrently --kill-others --names server,app \"npm run dev -w @free-sleep/server\" \"npm run dev -w @free-sleep/app\"",
-    "e2e": "playwright test --config e2e/playwright.config.ts"
+    "e2e": "playwright test --config e2e/playwright.config.ts",
+    "prepare": "git config core.hooksPath .githooks || true"
   },
   "engines": {
     "node": ">=24"
@@ -33,9 +34,17 @@
     "eslint-plugin-jsx-a11y-x": "0.2.0",
     "eslint-plugin-react-hooks": "7.1.1",
     "globals": "17.14.0",
+    "lint-staged": "17.6.0",
     "prettier": "3.9.10",
     "prettier-plugin-tailwindcss": "0.8.1",
     "typescript": "npm:@typescript/typescript6@6.0.2",
     "typescript-eslint": "8.72.1"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,js,mjs}": [
+      "eslint --no-warn-ignored",
+      "prettier --check"
+    ],
+    "*.{json,css,html,yml,yaml}": "prettier --check --ignore-unknown"
   }
 }
