@@ -96,8 +96,9 @@ export function SettingSwitch({
 }
 
 /** A native select's look: the phone's own picker is the easiest to use one-handed in the dark. */
+// 16 px text: iOS Safari zooms into any smaller field when it gets focus.
 export const SELECT_CLASS = cn(
-  'min-h-11 rounded-[10px] border-0 bg-white/8 px-3 text-[15px] [color-scheme:dark] disabled:opacity-50',
+  'min-h-11 rounded-[10px] border-0 bg-white/8 px-3 text-base [color-scheme:dark] disabled:opacity-50',
   FOCUS_RING,
 );
 

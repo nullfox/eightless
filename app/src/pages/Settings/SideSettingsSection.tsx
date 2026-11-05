@@ -65,7 +65,7 @@ function SideRows({ side, sideSettings }: { side: Side; sideSettings: SideSettin
       <SettingRow label={`${SIDE_TITLE[side]} name`} labelFor={nameId}>
         <Input
           id={nameId}
-          className="w-32.5 rounded-[10px] bg-white/8 px-2.5 text-right text-[15px]"
+          className="w-32.5 rounded-[10px] bg-white/8 px-2.5 text-right text-base"
           maxLength={20}
           value={draftName ?? sideSettings.name}
           disabled={update.isPending}

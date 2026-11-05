@@ -191,6 +191,28 @@ test('no page scrolls sideways on a phone, even with the longest side names @lay
   }
 });
 
+// iOS Safari zooms into any text field under 16 px when it gets focus, and stays zoomed.
+test('every text field is at least 16 px, so iOS does not zoom into it @layout', async ({
+  page,
+}) => {
+  const smallByPage: Record<string, string[]> = {};
+  for (const [path] of PAGES) {
+    await page.goto(path);
+    await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
+    await page.waitForLoadState('networkidle');
+    smallByPage[path] = await page.evaluate(() =>
+      [
+        ...document.querySelectorAll<HTMLElement>(
+          'input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=hidden]), select, textarea',
+        ),
+      ]
+        .filter((field) => parseFloat(getComputedStyle(field).fontSize) < 16)
+        .map((field) => field.getAttribute('aria-label') ?? field.id),
+    );
+  }
+  expect(smallByPage).toEqual(Object.fromEntries(PAGES.map(([path]) => [path, []])));
+});
+
 test('the launch splash shows once per session and a tap skips it', async ({ page }) => {
   // Undo the beforeEach for the first load only.
   await page.addInitScript(() => {

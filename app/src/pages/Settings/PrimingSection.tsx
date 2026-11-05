@@ -74,7 +74,7 @@ export function PrimingSection({ settings }: { settings: Settings }) {
         <Input
           id={timeId}
           type="time"
-          className="w-auto rounded-[10px] bg-white/8 px-2.5 text-[15px] [color-scheme:dark]"
+          className="w-auto rounded-[10px] bg-white/8 px-2.5 text-base [color-scheme:dark]"
           value={draftTime ?? time}
           disabled={update.isPending || !enabled}
           onChange={(event) => {

@@ -2,6 +2,7 @@ import type { ComponentProps } from 'react';
 import { cn } from '@/lib/utils';
 import { FOCUS_RING } from './focus.ts';
 
+/** Text is 16 px or more: iOS Safari zooms into any smaller field when it gets focus. */
 export function Input({ className, type = 'text', ...props }: ComponentProps<'input'>) {
   return (
     <input
