@@ -1,0 +1,51 @@
+import { SIDES, type Side } from '@free-sleep/shared';
+import { useQuery } from '@tanstack/react-query';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { formatTemperature } from '@/lib/temperature';
+import { useTRPC } from '@/lib/trpc';
+import { useUiStore } from '@/state/uiStore';
+
+const isSide = (value: string): value is Side => SIDES.some((side) => side === value);
+const LEFT_TO_RIGHT: readonly Side[] = ['left', 'right'];
+
+/** Picks the bed side every page works on (uiStore). Optionally shows the other side's target. */
+export function SideSwitch({ showTemperature = false }: { showTemperature?: boolean }) {
+  const trpc = useTRPC();
+  const { side, setSide } = useUiStore();
+  const settings = useQuery(trpc.settings.get.queryOptions());
+  const status = useQuery({ ...trpc.device.status.queryOptions(), enabled: showTemperature });
+
+  return (
+    <ToggleGroup
+      type="single"
+      variant="outline"
+      spacing={0}
+      value={side}
+      onValueChange={(value) => {
+        if (isSide(value)) setSide(value);
+      }}
+      aria-label="Bed side"
+      className="w-full"
+    >
+      {LEFT_TO_RIGHT.map((bedSide) => {
+        const name = settings.data?.[bedSide].name ?? (bedSide === 'left' ? 'Left' : 'Right');
+        const sideStatus = status.data?.[bedSide];
+        return (
+          <ToggleGroupItem key={bedSide} value={bedSide} className="min-h-11 min-w-0 flex-1 gap-2">
+            <span className="truncate">{name}</span>
+            {showTemperature && sideStatus && side !== bedSide && (
+              <span className="text-muted-foreground text-xs">
+                {sideStatus.isOn
+                  ? formatTemperature(
+                      sideStatus.targetTemperatureF,
+                      settings.data?.temperatureFormat ?? 'fahrenheit',
+                    )
+                  : 'Off'}
+              </span>
+            )}
+          </ToggleGroupItem>
+        );
+      })}
+    </ToggleGroup>
+  );
+}
