@@ -292,6 +292,54 @@ class FirewallScriptTests(unittest.TestCase):
         self.assertEqual(self.iptables_save(), before)
         self.assertFalse((self.root / 'etc/iptables/iptables.rules').exists())
 
+    # The old block script put its rules straight into INPUT/OUTPUT, ending in a DROP, and saved them
+    # to /etc/iptables, which the Pod's boot may restore.
+    OLD_INPUT = ['-s 192.168.0.0/16 -j ACCEPT', '-i lo -j ACCEPT', '-j DROP']
+    OLD_OUTPUT = ['-d 192.168.0.0/16 -j ACCEPT', '-o lo -j ACCEPT', '-j DROP']
+
+    def leave_old_block(self):
+        """Old rules live in both families and saved to /etc/iptables, as the old script left them."""
+        saved = self.root / 'etc/iptables'
+        saved.mkdir(parents=True)
+        for family in ('iptables', 'ip6tables'):
+            chains = {'INPUT': list(self.OLD_INPUT), 'FORWARD': [], 'OUTPUT': list(self.OLD_OUTPUT)}
+            (self.state / (family + '.json')).write_text(json.dumps(chains))
+            (saved / (family + '.rules')).write_text(self.iptables_save()[family])
+
+    def assert_old_block_cleared(self, saved_before):
+        backup = self.root / 'persistent/free-sleep-data/firewall-legacy-backup'
+        for family, rules in self.iptables_save().items():
+            self.assertNotIn('-j DROP', rules, family)
+            self.assertFalse((self.root / 'etc/iptables' / (family + '.rules')).exists(), family)
+            self.assertEqual((backup / (family + '.rules')).read_text(), saved_before[family], family)
+
+    def test_nft_unblock_clears_and_moves_aside_the_old_scripts_rules(self):
+        self.use_nft()
+        self.use_iptables()
+        self.leave_old_block()
+        saved_before = self.iptables_save()
+        self.block()
+        self.unblock()
+        self.assertEqual(self.nft_ruleset(), '')
+        self.assert_old_block_cleared(saved_before)
+        self.unblock()
+
+    def test_iptables_unblock_clears_and_moves_aside_the_old_scripts_rules(self):
+        self.use_iptables()
+        self.leave_old_block()
+        saved_before = self.iptables_save()
+        self.unblock()
+        self.assert_old_block_cleared(saved_before)
+
+    def test_unblock_without_old_rules_flushes_nothing_and_keeps_saved_rules(self):
+        self.use_iptables(existing_rules=['-p tcp --dport 22 -j ACCEPT'])
+        self.block()
+        saved = (self.root / 'etc/iptables/iptables.rules').read_text()
+        self.unblock()
+        self.assertIn('-A INPUT -p tcp --dport 22 -j ACCEPT', self.iptables_save()['iptables'])
+        self.assertEqual((self.root / 'etc/iptables/iptables.rules').read_text(), saved)
+        self.assertNotIn('iptables -F\n', self.log.read_text())
+
 
 if __name__ == '__main__':
     unittest.main()

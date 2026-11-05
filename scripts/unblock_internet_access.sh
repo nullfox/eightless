@@ -4,7 +4,8 @@
 #
 # This changes the running rules only, as the old script did: the saved rules stay, so the next boot blocks
 # again. update.sh and enable_biometrics.sh rely on that by calling this, doing their work, then blocking.
-# Unlike the old script, it no longer flushes every filter and nat chain.
+# Unlike the old script, it no longer flushes every filter and nat chain, except to clear rules left by
+# the old block script (see remove_old_block).
 set -eu
 
 SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
@@ -22,6 +23,36 @@ remove_chain() {
   fi
 }
 
+# True when the iptables rules on stdin end in the old block script's DROP in a built-in chain. The new
+# scripts only ever DROP inside their own chains.
+has_old_drop() {
+  grep -qxE -e '-A (INPUT|OUTPUT) -j DROP'
+}
+
+# The old block script added its rules straight to INPUT/OUTPUT and saved them to /etc/iptables. Removing
+# our table or chains leaves them blocking, and boot may restore them. Clears them the way the old unblock
+# did (flush every chain) and moves their saved files aside, only when they are present.
+remove_old_block() {
+  for command in iptables ip6tables; do
+    command -v "$command" >/dev/null 2>&1 || continue
+    if "$command" -S | has_old_drop; then
+      echo "Removing rules left by the old block script ($command)..."
+      "$command" -F
+      "$command" -X
+      if [ "$command" = iptables ]; then
+        "$command" -t nat -F
+        "$command" -t nat -X
+      fi
+    fi
+    saved="$IPTABLES_RULES_DIR/$command.rules"
+    if [ -f "$saved" ] && has_old_drop < "$saved"; then
+      mkdir -p "$LEGACY_BACKUP_DIR"
+      mv "$saved" "$LEGACY_BACKUP_DIR/$command.rules"
+      echo "Moved $saved to $LEGACY_BACKUP_DIR so boot stops restoring the old block."
+    fi
+  done
+}
+
 echo "Unblocking internet access..."
 rm -f "$TEST_MARKER" "$PENDING_FILE"
 if [ "$(firewall_backend)" = nft ]; then
@@ -34,4 +65,5 @@ else
     remove_chain "$command" OUTPUT "$CHAIN_OUT"
   done
 fi
+remove_old_block
 echo "Unblocked internet access!"

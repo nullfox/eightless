@@ -219,7 +219,7 @@ Built on `better-sqlite3` (D3's default) while D3 waits for the on-Pod spike.
 - iptables path uses two chains (`FREESLEEP_IN`, `FREESLEEP_OUT`) instead of one: one chain cannot use `-s` inbound and `-d` outbound, and `-i` is invalid in a chain jumped to from OUTPUT.
 - New allowances: 169.254/16, fc00::/7 (was fd00::/8), ff02::/16 for IPv6 neighbour discovery.
 - install.sh had a latent bug: the fork's zip unpacks to `eightless-main`, not `free-sleep-main`.
-- **Migration hazard, needs a decision with Pod access:** on a Pod with nft whose boot still restores old saved iptables rules, those rules keep blocking after our unblock, and update.sh's download would fail. Old IPv6 rules also persist on the iptables path, as they always have.
+- **Migration hazard, handled by the owner's decision (2026-11-05):** rules left by the old block script (straight in INPUT/OUTPUT, ending in a DROP, saved to /etc/iptables) kept blocking after our unblock, and boot may restore them, so update.sh's download would fail. Unblock now detects them (a DROP in a built-in chain, live or saved), flushes every chain as the old unblock did (IPv4 nat too) and moves their saved files to `/persistent/free-sleep-data/firewall-legacy-backup/`. Script tests only; whether the Pod's boot restores /etc/iptables is still for P0-2.
 - P0-2 must check: which units load the saved firewall files at boot, whether `/persistent` is mounted early enough, that `/run` is cleared on boot, whether logind kills the `--test` timer when SSH closes, the Pod's `sh` (bash or busybox), and `npm ci --workspace` under the Pod's npm.
 
 ---

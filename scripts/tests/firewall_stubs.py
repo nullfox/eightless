@@ -77,6 +77,11 @@ def require_chain(table, chain):
 
 def execute(table, arguments):
     """Runs one iptables command against table and returns its exit code."""
+    if arguments[:2] == ['-t', 'nat']:
+        # The scripts only ever flush the nat table, and nothing here adds to it.
+        return 0
+    if len(arguments) == 1 and arguments[0] in ('-F', '-X', '-S'):
+        return execute_all(table, arguments[0])
     option, chain, rest = arguments[0], arguments[1], arguments[2:]
     if option == '-C':
         return 0 if chain in table and ' '.join(rest) in table[chain] else 1
@@ -108,6 +113,20 @@ def execute(table, arguments):
             print('-A %s %s' % (chain, rule))
     else:
         raise Failure('stub: unsupported option ' + option)
+    return 0
+
+
+def execute_all(table, option):
+    """-F, -X and -S without a chain: every chain (for -X, every user chain)."""
+    if option == '-F':
+        for chain in table:
+            table[chain] = []
+    elif option == '-X':
+        for chain in [chain for chain in table if chain not in BUILT_IN]:
+            execute(table, ['-X', chain])
+    else:
+        for chain in list(table):
+            execute(table, ['-S', chain])
     return 0
 
 
