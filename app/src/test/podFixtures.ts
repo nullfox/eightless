@@ -34,6 +34,7 @@ export const settingsFixture = {
   timeZone: 'America/New_York',
   temperatureFormat: 'fahrenheit',
   rebootDaily: true,
+  mySide: 'left',
   left: sideSettings('Left'),
   right: sideSettings('Right'),
   primePodDaily: { enabled: false, time: '14:00' },

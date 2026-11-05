@@ -108,11 +108,29 @@ function outcome(schema: SafeParser, input: unknown): Outcome {
   return { success: false, paths: [...new Set(paths)].sort() };
 }
 
+/**
+ * The shared schema's output without fields eightless added with a default. Those fields change
+ * no accept/reject outcome (they are optional on input), only the parsed output.
+ */
+function withoutAddedFields(schema: SafeParser, added: readonly string[]): SafeParser {
+  return {
+    safeParse: (input) => {
+      const result = schema.safeParse(input);
+      if (!result.success || !isRecord(result.data)) return result;
+      const data = Object.fromEntries(
+        Object.entries(result.data).filter(([key]) => !added.includes(key)),
+      );
+      return { success: true, data };
+    },
+  };
+}
+
 const pairs: { name: string; legacy: SafeParser; shared: SafeParser; fixture: unknown }[] = [
   {
     name: 'settings',
     legacy: await legacySchema('db/settingsSchema.ts', 'SettingsSchema'),
-    shared: SettingsSchema,
+    // mySide: the side the app opens to, new in eightless.
+    shared: withoutAddedFields(SettingsSchema, ['mySide']),
     fixture: fixtures.settings,
   },
   {

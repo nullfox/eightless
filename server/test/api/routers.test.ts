@@ -171,6 +171,15 @@ describe('settings', () => {
       'BAD_REQUEST',
     );
   });
+
+  test('my side of the bed starts left, saves, and survives a re-read', async () => {
+    const api = createTestApi();
+    expect((await api.caller().settings.get()).mySide).toBe('left');
+    await api.caller().settings.update({ mySide: 'right' });
+    expect(getSettings(api.db).mySide).toBe('right');
+    // @ts-expect-error not a side
+    expect(await codeOf(api.caller().settings.update({ mySide: 'middle' }))).toBe('BAD_REQUEST');
+  });
 });
 
 describe('schedules', () => {

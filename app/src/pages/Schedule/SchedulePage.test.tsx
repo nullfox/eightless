@@ -35,6 +35,7 @@ const settings: Settings = {
   primePodDaily: { enabled: false, time: '14:00' },
   temperatureFormat: 'fahrenheit',
   rebootDaily: false,
+  mySide: 'left',
 };
 
 const night = (): DailySchedule => ({

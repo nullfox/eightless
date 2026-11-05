@@ -36,6 +36,7 @@ const settings = (overrides: Partial<Settings> = {}): Settings => ({
   primePodDaily: { enabled: false, time: '14:00' },
   temperatureFormat: 'fahrenheit',
   rebootDaily: false,
+  mySide: 'left',
   ...overrides,
 });
 

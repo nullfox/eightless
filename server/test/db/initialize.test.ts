@@ -7,6 +7,7 @@ import { initializeDatabase } from '../../src/db/initialize.ts';
 import { getFeatureFlags } from '../../src/db/repositories/featureFlags.ts';
 import { getMeta } from '../../src/db/repositories/kvMeta.ts';
 import { getSchedules } from '../../src/db/repositories/schedules.ts';
+import type { Db } from '../../src/db/connection.ts';
 import { getSettings } from '../../src/db/repositories/settings.ts';
 import { scheduleDays, settings } from '../../src/db/schema.ts';
 import { openTestDatabase } from '../support/database.ts';
@@ -45,6 +46,13 @@ const readJson = (file: string): unknown =>
   JSON.parse(readFileSync(path.join(FIXTURES, file), 'utf8'));
 const ALL_FILES = ['settingsDB.json', 'schedulesDB.json', 'servicesDB.json'];
 
+/** The old settings file is imported field for field; mySide (new in eightless) gets its default. */
+function expectImportedSettings(db: Db) {
+  const { mySide, ...oldFields } = getSettings(db);
+  expect(oldFields).toEqual(readJson('settingsDB.json'));
+  expect(mySide).toBe('left');
+}
+
 describe('a fresh install with no legacy files', () => {
   test('gets the default settings row, 14 schedule rows and both flags off', () => {
     const { db } = openTestDatabase();
@@ -79,7 +87,7 @@ describe('legacy JSON import', () => {
     expect(initializeDatabase({ db, dataFolder, now: NOW, newUserId: 'unused' })).toEqual({
       status: 'imported-legacy',
     });
-    expect(getSettings(db)).toEqual(readJson('settingsDB.json'));
+    expectImportedSettings(db);
     expect(getSchedules(db)).toEqual(readJson('schedulesDB.json'));
     expect(getFeatureFlags(db)).toEqual({ biometrics: true, sentryLogging: false });
     expect(getMeta(db, 'legacy_import_at')).toBe(NOW.toISOString());
@@ -110,7 +118,7 @@ describe('legacy JSON import', () => {
       now: NOW,
       newUserId: 'unused',
     });
-    expect(getSettings(db)).toEqual(readJson('settingsDB.json'));
+    expectImportedSettings(db);
     expect(getSchedules(db).left.sunday.power.enabled).toBe(false);
     expect(getFeatureFlags(db)).toEqual({ biometrics: false, sentryLogging: false });
   });

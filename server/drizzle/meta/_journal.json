@@ -43,6 +43,13 @@
       "when": 1793900520493,
       "tag": "0005_system_samples",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1793903420169,
+      "tag": "0006_my_side",
+      "breakpoints": true
     }
   ]
 }

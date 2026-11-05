@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { TIME_ZONES } from '../timeZones.ts';
-import { TimeSchema } from './schedules.ts';
+import { SideSchema, TimeSchema } from './schedules.ts';
 
 export const TEMPERATURE_FORMATS = ['celsius', 'fahrenheit'] as const;
 export const TemperatureFormatSchema = z.enum(TEMPERATURE_FORMATS);
@@ -57,6 +57,8 @@ export const SettingsSchema = z.strictObject({
   }),
   temperatureFormat: TemperatureFormatSchema,
   rebootDaily: z.boolean(),
+  /** The side the app opens to. New in eightless; defaults so old settings documents still parse. */
+  mySide: SideSchema.default('left'),
 });
 
 export type TemperatureFormat = z.infer<typeof TemperatureFormatSchema>;

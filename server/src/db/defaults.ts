@@ -30,6 +30,7 @@ export function defaultSettings(userId: string): Settings {
     timeZone: 'UTC',
     temperatureFormat: 'fahrenheit',
     rebootDaily: true,
+    mySide: 'left',
     left: defaultSideSettings('Left'),
     right: defaultSideSettings('Right'),
     primePodDaily: { enabled: false, time: '14:00' },
