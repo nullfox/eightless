@@ -196,6 +196,20 @@ nmcli connection reload
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/nullfox/eightless/main/scripts/install.sh)"
 ```
 
+While the repository is private, the one-liner above cannot download anything. Serve the code from
+a computer on the same Wi-Fi instead:
+```
+# On your computer, in a checkout of eightless:
+git archive --format=zip --prefix=eightless-main/ -o /tmp/eightless.zip main
+cp scripts/install.sh /tmp/install.sh
+cd /tmp && python3 -m http.server 8000
+
+# On the Pod (serial console), with <computer-ip> your computer's address:
+curl -fsS -o /tmp/eightless.zip http://<computer-ip>:8000/eightless.zip
+curl -fsS -o /tmp/install.sh http://<computer-ip>:8000/install.sh
+INSTALL_ZIP=/tmp/eightless.zip bash /tmp/install.sh
+```
+
 ---
 
 

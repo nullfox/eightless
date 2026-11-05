@@ -30,15 +30,25 @@ for service_name in free-sleep-stream free-sleep; do
 done
 
 # --------------------------------------------------------------------------------
-# Download the repository
-echo "Downloading the repository..."
-curl -L -o "$ZIP_FILE" "$REPO_URL"
+# Download the repository, or use a local copy: INSTALL_ZIP=/absolute/path.zip installs from a zip
+# made with `git archive --prefix=eightless-main/` (INSTALLATION.md), for a private repository.
+if [ -n "${INSTALL_ZIP:-}" ]; then
+  if [ ! -f "$INSTALL_ZIP" ]; then
+    echo "INSTALL_ZIP is set but $INSTALL_ZIP does not exist." >&2
+    exit 1
+  fi
+  echo "Unzipping the local copy $INSTALL_ZIP..."
+  unzip -o -q "$INSTALL_ZIP"
+else
+  echo "Downloading the repository..."
+  curl -L -o "$ZIP_FILE" "$REPO_URL"
 
-echo ""
-echo "Unzipping the repository..."
-unzip -o -q "$ZIP_FILE"
-echo "Removing the zip file..."
-rm -f "$ZIP_FILE"
+  echo ""
+  echo "Unzipping the repository..."
+  unzip -o -q "$ZIP_FILE"
+  echo "Removing the zip file..."
+  rm -f "$ZIP_FILE"
+fi
 
 # Clean up existing directory and move new code into place
 echo "Setting up the installation directory..."

@@ -65,6 +65,58 @@ printf 'curl %s\\n' "$*" >> "$COMMAND_LOG"
         self.assertIn('did not report healthy within 90 seconds', result.stdout)
 
 
+class InstallSourceTests(unittest.TestCase):
+    """The download step: from GitHub, or from INSTALL_ZIP for a private repository."""
+
+    def setUp(self):
+        self.temporary_folder = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temporary_folder.cleanup)
+        self.folder = Path(self.temporary_folder.name)
+        self.commands = self.folder / 'commands'
+        self.commands.mkdir()
+        self.work = self.folder / 'work'
+        self.work.mkdir()
+        self.log = self.folder / 'commands.log'
+        self.log.touch()
+        curl = self.commands / 'curl'
+        curl.write_text('#!/bin/sh\nprintf "curl %s\\n" "$*" >> "$COMMAND_LOG"\nexit 1\n')
+        curl.chmod(0o755)
+        self.zip = self.folder / 'eightless.zip'
+        source = self.folder / 'source' / 'eightless-main'
+        source.mkdir(parents=True)
+        (source / 'README.md').write_text('eightless')
+        subprocess.run(['zip', '-q', '-r', str(self.zip), 'eightless-main'], cwd=source.parent,
+                       check=True)
+
+    def run_download(self, **environment):
+        installer = (scripts_path / 'install.sh').read_text()
+        step = installer.split('# Download the repository', 1)[1].split('\n', 1)[1]
+        step = step.split('# Clean up existing', 1)[0]
+        preamble = 'set -euo pipefail\nREPO_URL=https://example.invalid/main.zip\nZIP_FILE=free-sleep.zip\n'
+        return subprocess.run(['bash'], input=preamble + step, text=True, capture_output=True,
+                              cwd=self.work,
+                              env=dict(os.environ, PATH=str(self.commands) + ':' + os.environ['PATH'],
+                                       COMMAND_LOG=str(self.log), **environment))
+
+    def test_install_zip_unpacks_the_local_copy_without_downloading(self):
+        result = self.run_download(INSTALL_ZIP=str(self.zip))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual((self.work / 'eightless-main' / 'README.md').read_text(), 'eightless')
+        self.assertEqual(self.log.read_text(), '')
+        self.assertTrue(self.zip.exists())
+
+    def test_a_missing_install_zip_fails_before_anything_else(self):
+        result = self.run_download(INSTALL_ZIP=str(self.folder / 'missing.zip'))
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('does not exist', result.stderr)
+        self.assertEqual(self.log.read_text(), '')
+
+    def test_without_install_zip_it_downloads_from_github(self):
+        result = self.run_download()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('curl -L -o free-sleep.zip https://example.invalid/main.zip', self.log.read_text())
+
+
 class UpdateRestoreTests(unittest.TestCase):
     """update.sh with /home/dac moved to a temporary folder and the installer download stubbed."""
 
