@@ -1,60 +1,99 @@
-#!/bin/bash
+#!/bin/sh
+# Blocks internet access. Loopback, the LAN (RFC1918, link-local, IPv6 ULA), NTP and, unless
+# ALLOW_SENTRY=false, the Sentry addresses in firewall/sentry_ips.txt stay reachable.
+#
+# Usage:
+#   block_internet_access.sh             apply the rules and keep them across reboots
+#   block_internet_access.sh --test N    apply the rules for N seconds only, without saving them. They are
+#                                        removed by themselves unless --confirm runs first, so a mistake over
+#                                        SSH cannot lock you out. A reboot during the test also removes them.
+#   block_internet_access.sh --confirm   keep the rules of the pending --test and save them for reboots
+#   ALLOW_SENTRY=false block_internet_access.sh ...   leave out the Sentry addresses
+#
+# Rehearse every change with --test: run `--test 120`, check SSH and the web UI from another device, then
+# run `--confirm` within the 120 seconds. Each --test replaces the previous pending one.
+#
+# With nft: table inet free_sleep, saved to /persistent/free-sleep-data/firewall.nft and loaded at boot by
+# free-sleep-firewall.service. Without nft: chains FREESLEEP_IN/FREESLEEP_OUT for IPv4 and IPv6, jumped to
+# first from INPUT and OUTPUT, saved to /etc/iptables/iptables.rules and ip6tables.rules as the old script
+# did. Which of these the Pod's boot actually loads is unverified (P0-2).
+# Running this again replaces the rules instead of adding to them. unblock_internet_access.sh removes them.
+set -eu
 
-echo "Blocking internet access..."
+SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
+# shellcheck source=scripts/firewall/common.sh
+. "$SCRIPT_DIR/firewall/common.sh"
+GENERATE="$SCRIPT_DIR/firewall/generate_ruleset.sh"
+BACKEND=$(firewall_backend)
 
-# IPv4 Rules
-echo "Configuring IPv4 rules..."
+usage() {
+  echo "Usage: $0 [--test SECONDS | --confirm]" >&2
+  exit 2
+}
 
-# -----------------------------------------------------------------------------------------------------
-# Allow traffic to Sentry servers for error logging
+# Inserts a jump from a built-in chain to ours unless it is already there.
+add_jump() {
+  if ! "$1" -C "$2" -j "$3" 2>/dev/null; then
+    "$1" -I "$2" 1 -j "$3"
+  fi
+}
 
-# https://docs.sentry.io/security-legal-pii/security/ip-ranges/#event-ingestion
+# Loads the rules into the running kernel without saving them.
+apply_rules() {
+  if [ "$BACKEND" = nft ]; then
+    sh "$GENERATE" nft > "$PENDING_FILE"
+    nft -f "$PENDING_FILE"
+  else
+    for command in iptables ip6tables; do
+      rules=$(sh "$GENERATE" "$command")
+      printf '%s\n' "$rules" | "$command-restore" --noflush
+      add_jump "$command" INPUT "$CHAIN_IN"
+      add_jump "$command" OUTPUT "$CHAIN_OUT"
+    done
+  fi
+  if [ "${ALLOW_SENTRY:-}" = "false" ]; then
+    echo "Sentry addresses are blocked."
+  else
+    echo "Sentry addresses are allowed, so error reports can be sent if you turn them on in the UI (off by default)."
+    echo "To block them too, run: ALLOW_SENTRY=false sh $0"
+  fi
+}
 
-# Check if ALLOW_SENTRY is true
-if [ "$ALLOW_SENTRY" = "false" ]; then
-  echo "ALLOW_SENTRY is not true — skipping Sentry firewall configuration."
+# Saves the loaded rules so that the next boot loads them again.
+save_rules() {
+  if [ "$BACKEND" = nft ]; then
+    mv "$PENDING_FILE" "$FIREWALL_FILE"
+    cat > "$NFT_UNIT_FILE" <<EOF
+[Unit]
+Description=Free Sleep firewall (nftables)
+DefaultDependencies=no
+Before=network-pre.target
+Wants=network-pre.target
+RequiresMountsFor=$(dirname "$FIREWALL_FILE")
+ConditionPathExists=$FIREWALL_FILE
 
-else
-  echo -e "\e[33mIP rules were setup to allow error logs to be sent to Sentry servers\e[0m"
-  echo -e "\e[33mSentry error logs will NOT be sent to Sentry unless error logging is explicitly enabled in the UI. (It's off by default)\e[0m"
-  echo -e "\e[33mIf you'd like to block Sentry servers, run: 'ALLOW_SENTRY=false sh scripts/block_internet_access.sh'\e[0m"
-  echo -e "\e[33m\e[0m"
-  # --- US IPs ---
-  iptables -C INPUT  -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT 2>/dev/null || \
-  iptables -I INPUT  -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
-  iptables -C OUTPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT 2>/dev/null || \
-  iptables -I OUTPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=$(command -v nft) -f $FIREWALL_FILE
 
-  iptables -A OUTPUT -d 35.186.247.156 -j ACCEPT
-  iptables -A OUTPUT -d 34.120.195.249 -j ACCEPT
-  iptables -A OUTPUT -d 34.36.122.224  -j ACCEPT
-  iptables -A OUTPUT -d 34.36.87.148 -j ACCEPT
-  iptables -A OUTPUT -d 34.120.62.213 -j ACCEPT
-  iptables -A OUTPUT -d 130.211.36.74 -j ACCEPT
-  echo "Sentry error logging IP rules applied successfully."
-fi
+[Install]
+WantedBy=multi-user.target
+EOF
+    systemctl daemon-reload
+    systemctl enable free-sleep-firewall.service
+  else
+    mkdir -p "$IPTABLES_RULES_DIR"
+    iptables-save > "$IPTABLES_RULES_DIR/iptables.rules.tmp"
+    ip6tables-save > "$IPTABLES_RULES_DIR/ip6tables.rules.tmp"
+    mv "$IPTABLES_RULES_DIR/iptables.rules.tmp" "$IPTABLES_RULES_DIR/iptables.rules"
+    mv "$IPTABLES_RULES_DIR/ip6tables.rules.tmp" "$IPTABLES_RULES_DIR/ip6tables.rules"
+  fi
+}
 
-# -----------------------------------------------------------------------------------------------------
-
-# Allow LAN traffic Class A (10.0.0.0/8)
-iptables -A INPUT -s 10.0.0.0/8 -j ACCEPT
-iptables -A OUTPUT -d 10.0.0.0/8 -j ACCEPT
-
-# Allow LAN traffic Class B (172.16.0.0/12)
-iptables -A INPUT -s 172.16.0.0/12 -j ACCEPT
-iptables -A OUTPUT -d 172.16.0.0/12 -j ACCEPT
-
-# Allow LAN traffic Class C (192.168.0.0/16)
-iptables -A INPUT -s 192.168.0.0/16 -j ACCEPT
-iptables -A OUTPUT -d 192.168.0.0/16 -j ACCEPT
-
-# Allow NTP traffic - this allows us to synchronize the system time
-iptables -I OUTPUT -p udp --dport 123 -j ACCEPT
-iptables -I INPUT -p udp --sport 123 -j ACCEPT
-
-echo "Updating the timesyncd config"
-# New configuration content
-cat > /etc/systemd/timesyncd.conf <<EOF
+# NTP stays allowed so the clock keeps working; point timesyncd at public pools, as the old script did.
+configure_time_sync() {
+  cat > /etc/systemd/timesyncd.conf <<EOF
 [Time]
 NTP=pool.ntp.org 0.pool.ntp.org 1.pool.ntp.org 2.pool.ntp.org 3.pool.ntp.org
 FallbackNTP=time1.google.com time2.google.com time3.google.com time4.google.com
@@ -62,37 +101,53 @@ RootDistanceMaxSec=5
 PollIntervalMinSec=32
 PollIntervalMaxSec=2048
 EOF
+  systemctl restart systemd-timesyncd
+}
 
-# Restart timesyncd to apply changes
-systemctl restart systemd-timesyncd
+# Starts the background timer that removes the rules after $1 seconds unless --confirm claims the run first.
+start_revert_timer() {
+  test_id="$(date +%s)-$$"
+  mkdir -p "$(dirname "$TEST_MARKER")" "$(dirname "$REVERT_LOG")"
+  echo "$test_id" > "$TEST_MARKER"
+  # nohup and the redirects keep the timer alive after the SSH session that started it closes.
+  nohup sh "$SCRIPT_DIR/firewall/revert_after.sh" "$1" "$test_id" "$$" >> "$REVERT_LOG" 2>&1 < /dev/null &
+}
 
-
-# Allow localhost (loopback) traffic so local apps can talk to each other
-iptables -A INPUT  -i lo -j ACCEPT
-iptables -A OUTPUT -o lo -j ACCEPT
-
-# Block everything else
-iptables -A INPUT -j DROP
-iptables -A OUTPUT -j DROP
-
-# Save rules
-iptables-save > /etc/iptables/iptables.rules
-
-echo "Configuring IPv6 rules..."
-# Allow local traffic for IPv6
-ip6tables -A INPUT -s fe80::/10 -j ACCEPT
-ip6tables -A OUTPUT -d fe80::/10 -j ACCEPT
-ip6tables -A INPUT -s fd00::/8 -j ACCEPT
-ip6tables -A OUTPUT -d fd00::/8 -j ACCEPT
-
-# Allow NTP traffic (IPv6)
-ip6tables -I OUTPUT -p udp --dport 123 -j ACCEPT
-ip6tables -I INPUT -p udp --sport 123 -j ACCEPT
-
-# Block everything else (IPv6)
-ip6tables -A INPUT -j DROP
-ip6tables -A OUTPUT -j DROP
-ip6tables-save > /etc/iptables/ip6tables.rules
-
-echo "Blocked WAN internet access successfully!"
-
+case "${1:-}" in
+  "")
+    [ $# -eq 0 ] || usage
+    echo "Blocking internet access ($BACKEND)..."
+    # A plain block supersedes a pending test, so its timer must not remove these rules.
+    rm -f "$TEST_MARKER"
+    apply_rules
+    save_rules
+    configure_time_sync
+    echo "Blocked WAN internet access successfully!"
+    ;;
+  --test)
+    [ $# -eq 2 ] || usage
+    case "$2" in
+      "" | *[!0-9]*) usage ;;
+    esac
+    [ "$2" -gt 0 ] || usage
+    # The timer starts before the rules load, so a failure or a dropped SSH session part-way through is
+    # still reverted. It waits for this script to exit before reverting, so the two never interleave.
+    start_revert_timer "$2"
+    echo "Testing the block ($BACKEND) for $2 seconds..."
+    apply_rules
+    configure_time_sync
+    echo "The rules are active but not saved. They are removed in $2 seconds unless you run:"
+    echo "  sh $0 --confirm"
+    ;;
+  --confirm)
+    [ $# -eq 1 ] || usage
+    # rm succeeds for only one of --confirm and the timer, so they cannot both act on the same test.
+    if ! rm "$TEST_MARKER" 2>/dev/null; then
+      echo "No --test run is pending (it may already have been reverted). Nothing was saved." >&2
+      exit 1
+    fi
+    save_rules
+    echo "Confirmed: the rules are saved and stay active after a reboot."
+    ;;
+  *) usage ;;
+esac

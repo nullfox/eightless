@@ -1,0 +1,10 @@
+# Sentry event-ingestion addresses (US), allowed out when ALLOW_SENTRY is not "false".
+# Source: https://docs.sentry.io/security-legal-pii/security/ip-ranges/#event-ingestion
+# This list goes stale: check it against that page when error reports stop arriving.
+# One IPv4 address or CIDR per line; lines starting with # are ignored.
+35.186.247.156
+34.120.195.249
+34.36.122.224
+34.36.87.148
+34.120.62.213
+130.211.36.74
