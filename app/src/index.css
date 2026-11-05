@@ -72,6 +72,8 @@
     border-color: var(--border);
   }
   html {
+    /* No pinch or double-tap zoom (owner's choice): scrolling only, like a native app. */
+    touch-action: pan-x pan-y;
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     background: var(--background);

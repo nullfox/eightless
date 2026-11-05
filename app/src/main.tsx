@@ -28,6 +28,13 @@ import '@fontsource/geist-mono/latin-400.css';
 import '@fontsource/geist-mono/latin-500.css';
 import './index.css';
 
+// iOS Safari pinch-zooms through its own gesture events whatever touch-action says; cancel them.
+for (const gesture of ['gesturestart', 'gesturechange']) {
+  document.addEventListener(gesture, (event) => {
+    event.preventDefault();
+  });
+}
+
 const root = document.getElementById('root');
 if (!root) throw new Error('index.html has no #root element');
 
