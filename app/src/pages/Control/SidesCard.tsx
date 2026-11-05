@@ -14,7 +14,7 @@ export function SidesCard({ settings, status }: { settings: Settings; status: De
     <div role="group" aria-label="Both sides" className="rounded-[24px] bg-black/20 p-2">
       {LEFT_TO_RIGHT.map((side) => {
         const sideStatus = status[side];
-        const { label, active } = sideState(
+        const { state, active } = sideState(
           sideStatus,
           settings[side].awayMode,
           settings.temperatureFormat,
@@ -44,7 +44,7 @@ export function SidesCard({ settings, status }: { settings: Settings; status: De
             />
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">
               <span className="truncate font-semibold">{settings[side].name}</span>
-              <span className="text-[13px] text-white/80">{label}</span>
+              <span className="text-[13px] text-white/80">{state}</span>
             </span>
             {active && (
               <span className="text-[28px] font-medium tracking-[-0.04em]">

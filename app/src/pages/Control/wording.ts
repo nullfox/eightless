@@ -14,17 +14,23 @@ export function heading(targetF: number, currentF: number): 'cooling' | 'warming
   return 'holding';
 }
 
-/** "66° cooling", "Off" or "Away". */
+const CAPITALISED = { cooling: 'Cooling', warming: 'Warming', holding: 'Holding' } as const;
+
+/**
+ * A side's state: `label` for the header ("66° cooling", "Off" or "Away"), `state` as one word
+ * for the side cards ("Cooling", "Off", "Away"), and whether it is heating or cooling at all.
+ */
 export function sideState(
   status: SideStatus,
   away: boolean,
   format: TemperatureFormat,
-): { label: string; active: boolean } {
-  if (away) return { label: 'Away', active: false };
-  if (!status.isOn) return { label: 'Off', active: false };
+): { label: string; state: string; active: boolean } {
+  if (away) return { label: 'Away', state: 'Away', active: false };
+  if (!status.isOn) return { label: 'Off', state: 'Off', active: false };
   const direction = heading(status.targetTemperatureF, status.currentTemperatureF);
   return {
     label: `${formatDegrees(status.targetTemperatureF, format)} ${direction}`,
+    state: CAPITALISED[direction],
     active: true,
   };
 }
