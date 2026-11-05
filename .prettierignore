@@ -8,3 +8,4 @@ docs/
 tests/scheduling.test.mjs
 *.md
 package-lock.json
+app/dist/

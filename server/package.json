@@ -6,7 +6,8 @@
     "start": "node --env-file=.env.pod --enable-source-maps dist/server.mjs",
     "build": "node build.ts",
     "typecheck": "tsc -p .",
-    "test": "vitest run"
+    "test": "vitest run",
+    "dev": "node --watch --env-file=.env.local src/main.ts"
   },
   "devDependencies": {
     "@free-sleep/shared": "*",
@@ -17,5 +18,8 @@
     "hono": "4.13.16",
     "vitest": "5.1.0",
     "zod": "4.6.7"
+  },
+  "exports": {
+    "./trpc": "./src/trpc/appRouter.ts"
   }
 }

@@ -1,5 +1,7 @@
 import js from '@eslint/js';
 import { defineConfig, globalIgnores } from 'eslint/config';
+import jsxA11y from 'eslint-plugin-jsx-a11y-x';
+import reactHooks from 'eslint-plugin-react-hooks';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
@@ -13,6 +15,9 @@ export default defineConfig(
     // Replaced by Vitest suites in P1-5.
     'tests/scheduling.test.mjs',
     'coverage/',
+    'app/dist/',
+    'playwright-report/',
+    'test-results/',
   ]),
   js.configs.recommended,
   tseslint.configs.strictTypeChecked,
@@ -64,6 +69,7 @@ export default defineConfig(
   },
   {
     files: ['app/**/*.{ts,tsx}'],
+    extends: [reactHooks.configs.flat.recommended, jsxA11y.configs.recommended],
     languageOptions: { globals: globals.browser },
   },
 );
