@@ -6,7 +6,7 @@ var __export = (target, all) => {
 };
 
 // src/main.ts
-import path2 from "node:path";
+import path4 from "node:path";
 
 // ../node_modules/@hono/node-server/dist/constants-BLSFu_RU.mjs
 var X_ALREADY_SENT = "x-hono-already-sent";
@@ -2187,10 +2187,10 @@ function mergeDefs(...defs) {
 function cloneDef(schema) {
   return mergeDefs(schema._zod.def);
 }
-function getElementAtPath(obj, path3) {
-  if (!path3)
+function getElementAtPath(obj, path5) {
+  if (!path5)
     return obj;
-  return path3.reduce((acc, key) => acc?.[key], obj);
+  return path5.reduce((acc, key) => acc?.[key], obj);
 }
 function promiseAllObject(promisesObj) {
   const keys = Object.keys(promisesObj);
@@ -2530,11 +2530,11 @@ function explicitlyAborted(x, startIndex = 0) {
   }
   return false;
 }
-function prefixIssues(path3, issues) {
+function prefixIssues(path5, issues) {
   return issues.map((iss) => {
     var _a3;
     (_a3 = iss).path ?? (_a3.path = []);
-    iss.path.unshift(path3);
+    iss.path.unshift(path5);
     return iss;
   });
 }
@@ -2996,16 +2996,16 @@ function flattenError(error62, mapper = (issue2) => issue2.message) {
 }
 function formatError(error62, mapper = (issue2) => issue2.message) {
   const fieldErrors = { _errors: [] };
-  const processError = (error63, path3 = []) => {
+  const processError = (error63, path5 = []) => {
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path3, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path5, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path3, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path5, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path3, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path5, ...issue2.path]);
       } else {
-        const fullpath = [...path3, ...issue2.path];
+        const fullpath = [...path5, ...issue2.path];
         if (fullpath.length === 0) {
           fieldErrors._errors.push(mapper(issue2));
         } else {
@@ -3044,17 +3044,17 @@ function formatError(error62, mapper = (issue2) => issue2.message) {
 }
 function treeifyError(error62, mapper = (issue2) => issue2.message) {
   const result = { errors: [] };
-  const processError = (error63, path3 = []) => {
+  const processError = (error63, path5 = []) => {
     var _a3;
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path3, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path5, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path3, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path5, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path3, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path5, ...issue2.path]);
       } else {
-        const fullpath = [...path3, ...issue2.path];
+        const fullpath = [...path5, ...issue2.path];
         if (fullpath.length === 0) {
           result.errors.push(mapper(issue2));
           continue;
@@ -3093,8 +3093,8 @@ function treeifyError(error62, mapper = (issue2) => issue2.message) {
 }
 function toDotPath(_path) {
   const segs = [];
-  const path3 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
-  for (const seg of path3) {
+  const path5 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
+  for (const seg of path5) {
     if (typeof seg === "number")
       segs.push(`[${seg}]`);
     else if (typeof seg === "symbol")
@@ -20232,13 +20232,13 @@ function resolveRef(ref, ctx) {
   if (!ref.startsWith("#")) {
     throw new Error("External $ref is not supported, only local refs (#/...) are allowed");
   }
-  const path3 = ref.slice(1).split("/").filter(Boolean);
-  if (path3.length === 0) {
+  const path5 = ref.slice(1).split("/").filter(Boolean);
+  if (path5.length === 0) {
     return ctx.rootSchema;
   }
   const defsKey = ctx.version === "draft-2020-12" ? "$defs" : "definitions";
-  if (path3[0] === defsKey) {
-    const key = path3[1] === void 0 ? void 0 : decodeJSONPointerSegment(path3[1]);
+  if (path5[0] === defsKey) {
+    const key = path5[1] === void 0 ? void 0 : decodeJSONPointerSegment(path5[1]);
     if (!key || !ctx.defs[key]) {
       throw new Error(`Reference not found: ${ref}`);
     }
@@ -22279,7 +22279,7 @@ Subquery.prototype.getSQL = function() {
 function mapResultRow(columns, row, joinsNotNullableMap) {
   const nullifyMap = {};
   const result = columns.reduce(
-    (result2, { path: path3, field }, columnIndex) => {
+    (result2, { path: path5, field }, columnIndex) => {
       let decoder;
       if (is(field, Column)) {
         decoder = field;
@@ -22291,8 +22291,8 @@ function mapResultRow(columns, row, joinsNotNullableMap) {
         decoder = field.sql.decoder;
       }
       let node2 = result2;
-      for (const [pathChunkIndex, pathChunk] of path3.entries()) {
-        if (pathChunkIndex < path3.length - 1) {
+      for (const [pathChunkIndex, pathChunk] of path5.entries()) {
+        if (pathChunkIndex < path5.length - 1) {
           if (!(pathChunk in node2)) {
             node2[pathChunk] = {};
           }
@@ -22300,8 +22300,8 @@ function mapResultRow(columns, row, joinsNotNullableMap) {
         } else {
           const rawValue = row[columnIndex];
           const value = node2[pathChunk] = rawValue === null ? null : decoder.mapFromDriverValue(rawValue);
-          if (joinsNotNullableMap && is(field, Column) && path3.length === 2) {
-            const objectName = path3[0];
+          if (joinsNotNullableMap && is(field, Column) && path5.length === 2) {
+            const objectName = path5[0];
             if (!(objectName in nullifyMap)) {
               nullifyMap[objectName] = value === null ? getTableName(field.table) : false;
             } else if (typeof nullifyMap[objectName] === "string" && nullifyMap[objectName] !== getTableName(field.table)) {
@@ -26864,6 +26864,473 @@ function openDatabase(options) {
   };
 }
 
+// src/db/initialize.ts
+import path3 from "node:path";
+
+// src/db/defaults.ts
+function defaultSideSettings(name) {
+  return {
+    name,
+    awayMode: false,
+    scheduleOverrides: {
+      temperatureSchedules: { disabled: false, expiresAt: "" },
+      alarm: { disabled: false, timeOverride: "", expiresAt: "" }
+    },
+    taps: {
+      doubleTap: { type: "temperature", change: "decrement", amount: 1 },
+      tripleTap: { type: "temperature", change: "increment", amount: 1 },
+      quadTap: {
+        type: "alarm",
+        behavior: "dismiss",
+        snoozeDuration: 60,
+        inactiveAlarmBehavior: "power"
+      }
+    }
+  };
+}
+function defaultSettings(userId) {
+  return {
+    id: userId,
+    timeZone: "UTC",
+    temperatureFormat: "fahrenheit",
+    rebootDaily: true,
+    left: defaultSideSettings("Left"),
+    right: defaultSideSettings("Right"),
+    primePodDaily: { enabled: false, time: "14:00" }
+  };
+}
+function defaultDailySchedule() {
+  return {
+    temperatures: {},
+    power: { on: "21:00", off: "09:00", enabled: false, onTemperature: 82 },
+    alarm: {
+      time: "09:00",
+      vibrationIntensity: 100,
+      vibrationPattern: "rise",
+      duration: 10,
+      enabled: false,
+      alarmTemperature: 82
+    }
+  };
+}
+function defaultSchedules() {
+  const side = () => ({
+    sunday: defaultDailySchedule(),
+    monday: defaultDailySchedule(),
+    tuesday: defaultDailySchedule(),
+    wednesday: defaultDailySchedule(),
+    thursday: defaultDailySchedule(),
+    friday: defaultDailySchedule(),
+    saturday: defaultDailySchedule()
+  });
+  return { left: side(), right: side() };
+}
+var DEFAULT_FEATURE_FLAGS = { biometrics: false, sentryLogging: false };
+
+// src/db/legacy/importLegacyJson.ts
+import { existsSync, readFileSync } from "node:fs";
+import path2 from "node:path";
+
+// ../shared/src/constants.ts
+var SIDES = ["right", "left"];
+var DAYS_OF_WEEK = [
+  "sunday",
+  "monday",
+  "tuesday",
+  "wednesday",
+  "thursday",
+  "friday",
+  "saturday"
+];
+var TEMPERATURE_F = { min: 55, max: 110 };
+var TIME_PATTERN = /^([01]\d|2[0-3]):([0-5]\d)$/;
+
+// ../shared/src/timeZones.ts
+var TIME_ZONES = [
+  "UTC",
+  // Coordinated Universal Time
+  "America/Anchorage",
+  // Alaska
+  "America/Los_Angeles",
+  // Pacific Time (US & Canada)
+  "Pacific/Honolulu",
+  // Hawaii
+  "America/Denver",
+  // Mountain Time (US & Canada)
+  "America/Chicago",
+  // Central Time (US & Canada)
+  "America/New_York",
+  // Eastern Time (US & Canada)
+  "America/Sao_Paulo",
+  // Brazil
+  "Atlantic/Reykjavik",
+  // Iceland
+  "Europe/London",
+  // UK
+  "Europe/Berlin",
+  // Central European Time
+  "Europe/Moscow",
+  // Moscow Time
+  "Africa/Lagos",
+  // West Africa Time
+  "Africa/Johannesburg",
+  // South Africa Time
+  "Asia/Dubai",
+  // Gulf Standard Time
+  "Asia/Kolkata",
+  // India Standard Time
+  "Asia/Shanghai",
+  // China Standard Time
+  "Asia/Tokyo",
+  // Japan Standard Time
+  "Australia/Sydney",
+  // New South Wales
+  "Australia/Brisbane",
+  // Queensland
+  "Pacific/Auckland"
+  // New Zealand
+];
+
+// ../shared/src/schemas/schedules.ts
+var SideSchema = external_exports.enum(SIDES);
+var DayOfWeekSchema = external_exports.enum(DAYS_OF_WEEK);
+var TimeSchema = external_exports.string().regex(TIME_PATTERN, "Invalid time format, must be HH:mm");
+var TemperatureSchema = external_exports.number().int().min(TEMPERATURE_F.min).max(TEMPERATURE_F.max);
+var AlarmSchema = external_exports.strictObject({
+  vibrationIntensity: external_exports.number().int().min(1).max(100),
+  vibrationPattern: external_exports.enum(["double", "rise"]),
+  /** Minutes. */
+  duration: external_exports.number().int().positive().max(180)
+});
+var AlarmJobSchema = external_exports.strictObject({
+  ...AlarmSchema.shape,
+  side: SideSchema,
+  force: external_exports.boolean().optional()
+});
+var AlarmScheduleSchema = external_exports.strictObject({
+  ...AlarmSchema.shape,
+  time: TimeSchema,
+  enabled: external_exports.boolean(),
+  alarmTemperature: TemperatureSchema
+});
+var DailyScheduleSchema = external_exports.strictObject({
+  /** Temperature steps keyed by `HH:mm`. A step earlier than `power.on` belongs to the next day. */
+  temperatures: external_exports.record(TimeSchema, TemperatureSchema),
+  alarm: AlarmScheduleSchema,
+  // Not strict in the old schema: unknown keys are stripped, not rejected.
+  power: external_exports.object({
+    on: TimeSchema,
+    off: TimeSchema,
+    onTemperature: TemperatureSchema,
+    enabled: external_exports.boolean()
+  })
+});
+var SideScheduleSchema = external_exports.strictObject({
+  sunday: DailyScheduleSchema,
+  monday: DailyScheduleSchema,
+  tuesday: DailyScheduleSchema,
+  wednesday: DailyScheduleSchema,
+  thursday: DailyScheduleSchema,
+  friday: DailyScheduleSchema,
+  saturday: DailyScheduleSchema
+});
+var SchedulesSchema = external_exports.strictObject({
+  left: SideScheduleSchema,
+  right: SideScheduleSchema
+});
+
+// ../shared/src/schemas/settings.ts
+var TEMPERATURE_FORMATS = ["celsius", "fahrenheit"];
+var TemperatureFormatSchema = external_exports.enum(TEMPERATURE_FORMATS);
+var TemperatureTapSchema = external_exports.object({
+  type: external_exports.literal("temperature"),
+  change: external_exports.enum(["increment", "decrement"]),
+  amount: external_exports.number().min(0).max(10)
+});
+var AlarmTapSchema = external_exports.object({
+  type: external_exports.literal("alarm"),
+  behavior: external_exports.enum(["snooze", "dismiss"]),
+  /** Seconds. */
+  snoozeDuration: external_exports.number().min(60).max(600),
+  inactiveAlarmBehavior: external_exports.enum(["power", "none"])
+});
+var TapSchema = external_exports.discriminatedUnion("type", [TemperatureTapSchema, AlarmTapSchema]);
+var GestureSchema = external_exports.enum(["doubleTap", "tripleTap", "quadTap"]);
+var SideSettingsSchema = external_exports.strictObject({
+  name: external_exports.string().min(1).max(20),
+  awayMode: external_exports.boolean(),
+  scheduleOverrides: external_exports.object({
+    temperatureSchedules: external_exports.object({
+      disabled: external_exports.boolean(),
+      /** ISO-8601 instant, or `''` when no override is set. */
+      expiresAt: external_exports.string()
+    }),
+    alarm: external_exports.object({
+      disabled: external_exports.boolean(),
+      timeOverride: external_exports.string(),
+      /** ISO-8601 instant, or `''` when no override is set. */
+      expiresAt: external_exports.string()
+    })
+  }),
+  taps: external_exports.object({
+    doubleTap: TapSchema,
+    tripleTap: TapSchema,
+    quadTap: TapSchema
+  })
+});
+var SettingsSchema = external_exports.strictObject({
+  /** UUID, used as the Sentry user id. */
+  id: external_exports.string(),
+  timeZone: external_exports.enum(TIME_ZONES),
+  left: SideSettingsSchema,
+  right: SideSettingsSchema,
+  primePodDaily: external_exports.object({
+    enabled: external_exports.boolean(),
+    time: TimeSchema
+  }),
+  temperatureFormat: TemperatureFormatSchema,
+  rebootDaily: external_exports.boolean()
+});
+
+// ../shared/src/schemas/services.ts
+var ServiceStatusSchema = external_exports.enum([
+  "failed",
+  "healthy",
+  "not_started",
+  "restarting",
+  "retrying",
+  "started"
+]);
+var StatusInfoSchema = external_exports.object({
+  name: external_exports.string(),
+  status: ServiceStatusSchema,
+  description: external_exports.string(),
+  message: external_exports.string(),
+  timestamp: external_exports.string().optional()
+});
+var ServicesSchema = external_exports.strictObject({
+  biometrics: external_exports.object({
+    enabled: external_exports.boolean(),
+    jobs: external_exports.object({
+      analyzeSleepLeft: StatusInfoSchema,
+      analyzeSleepRight: StatusInfoSchema,
+      installation: StatusInfoSchema,
+      stream: StatusInfoSchema,
+      calibrateLeft: StatusInfoSchema,
+      calibrateRight: StatusInfoSchema
+    })
+  }),
+  sentryLogging: external_exports.object({
+    enabled: external_exports.boolean()
+  })
+});
+
+// ../shared/src/schemas/deviceStatus.ts
+var SideStatusSchema = external_exports.strictObject({
+  currentTemperatureLevel: external_exports.number(),
+  currentTemperatureF: external_exports.number(),
+  targetTemperatureF: external_exports.number().min(TEMPERATURE_F.min, {
+    error: `Temperature must be at least ${String(TEMPERATURE_F.min)}\xB0F`
+  }).max(TEMPERATURE_F.max, { error: `Temperature cannot exceed ${String(TEMPERATURE_F.max)}\xB0F` }),
+  secondsRemaining: external_exports.number(),
+  isOn: external_exports.boolean(),
+  isAlarmVibrating: external_exports.boolean(),
+  taps: external_exports.object({
+    doubleTap: external_exports.number(),
+    tripleTap: external_exports.number(),
+    quadTap: external_exports.number()
+  }).optional()
+});
+var DeviceStatusSchema = external_exports.strictObject({
+  left: SideStatusSchema,
+  right: SideStatusSchema,
+  waterLevel: external_exports.string(),
+  isPriming: external_exports.boolean(),
+  settings: external_exports.object({
+    v: external_exports.number(),
+    gainLeft: external_exports.number(),
+    gainRight: external_exports.number(),
+    ledBrightness: external_exports.number()
+  }),
+  coverVersion: external_exports.string(),
+  hubVersion: external_exports.string(),
+  freeSleep: external_exports.object({
+    version: external_exports.string(),
+    branch: external_exports.string()
+  }),
+  wifiStrength: external_exports.number()
+});
+
+// ../shared/src/schemas/metrics.ts
+var IntervalSchema = external_exports.tuple([external_exports.iso.datetime(), external_exports.iso.datetime()]);
+var SleepRecordSchema = external_exports.object({
+  id: external_exports.number().int(),
+  side: external_exports.string(),
+  entered_bed_at: external_exports.iso.datetime(),
+  left_bed_at: external_exports.iso.datetime(),
+  sleep_period_seconds: external_exports.number().int(),
+  times_exited_bed: external_exports.number().int(),
+  present_intervals: external_exports.array(IntervalSchema),
+  not_present_intervals: external_exports.array(IntervalSchema)
+});
+var VitalsRecordSchema = external_exports.object({
+  side: SideSchema,
+  /** Epoch seconds. */
+  timestamp: external_exports.number().int(),
+  heart_rate: external_exports.number().int().min(30).max(90),
+  hrv: external_exports.number().int().min(0).max(200),
+  breathing_rate: external_exports.number().int().min(5).max(30)
+});
+var MovementRecordSchema = external_exports.object({
+  id: external_exports.number(),
+  side: SideSchema,
+  /** Epoch seconds. */
+  timestamp: external_exports.number().int(),
+  total_movement: external_exports.number().int()
+});
+
+// src/db/repositories/featureFlags.ts
+function saveFeatureFlags(db, flags) {
+  db.transaction((tx) => {
+    for (const key of ["biometrics", "sentryLogging"]) {
+      const enabled = flags[key];
+      tx.insert(featureFlags).values({ key, enabled }).onConflictDoUpdate({ target: featureFlags.key, set: { enabled } }).run();
+    }
+  });
+}
+
+// src/db/repositories/kvMeta.ts
+function setMeta(db, key, value) {
+  db.insert(kvMeta).values({ key, value }).onConflictDoUpdate({ target: kvMeta.key, set: { value } }).run();
+}
+
+// src/db/repositories/schedules.ts
+function saveSchedules(db, value) {
+  db.transaction((tx) => {
+    tx.delete(scheduleDays).run();
+    for (const side of ["left", "right"]) {
+      for (const day of DAYS_OF_WEEK) {
+        const schedule = value[side][day];
+        tx.insert(scheduleDays).values({
+          side,
+          day,
+          powerEnabled: schedule.power.enabled,
+          powerOn: schedule.power.on,
+          powerOff: schedule.power.off,
+          powerOnTempF: schedule.power.onTemperature,
+          alarmEnabled: schedule.alarm.enabled,
+          alarmTime: schedule.alarm.time,
+          alarmTempF: schedule.alarm.alarmTemperature,
+          alarmVibrationIntensity: schedule.alarm.vibrationIntensity,
+          alarmVibrationPattern: schedule.alarm.vibrationPattern,
+          alarmDurationMin: schedule.alarm.duration
+        }).run();
+        for (const [time3, temperatureF] of Object.entries(schedule.temperatures)) {
+          tx.insert(scheduleTemperatureSteps).values({ side, day, time: time3, temperatureF }).run();
+        }
+      }
+    }
+  });
+}
+
+// src/db/repositories/settings.ts
+function saveSettings(db, value) {
+  const row = {
+    id: 1,
+    userId: value.id,
+    timeZone: value.timeZone,
+    temperatureFormat: value.temperatureFormat,
+    rebootDaily: value.rebootDaily,
+    primeDailyEnabled: value.primePodDaily.enabled,
+    primeDailyTime: value.primePodDaily.time
+  };
+  db.transaction((tx) => {
+    tx.insert(settings).values(row).onConflictDoUpdate({ target: settings.id, set: row }).run();
+    for (const side of ["left", "right"]) {
+      const sideRow = {
+        side,
+        name: value[side].name,
+        awayMode: value[side].awayMode,
+        scheduleOverrides: JSON.stringify(value[side].scheduleOverrides),
+        taps: JSON.stringify(value[side].taps)
+      };
+      tx.insert(sideSettings).values(sideRow).onConflictDoUpdate({ target: sideSettings.side, set: sideRow }).run();
+    }
+  });
+}
+
+// src/db/legacy/importLegacyJson.ts
+var LEGACY_FILES = {
+  settings: "settingsDB.json",
+  schedules: "schedulesDB.json",
+  services: "servicesDB.json"
+};
+var LegacyImportError = class extends Error {
+  file;
+  fieldPath;
+  constructor(file2, fieldPath, detail) {
+    super(`${file2}: ${fieldPath || "(root)"}: ${detail}`);
+    this.name = "LegacyImportError";
+    this.file = file2;
+    this.fieldPath = fieldPath;
+  }
+};
+function hasLegacyFiles(lowDbFolder) {
+  return existsSync(path2.join(lowDbFolder, LEGACY_FILES.settings)) || existsSync(path2.join(lowDbFolder, LEGACY_FILES.schedules));
+}
+function readLegacyFile(lowDbFolder, file2, schema) {
+  const filePath = path2.join(lowDbFolder, file2);
+  if (!existsSync(filePath)) return void 0;
+  let json3;
+  try {
+    json3 = JSON.parse(readFileSync(filePath, "utf8"));
+  } catch (error62) {
+    throw new LegacyImportError(file2, "", `not valid JSON (${error62 instanceof Error ? error62.message : String(error62)})`);
+  }
+  const result = schema.safeParse(json3);
+  if (!result.success) {
+    const issue2 = result.error.issues[0];
+    throw new LegacyImportError(file2, issue2?.path.map(String).join(".") ?? "", issue2?.message ?? "invalid");
+  }
+  return result.data;
+}
+function importLegacyJson(db, lowDbFolder, now, newUserId) {
+  const settings2 = readLegacyFile(lowDbFolder, LEGACY_FILES.settings, SettingsSchema);
+  const schedules = readLegacyFile(lowDbFolder, LEGACY_FILES.schedules, SchedulesSchema);
+  const services = readLegacyFile(lowDbFolder, LEGACY_FILES.services, ServicesSchema);
+  db.transaction(() => {
+    saveSettings(db, settings2 ?? defaultSettings(newUserId));
+    saveSchedules(db, schedules ?? defaultSchedules());
+    saveFeatureFlags(
+      db,
+      services ? { biometrics: services.biometrics.enabled, sentryLogging: services.sentryLogging.enabled } : DEFAULT_FEATURE_FLAGS
+    );
+    setMeta(db, "legacy_import_at", now.toISOString());
+  });
+}
+
+// src/db/initialize.ts
+function initializeDatabase(options) {
+  const { db } = options;
+  if (db.select().from(settings).get()) return { status: "existing" };
+  const lowDbFolder = path3.join(options.dataFolder, "lowdb");
+  if (hasLegacyFiles(lowDbFolder)) {
+    try {
+      importLegacyJson(db, lowDbFolder, options.now, options.newUserId);
+    } catch (error62) {
+      if (error62 instanceof LegacyImportError) return { status: "legacy-import-failed", error: error62 };
+      throw error62;
+    }
+    return { status: "imported-legacy" };
+  }
+  db.transaction(() => {
+    saveSettings(db, defaultSettings(options.newUserId));
+    saveSchedules(db, defaultSchedules());
+    saveFeatureFlags(db, DEFAULT_FEATURE_FLAGS);
+  });
+  return { status: "created-defaults" };
+}
+
 // ../node_modules/@hono/node-server/dist/utils/stream.mjs
 import { Readable as Readable2 } from "node:stream";
 import { versions } from "node:process";
@@ -26992,7 +27459,7 @@ var baseMimes = {
 };
 
 // ../node_modules/@hono/node-server/dist/serve-static.mjs
-import { createReadStream, existsSync, statSync } from "node:fs";
+import { createReadStream, existsSync as existsSync2, statSync } from "node:fs";
 import { join } from "node:path";
 var COMPRESSIBLE_CONTENT_TYPE_REGEX = /^\s*(?:text\/[^;\s]+|application\/(?:javascript|json|xml|xml-dtd|ecmascript|dart|postscript|rtf|tar|toml|vnd\.dart|vnd\.ms-fontobject|vnd\.ms-opentype|wasm|x-httpd-php|x-javascript|x-ns-proxy-autoconfig|x-sh|x-tar|x-virtualbox-hdd|x-virtualbox-ova|x-virtualbox-ovf|x-virtualbox-vbox|x-virtualbox-vdi|x-virtualbox-vhd|x-virtualbox-vmdk|x-www-form-urlencoded)|font\/(?:otf|ttf)|image\/(?:bmp|vnd\.adobe\.photoshop|vnd\.microsoft\.icon|vnd\.ms-dds|x-icon|x-ms-bmp)|message\/rfc822|model\/gltf-binary|x-shader\/x-fragment|x-shader\/x-vertex|[^;\s]+?\+(?:json|text|xml|yaml))(?:[;\s]|$)/i;
 var ENCODINGS = {
@@ -27001,10 +27468,10 @@ var ENCODINGS = {
   gzip: ".gz"
 };
 var ENCODINGS_ORDERED_KEYS = Object.keys(ENCODINGS);
-var getStats = (path3) => {
+var getStats = (path5) => {
   let stats;
   try {
-    stats = statSync(path3);
+    stats = statSync(path5);
   } catch {
   }
   return stats;
@@ -27061,7 +27528,7 @@ var tryDecodeURI = (str) => tryDecode(str, decodeURI);
 var serveStatic = (options = { root: "" }) => {
   const root = options.root || "";
   const optionPath = options.path;
-  if (root !== "" && !existsSync(root)) console.error(`serveStatic: root path '${root}' is not found, are you sure it's correct?`);
+  if (root !== "" && !existsSync2(root)) console.error(`serveStatic: root path '${root}' is not found, are you sure it's correct?`);
   return async (c, next) => {
     if (c.finalized) return next();
     if (c.req.method !== "GET" && c.req.method !== "HEAD") return next();
@@ -27075,29 +27542,29 @@ var serveStatic = (options = { root: "" }) => {
       await options.onNotFound?.(c.req.path, c);
       return next();
     }
-    let path3 = join(root, !optionPath && options.rewriteRequestPath ? options.rewriteRequestPath(filename, c) : filename);
-    let stats = getStats(path3);
+    let path5 = join(root, !optionPath && options.rewriteRequestPath ? options.rewriteRequestPath(filename, c) : filename);
+    let stats = getStats(path5);
     if (stats && stats.isDirectory()) {
       const indexFile = options.index ?? "index.html";
-      path3 = join(path3, indexFile);
-      stats = getStats(path3);
+      path5 = join(path5, indexFile);
+      stats = getStats(path5);
     }
     if (!stats) {
-      await options.onNotFound?.(path3, c);
+      await options.onNotFound?.(path5, c);
       return next();
     }
-    const mimeType = getMimeType(path3);
+    const mimeType = getMimeType(path5);
     c.header("Content-Type", mimeType || "application/octet-stream");
     if (options.precompressed && (!mimeType || mimeType === "application/octet-stream" || COMPRESSIBLE_CONTENT_TYPE_REGEX.test(mimeType))) {
       const acceptEncodingSet = new Set(c.req.header("Accept-Encoding")?.split(",").map((encoding) => encoding.trim()));
       for (const encoding of ENCODINGS_ORDERED_KEYS) {
         if (!acceptEncodingSet.has(encoding)) continue;
-        const precompressedStats = getStats(path3 + ENCODINGS[encoding]);
+        const precompressedStats = getStats(path5 + ENCODINGS[encoding]);
         if (precompressedStats) {
           c.header("Content-Encoding", encoding);
           c.header("Vary", "Accept-Encoding", { append: true });
           stats = precompressedStats;
-          path3 = path3 + ENCODINGS[encoding];
+          path5 = path5 + ENCODINGS[encoding];
           break;
         }
       }
@@ -27112,7 +27579,7 @@ var serveStatic = (options = { root: "" }) => {
       result = c.body(null);
     } else if (!range) {
       c.header("Content-Length", size.toString());
-      result = c.body(createStreamBody(createReadStream(path3)), 200);
+      result = c.body(createStreamBody(createReadStream(path5)), 200);
     } else {
       c.header("Accept-Ranges", "bytes");
       const resolvedRange = resolveByteRange(parseByteRange(range) ?? {
@@ -27125,7 +27592,7 @@ var serveStatic = (options = { root: "" }) => {
       } else {
         const { start, end } = resolvedRange;
         const chunkSize = end - start + 1;
-        const stream = createReadStream(path3, {
+        const stream = createReadStream(path5, {
           start,
           end
         });
@@ -27134,7 +27601,7 @@ var serveStatic = (options = { root: "" }) => {
         result = c.body(createStreamBody(stream), 206);
       }
     }
-    await options.onFound?.(path3, c);
+    await options.onFound?.(path5, c);
     return result;
   };
 };
@@ -27243,28 +27710,28 @@ var noop = () => {
 var freezeIfAvailable = (obj) => {
   if (Object.freeze) Object.freeze(obj);
 };
-function createInnerProxy(callback, path3, memo3) {
+function createInnerProxy(callback, path5, memo3) {
   var _memo$cacheKey;
-  const cacheKey2 = path3.join(".");
+  const cacheKey2 = path5.join(".");
   (_memo$cacheKey = memo3[cacheKey2]) !== null && _memo$cacheKey !== void 0 || (memo3[cacheKey2] = new Proxy(noop, {
     get(_obj, key) {
       if (typeof key !== "string" || key === "then") return;
-      return createInnerProxy(callback, [...path3, key], memo3);
+      return createInnerProxy(callback, [...path5, key], memo3);
     },
     apply(_1, _2, args) {
-      const lastOfPath = path3[path3.length - 1];
-      if (lastOfPath === "valueOf" || lastOfPath === "toString" || lastOfPath === "toJSON") return `tRPC.proxy(${path3.slice(0, -1).join(".")})`;
+      const lastOfPath = path5[path5.length - 1];
+      if (lastOfPath === "valueOf" || lastOfPath === "toString" || lastOfPath === "toJSON") return `tRPC.proxy(${path5.slice(0, -1).join(".")})`;
       let opts = {
         args,
-        path: path3
+        path: path5
       };
       if (lastOfPath === "call") opts = {
         args: args.length >= 2 ? [args[1]] : [],
-        path: path3.slice(0, -1)
+        path: path5.slice(0, -1)
       };
       else if (lastOfPath === "apply") opts = {
         args: args.length >= 2 ? args[1] : [],
-        path: path3.slice(0, -1)
+        path: path5.slice(0, -1)
       };
       freezeIfAvailable(opts.args);
       freezeIfAvailable(opts.path);
@@ -27401,12 +27868,12 @@ function _objectSpread2(e) {
   return e;
 }
 function getErrorShape(opts) {
-  const { path: path3, error: error62, config: config3 } = opts;
+  const { path: path5, error: error62, config: config3 } = opts;
   const formatted = getFormattedErrorShape(error62);
   if (formatted !== void 0) return formatted;
   const shape = getDefaultErrorShape({
     error: error62,
-    path: path3,
+    path: path5,
     isDev: config3.isDev
   });
   return config3.errorFormatter(_objectSpread2(_objectSpread2({}, opts), {}, { shape }));
@@ -27544,13 +28011,13 @@ function createRouterFactory(config3) {
       };
     }
     const separator = config3.pathSeparator;
-    function step(from, path3 = []) {
+    function step(from, path5 = []) {
       const aggregate = emptyObject();
       for (const [key, item] of Object.entries(from !== null && from !== void 0 ? from : {})) {
-        if (separator !== "." && key.includes(separator)) throw new Error(`Key "${[...path3, key].join(".")}" contains the pathSeparator ${JSON.stringify(separator)}, so its URL would be ambiguous. Rename it or pick another pathSeparator.`);
+        if (separator !== "." && key.includes(separator)) throw new Error(`Key "${[...path5, key].join(".")}" contains the pathSeparator ${JSON.stringify(separator)}, so its URL would be ambiguous. Rename it or pick another pathSeparator.`);
         if (isLazy(item)) {
-          lazy2[[...path3, key].join(".")] = createLazyLoader({
-            path: path3,
+          lazy2[[...path5, key].join(".")] = createLazyLoader({
+            path: path5,
             ref: item,
             key,
             aggregate
@@ -27558,14 +28025,14 @@ function createRouterFactory(config3) {
           continue;
         }
         if (isRouter(item)) {
-          aggregate[key] = step(getRouterInput(item), [...path3, key]);
+          aggregate[key] = step(getRouterInput(item), [...path5, key]);
           continue;
         }
         if (!isProcedure(item)) {
-          aggregate[key] = step(item, [...path3, key]);
+          aggregate[key] = step(item, [...path5, key]);
           continue;
         }
-        const newPath = [...path3, key].join(".");
+        const newPath = [...path5, key].join(".");
         if (procedures[newPath]) throw new Error(`Duplicate key: ${newPath}`);
         procedures[newPath] = item;
         aggregate[key] = item;
@@ -27589,14 +28056,14 @@ function createRouterFactory(config3) {
 function isProcedure(procedureOrRouter) {
   return typeof procedureOrRouter === "function";
 }
-async function getProcedureAtPath(router2, path3) {
+async function getProcedureAtPath(router2, path5) {
   const { _def } = router2;
-  let procedure = _def.procedures[path3];
+  let procedure = _def.procedures[path5];
   while (!procedure) {
-    const key = Object.keys(_def.lazy).find((key2) => path3 === key2 || path3.startsWith(key2 + "."));
+    const key = Object.keys(_def.lazy).find((key2) => path5 === key2 || path5.startsWith(key2 + "."));
     if (!key) return null;
     await _def.lazy[key].load();
-    procedure = _def.procedures[path3];
+    procedure = _def.procedures[path5];
   }
   return procedure;
 }
@@ -27605,15 +28072,15 @@ function createCallerFactory() {
     const { _def } = router2;
     return function createCaller(ctxOrCallback, opts) {
       return createRecursiveProxy(async (innerOpts) => {
-        const { path: path3, args } = innerOpts;
-        const fullPath = path3.join(".");
-        if (path3.length === 1 && path3[0] === "_def") return _def;
+        const { path: path5, args } = innerOpts;
+        const fullPath = path5.join(".");
+        if (path5.length === 1 && path5[0] === "_def") return _def;
         const procedure = await getProcedureAtPath(router2, fullPath);
         let ctx = void 0;
         try {
           if (!procedure) throw new TRPCError({
             code: "NOT_FOUND",
-            message: `No procedure found on path "${path3}"`
+            message: `No procedure found on path "${path5}"`
           });
           ctx = isFunction(ctxOrCallback) ? await Promise.resolve(ctxOrCallback()) : ctxOrCallback;
           return await procedure({
@@ -27673,9 +28140,9 @@ function mergeRouters(...routerList) {
 function resolvePathSeparator(value) {
   return value !== null && value !== void 0 ? value : ".";
 }
-function urlPathToProcedurePath(path3, separator) {
-  if (separator === ".") return path3;
-  return path3.split(separator).join(".");
+function urlPathToProcedurePath(path5, separator) {
+  if (separator === ".") return path5;
+  return path5.split(separator).join(".");
 }
 function _OverloadYield(e, d) {
   this.v = e, this.k = d;
@@ -28040,11 +28507,11 @@ var jsonContentTypeHandler = {
       }
       return acc;
     });
-    const calls = await Promise.all(paths.map(async (path3, index2) => {
-      const procedure = await getProcedureAtPath(opts.router, path3);
+    const calls = await Promise.all(paths.map(async (path5, index2) => {
+      const procedure = await getProcedureAtPath(opts.router, path5);
       return {
         batchIndex: index2,
-        path: path3,
+        path: path5,
         procedure,
         getRawInput: async () => {
           let input2 = (await getInputs.read())[index2];
@@ -28695,9 +29162,9 @@ function isPromise2(value) {
   return (isObject2(value) || isFunction(value)) && typeof (value === null || value === void 0 ? void 0 : value["then"]) === "function" && typeof (value === null || value === void 0 ? void 0 : value["catch"]) === "function";
 }
 var MaxDepthError = class extends Error {
-  constructor(path3) {
-    super("Max depth reached at path: " + path3.join("."));
-    this.path = path3;
+  constructor(path5) {
+    super("Max depth reached at path: " + path5.join("."));
+    this.path = path5;
   }
 };
 function createBatchStreamProducer(_x3) {
@@ -28715,16 +29182,16 @@ function _createBatchStreamProducer() {
       mergedIterables.add(iterable2);
       return idx;
     }
-    function encodePromise(promise2, path3) {
+    function encodePromise(promise2, path5) {
       return registerAsync(/* @__PURE__ */ (function() {
         var _ref = _wrapAsyncGenerator(function* (idx) {
-          const error62 = checkMaxDepth(path3);
+          const error62 = checkMaxDepth(path5);
           if (error62) {
             promise2.catch((cause) => {
               var _opts$onError;
               (_opts$onError = opts.onError) === null || _opts$onError === void 0 || _opts$onError.call(opts, {
                 error: cause,
-                path: path3
+                path: path5
               });
             });
             promise2 = Promise.reject(error62);
@@ -28734,20 +29201,20 @@ function _createBatchStreamProducer() {
             yield [
               idx,
               PROMISE_STATUS_FULFILLED,
-              encode3(next, path3)
+              encode3(next, path5)
             ];
           } catch (cause) {
             var _opts$onError2, _opts$formatError;
             (_opts$onError2 = opts.onError) === null || _opts$onError2 === void 0 || _opts$onError2.call(opts, {
               error: cause,
-              path: path3
+              path: path5
             });
             yield [
               idx,
               PROMISE_STATUS_REJECTED,
               (_opts$formatError = opts.formatError) === null || _opts$formatError === void 0 ? void 0 : _opts$formatError.call(opts, {
                 error: cause,
-                path: path3
+                path: path5
               })
             ];
           }
@@ -28757,12 +29224,12 @@ function _createBatchStreamProducer() {
         };
       })());
     }
-    function encodeAsyncIterable(iterable2, path3) {
+    function encodeAsyncIterable(iterable2, path5) {
       return registerAsync(/* @__PURE__ */ (function() {
         var _ref2 = _wrapAsyncGenerator(function* (idx) {
           try {
             var _usingCtx$2 = _usingCtx();
-            const error62 = checkMaxDepth(path3);
+            const error62 = checkMaxDepth(path5);
             if (error62) throw error62;
             const iterator = _usingCtx$2.a(iteratorResource(iterable2));
             try {
@@ -28772,28 +29239,28 @@ function _createBatchStreamProducer() {
                   yield [
                     idx,
                     ASYNC_ITERABLE_STATUS_RETURN,
-                    encode3(next.value, path3)
+                    encode3(next.value, path5)
                   ];
                   break;
                 }
                 yield [
                   idx,
                   ASYNC_ITERABLE_STATUS_YIELD,
-                  encode3(next.value, path3)
+                  encode3(next.value, path5)
                 ];
               }
             } catch (cause) {
               var _opts$onError3, _opts$formatError2;
               (_opts$onError3 = opts.onError) === null || _opts$onError3 === void 0 || _opts$onError3.call(opts, {
                 error: cause,
-                path: path3
+                path: path5
               });
               yield [
                 idx,
                 ASYNC_ITERABLE_STATUS_ERROR,
                 (_opts$formatError2 = opts.formatError) === null || _opts$formatError2 === void 0 ? void 0 : _opts$formatError2.call(opts, {
                   error: cause,
-                  path: path3
+                  path: path5
                 })
               ];
             }
@@ -28808,27 +29275,27 @@ function _createBatchStreamProducer() {
         };
       })());
     }
-    function checkMaxDepth(path3) {
-      if (opts.maxDepth && path3.length > opts.maxDepth) return new MaxDepthError(path3);
+    function checkMaxDepth(path5) {
+      if (opts.maxDepth && path5.length > opts.maxDepth) return new MaxDepthError(path5);
       return null;
     }
-    function encodeAsync3(value, path3) {
-      if (isPromise2(value)) return [CHUNK_VALUE_TYPE_PROMISE, encodePromise(value, path3)];
+    function encodeAsync3(value, path5) {
+      if (isPromise2(value)) return [CHUNK_VALUE_TYPE_PROMISE, encodePromise(value, path5)];
       if (isAsyncIterable(value)) {
-        if (opts.maxDepth && path3.length >= opts.maxDepth) throw new Error("Max depth reached");
-        return [CHUNK_VALUE_TYPE_ASYNC_ITERABLE, encodeAsyncIterable(value, path3)];
+        if (opts.maxDepth && path5.length >= opts.maxDepth) throw new Error("Max depth reached");
+        return [CHUNK_VALUE_TYPE_ASYNC_ITERABLE, encodeAsyncIterable(value, path5)];
       }
       return null;
     }
-    function encode3(value, path3) {
+    function encode3(value, path5) {
       if (value === void 0) return [[]];
-      const reg = encodeAsync3(value, path3);
+      const reg = encodeAsync3(value, path5);
       if (reg) return [[placeholder], [null, ...reg]];
       if (!isPlainObject2(value)) return [[value]];
       const newObj = emptyObject();
       const asyncValues = [];
       for (const [key, item] of Object.entries(value)) {
-        const transformed = encodeAsync3(item, [...path3, key]);
+        const transformed = encodeAsync3(item, [...path5, key]);
         if (!transformed) {
           newObj[key] = item;
           continue;
@@ -28994,13 +29461,13 @@ var sseHeaders = {
   "X-Accel-Buffering": "no",
   Connection: "keep-alive"
 };
-function decodePath(path3) {
+function decodePath(path5) {
   try {
-    return decodeURIComponent(path3);
+    return decodeURIComponent(path5);
   } catch (cause) {
     throw new TRPCError({
       code: "BAD_REQUEST",
-      message: `Invalid URL-encoding in path "${path3}"`,
+      message: `Invalid URL-encoding in path "${path5}"`,
       cause
     });
   }
@@ -29269,11 +29736,11 @@ async function resolveResponse(opts) {
               var _call$procedure$_def$2, _call$procedure3, _opts$onError2;
               const error63 = getTRPCErrorFromUnknown(errorOpts.error);
               const input2 = call === null || call === void 0 ? void 0 : call.result();
-              const path3 = call === null || call === void 0 ? void 0 : call.path;
+              const path5 = call === null || call === void 0 ? void 0 : call.path;
               const type = (_call$procedure$_def$2 = call === null || call === void 0 || (_call$procedure3 = call.procedure) === null || _call$procedure3 === void 0 ? void 0 : _call$procedure3._def.type) !== null && _call$procedure$_def$2 !== void 0 ? _call$procedure$_def$2 : "unknown";
               (_opts$onError2 = opts.onError) === null || _opts$onError2 === void 0 || _opts$onError2.call(opts, {
                 error: error63,
-                path: path3,
+                path: path5,
                 input: input2,
                 ctx: ctxManager.valueOrUndefined(),
                 req: opts.req,
@@ -29284,7 +29751,7 @@ async function resolveResponse(opts) {
                 ctx: ctxManager.valueOrUndefined(),
                 error: error63,
                 input: input2,
-                path: path3,
+                path: path5,
                 type
               });
             }
@@ -29400,14 +29867,14 @@ async function resolveResponse(opts) {
           const call = info === null || info === void 0 ? void 0 : info.calls[errorOpts.path[0]];
           const error62 = getTRPCErrorFromUnknown(errorOpts.error);
           const input2 = call === null || call === void 0 ? void 0 : call.result();
-          const path3 = call === null || call === void 0 ? void 0 : call.path;
+          const path5 = call === null || call === void 0 ? void 0 : call.path;
           const type = (_call$procedure$_def$3 = call === null || call === void 0 || (_call$procedure4 = call.procedure) === null || _call$procedure4 === void 0 ? void 0 : _call$procedure4._def.type) !== null && _call$procedure$_def$3 !== void 0 ? _call$procedure$_def$3 : "unknown";
           return getErrorShape({
             config: config3,
             ctx: ctxManager.valueOrUndefined(),
             error: error62,
             input: input2,
-            path: path3,
+            path: path5,
             type
           });
         }
@@ -29480,10 +29947,10 @@ async function resolveResponse(opts) {
 }
 
 // ../node_modules/@trpc/server/dist/adapters/fetch/index.mjs
-var trimSlashes = (path3) => {
-  path3 = path3.startsWith("/") ? path3.slice(1) : path3;
-  path3 = path3.endsWith("/") ? path3.slice(0, -1) : path3;
-  return path3;
+var trimSlashes = (path5) => {
+  path5 = path5.startsWith("/") ? path5.slice(1) : path5;
+  path5 = path5.endsWith("/") ? path5.slice(0, -1) : path5;
+  return path5;
 };
 async function fetchRequestHandler(opts) {
   const resHeaders = new Headers();
@@ -29497,11 +29964,11 @@ async function fetchRequestHandler(opts) {
   const url2 = new URL(opts.req.url);
   const pathname = trimSlashes(url2.pathname);
   const endpoint = trimSlashes(opts.endpoint);
-  const path3 = trimSlashes(pathname.slice(endpoint.length));
+  const path5 = trimSlashes(pathname.slice(endpoint.length));
   return await resolveResponse(_objectSpread2(_objectSpread2({}, opts), {}, {
     req: opts.req,
     createContext,
-    path: path3,
+    path: path5,
     error: null,
     onError(o) {
       var _opts$onError;
@@ -29597,26 +30064,26 @@ var throwNestingLimitExceeded = () => {
 };
 
 // ../node_modules/hono/dist/utils/url.js
-var splitPath = (path3) => {
-  const paths = path3.split("/");
+var splitPath = (path5) => {
+  const paths = path5.split("/");
   if (paths[0] === "") paths.shift();
   return paths;
 };
 var splitRoutingPath = (routePath) => {
-  const { groups, path: path3 } = extractGroupsFromPath(routePath);
-  const paths = splitPath(path3);
+  const { groups, path: path5 } = extractGroupsFromPath(routePath);
+  const paths = splitPath(path5);
   return replaceGroupMarks(paths, groups);
 };
-var extractGroupsFromPath = (path3) => {
+var extractGroupsFromPath = (path5) => {
   const groups = [];
-  path3 = path3.replace(/\{[^}]+\}/g, (match2, index2) => {
+  path5 = path5.replace(/\{[^}]+\}/g, (match2, index2) => {
     const mark = `@${index2}`;
     groups.push([mark, match2]);
     return mark;
   });
   return {
     groups,
-    path: path3
+    path: path5
   };
 };
 var replaceGroupMarks = (paths, groups) => {
@@ -29679,8 +30146,8 @@ var getPath = (request) => {
       const queryIndex = url2.indexOf("?", i);
       const hashIndex = url2.indexOf("#", i);
       const end = queryIndex === -1 ? hashIndex === -1 ? void 0 : hashIndex : hashIndex === -1 ? queryIndex : Math.min(queryIndex, hashIndex);
-      const path3 = url2.slice(start, end);
-      return tryDecodeURI2(path3.includes("%25") ? path3.replace(/%25/g, "%2525") : path3);
+      const path5 = url2.slice(start, end);
+      return tryDecodeURI2(path5.includes("%25") ? path5.replace(/%25/g, "%2525") : path5);
     } else if (charCode === 63 || charCode === 35) break;
   }
   return url2.slice(start, i);
@@ -29702,9 +30169,9 @@ var mergePath = (base, sub, ...rest) => {
   if (rest.length) sub = mergePath(sub, ...rest);
   return `${base?.[0] === "/" ? "" : "/"}${base}${sub === "/" ? "" : `${base?.at(-1) === "/" ? "" : "/"}${sub?.[0] === "/" ? sub.slice(1) : sub}`}`;
 };
-var checkOptionalParameter = (path3) => {
-  if (path3.charCodeAt(path3.length - 1) !== 63 || !path3.includes(":")) return null;
-  const segments = path3.split("/");
+var checkOptionalParameter = (path5) => {
+  if (path5.charCodeAt(path5.length - 1) !== 63 || !path5.includes(":")) return null;
+  const segments = path5.split("/");
   const results = [];
   let basePath = "";
   segments.forEach((segment) => {
@@ -29815,9 +30282,9 @@ var HonoRequest = class {
   */
   path;
   bodyCache = {};
-  constructor(request, path3 = "/", matchResult = [[]]) {
+  constructor(request, path5 = "/", matchResult = [[]]) {
     this.raw = request;
-    this.path = path3;
+    this.path = path5;
     this.#matchResult = matchResult;
   }
   param(key) {
@@ -30510,7 +30977,7 @@ var COMPOSED_HANDLER = "__COMPOSED_HANDLER";
 // ../node_modules/hono/dist/utils/mount.js
 var getPathPrefixLength = (c, pathPrefix, routePath) => {
   if (!/[:*]/.test(pathPrefix)) return pathPrefix.length;
-  const path3 = c.req.path;
+  const path5 = c.req.path;
   const matchResult = c.req[GET_MATCH_RESULT];
   const paramNames = /* @__PURE__ */ new Set();
   let length = 0;
@@ -30525,8 +30992,8 @@ var getPathPrefixLength = (c, pathPrefix, routePath) => {
       const value = matchResult.length === 2 ? matchResult[1][matchResult[0][c.req.routeIndex][1][pattern[1]]] : matchResult[0][c.req.routeIndex][1][pattern[1]];
       length += value.length + 1;
     } else if (pattern || part.endsWith("*")) {
-      const end = path3.indexOf("/", length + 1);
-      length = end === -1 ? path3.length : end;
+      const end = path5.indexOf("/", length + 1);
+      length = end === -1 ? path5.length : end;
     } else length += part.length + 1;
   }
   return length;
@@ -30578,8 +31045,8 @@ var Hono = class Hono2 {
         return this;
       };
     });
-    this.on = (method, path3, ...handlers2) => {
-      for (const p of [path3].flat()) {
+    this.on = (method, path5, ...handlers2) => {
+      for (const p of [path5].flat()) {
         this.#path = p;
         for (const m of [method].flat()) {
           const methodName = m.toUpperCase();
@@ -30633,8 +31100,8 @@ var Hono = class Hono2 {
   * app.route("/api", app2) // GET /api/user
   * ```
   */
-  route(path3, app2) {
-    const subApp = this.basePath(path3);
+  route(path5, app2) {
+    const subApp = this.basePath(path5);
     app2.routes.map((r) => {
       let handler;
       if (app2.errorHandler === errorHandler) handler = r.handler;
@@ -30659,9 +31126,9 @@ var Hono = class Hono2 {
   * const api = new Hono().basePath('/api')
   * ```
   */
-  basePath(path3) {
+  basePath(path5) {
     const subApp = this.#clone();
-    subApp._basePath = mergePath(this._basePath, path3);
+    subApp._basePath = mergePath(this._basePath, path5);
     return subApp;
   }
   /**
@@ -30737,7 +31204,7 @@ var Hono = class Hono2 {
   * })
   * ```
   */
-  mount(path3, applicationHandler, options) {
+  mount(path5, applicationHandler, options) {
     let replaceRequest;
     let optionHandler;
     if (options) {
@@ -30759,25 +31226,25 @@ var Hono = class Hono2 {
       }
       return [c.env, executionContext];
     };
-    const mergedPath = mergePath(this._basePath, path3);
+    const mergedPath = mergePath(this._basePath, path5);
     const defaultReplaceRequest = (c) => createMountedRequest(c, mergedPath.replace(/\/$/, ""), mergePath(mergedPath, "*"));
     const handler = async (c, next) => {
       const res = await applicationHandler(replaceRequest ? replaceRequest(c.req.raw) : defaultReplaceRequest(c), ...getOptions(c));
       if (res) return res;
       await next();
     };
-    this.#addRoute("ALL", mergePath(path3, "*"), handler);
+    this.#addRoute("ALL", mergePath(path5, "*"), handler);
     return this;
   }
-  #addRoute(method, path3, handler, baseRoutePath) {
-    path3 = mergePath(this._basePath, path3);
+  #addRoute(method, path5, handler, baseRoutePath) {
+    path5 = mergePath(this._basePath, path5);
     const r = {
       basePath: baseRoutePath !== void 0 ? mergePath(this._basePath, baseRoutePath) : this._basePath,
-      path: path3,
+      path: path5,
       method,
       handler
     };
-    this.router.add(method, path3, [handler, r]);
+    this.router.add(method, path5, [handler, r]);
     this.routes.push(r);
   }
   #handleError(err, c) {
@@ -30786,10 +31253,10 @@ var Hono = class Hono2 {
   }
   #dispatch(request, executionCtx, env, method) {
     if (method === "HEAD") return (async () => new Response(null, await this.#dispatch(request, executionCtx, env, "GET")))();
-    const path3 = this.getPath(request, { env });
-    const matchResult = this.router.match(method, path3);
+    const path5 = this.getPath(request, { env });
+    const matchResult = this.router.match(method, path5);
     const c = new Context(request, {
-      path: path3,
+      path: path5,
       matchResult,
       env,
       executionCtx,
@@ -30877,19 +31344,19 @@ var createNullObject = () => /* @__PURE__ */ Object.create(null);
 
 // ../node_modules/hono/dist/router/reg-exp-router/matcher.js
 var emptyParam = [];
-function match(method, path3) {
+function match(method, path5) {
   const matchers = this.buildAllMatchers();
-  const match2 = ((method2, path4) => {
+  const match2 = ((method2, path6) => {
     const matcher = matchers[method2] || matchers["ALL"];
-    const staticMatch = matcher[2][path4];
+    const staticMatch = matcher[2][path6];
     if (staticMatch) return staticMatch;
-    const match3 = path4.match(matcher[0]);
+    const match3 = path6.match(matcher[0]);
     if (!match3) return [[], emptyParam];
     const index2 = match3.indexOf("", 1);
     return [matcher[1][index2], match3];
   });
   this.match = match2;
-  return match2(method, path3);
+  return match2(method, path5);
 }
 
 // ../node_modules/hono/dist/router/reg-exp-router/node.js
@@ -30982,11 +31449,11 @@ var Trie = class {
   #root = new Node();
   #index = 0;
   paths = createNullObject();
-  insert(path3, isStatic) {
+  insert(path5, isStatic) {
     const keys = [];
     if (isStatic) {
-      this.#root.insert(path3.split(""), -1, [], this.#context, keys);
-      this.paths[path3] = [
+      this.#root.insert(path5.split(""), -1, [], this.#context, keys);
+      this.paths[path5] = [
         -1,
         [],
         keys
@@ -30995,7 +31462,7 @@ var Trie = class {
     }
     const paramAssoc = [];
     const groups = [];
-    let markedPath = path3;
+    let markedPath = path5;
     for (let i = 0; ; ) {
       let replaced = false;
       markedPath = markedPath.replace(/\{(?:\{[\d,]+\}|[^}])+\}/g, (m) => {
@@ -31016,7 +31483,7 @@ var Trie = class {
       }
     }
     this.#root.insert(tokens, this.#index, paramAssoc, this.#context, keys);
-    this.paths[path3] = [
+    this.paths[path5] = [
       this.#index++,
       paramAssoc,
       keys
@@ -31069,14 +31536,14 @@ var RegExpRouter = class {
     this.#handlers = { ["ALL"]: [] };
     this.#tries = { ["ALL"]: new Trie() };
   }
-  #insertPath(method, path3) {
+  #insertPath(method, path5) {
     try {
-      this.#tries[method].insert(path3, !/\*|\/:/.test(path3));
+      this.#tries[method].insert(path5, !/\*|\/:/.test(path5));
     } catch (e) {
-      throw e === PATH_ERROR ? new UnsupportedPathError(path3) : e;
+      throw e === PATH_ERROR ? new UnsupportedPathError(path5) : e;
     }
   }
-  add(method, path3, handler) {
+  add(method, path5, handler) {
     const handlers2 = this.#handlers;
     if (!handlers2) throw new Error(MESSAGE_MATCHER_IS_ALREADY_BUILT);
     const tries = this.#tries;
@@ -31085,12 +31552,12 @@ var RegExpRouter = class {
       handlers2[method] = [...handlers2["ALL"]];
       for (const p in tries["ALL"].paths) this.#insertPath(method, p);
     }
-    if (path3 === "/*") path3 = "*";
+    if (path5 === "/*") path5 = "*";
     const methods = method === "ALL" ? Object.keys(handlers2) : [method];
-    const paths = checkOptionalParameter(path3) || [path3];
-    for (const path4 of paths) for (const m of methods) {
-      if (!tries[m].paths[path4]) this.#insertPath(m, path4);
-      handlers2[m].push([handler, path4]);
+    const paths = checkOptionalParameter(path5) || [path5];
+    for (const path6 of paths) for (const m of methods) {
+      if (!tries[m].paths[path6]) this.#insertPath(m, path6);
+      handlers2[m].push([handler, path6]);
     }
   }
   match = match;
@@ -31115,14 +31582,14 @@ var RegExpRouter = class {
       }, createNullObject())];
     });
     const wildcards = Object.keys(own2).filter((p) => endsWithWildcard(trie.paths[p][2]));
-    for (const path3 in trie.paths) {
-      const [index2, , keys] = trie.paths[path3];
-      const indexes = [...own2[path3]];
-      for (const p of wildcards) if (p !== path3 && covers(trie.paths[p][2], keys)) indexes.push(...own2[p]);
+    for (const path5 in trie.paths) {
+      const [index2, , keys] = trie.paths[path5];
+      const indexes = [...own2[path5]];
+      for (const p of wildcards) if (p !== path5 && covers(trie.paths[p][2], keys)) indexes.push(...own2[p]);
       const data = indexes.sort((a, b) => a - b).map((i) => entries[i]);
       if (index2 === -1) {
         const last = Math.max(-1, ...data.flatMap(([, map2]) => Object.values(map2)));
-        staticMap[path3] = [data, last === -1 ? emptyParam : path3.match(regexp).slice(0, last + 1)];
+        staticMap[path5] = [data, last === -1 ? emptyParam : path5.match(regexp).slice(0, last + 1)];
       } else handlerData[index2] = data;
     }
     return [
@@ -31141,15 +31608,15 @@ var SmartRouter = class {
   constructor(init) {
     this.#routers = init.routers;
   }
-  add(method, path3, handler) {
+  add(method, path5, handler) {
     if (!this.#routes) throw new Error(MESSAGE_MATCHER_IS_ALREADY_BUILT);
     this.#routes.push([
       method,
-      path3,
+      path5,
       handler
     ]);
   }
-  match(method, path3) {
+  match(method, path5) {
     if (!this.#routes) throw new Error("Fatal error");
     const routers = this.#routers;
     const routes = this.#routes;
@@ -31160,7 +31627,7 @@ var SmartRouter = class {
       const router2 = routers[i];
       try {
         for (let i2 = 0, len2 = routes.length; i2 < len2; i2++) router2.add(...routes[i2]);
-        res = router2.match(method, path3);
+        res = router2.match(method, path5);
       } catch (e) {
         if (e instanceof UnsupportedPathError) continue;
         throw e;
@@ -31189,9 +31656,9 @@ var Node3 = class Node4 {
   #patterns = [];
   #pattern;
   #params = emptyParams;
-  insert(method, path3, handler) {
+  insert(method, path5, handler) {
     let curNode = this;
-    const parts = splitRoutingPath(path3);
+    const parts = splitRoutingPath(path5);
     const possibleKeys = /* @__PURE__ */ new Set();
     let i = 0;
     for (const p of parts) {
@@ -31227,11 +31694,11 @@ var Node3 = class Node4 {
       }
     }
   }
-  search(method, path3) {
+  search(method, path5) {
     const handlerSets = [];
     this.#params = emptyParams;
     let curNodes = [this];
-    const parts = splitPath(path3);
+    const parts = splitPath(path5);
     const curNodesQueue = [];
     const len = parts.length;
     let partOffsets = null;
@@ -31267,13 +31734,13 @@ var Node3 = class Node4 {
           if (matcher !== true) {
             if (!partOffsets) {
               partOffsets = [];
-              let offset = path3[0] === "/" ? 1 : 0;
+              let offset = path5[0] === "/" ? 1 : 0;
               for (let p = 0; p < len; p++) {
                 partOffsets[p] = offset;
                 offset += parts[p].length + 1;
               }
             }
-            const restPathString = path3.slice(partOffsets[i]);
+            const restPathString = path5.slice(partOffsets[i]);
             const m = matcher.exec(restPathString);
             if (m) {
               if (!Object.hasOwn(params, name)) params[name] = m[0];
@@ -31314,11 +31781,11 @@ var Node3 = class Node4 {
 var TrieRouter = class {
   name = "TrieRouter";
   #node = new Node3();
-  add(method, path3, handler) {
-    for (const result of checkOptionalParameter(path3) || [path3]) this.#node.insert(method, result, handler);
+  add(method, path5, handler) {
+    for (const result of checkOptionalParameter(path5) || [path5]) this.#node.insert(method, result, handler);
   }
-  match(method, path3) {
-    return this.#node.search(method, path3);
+  match(method, path5) {
+    return this.#node.search(method, path5);
   }
 };
 
@@ -31786,12 +32253,23 @@ function loadServerInfo() {
 }
 
 // src/main.ts
-var serverDir = path2.resolve(import.meta.dirname, "..");
+var serverDir = path4.resolve(import.meta.dirname, "..");
 var config2 = loadConfig(process.env, serverDir);
 var database = openDatabase({
   file: config2.databaseFile,
   migrationsFolder: config2.migrationsFolder
 });
+var initialization = initializeDatabase({
+  db: database.db,
+  dataFolder: config2.dataFolder,
+  now: /* @__PURE__ */ new Date(),
+  newUserId: crypto.randomUUID()
+});
+if (initialization.status === "legacy-import-failed") {
+  console.error(`Legacy settings import failed, nothing imported: ${initialization.error.message}`);
+} else {
+  console.log(`Database ready (${initialization.status})`);
+}
 var appRouter = createAppRouter({ serverInfo: loadServerInfo() });
 var app = createHttpApp({ appRouter, publicDir: config2.publicDir });
 var server = serve({ fetch: app.fetch, port: config2.port }, (info) => {

@@ -3,6 +3,7 @@ import path from 'node:path';
 import { serve } from '@hono/node-server';
 import { loadConfig } from './config.ts';
 import { openDatabase } from './db/connection.ts';
+import { initializeDatabase } from './db/initialize.ts';
 import { createHttpApp } from './http/app.ts';
 import { createAppRouter } from './trpc/appRouter.ts';
 import { loadServerInfo } from './system/version.ts';
@@ -14,6 +15,18 @@ const database = openDatabase({
   file: config.databaseFile,
   migrationsFolder: config.migrationsFolder,
 });
+const initialization = initializeDatabase({
+  db: database.db,
+  dataFolder: config.dataFolder,
+  now: new Date(),
+  newUserId: crypto.randomUUID(),
+});
+// Rule 4.4: a failed legacy import keeps the web server up; health reports it (P5-8).
+if (initialization.status === 'legacy-import-failed') {
+  console.error(`Legacy settings import failed, nothing imported: ${initialization.error.message}`);
+} else {
+  console.log(`Database ready (${initialization.status})`);
+}
 const appRouter = createAppRouter({ serverInfo: loadServerInfo() });
 const app = createHttpApp({ appRouter, publicDir: config.publicDir });
 

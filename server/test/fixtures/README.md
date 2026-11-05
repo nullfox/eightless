@@ -18,3 +18,10 @@ sqlite3 /tmp/prisma/free-sleep.db .dump > ../test/fixtures/prisma-baseline.sql
 Then remove the dump's `PRAGMA writable_schema` lines and its `CREATE TABLE ... sqlite_sequence`
 line: SQLite creates `sqlite_sequence` itself, and better-sqlite3's defensive mode rejects
 `writable_schema`.
+
+## `lowdb/*.json`
+
+Synthetic `settingsDB.json`, `schedulesDB.json` and `servicesDB.json` in the old server's shapes
+(complete documents, as the old server writes them back after merging its defaults on every
+start). Replace or supplement with real Pod copies from P0-7 (kept out of git under
+`fixtures/private/`).

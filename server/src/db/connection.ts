@@ -1,5 +1,6 @@
-// The one owner of the SQLite connection. Swapping the driver (D3) changes this file and the
-// bodies of the repositories' transactions, which run synchronously on better-sqlite3.
+// The one owner of the SQLite connection. The repositories are synchronous because
+// better-sqlite3 is (D3). Moving to an async driver changes this file, the repositories and their
+// callers.
 import Database from 'better-sqlite3';
 import { type BetterSQLite3Database, drizzle } from 'drizzle-orm/better-sqlite3';
 import { migrate } from 'drizzle-orm/better-sqlite3/migrator';
