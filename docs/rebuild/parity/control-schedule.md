@@ -8,7 +8,7 @@ lives now. Paths are under `app/src/`. Tick each row when reviewed.
 
 | | Old control or notice | Now | Notes |
 |---|---|---|---|
-| [ ] | Side switch with side names and the other side's target or "Off" (`SideControl showTemp`) | `components/SideSwitch.tsx` (`showTemperature`) | Toggle group bound to `uiStore.side`. |
+| [ ] | Side switch with side names and the other side's target or "Off" (`SideControl showTemp`) | `components/SideSwitch.tsx` (`showTemperature`) | Toggle group bound to `uiStore.side`, remembered in the browser under the old `side` key. |
 | [ ] | Status chip: Connecting / Active / Standby | `ControlPage.tsx` badge | Adds "Offline" when the status query fails. |
 | [ ] | Loading skeleton | `ControlPage.tsx` | |
 | [ ] | "Unable to reach your Pod" + Reconnect | `ControlPage.tsx` | Reconnect refetches `device.status`. |
