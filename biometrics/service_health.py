@@ -8,7 +8,7 @@ if platform.system().lower() == 'linux':
     sys.path.append('/home/dac/free-sleep/biometrics/')
 
 # This must run before the other local import in order to set up the logger
-from get_logger import get_logger
+from get_logger import get_logger, load_context
 
 logger = get_logger()
 
@@ -18,15 +18,7 @@ import json
 
 def is_biometrics_enabled() -> bool:
     try:
-        services_db_file_path = '/persistent/free-sleep-data/lowdb/servicesDB.json'
-        if os.path.isfile(services_db_file_path):
-            print('Loading servicesDB.json...')
-            with open(services_db_file_path) as file:
-                services_db = json.load(file)
-                return services_db["biometrics"]["enabled"]
-        else:
-            logger.error(f'File not found! {services_db_file_path}')
-            return False
+        return load_context()['biometricsEnabled']
     except Exception as error:
         logger.error('Error checking if biometrics is enabled, returning false')
         logger.error(error)

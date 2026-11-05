@@ -276,8 +276,6 @@ def detect_movement(side: Side, merged_df: pd.DataFrame):
     resampled_df.drop(columns=[f'{side}_out', f'{side}_cen', f'{side}_in'], inplace=True)
     resampled_df['side'] = side
 
-    resampled_df.to_csv('/home/dac/free-sleep/server/free-sleep-data/movement.csv', index=False)
-
     # Only count changes > 15
     # movement_df = movement_df[movement_df['total_movement'] > 15]
     insert_movement_df(resampled_df)
