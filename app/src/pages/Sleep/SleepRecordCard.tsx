@@ -15,7 +15,7 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
-import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card } from '@/components/ui/card';
 import {
   Dialog,
   DialogContent,
@@ -28,7 +28,10 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useTRPC } from '@/lib/trpc';
 import { formatDuration, formatTime } from '@/lib/time';
-import { fromWallClockInput, nightWeekday, toWallClockInput } from './podClock.ts';
+import { fromWallClockInput, nightDate, toWallClockInput } from './podClock.ts';
+
+/** The design's square icon buttons on the night card. */
+const ICON_BUTTON = 'rounded-xl bg-white/10';
 
 /** Every cached sleep list, whatever its range, is stale after an edit or delete. */
 function useInvalidateSleepLists() {
@@ -146,13 +149,13 @@ function DeleteRecordButton({ record }: { record: SleepRecord }) {
     <AlertDialog>
       <AlertDialogTrigger asChild>
         <Button
-          variant="ghost"
+          variant="secondary"
           size="icon"
-          className="size-11"
+          className={ICON_BUTTON}
           aria-label="Delete sleep record"
           disabled={remove.isPending}
         >
-          <Trash2 aria-hidden className="text-destructive" />
+          <Trash2 aria-hidden />
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
@@ -177,53 +180,50 @@ function DeleteRecordButton({ record }: { record: SleepRecord }) {
   );
 }
 
+/** The selected night: its date and length, edit and delete, and the in-bed tiles. */
 export function SleepRecordCard({ record, timeZone }: { record: SleepRecord; timeZone: string }) {
   const [editing, setEditing] = useState(false);
-  const rows = [
+  const tiles = [
+    { label: 'In bed', value: formatTime(record.enteredBedAt, timeZone) },
+    { label: 'Out of bed', value: formatTime(record.leftBedAt, timeZone) },
     {
-      label: 'Night',
-      value: `${nightWeekday(record.enteredBedAt, timeZone, 'long')} – ${nightWeekday(record.leftBedAt, timeZone, 'long')}`,
-    },
-    { label: 'Bedtime', value: formatTime(record.enteredBedAt, timeZone) },
-    { label: 'Wake time', value: formatTime(record.leftBedAt, timeZone) },
-    { label: 'Duration', value: formatDuration(record.leftBedAt - record.enteredBedAt) },
-    {
-      label: 'Times exited bed',
+      label: 'Got up',
       value: `${String(record.timesExitedBed)} ${record.timesExitedBed === 1 ? 'time' : 'times'}`,
     },
   ];
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>
-          <h2 className="text-base font-semibold">Sleep summary</h2>
-        </CardTitle>
-        <CardAction className="flex gap-1">
-          <Button
-            variant="ghost"
-            size="icon"
-            className="size-11"
-            aria-label="Edit sleep record"
-            onClick={() => {
-              setEditing(true);
-            }}
-          >
-            <Pencil aria-hidden />
-          </Button>
-          <DeleteRecordButton record={record} />
-        </CardAction>
-      </CardHeader>
-      <CardContent>
-        <dl className="flex flex-col gap-2">
-          {rows.map(({ label, value }) => (
-            <div key={label} className="flex justify-between gap-3">
-              <dt className="font-medium">{label}</dt>
-              <dd className="text-right tabular-nums">{value}</dd>
-            </div>
-          ))}
-        </dl>
-      </CardContent>
+    <Card className="gap-3.5 p-4.5">
+      <div className="flex items-start gap-2">
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <h2 className="text-muted-foreground text-[13px]">
+            {nightDate(record.enteredBedAt, timeZone)}
+          </h2>
+          <p className="text-[40px] leading-tight font-semibold tracking-[-0.04em] tabular-nums">
+            {formatDuration(record.leftBedAt - record.enteredBedAt)}
+          </p>
+        </div>
+        <Button
+          variant="secondary"
+          size="icon"
+          className={ICON_BUTTON}
+          aria-label="Edit sleep record"
+          onClick={() => {
+            setEditing(true);
+          }}
+        >
+          <Pencil aria-hidden />
+        </Button>
+        <DeleteRecordButton record={record} />
+      </div>
+      <dl className="grid grid-cols-3 gap-2">
+        {tiles.map(({ label, value }) => (
+          <div key={label} className="flex flex-col gap-0.5 rounded-[14px] bg-black/20 p-3">
+            <dt className="text-muted-foreground text-xs">{label}</dt>
+            <dd className="text-base font-semibold tabular-nums">{value}</dd>
+          </div>
+        ))}
+      </dl>
       <Dialog open={editing} onOpenChange={setEditing}>
         <DialogContent>
           <DialogHeader>

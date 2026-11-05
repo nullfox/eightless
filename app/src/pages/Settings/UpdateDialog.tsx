@@ -74,12 +74,13 @@ export function UpdateDialog({ current, latest }: { current: string; latest: str
       }}
     >
       <Button
-        className="min-h-11 w-full"
+        size="sm"
+        className="text-[13px]"
         onClick={() => {
           setOpen(true);
         }}
       >
-        Update Free Sleep
+        Update
       </Button>
       <DialogContent>
         <DialogHeader>

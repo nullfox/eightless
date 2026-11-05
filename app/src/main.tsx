@@ -13,11 +13,11 @@ import { AppShell } from '@/components/AppShell';
 import { Toaster } from '@/components/ui/sonner';
 import { TRPCProvider, createTrpcClient } from '@/lib/trpc';
 import { ControlPage } from '@/pages/Control/ControlPage';
-import { DataPage } from '@/pages/Data/DataPage';
-import { LogsPage } from '@/pages/Data/LogsPage';
 import { SchedulePage } from '@/pages/Schedule/SchedulePage';
+import { LogsPage } from '@/pages/Settings/LogsPage';
 import { SettingsPage } from '@/pages/Settings/SettingsPage';
-import { StatusPage } from '@/pages/Status/StatusPage';
+import { StatusPage } from '@/pages/Settings/status/StatusPage';
+import { SleepTab } from '@/pages/Sleep/SleepTab';
 import { useUiStore } from '@/state/uiStore';
 // The redesign's fonts, bundled (the Pod has no internet); latin only to keep the app small.
 import '@fontsource/archivo/latin-400.css';
@@ -50,7 +50,7 @@ const router = createBrowserRouter(
     <Route element={<AppShell />}>
       <Route index element={<ControlPage />} />
       <Route path="schedules" element={<SchedulePage />} />
-      <Route path="sleep" element={<DataPage />} />
+      <Route path="sleep" element={<SleepTab />} />
       <Route path="settings" element={<SettingsPage />} />
       <Route path="settings/status" element={<StatusPage />} />
       <Route path="settings/logs" element={<LogsPage />} />

@@ -2,10 +2,11 @@ import type { SleepRecord } from '@free-sleep/shared';
 import { useQuery } from '@tanstack/react-query';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useState } from 'react';
+import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { useTRPC } from '@/lib/trpc';
 import { formatDate } from '@/lib/time';
 import { useSelectedSide } from '@/state/useSelectedSide';
@@ -22,15 +23,15 @@ function weekRange(now: number, weeksBack: number) {
   return { from: now - 7 * DAY - weeksBack * 7 * DAY, to: now + 2 * DAY - weeksBack * 7 * DAY };
 }
 
-function NightDetails({ record, timeZone }: { record: SleepRecord; timeZone: string }) {
+/** The selected night's vitals tiles and charts (the right-hand column on wide screens). */
+function NightVitals({ record, timeZone }: { record: SleepRecord; timeZone: string }) {
   const trpc = useTRPC();
   const range = { side: record.side, from: record.enteredBedAt, to: record.leftBedAt };
   const vitals = useQuery(trpc.metrics.vitals.list.queryOptions(range));
   const movement = useQuery(trpc.metrics.movement.list.queryOptions(range));
 
   return (
-    <div className="flex flex-col gap-4">
-      <SleepRecordCard record={record} timeZone={timeZone} />
+    <div className="flex min-w-0 flex-col gap-3.5">
       <VitalsSummaryCard range={range} />
       {vitals.isError && (
         <p role="alert" className="text-destructive text-sm">
@@ -38,9 +39,17 @@ function NightDetails({ record, timeZone }: { record: SleepRecord; timeZone: str
         </p>
       )}
       {vitals.data && (
-        <ErrorBoundary label="Heart rate chart">
-          <VitalsChart records={vitals.data} metric="heartRate" timeZone={timeZone} />
-        </ErrorBoundary>
+        <>
+          <ErrorBoundary label="Heart rate chart">
+            <VitalsChart records={vitals.data} metric="heartRate" timeZone={timeZone} />
+          </ErrorBoundary>
+          <ErrorBoundary label="HRV chart">
+            <VitalsChart records={vitals.data} metric="hrv" timeZone={timeZone} />
+          </ErrorBoundary>
+          <ErrorBoundary label="Breathing rate chart">
+            <VitalsChart records={vitals.data} metric="breathingRate" timeZone={timeZone} />
+          </ErrorBoundary>
+        </>
       )}
       {movement.isError && (
         <p role="alert" className="text-destructive text-sm">
@@ -52,21 +61,12 @@ function NightDetails({ record, timeZone }: { record: SleepRecord; timeZone: str
           <MovementChart records={movement.data} timeZone={timeZone} />
         </ErrorBoundary>
       )}
-      {vitals.data && (
-        <>
-          <ErrorBoundary label="Breathing rate chart">
-            <VitalsChart records={vitals.data} metric="breathingRate" timeZone={timeZone} />
-          </ErrorBoundary>
-          <ErrorBoundary label="HRV chart">
-            <VitalsChart records={vitals.data} metric="hrv" timeZone={timeZone} />
-          </ErrorBoundary>
-        </>
-      )}
     </div>
   );
 }
 
-export function SleepPage({ timeZone }: { timeZone: string }) {
+/** The week card, the selected night and its vitals, for the selected side. */
+export function SleepWeek({ timeZone }: { timeZone: string }) {
   const trpc = useTRPC();
   const { side } = useSelectedSide();
   // Fixed at mount so the query key (and the range shown) does not change on every render.
@@ -88,48 +88,63 @@ export function SleepPage({ timeZone }: { timeZone: string }) {
   };
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between gap-2">
-        <Button
-          variant="ghost"
-          size="icon"
-          className="size-11"
-          aria-label="Previous week"
-          onClick={() => {
-            moveWeek(1);
-          }}
-        >
-          <ChevronLeft aria-hidden />
-        </Button>
-        <p className="text-sm tabular-nums">
-          {formatDate(range.from, timeZone)} – {formatDate(range.to, timeZone)}
-        </p>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="size-11"
-          aria-label="Next week"
-          disabled={weeksBack === 0}
-          onClick={() => {
-            moveWeek(-1);
-          }}
-        >
-          <ChevronRight aria-hidden />
-        </Button>
+    <>
+      <div className="grid items-start gap-4.5 min-[900px]:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+        <div className="flex min-w-0 flex-col gap-3.5">
+          <Card className="gap-3.5 px-4.5 pt-3.5 pb-4.5">
+            <div className="flex items-center justify-between gap-2">
+              <Button
+                variant="ghost"
+                size="icon"
+                className="rounded-xl"
+                aria-label="Previous week"
+                onClick={() => {
+                  moveWeek(1);
+                }}
+              >
+                <ChevronLeft aria-hidden />
+              </Button>
+              <p className="text-sm font-semibold tabular-nums">
+                {formatDate(range.from, timeZone)} – {formatDate(range.to, timeZone)}
+              </p>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="rounded-xl"
+                aria-label="Next week"
+                disabled={weeksBack === 0}
+                onClick={() => {
+                  moveWeek(-1);
+                }}
+              >
+                <ChevronRight aria-hidden />
+              </Button>
+            </div>
+            {sleep.isPending && <Skeleton className="h-50 rounded-[14px]" />}
+            {sleep.isError && (
+              <Alert variant="destructive">
+                <AlertTitle>Sleep records could not be loaded</AlertTitle>
+                <AlertDescription>{sleep.error.message}</AlertDescription>
+              </Alert>
+            )}
+            {sleep.data?.length === 0 && (
+              <p className="text-muted-foreground py-8 text-center text-sm">
+                No data available for the selected time range.
+              </p>
+            )}
+            {valid.length > 0 && (
+              <SleepWeekChart
+                records={valid}
+                selectedId={selected?.id}
+                timeZone={timeZone}
+                onSelect={setChosenId}
+              />
+            )}
+          </Card>
+          {selected && <SleepRecordCard record={selected} timeZone={timeZone} />}
+        </div>
+        {selected && <NightVitals record={selected} timeZone={timeZone} />}
       </div>
-
-      {sleep.isPending && <Skeleton className="h-64" />}
-      {sleep.isError && (
-        <Alert variant="destructive">
-          <AlertTitle>Sleep records could not be loaded</AlertTitle>
-          <AlertDescription>{sleep.error.message}</AlertDescription>
-        </Alert>
-      )}
-      {sleep.data?.length === 0 && (
-        <Alert>
-          <AlertDescription>No data available for the selected time range.</AlertDescription>
-        </Alert>
-      )}
       {invalid.length > 0 && (
         <Alert variant="destructive">
           <AlertTitle>Some sleep records could not be read</AlertTitle>
@@ -144,15 +159,6 @@ export function SleepPage({ timeZone }: { timeZone: string }) {
           </AlertDescription>
         </Alert>
       )}
-      {valid.length > 0 && (
-        <SleepWeekChart
-          records={valid}
-          selectedId={selected?.id}
-          timeZone={timeZone}
-          onSelect={setChosenId}
-        />
-      )}
-      {selected && <NightDetails record={selected} timeZone={timeZone} />}
-    </div>
+    </>
   );
 }

@@ -1,5 +1,6 @@
 // Wall-clock math in the Pod's time zone for the sleep views: hour of day, the night a time
 // belongs to, and the `datetime-local` strings the edit dialog reads and writes.
+import { formatDate } from '@/lib/time';
 
 const HOUR = 3600;
 
@@ -32,17 +33,24 @@ export function hourOfDay(epochSeconds: number, timeZone: string): number {
   return hour + minute / 60;
 }
 
-/**
- * The night a time belongs to, as a weekday: before 6 AM counts as the previous evening (as the
- * old chart did), so 2 AM on Tuesday is Monday night.
- */
+/** The night a time belongs to: before 6 AM counts as the previous evening (as the old chart did). */
+const nightOf = (epochSeconds: number, timeZone: string) =>
+  hourOfDay(epochSeconds, timeZone) < 6 ? epochSeconds - 6 * HOUR : epochSeconds;
+
+/** The night's weekday: 2 AM on Tuesday is Monday night. */
 export function nightWeekday(
   epochSeconds: number,
   timeZone: string,
   weekday: 'short' | 'long',
 ): string {
-  const shifted = hourOfDay(epochSeconds, timeZone) < 6 ? epochSeconds - 6 * HOUR : epochSeconds;
-  return new Intl.DateTimeFormat(undefined, { timeZone, weekday }).format(shifted * 1000);
+  return new Intl.DateTimeFormat(undefined, { timeZone, weekday }).format(
+    nightOf(epochSeconds, timeZone) * 1000,
+  );
+}
+
+/** The night's date, "Mon, Nov 2" for 2 AM on Tuesday the 3rd. */
+export function nightDate(epochSeconds: number, timeZone: string): string {
+  return formatDate(nightOf(epochSeconds, timeZone), timeZone);
 }
 
 const pad = (value: number) => String(value).padStart(2, '0');
