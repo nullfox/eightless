@@ -17,5 +17,9 @@ export default defineConfig({
   },
   // The server serves the built SPA from server/public (committed, D6).
   build: { outDir: '../server/public', emptyOutDir: true, sourcemap: true },
-  test: { environment: 'jsdom', include: ['src/**/*.test.{ts,tsx}'] },
+  test: {
+    environment: 'jsdom',
+    include: ['src/**/*.test.{ts,tsx}'],
+    setupFiles: ['src/test/setup.ts'],
+  },
 });

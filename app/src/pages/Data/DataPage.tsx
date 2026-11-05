@@ -1,4 +1,7 @@
 import { SIDES, type Side } from '@free-sleep/shared';
+import type { TemperatureFormat } from '@free-sleep/shared';
+import { AutopilotTimeline } from '@/components/autopilot/AutopilotTimeline';
+import { MorningBrief } from '@/components/autopilot/MorningBrief';
 import { useQuery } from '@tanstack/react-query';
 import { Navigate, NavLink, Route, Routes } from 'react-router';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -42,6 +45,23 @@ function SidePicker({ names }: { names: Record<Side, string> }) {
   );
 }
 
+/** Last night's brief and tonight's Autopilot timeline for the selected side (P8-9, P8-11). */
+function AutopilotNight({
+  timeZone,
+  temperatureFormat,
+}: {
+  timeZone: string;
+  temperatureFormat: TemperatureFormat;
+}) {
+  const side = useUiStore((state) => state.side);
+  return (
+    <>
+      <MorningBrief side={side} always />
+      <AutopilotTimeline side={side} timeZone={timeZone} temperatureFormat={temperatureFormat} />
+    </>
+  );
+}
+
 export function DataPage() {
   const trpc = useTRPC();
   const settings = useQuery(trpc.settings.get.queryOptions());
@@ -76,6 +96,10 @@ export function DataPage() {
                   names={{ left: settings.data.left.name, right: settings.data.right.name }}
                 />
                 <SleepPage timeZone={settings.data.timeZone} />
+                <AutopilotNight
+                  timeZone={settings.data.timeZone}
+                  temperatureFormat={settings.data.temperatureFormat}
+                />
               </ErrorBoundary>
             ) : (
               <Skeleton className="h-64" />

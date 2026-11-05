@@ -1,4 +1,5 @@
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { AutopilotSettings } from '@/components/autopilot/AutopilotSettings';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { ApiTokenSection } from './ApiTokenSection.tsx';
@@ -48,6 +49,9 @@ export function SettingsPage() {
           </ErrorBoundary>
           <ErrorBoundary label="Features">
             <FeaturesSection />
+          </ErrorBoundary>
+          <ErrorBoundary label="Autopilot">
+            <AutopilotSettings />
           </ErrorBoundary>
           <ErrorBoundary label="API token">
             <ApiTokenSection />
