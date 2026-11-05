@@ -1,59 +1,51 @@
-# Free Sleep Agent Notes
+# eightless (Free Sleep rebuild) Agent Notes
 
 ## What This Repo Is
-- Free Sleep is a local controller for 8 Sleep Pods. The server runs on the Pod's embedded Linux system and exposes a local REST API. The app is a React/MUI web UI served by the server.
-- The Pod hardware is controlled through a Unix socket called `dac.sock`; this repo calls that integration "Franken" or "Franken sock".
-- Persistent user data lives under `/persistent/free-sleep-data/` on the Pod. Local development mirrors parts of that under `server/free-sleep-data/`.
+- eightless is a local controller for 8 Sleep Pods, rebuilt from Free Sleep. The server runs on the Pod's embedded Linux system; the app is a phone-first web UI the server serves.
+- The Pod hardware is controlled through a Unix socket, `dac.sock` ("Franken"). The server listens on it; the Pod's Franken process connects.
+- Persistent data lives under `/persistent/free-sleep-data/` on the Pod (`free-sleep.db`, `logs/`, `dac_sock_path.txt`, old `lowdb/*.json` kept for rollback). Paths, service names and `fs-*` shortcuts keep their Free Sleep names on purpose (existing Pods update through the old `update.sh`).
+- The rebuild plan, its decisions and findings: `docs/rebuild/HANDOFF.md`, `docs/rebuild/P0-findings.md`, `docs/rebuild/autopilot-safety.md`.
 
-## Top-Level Layout
-- `app/`: Vite React frontend using MUI, Zustand, React Query, and Axios.
-- `server/`: Express TypeScript backend, LowDB JSON settings/schedules, Prisma SQLite metrics, node-schedule jobs, and Franken socket control.
-- `biometrics/`: Python stream processing, sleep detection, vitals calculation, and SQLite writes for biometrics.
-- `scripts/`: Pod install/update/reset/service helper scripts.
-- `docs/`: user-facing screenshots and hardware teardown/install docs.
+## Layout
+- `shared/`: Zod schemas and pure helpers used by server and app (`@free-sleep/shared`).
+- `server/`: Hono + tRPC, SQLite via Drizzle (better-sqlite3), bundled to `server/dist/server.mjs` (committed). See `server/README_SERVER.md`.
+- `app/`: React 19 + Tailwind 4 + shadcn/ui, built into `server/public/` (committed). See `app/README_APP.md`.
+- `biometrics/`: Python stream processing, sleep detection, vitals; writes metrics rows into SQLite. Node owns the schema.
+- `scripts/`: Pod install/update/reset/firewall/service helpers (run as root or via sudo on Yocto).
+- `server/legacy/`, `app/legacy/`: the old Express/MUI code, kept for reference until parity sign-off; not built or linted.
 
 ## Common Commands
-- App typecheck: `cd app && npx tsc -b`
-- App lint: `cd app && npm run lint`
-- App dev server: `cd app && VITE_POD_IP=<pod-ip> npm run dev`
-- Server typecheck without writing `dist`: `cd server && npx tsc --noEmit`
-- Server lint: `cd server && npm run lint`
-- Server hot reload on Pod: `fs-dev-server` per `server/README_SERVER.md`
-- Server local dev: `cd server && npm run dev:local`
+- Everything: `npm ci`, then `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test`, `npm run build`, `npm run e2e`
+- Dev loop without a Pod: `npm run dev` (server with `FakeDriver` on :3000, app on :5173)
+- App against a real Pod: `VITE_POD_IP=<pod-ip> npm run dev -w @free-sleep/app`
+- New migration: in `server/`, `npx drizzle-kit generate --name <change>` (never regenerate `0000_baseline.sql`)
+- Python: `python -m unittest discover -s biometrics/tests` and `-s scripts/tests`
+- Autopilot replay on a copy of a Pod database: `node server/src/autopilot/replay.ts <db> <from> <to> [side] [profile]`
 
 ## Runtime Notes
-- `server/src/config.ts` requires `DATA_FOLDER` and `ENV`; Pod runtime gets these through `server/.env.pod` via `npm start`.
-- `server/src/jobs/jobScheduler.ts` schedules jobs at import time and watches the LowDB folder for changes. Writes to settings or schedules trigger full job cancellation and recreation.
-- Schedule data is stored in `schedulesDB.json`; settings are stored in `settingsDB.json`; service health is stored in `servicesDB.json`.
-- The app imports schemas directly from `server/src/db/*Schema.ts`; schema changes must remain compatible with both app and server TypeScript settings.
+- `server/src/config.ts` validates env (`ENV`, `DATA_FOLDER`, optional `SENTRY_DSN`, `ALLOWED_ORIGIN`, `FRANKEN_RECORD_FILE`); the Pod gets it from `server/.env.pod` via `npm start`.
+- `server/src/main.ts` is wiring only and the only place that chooses `FakeDriver` (ENV=local) or the Franken driver.
+- Migrations and the one-time LowDB import run at start (`db/initialize.ts`). A failed import keeps the web server up, stops scheduling and Autopilot, and shows a banner.
+- Python and the shell scripts use Internal REST v1 (`server/INTERNAL_API.md`); changing it means changing the caller and its contract test.
 
 ## Scheduling Hotspots
-- Client schedule state lives in `app/src/pages/SchedulePage/scheduleStore.tsx`.
-- Schedule save payloads are assembled in `app/src/pages/SchedulePage/SchedulePage.tsx`.
-- Server schedule writes are handled by `server/src/routes/schedules/schedules.ts`.
-- Scheduled jobs are created in:
-  - `server/src/jobs/powerScheduler.ts`
-  - `server/src/jobs/temperatureScheduler.ts`
-  - `server/src/jobs/alarmScheduler.ts`
-  - `server/src/jobs/primeScheduler.ts`
+- Planner (pure): `server/src/scheduling/planner.ts`, DST rules in `localTime.ts`.
+- Runner and ledger: `server/src/scheduling/runner.ts`, `db/repositories/jobRuns.ts`; what each event does: `scheduling/actions.ts`.
+- Saving settings or schedules calls `scheduler.markEdited()` so past events never back-fire.
+- Old behavior kept on purpose and documented in `docs/rebuild/P0-findings.md` (P4 section).
 
-## Franken Hotspots
-- Socket lifecycle: `server/src/8sleep/frankenServer.ts`
-- Socket server wrapper: `server/src/8sleep/unixSocketServer.ts`
-- Message parsing: `server/src/8sleep/messageStream.ts`
-- Hardware command map: `server/src/8sleep/deviceApi.ts`
-- Device status parsing: `server/src/8sleep/loadDeviceStatus.ts`
-- Startup initializes Franken from `server/src/server.ts`; health is surfaced through `server/src/serverStatus.ts`.
+## Hardware Hotspots
+- Interface and input checks: `server/src/driver/podDriver.ts`; protocol: `driver/franken/protocol.ts`; socket: `driver/franken/connection.ts`.
+- Away-mode rule: `server/src/device/deviceService.ts`. Gestures: `device/gestures.ts`. Monitor: `driver/monitor.ts`.
+- Pod 3 and Pod 5 rules (`driver/adapters/podModel.ts`) are unverified on hardware.
 
 ## Review Cautions
-- Check timezone behavior with `moment-timezone`; the app sets a default timezone after settings load, and server jobs set `RecurrenceRule.tz`.
-- Prefer adding tests or small reproductions around scheduling time math before changing job timing.
-- When reviewing install/update scripts, remember they run as root or through sudo on an embedded Yocto-based system.
-
+- Temperatures are integer °F in the API and hardware levels in the driver; the driver rejects anything outside 55-110 °F rather than clamping.
+- Autopilot changes temperature while someone sleeps: keep every guard in `docs/rebuild/autopilot-safety.md` tested, and break a guard once to prove its test when you touch it.
+- Firewall scripts must keep their revert path (`block_internet_access.sh --test N`).
+- Install/update scripts run as root on a device that is hard to reach; keep sudoers lines byte-identical.
 
 # Code smells
 - Any complicated functions should have concise, short comments explaining what the function does
 - Do not write obscure code with abbreviated variable names <= 2 characters
 - Scalability is important, don't write one off hacks. Ensure new files and code are placed in appropriate locations.
-
-
