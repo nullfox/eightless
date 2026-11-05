@@ -35,3 +35,8 @@ export function startSentry(options: SentryOptions): boolean {
   });
   return true;
 }
+
+/** Turning the toggle off stops reporting at once. */
+export async function stopSentry(): Promise<void> {
+  await Sentry.close();
+}

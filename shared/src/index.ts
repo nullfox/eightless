@@ -5,4 +5,5 @@ export * from './schemas/settings.ts';
 export * from './schemas/services.ts';
 export * from './schemas/deviceStatus.ts';
 export * from './schemas/metrics.ts';
+export * from './schemas/api.ts';
 export * from './schedule/timing.ts';

@@ -1,6 +1,11 @@
 // The hardware boundary. Everything above this sees integer °F and these types only; the Franken
 // protocol details live in driver/franken/.
-import { TEMPERATURE_F, type Gesture, type Side } from '@free-sleep/shared';
+import {
+  TEMPERATURE_F,
+  type FRANKEN_COMMAND_NAMES,
+  type Gesture,
+  type Side,
+} from '@free-sleep/shared';
 
 export type TapCounts = Record<Gesture, number>;
 
@@ -58,6 +63,17 @@ export const FRANKEN_COMMANDS = {
 } as const;
 
 export type FrankenCommand = keyof typeof FRANKEN_COMMANDS;
+
+// The API's command list (shared) and this table must name the same commands, both ways.
+type SameMembers<First, Second> = [First] extends [Second]
+  ? [Second] extends [First]
+    ? true
+    : false
+  : false;
+export const COMMAND_LISTS_MATCH: SameMembers<
+  FrankenCommand,
+  (typeof FRANKEN_COMMAND_NAMES)[number]
+> = true;
 
 export type PodDriver = {
   getStatus(): Promise<PodStatus>;

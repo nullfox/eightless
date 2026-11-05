@@ -27006,6 +27006,21 @@ var DAYS_OF_WEEK = [
 var TEMPERATURE_F = { min: 55, max: 110 };
 var TEMPERATURE_LEVEL = { min: -100, max: 100 };
 var TIME_PATTERN = /^([01]\d|2[0-3]):([0-5]\d)$/;
+var FRANKEN_COMMAND_NAMES = [
+  "HELLO",
+  "SET_TEMP",
+  "SET_ALARM",
+  "ALARM_LEFT",
+  "ALARM_RIGHT",
+  "SET_SETTINGS",
+  "LEFT_TEMP_DURATION",
+  "RIGHT_TEMP_DURATION",
+  "TEMP_LEVEL_LEFT",
+  "TEMP_LEVEL_RIGHT",
+  "PRIME",
+  "DEVICE_STATUS",
+  "ALARM_CLEAR"
+];
 
 // ../shared/src/timeZones.ts
 var TIME_ZONES = [
@@ -27268,6 +27283,83 @@ var MetricsRangeSchema = external_exports.object({
   from: EpochSecondsSchema.optional(),
   to: EpochSecondsSchema.optional()
 });
+
+// ../shared/src/schemas/api.ts
+var SideUpdateSchema = external_exports.strictObject({
+  side: SideSchema,
+  isOn: external_exports.boolean().optional(),
+  targetTemperatureF: TemperatureSchema.optional(),
+  secondsRemaining: external_exports.number().int().positive().optional()
+});
+var HubSettingsUpdateSchema = external_exports.strictObject({
+  ledBrightness: external_exports.number().int().min(0).max(100).optional(),
+  gainLeft: external_exports.number().int().min(0).optional(),
+  gainRight: external_exports.number().int().min(0).optional()
+});
+var RawCommandSchema = external_exports.strictObject({
+  command: external_exports.enum(FRANKEN_COMMAND_NAMES),
+  arg: external_exports.string().max(4096)
+});
+var SideSettingsUpdateSchema = external_exports.strictObject({
+  name: SideSettingsSchema.shape.name.optional(),
+  awayMode: external_exports.boolean().optional(),
+  scheduleOverrides: external_exports.strictObject({
+    temperatureSchedules: SideSettingsSchema.shape.scheduleOverrides.shape.temperatureSchedules.partial().optional(),
+    alarm: SideSettingsSchema.shape.scheduleOverrides.shape.alarm.partial().optional()
+  }).optional(),
+  taps: external_exports.strictObject(
+    Object.fromEntries(GestureSchema.options.map((gesture) => [gesture, TapSchema.optional()]))
+  ).optional()
+});
+var SettingsUpdateSchema = external_exports.strictObject({
+  timeZone: external_exports.enum(TIME_ZONES).optional(),
+  temperatureFormat: TemperatureFormatSchema.optional(),
+  rebootDaily: external_exports.boolean().optional(),
+  primePodDaily: external_exports.strictObject({ enabled: external_exports.boolean().optional(), time: TimeSchema.optional() }).optional(),
+  left: SideSettingsUpdateSchema.optional(),
+  right: SideSettingsUpdateSchema.optional()
+});
+var AlarmOverrideSchema = external_exports.strictObject({
+  side: SideSchema,
+  mode: external_exports.enum(["move", "skip"]),
+  time: TimeSchema
+});
+var SleepWindowUpdateSchema = external_exports.strictObject({
+  id: external_exports.number().int(),
+  enteredBedAt: external_exports.number().int(),
+  leftBedAt: external_exports.number().int()
+}).refine((value) => value.leftBedAt > value.enteredBedAt, {
+  error: "leftBedAt must be after enteredBedAt"
+});
+var JobRequestSchema = external_exports.strictObject({
+  job: external_exports.enum(["analyzeSleep", "calibrate"]),
+  side: SideSchema
+});
+var ServicesUpdateSchema = external_exports.strictObject({
+  biometrics: external_exports.strictObject({ enabled: external_exports.boolean() }).optional(),
+  sentryLogging: external_exports.strictObject({ enabled: external_exports.boolean() }).optional()
+});
+var ApiTokenUpdateSchema = external_exports.strictObject({
+  token: external_exports.string().min(16).max(256).nullable()
+});
+var PresenceSideSchema = external_exports.object({
+  present: external_exports.boolean(),
+  lastUpdatedAt: external_exports.number().int()
+});
+var PresenceSchema = external_exports.object({ left: PresenceSideSchema, right: PresenceSideSchema });
+var HealthStatusSchema = external_exports.enum(["ok", "degraded", "failed"]);
+var HealthComponentSchema = external_exports.object({
+  name: external_exports.string(),
+  status: HealthStatusSchema,
+  message: external_exports.string(),
+  /** Epoch seconds the component entered this status, when known. */
+  since: external_exports.number().int().nullable()
+});
+var HealthSchema = external_exports.object({
+  status: HealthStatusSchema,
+  components: external_exports.array(HealthComponentSchema)
+});
+var JobHealthSchema = external_exports.object({ status: ServiceStatusSchema, message: external_exports.string() });
 
 // src/db/repositories/featureFlags.ts
 function getFeatureFlags(db) {
@@ -42836,7 +42928,7 @@ var SchedulerRunner = class {
 };
 
 // src/system/commands.ts
-import { execFile as execFile2 } from "node:child_process";
+import { execFile as execFile2, spawn } from "node:child_process";
 var runCommand = (file2, args) => new Promise((resolve, reject) => {
   execFile2(file2, args, (error62) => {
     if (error62)

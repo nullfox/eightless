@@ -18,3 +18,20 @@ export const TEMPERATURE_LEVEL = { min: -100, max: 100 } as const;
 
 /** Wall-clock time of day, `HH:mm`, 24-hour. */
 export const TIME_PATTERN = /^([01]\d|2[0-3]):([0-5]\d)$/;
+
+/** Franken commands device.rawCommand may send (the old /execute route's table). */
+export const FRANKEN_COMMAND_NAMES = [
+  'HELLO',
+  'SET_TEMP',
+  'SET_ALARM',
+  'ALARM_LEFT',
+  'ALARM_RIGHT',
+  'SET_SETTINGS',
+  'LEFT_TEMP_DURATION',
+  'RIGHT_TEMP_DURATION',
+  'TEMP_LEVEL_LEFT',
+  'TEMP_LEVEL_RIGHT',
+  'PRIME',
+  'DEVICE_STATUS',
+  'ALARM_CLEAR',
+] as const;
