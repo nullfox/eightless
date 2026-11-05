@@ -1,0 +1,76 @@
+{
+  "id": "0b3c1f4e-8a52-4d2e-9a43-3f7f8f2a9d10",
+  "timeZone": "America/Los_Angeles",
+  "temperatureFormat": "fahrenheit",
+  "rebootDaily": true,
+  "left": {
+    "name": "Ben",
+    "awayMode": false,
+    "scheduleOverrides": {
+      "temperatureSchedules": {
+        "disabled": false,
+        "expiresAt": ""
+      },
+      "alarm": {
+        "disabled": true,
+        "timeOverride": "07:15",
+        "expiresAt": "2026-11-03T15:00:00.000Z"
+      }
+    },
+    "taps": {
+      "doubleTap": {
+        "type": "temperature",
+        "change": "decrement",
+        "amount": 1
+      },
+      "tripleTap": {
+        "type": "temperature",
+        "change": "increment",
+        "amount": 2
+      },
+      "quadTap": {
+        "type": "alarm",
+        "behavior": "dismiss",
+        "snoozeDuration": 60,
+        "inactiveAlarmBehavior": "power"
+      }
+    }
+  },
+  "right": {
+    "name": "Guest",
+    "awayMode": true,
+    "scheduleOverrides": {
+      "temperatureSchedules": {
+        "disabled": false,
+        "expiresAt": ""
+      },
+      "alarm": {
+        "disabled": true,
+        "timeOverride": "07:15",
+        "expiresAt": "2026-11-03T15:00:00.000Z"
+      }
+    },
+    "taps": {
+      "doubleTap": {
+        "type": "temperature",
+        "change": "decrement",
+        "amount": 1
+      },
+      "tripleTap": {
+        "type": "temperature",
+        "change": "increment",
+        "amount": 2
+      },
+      "quadTap": {
+        "type": "alarm",
+        "behavior": "dismiss",
+        "snoozeDuration": 60,
+        "inactiveAlarmBehavior": "power"
+      }
+    }
+  },
+  "primePodDaily": {
+    "enabled": true,
+    "time": "14:30"
+  }
+}

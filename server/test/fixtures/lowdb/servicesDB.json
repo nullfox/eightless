@@ -1,0 +1,52 @@
+{
+  "sentryLogging": {
+    "enabled": false
+  },
+  "biometrics": {
+    "enabled": true,
+    "jobs": {
+      "installation": {
+        "name": "Biometrics installation",
+        "message": "",
+        "status": "healthy",
+        "description": "Whether or not biometrics was installed successfully",
+        "timestamp": "2026-11-02T08:00:00.000Z"
+      },
+      "stream": {
+        "name": "Biometrics stream",
+        "message": "",
+        "status": "started",
+        "description": "Consumes the sensor data as a stream and calculates biometrics",
+        "timestamp": "2026-11-02T08:00:00.000Z"
+      },
+      "analyzeSleepLeft": {
+        "name": "Analyze sleep - left",
+        "message": "",
+        "status": "healthy",
+        "description": "Analyzes sleep period",
+        "timestamp": "2026-11-02T08:00:00.000Z"
+      },
+      "analyzeSleepRight": {
+        "name": "Analyze sleep - right",
+        "message": "",
+        "status": "not_started",
+        "description": "Analyzes sleep period",
+        "timestamp": "2026-11-02T08:00:00.000Z"
+      },
+      "calibrateLeft": {
+        "name": "Calibration job - Left",
+        "message": "",
+        "status": "healthy",
+        "description": "Calculates presence thresholds for cap sensor data",
+        "timestamp": "2026-11-02T08:00:00.000Z"
+      },
+      "calibrateRight": {
+        "name": "Calibration job - Right",
+        "message": "",
+        "status": "failed",
+        "description": "Calculates presence thresholds for cap sensor data",
+        "timestamp": "2026-11-02T08:00:00.000Z"
+      }
+    }
+  }
+}

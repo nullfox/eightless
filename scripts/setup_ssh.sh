@@ -51,7 +51,7 @@ rm /etc/ssh/authorized_keys
 mkdir /home/root/ssh/
 
 echo "Please paste your SSH public key below and press Enter:"
-read ssh_key
+read -r ssh_key
 echo "$ssh_key" >> "$AUTHORIZED_KEYS_FILE"
 
 chmod 644 "$AUTHORIZED_KEYS_FILE"

@@ -1,46 +1,25 @@
-import { sentryVitePlugin } from '@sentry/vite-plugin';
-import { defineConfig } from 'vite';
+import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
-import info from '../server/src/serverInfo.json' with { type: 'json' };
+import { defineConfig } from 'vitest/config';
 
-const isDemoMode = process.env.VITE_ENV === 'demo';
-const isProdMode = process.env.VITE_ENV === 'prod';
-
-const plugins = [react()];
-
-if (isProdMode) {
-  plugins.push(sentryVitePlugin({
-    org: 'free-sleep',
-    project: 'app',
-    release: {
-      name: info.version,
-    }
-  }));
-}
+// `VITE_POD_IP=<ip> npm run dev -w @free-sleep/app` runs the UI against a real Pod; otherwise
+// it proxies to the local server from `npm run dev`.
+const podIp = process.env.VITE_POD_IP;
+const apiTarget = podIp ? `http://${podIp}:3000` : 'http://localhost:3000';
 
 export default defineConfig({
-  plugins,
-  resolve: {
-    tsconfigPaths: true,
-  },
+  plugins: [react(), tailwindcss()],
+  resolve: { tsconfigPaths: true },
   server: {
-    host: '0.0.0.0', // This makes the server accessible to other devices on the network
-    port: 5173, // Optional: specify a port if you want something other than the default
+    host: '0.0.0.0',
+    port: 5173,
+    proxy: { '/trpc': apiTarget, '/api': apiTarget },
   },
-  build: {
-    sourcemap: !isDemoMode,
-    outDir: isDemoMode ? './dist/' : '../server/public/',
-    rolldownOptions: {
-      output: {
-        entryFileNames: 'index.js', // Set the name for the JS entry file
-        chunkFileNames: '[name]-[hash].js', // Names for dynamic imports
-        assetFileNames: ({ names }) => {
-          if (names.some(name => name.endsWith('.css'))) {
-            return 'index.css';
-          }
-          return '[name]-[hash].[ext]';
-        },
-      },
-    },
+  // The server serves the built SPA from server/public (committed, D6).
+  build: { outDir: '../server/public', emptyOutDir: true, sourcemap: true },
+  test: {
+    environment: 'jsdom',
+    include: ['src/**/*.test.{ts,tsx}'],
+    setupFiles: ['src/test/setup.ts'],
   },
 });

@@ -1,87 +1,47 @@
-import { existsSync, readFileSync } from 'fs';
-import logger from './logger.js';
+import path from 'node:path';
+import { z } from 'zod';
 
+const EnvSchema = z.object({
+  /** `local` is a dev machine (no Pod hardware); `prod` is the Pod. */
+  ENV: z.enum(['local', 'prod']),
+  /** Persistent data root, `/persistent/free-sleep-data/` on the Pod. Relative paths resolve from the cwd. */
+  DATA_FOLDER: z.string().min(1),
+  /** Development only (P3-7): append raw Franken request/response pairs to this file. */
+  FRANKEN_RECORD_FILE: z.string().min(1).optional(),
+  /** Opt-in error reporting (P1-9); with none, Sentry never starts. */
+  SENTRY_DSN: z.url().optional(),
+  /** A cross-origin client allowed to call the API (the old ALLOWED_ORIGIN). */
+  ALLOWED_ORIGIN: z.string().min(1).optional(),
+});
 
-function checkIfDacSockPathConfigured(): string | undefined {
-  try {
-    // Check if the file exists
-    const filePath = '/persistent/free-sleep-data/dac_sock_path.txt';
-    if (!existsSync(filePath)) {
-      logger.debug(`dac.sock path not configured, defaulting to pod 3 path...`);
-      return;
-    }
-
-    const data = readFileSync(filePath, 'utf8');
-
-    // Remove all newline characters
-    return data.replace(/\r?\n/g, '');
-  } catch (error) {
-    logger.error(error);
-  }
-}
-
-
-type FirmwareVersion = 'pod3FirmwareReset' | 'pod4FirmwareReset' | 'remoteDevMode';
-
-interface FirmwareConfig {
-  dacLocation: string;
-}
-
-const FIRMWARE_MAP: Record<FirmwareVersion, FirmwareConfig> = {
-  remoteDevMode: {
-    dacLocation: `${process.env.DATA_FOLDER}/dac.sock`,
-  },
-  pod3FirmwareReset: {
-    dacLocation: '/deviceinfo/dac.sock',
-  },
-  pod4FirmwareReset: {
-    dacLocation: '/persistent/deviceinfo/dac.sock',
-  },
+export type Config = {
+  env: 'local' | 'prod';
+  dataFolder: string;
+  /** Fixed: the Python streamer and shell scripts call 127.0.0.1:3000. */
+  port: 3000;
+  /** Built SPA, `server/public/`. */
+  publicDir: string;
+  /** `<data folder>/free-sleep.db`, shared with the Python biometrics writer. */
+  databaseFile: string;
+  /** `server/drizzle/`, applied at start. */
+  migrationsFolder: string;
+  frankenRecordFile: string | undefined;
+  sentryDsn: string | undefined;
+  allowedOrigin: string | undefined;
 };
 
-
-class Config {
-  // eslint-disable-next-line no-use-before-define
-  private static instance: Config;
-  public dbFolder: string;
-  public lowDbFolder: string;
-  public remoteDevMode: boolean;
-  public dacSockPath: string;
-
-  private constructor() {
-    if (!process.env.DATA_FOLDER || !process.env.ENV) {
-      throw new Error('Missing DATA_FOLDER || ENV in env');
-    }
-    this.remoteDevMode = process.env.ENV === 'local';
-    this.dacSockPath = this.detectSockPath();
-    this.dbFolder = process.env.DATA_FOLDER;
-    this.lowDbFolder = `${this.dbFolder}lowdb/`;
-  }
-
-
-  private detectSockPath(): string {
-    const dacSockPath = checkIfDacSockPathConfigured();
-
-    if (dacSockPath) {
-      logger.debug(`'Custom dac.sock path configured, using ${dacSockPath}`);
-      return dacSockPath;
-    } else if (!this.remoteDevMode){
-      logger.debug('No dac.sock path configured, defaulting to pod 3 path');
-      return FIRMWARE_MAP.pod3FirmwareReset.dacLocation;
-
-    } else if (this.remoteDevMode) {
-      return FIRMWARE_MAP.remoteDevMode.dacLocation;
-    } else {
-      throw new Error('Error - Did not detect device firmware');
-    }
-  }
-
-  public static getInstance(): Config {
-    if (!Config.instance) {
-      Config.instance = new Config();
-    }
-    return Config.instance;
-  }
+export function loadConfig(env: NodeJS.ProcessEnv, serverDir: string): Config {
+  const parsed = EnvSchema.parse(env);
+  const dataFolder = path.resolve(parsed.DATA_FOLDER);
+  return {
+    env: parsed.ENV,
+    dataFolder,
+    port: 3000,
+    publicDir: path.join(serverDir, 'public'),
+    databaseFile: path.join(dataFolder, 'free-sleep.db'),
+    migrationsFolder: path.join(serverDir, 'drizzle'),
+    frankenRecordFile: parsed.FRANKEN_RECORD_FILE,
+    sentryDsn: parsed.SENTRY_DSN,
+    allowedOrigin: parsed.ALLOWED_ORIGIN,
+  };
 }
-
-export default Config.getInstance();

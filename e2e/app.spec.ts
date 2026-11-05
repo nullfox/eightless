@@ -1,0 +1,160 @@
+// P7-8: the main flows on a phone viewport against npm run dev (FakeDriver, fresh database).
+import { networkInterfaces } from 'node:os';
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+
+const PAGES = [
+  ['/', 'Control'],
+  ['/schedules', 'Schedule'],
+  ['/data/sleep', 'Data'],
+  ['/settings', 'Settings'],
+  ['/status', 'Status'],
+] as const;
+
+async function expectNoSeriousViolations(page: Page) {
+  const results = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze();
+  const serious = results.violations.filter(
+    (violation) => violation.impact === 'serious' || violation.impact === 'critical',
+  );
+  expect(
+    serious.map(
+      (violation) =>
+        `${violation.id}: ${violation.nodes.map((node) => node.target.join(' ')).join(', ')}`,
+    ),
+  ).toEqual([]);
+}
+
+test('set the temperature with the dial and see it reflected after a reload', async ({ page }) => {
+  await page.goto('/');
+  // The fake Pod starts with both sides off; the +/- buttons show once the side is on.
+  await page.getByRole('button', { name: 'Turn on' }).click();
+  const dial = page.getByRole('slider', { name: 'Target temperature' });
+  await expect(dial).toBeVisible();
+  const before = Number(await dial.getAttribute('aria-valuenow'));
+  // The dial updates at once; wait for the Pod's answer before reloading.
+  const saved = page.waitForResponse(
+    (response) =>
+      response.url().includes('device.setSide') &&
+      response.request().postData()?.includes('targetTemperatureF') === true,
+  );
+  await page.getByRole('button', { name: 'Increase temperature' }).click();
+  await expect(dial).toHaveAttribute('aria-valuenow', String(before + 1));
+  await saved;
+  await page.reload();
+  await expect(page.getByRole('slider', { name: 'Target temperature' })).toHaveAttribute(
+    'aria-valuenow',
+    String(before + 1),
+  );
+});
+
+test('power toggles', async ({ page }) => {
+  await page.goto('/');
+  // Works from whatever state the previous test left the side in.
+  const power = page.getByRole('button', { name: /^Turn (on|off)$/ });
+  const before = (await power.textContent())?.trim() ?? '';
+  const after = before === 'Turn on' ? 'Turn off' : 'Turn on';
+  await power.click();
+  await expect(page.getByRole('button', { name: after })).toBeVisible();
+  await page.getByRole('button', { name: after }).click();
+  await expect(page.getByRole('button', { name: before })).toBeVisible();
+});
+
+test('edit and save a schedule, then reload', async ({ page }) => {
+  await page.goto('/schedules');
+  const powerSchedule = page.getByRole('switch', { name: 'Power schedule' });
+  await expect(powerSchedule).toBeVisible();
+  const wasOn = (await powerSchedule.getAttribute('aria-checked')) === 'true';
+  await powerSchedule.click();
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByRole('button', { name: 'Save' })).toBeHidden();
+  await page.reload();
+  await expect(page.getByRole('switch', { name: 'Power schedule' })).toHaveAttribute(
+    'aria-checked',
+    String(!wasOn),
+  );
+});
+
+test('away mode is saved', async ({ page }) => {
+  await page.goto('/settings');
+  const away = page.getByRole('switch', { name: 'Away mode' }).first();
+  await away.click();
+  await expect(away).toHaveAttribute('aria-checked', 'true');
+  await page.reload();
+  await expect(page.getByRole('switch', { name: 'Away mode' }).first()).toHaveAttribute(
+    'aria-checked',
+    'true',
+  );
+  // Leave it off for the other tests (the power button hides in away mode).
+  const reset = page.getByRole('switch', { name: 'Away mode' }).first();
+  await reset.click();
+  await expect(reset).toHaveAttribute('aria-checked', 'false');
+  await page.reload();
+  await expect(page.getByRole('switch', { name: 'Away mode' }).first()).toHaveAttribute(
+    'aria-checked',
+    'false',
+  );
+});
+
+test('Autopilot: turn it on in Settings and see it on the Control page', async ({ page }) => {
+  await page.goto('/settings');
+  const left = page.getByRole('switch', { name: 'Left side' });
+  await left.click();
+  await expect(left).toHaveAttribute('aria-checked', 'true');
+  // With Autopilot on, its profile, limit slider and rule switches are on the page too.
+  await expect(page.getByRole('slider', { name: /Largest change/ })).toBeVisible();
+  await expectNoSeriousViolations(page);
+  await page
+    .getByRole('navigation', { name: 'Main' })
+    .getByRole('link', { name: 'Control' })
+    .click();
+  await expect(page.getByText(/^Autopilot/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Pause tonight' })).toBeVisible();
+  await page.goto('/settings');
+  const reset = page.getByRole('switch', { name: 'Left side' });
+  await reset.click();
+  await expect(reset).toHaveAttribute('aria-checked', 'false');
+});
+
+for (const [path, name] of PAGES) {
+  for (const colorScheme of ['dark', 'light'] as const) {
+    test(`${name} page (${colorScheme}) has no serious accessibility violations`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ colorScheme });
+      await page.goto(path);
+      await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
+      await page.waitForLoadState('networkidle');
+      await expectNoSeriousViolations(page);
+    });
+  }
+}
+
+// Behind the dev proxy every request reaches the server from loopback, which is always allowed,
+// so the token prompt is tested against the server directly on a LAN address (built app).
+const lanAddress = Object.values(networkInterfaces())
+  .flat()
+  .find((entry) => entry?.family === 'IPv4' && !entry.internal)?.address;
+
+test('a write without the API token opens the token prompt', async ({ page, request }) => {
+  test.skip(lanAddress === undefined, 'needs a non-loopback address');
+  const token = 'e2e-token-long-enough';
+  // Loopback from the test runner: allowed to set the token.
+  expect(
+    (await request.post('http://127.0.0.1:3000/api/internal/token', { data: { token } })).status(),
+  ).toBe(204);
+  try {
+    await page.goto(`http://${lanAddress ?? ''}:3000/`);
+    await page.getByRole('button', { name: /Turn (on|off)/ }).click();
+    const prompt = page.getByRole('dialog', { name: 'API token required' });
+    await expect(prompt).toBeVisible();
+    await prompt.getByLabel('Token').fill(token);
+    await prompt.getByRole('button', { name: 'Save token' }).click();
+    await expect(prompt).toBeHidden();
+    await page.getByRole('button', { name: /Turn (on|off)/ }).click();
+    await expect(prompt).toBeHidden();
+  } finally {
+    await request.post('http://127.0.0.1:3000/api/internal/token', { data: { token: null } });
+  }
+});

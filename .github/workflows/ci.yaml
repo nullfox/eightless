@@ -4,6 +4,43 @@ on:
   pull_request:
 
 jobs:
+  check:
+    name: Lint, format, typecheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run typecheck
+      # docs/rebuild/ and this file quote the pattern on purpose; the root README.md credits Free Sleep.
+      - name: No upstream URLs or Sentry DSNs (P0-8)
+        run: |
+          matches=$(grep -rniE "throwaway31265|ingest\.us\.sentry\.io|paypal" . \
+            --exclude-dir=node_modules --exclude-dir=.git --exclude-dir=rebuild --exclude=ci.yaml \
+            | grep -v '^\./README\.md:' || true)
+          if [ -n "$matches" ]; then
+            echo "$matches"
+            echo "Upstream reference found."
+            exit 1
+          fi
+
+  test:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+      - run: npm ci
+      - run: npm test
+
   biometrics:
     name: Biometrics (Python ${{ matrix.python-version }}, cbor2 ${{ matrix.cbor-version }})
     runs-on: ubuntu-latest
@@ -25,80 +62,64 @@ jobs:
         run: python -m pip install -r biometrics/requirements.txt "cbor2==${{ matrix.cbor-version }}"
       - name: Test biometrics
         run: python -m unittest discover -s biometrics/tests -v
-      - name: Test maintenance and dependency installation
+      - name: Test scripts (maintenance, dependencies, firewall, install, fs_token)
         run: python -m unittest discover -s scripts/tests -v
+
+  shellcheck:
+    name: Shellcheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      # shellcheck is preinstalled on the Ubuntu runners. -x follows the firewall scripts' `source`.
+      - run: shellcheck --version && shellcheck -x scripts/*.sh scripts/firewall/*.sh
 
   build:
     name: Build
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v5
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v6
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v6
         with:
           node-version-file: '.nvmrc'
           cache: 'npm'
-          cache-dependency-path: |
-            ./app/package-lock.json
-            ./server/package-lock.json
-
-      - name: Install dependencies (app)
-        working-directory: app
-        run: npm ci
-
-      - name: Install dependencies (server)
+      - run: npm ci
+      - run: npm run build
+      # Tests run the sources; this proves the committed bundle itself starts and answers.
+      - name: The bundle starts
         working-directory: server
-        run: npm ci
-
-      - name: Generate Prisma client
-        working-directory: server
-        run: npm run generate
-
-      - name: Build (server)
-        working-directory: server
-        run: npm run build:pr
-
-      - name: Build (app)
-        working-directory: app
-        run: npm run build:pr
-
-      - name: Require clean working directory
         run: |
-          if ! git diff --exit-code; then
-            echo "Working tree dirty at end of job."
+          data_folder="$(mktemp -d)"
+          ENV=local DATA_FOLDER="$data_folder" node dist/server.mjs &
+          for attempt in $(seq 1 30); do
+            if curl -fs http://127.0.0.1:3000/api/health; then kill %1; exit 0; fi
+            sleep 1
+          done
+          echo "dist/server.mjs did not answer /api/health"
+          exit 1
+      - name: Committed build output matches the sources
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            git status --porcelain
+            echo "Working tree dirty after build: rebuild and commit server/dist."
             exit 1
           fi
 
-  lint:
-    name: Lint
+  e2e:
+    name: Playwright
     runs-on: ubuntu-latest
-
-    strategy:
-      matrix:
-        package-name:
-          - app
-          - server
-
-    defaults:
-      run:
-        working-directory: ${{ matrix.package-name }}
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v5
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v6
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v6
         with:
           node-version-file: '.nvmrc'
           cache: 'npm'
-          cache-dependency-path: ./${{ matrix.package-name }}/package-lock.json
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Lint
-        run: npm run lint
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
+        env:
+          CI: 'true'
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: test-results/

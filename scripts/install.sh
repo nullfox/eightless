@@ -4,8 +4,12 @@ set -euo pipefail
 
 # --------------------------------------------------------------------------------
 # Variables
-REPO_URL="https://github.com/throwaway31265/free-sleep/archive/refs/heads/main.zip"
+# The fork's GitHub repository.
+GITHUB_REPO="nullfox/eightless"
+REPO_URL="https://github.com/$GITHUB_REPO/archive/refs/heads/main.zip"
 ZIP_FILE="free-sleep.zip"
+# GitHub names the folder inside the zip <repository name>-<branch>.
+EXTRACTED_DIR="${GITHUB_REPO#*/}-main"
 REPO_DIR="/home/dac/free-sleep"
 SERVER_DIR="$REPO_DIR/server"
 USERNAME="dac"
@@ -39,7 +43,7 @@ rm -f "$ZIP_FILE"
 # Clean up existing directory and move new code into place
 echo "Setting up the installation directory..."
 rm -rf "$REPO_DIR"
-mv free-sleep-main "$REPO_DIR"
+mv "$EXTRACTED_DIR" "$REPO_DIR"
 
 
 chown -R "$USERNAME":"$USERNAME" "$REPO_DIR"
@@ -61,6 +65,7 @@ else
   sudo -u "$USERNAME" bash -c 'curl https://get.volta.sh | bash'
   # Ensure Volta environment variables are in the DAC user’s profile:
   if ! grep -q 'export VOLTA_HOME=' "/home/$USERNAME/.profile"; then
+    # shellcheck disable=SC2016 # The profile expands $VOLTA_HOME and $PATH, not this script.
     echo -e '\nexport VOLTA_HOME="/home/dac/.volta"\nexport PATH="$VOLTA_HOME/bin:$PATH"\n' \
       >> "/home/$USERNAME/.profile"
   fi
@@ -130,43 +135,48 @@ chmod g+s /persistent/free-sleep-data/
 
 # --------------------------------------------------------------------------------
 # Install server dependencies
+# The repository is an npm workspace with one lockfile at its root. Only the server's runtime
+# dependencies are installed; everything else is bundled into server/dist/server.mjs.
 
-BACKUP_PATH="/home/dac/free-sleep-backup/server/package-lock.json"
-NEW_PATH="/home/dac/free-sleep/server/package-lock.json"
-NODE_MODULES_BACKUP="/home/dac/free-sleep-backup/server/node_modules"
-NODE_MODULES_NEW="/home/dac/free-sleep/server/node_modules"
+BACKUP_LOCKFILE="/home/dac/free-sleep-backup/package-lock.json"
+NEW_LOCKFILE="$REPO_DIR/package-lock.json"
+NODE_MODULES_BACKUP="/home/dac/free-sleep-backup/node_modules"
+NODE_MODULES_NEW="$REPO_DIR/node_modules"
+
+install_server_dependencies() {
+  sudo -u "$USERNAME" bash -c "cd '$REPO_DIR' && /home/$USERNAME/.volta/bin/npm ci --omit=dev --workspace @free-sleep/server"
+}
 
 echo "Reviewing npm dependencies for changes..."
-if [ -f "$BACKUP_PATH" ] && [ -f "$NEW_PATH" ]; then
-  BACKUP_HASH=$(sha256sum "$BACKUP_PATH" | awk '{print $1}')
-  NEW_HASH=$(sha256sum "$NEW_PATH" | awk '{print $1}')
+if [ -f "$BACKUP_LOCKFILE" ] && [ -f "$NEW_LOCKFILE" ]; then
+  BACKUP_HASH=$(sha256sum "$BACKUP_LOCKFILE" | awk '{print $1}')
+  NEW_HASH=$(sha256sum "$NEW_LOCKFILE" | awk '{print $1}')
 
   echo "Backup hash: $BACKUP_HASH"
   echo "New hash: $NEW_HASH"
 
   if [ "$BACKUP_HASH" != "$NEW_HASH" ]; then
-    echo "package-lock.json changed — running npm install..."
-    sudo -u "$USERNAME" bash -c "cd '$SERVER_DIR' && /home/$USERNAME/.volta/bin/npm install"
+    echo "package-lock.json changed — running npm ci..."
+    install_server_dependencies
+  elif [ -d "$NODE_MODULES_BACKUP" ]; then
+    # Copy rather than move: if this install fails, update.sh restores the backup, which still needs them.
+    echo "package-lock.json unchanged — copying node_modules from backup..."
+    cp -a "$NODE_MODULES_BACKUP" "$NODE_MODULES_NEW"
+    chown -R "$USERNAME:$USERNAME" "$NODE_MODULES_NEW"
+    echo "node_modules copied from backup."
   else
-    echo "package-lock.json unchanged — restoring node_modules from backup..."
-    if [ -d "$NODE_MODULES_BACKUP" ]; then
-      mv "$NODE_MODULES_BACKUP" "$NODE_MODULES_NEW"
-      chown -R "$USERNAME:$USERNAME" "$NODE_MODULES_NEW" || true
-      echo "node_modules restored from backup."
-    else
-      echo "Backup node_modules not found, running npm install instead..."
-      sudo -u "$USERNAME" bash -c "cd '$SERVER_DIR' && /home/$USERNAME/.volta/bin/npm install"
-    fi
+    echo "Backup node_modules not found, running npm ci instead..."
+    install_server_dependencies
   fi
 else
-  echo "One or both package-lock.json files missing, running npm install..."
-  sudo -u "$USERNAME" bash -c "cd '$SERVER_DIR' && /home/$USERNAME/.volta/bin/npm install"
+  # Includes the first update from a release that kept its lockfile in server/.
+  echo "One or both package-lock.json files missing, running npm ci..."
+  install_server_dependencies
 fi
 echo ""
 
 # --------------------------------------------------------------------------------
-# Run Prisma migrations
-
+# Back up the database. The server applies its migrations when it starts.
 
 SRC="/persistent/free-sleep-data/free-sleep.db"
 DEST="/persistent/free-sleep-data/free-sleep-copy.db"
@@ -177,20 +187,6 @@ if [ -f "$SRC" ]; then
 else
   echo "Source database not found, skipping copying database."
 fi
-
-
-
-
-migration_failed="false"
-
-echo "Running Prisma migrations..."
-if sudo -u "$USERNAME" bash -c "cd '$SERVER_DIR' && /home/$USERNAME/.volta/bin/npm run migrate deploy"; then
-  echo "Prisma migrations completed successfully."
-else
-  migration_failed="true"
-  echo -e "\033[33mWARNING: Prisma migrations failed! \033[0m"
-fi
-
 
 echo ""
 
@@ -327,13 +323,32 @@ echo ""
 sh /home/dac/free-sleep/scripts/add_shortcuts.sh
 
 # --------------------------------------------------------------------------------
+# Wait for the server to report healthy. It migrates the database on start, so this is the
+# migration check too. A non-zero exit makes update.sh restore the previous release.
+# Counted attempts, not a clock deadline: the time update above or NTP can move the clock.
+echo "Waiting up to 90 seconds for the server to report healthy..."
+health_attempts=0
+until curl -fs --max-time 5 -o /dev/null http://127.0.0.1:3000/api/health; do
+  health_attempts=$((health_attempts + 1))
+  if [ "$health_attempts" -ge 45 ]; then
+    echo -e "\033[0;31mERROR: The server did not report healthy within 90 seconds.\033[0m"
+    curl -s --max-time 5 http://127.0.0.1:3000/api/health || true
+    echo ""
+    journalctl -u free-sleep -n 30 --no-pager --output=cat || true
+    # Stop the new code so that a restored release starts in its place.
+    systemctl stop free-sleep free-sleep-stream || true
+    echo -e "\033[33mThe database from before this install was saved to $DEST\033[0m"
+    exit 1
+  fi
+  sleep 2
+done
+echo "The server reports healthy."
+echo ""
+
+# --------------------------------------------------------------------------------
 # Finish
 echo "This is your dac.sock path (if it doesn't end in dac.sock, contact support):"
 cat /persistent/free-sleep-data/dac_sock_path.txt 2>/dev/null || echo "No dac.sock path found."
 
 echo -e "\033[0;32mInstallation complete! The Free Sleep server is running and will start automatically on boot.\033[0m"
 echo -e "\033[0;32mSee logs with: journalctl -u free-sleep --no-pager --output=cat\033[0m"
-
-if [ "$migration_failed" = "true" ]; then
-  echo -e "\033[33mWARNING: Prisma migrations failed! A backup of your database prior to the migration was saved to /persistent/free-sleep-data/free-sleep-copy.db \033[0m"
-fi

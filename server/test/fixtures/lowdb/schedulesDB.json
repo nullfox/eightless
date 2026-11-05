@@ -1,0 +1,264 @@
+{
+  "left": {
+    "sunday": {
+      "temperatures": {
+        "22:00": 78,
+        "02:30": 74,
+        "06:45": 84
+      },
+      "power": {
+        "on": "21:30",
+        "off": "07:30",
+        "enabled": true,
+        "onTemperature": 80
+      },
+      "alarm": {
+        "time": "07:00",
+        "vibrationIntensity": 80,
+        "vibrationPattern": "double",
+        "duration": 5,
+        "enabled": true,
+        "alarmTemperature": 86
+      }
+    },
+    "monday": {
+      "temperatures": {
+        "22:00": 78,
+        "02:30": 74,
+        "06:45": 84
+      },
+      "power": {
+        "on": "21:30",
+        "off": "07:30",
+        "enabled": true,
+        "onTemperature": 80
+      },
+      "alarm": {
+        "time": "07:00",
+        "vibrationIntensity": 80,
+        "vibrationPattern": "double",
+        "duration": 5,
+        "enabled": true,
+        "alarmTemperature": 86
+      }
+    },
+    "tuesday": {
+      "temperatures": {
+        "22:00": 78,
+        "02:30": 74,
+        "06:45": 84
+      },
+      "power": {
+        "on": "21:30",
+        "off": "07:30",
+        "enabled": true,
+        "onTemperature": 80
+      },
+      "alarm": {
+        "time": "07:00",
+        "vibrationIntensity": 80,
+        "vibrationPattern": "double",
+        "duration": 5,
+        "enabled": true,
+        "alarmTemperature": 86
+      }
+    },
+    "wednesday": {
+      "temperatures": {
+        "22:00": 78,
+        "02:30": 74,
+        "06:45": 84
+      },
+      "power": {
+        "on": "21:30",
+        "off": "07:30",
+        "enabled": true,
+        "onTemperature": 80
+      },
+      "alarm": {
+        "time": "07:00",
+        "vibrationIntensity": 80,
+        "vibrationPattern": "double",
+        "duration": 5,
+        "enabled": true,
+        "alarmTemperature": 86
+      }
+    },
+    "thursday": {
+      "temperatures": {
+        "22:00": 78,
+        "02:30": 74,
+        "06:45": 84
+      },
+      "power": {
+        "on": "21:30",
+        "off": "07:30",
+        "enabled": true,
+        "onTemperature": 80
+      },
+      "alarm": {
+        "time": "07:00",
+        "vibrationIntensity": 80,
+        "vibrationPattern": "double",
+        "duration": 5,
+        "enabled": true,
+        "alarmTemperature": 86
+      }
+    },
+    "friday": {
+      "temperatures": {},
+      "power": {
+        "on": "21:00",
+        "off": "09:00",
+        "enabled": false,
+        "onTemperature": 82
+      },
+      "alarm": {
+        "time": "09:00",
+        "vibrationIntensity": 100,
+        "vibrationPattern": "rise",
+        "duration": 10,
+        "enabled": false,
+        "alarmTemperature": 82
+      }
+    },
+    "saturday": {
+      "temperatures": {},
+      "power": {
+        "on": "21:00",
+        "off": "09:00",
+        "enabled": false,
+        "onTemperature": 82
+      },
+      "alarm": {
+        "time": "09:00",
+        "vibrationIntensity": 100,
+        "vibrationPattern": "rise",
+        "duration": 10,
+        "enabled": false,
+        "alarmTemperature": 82
+      }
+    }
+  },
+  "right": {
+    "sunday": {
+      "temperatures": {},
+      "power": {
+        "on": "21:00",
+        "off": "09:00",
+        "enabled": false,
+        "onTemperature": 82
+      },
+      "alarm": {
+        "time": "09:00",
+        "vibrationIntensity": 100,
+        "vibrationPattern": "rise",
+        "duration": 10,
+        "enabled": false,
+        "alarmTemperature": 82
+      }
+    },
+    "monday": {
+      "temperatures": {},
+      "power": {
+        "on": "21:00",
+        "off": "09:00",
+        "enabled": false,
+        "onTemperature": 82
+      },
+      "alarm": {
+        "time": "09:00",
+        "vibrationIntensity": 100,
+        "vibrationPattern": "rise",
+        "duration": 10,
+        "enabled": false,
+        "alarmTemperature": 82
+      }
+    },
+    "tuesday": {
+      "temperatures": {},
+      "power": {
+        "on": "21:00",
+        "off": "09:00",
+        "enabled": false,
+        "onTemperature": 82
+      },
+      "alarm": {
+        "time": "09:00",
+        "vibrationIntensity": 100,
+        "vibrationPattern": "rise",
+        "duration": 10,
+        "enabled": false,
+        "alarmTemperature": 82
+      }
+    },
+    "wednesday": {
+      "temperatures": {},
+      "power": {
+        "on": "21:00",
+        "off": "09:00",
+        "enabled": false,
+        "onTemperature": 82
+      },
+      "alarm": {
+        "time": "09:00",
+        "vibrationIntensity": 100,
+        "vibrationPattern": "rise",
+        "duration": 10,
+        "enabled": false,
+        "alarmTemperature": 82
+      }
+    },
+    "thursday": {
+      "temperatures": {},
+      "power": {
+        "on": "21:00",
+        "off": "09:00",
+        "enabled": false,
+        "onTemperature": 82
+      },
+      "alarm": {
+        "time": "09:00",
+        "vibrationIntensity": 100,
+        "vibrationPattern": "rise",
+        "duration": 10,
+        "enabled": false,
+        "alarmTemperature": 82
+      }
+    },
+    "friday": {
+      "temperatures": {},
+      "power": {
+        "on": "21:00",
+        "off": "09:00",
+        "enabled": false,
+        "onTemperature": 82
+      },
+      "alarm": {
+        "time": "09:00",
+        "vibrationIntensity": 100,
+        "vibrationPattern": "rise",
+        "duration": 10,
+        "enabled": false,
+        "alarmTemperature": 82
+      }
+    },
+    "saturday": {
+      "temperatures": {},
+      "power": {
+        "on": "21:00",
+        "off": "09:00",
+        "enabled": false,
+        "onTemperature": 82
+      },
+      "alarm": {
+        "time": "09:00",
+        "vibrationIntensity": 100,
+        "vibrationPattern": "rise",
+        "duration": 10,
+        "enabled": false,
+        "alarmTemperature": 82
+      }
+    }
+  }
+}

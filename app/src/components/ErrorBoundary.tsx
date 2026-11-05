@@ -1,62 +1,26 @@
-import { PropsWithChildren, useState } from 'react';
-import * as Sentry from '@sentry/react';
-import { Alert, Typography } from '@mui/material';
+import { Component, type ReactNode } from 'react';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
+type Props = { children: ReactNode; label: string };
+type State = { error: Error | undefined };
 
-type ErrorInfo = {
-  error: Error;
-  componentStack: string;
-  eventId: string;
-}
+/** Keeps one broken section from blanking the page. */
+export class ErrorBoundary extends Component<Props, State> {
+  override state: State = { error: undefined };
 
-type ErrorMessageProps = {
-  componentName: string;
-  errorInfo?: ErrorInfo;
-}
-
-
-const ErrorMessage = ({ componentName, errorInfo }: ErrorMessageProps) => {
-  if (errorInfo && import.meta.env.VITE_ENV === 'dev') {
-    const errorMessage =
-      errorInfo?.error instanceof Error
-        ? errorInfo.error.message
-        : typeof errorInfo?.error === 'string'
-          ? errorInfo.error
-          : '';
-
-    return (
-      <Alert severity='error'>
-
-        <Typography sx={ { color: 'text.secondary', fontFamily: 'monospace' } }>
-          ERROR: &nbsp;
-          { errorMessage }
-          <br />
-          { errorInfo.componentStack }
-        </Typography>
-      </Alert>
-    );
-  } else {
-    return (
-      <Alert severity='error'>
-        { componentName } failed to load
-      </Alert>
-    );
+  static getDerivedStateFromError(error: Error): State {
+    return { error };
   }
-};
 
-type ErrorBoundaryProps = PropsWithChildren<Pick<ErrorMessageProps, 'componentName'>>;
-
-// eslint-disable-next-line react/no-multi-comp
-export default function ErrorBoundary({ children, componentName }: ErrorBoundaryProps) {
-  const [errorInfo, setErrorInfo] = useState<ErrorInfo | undefined>();
-
-  return (
-    <Sentry.ErrorBoundary
-      fallback={ <ErrorMessage componentName={ componentName } errorInfo={ errorInfo }/> }
-      // @ts-expect-error
-      onError={ (error, componentStack, eventId) => setErrorInfo({ error, componentStack, eventId }) }
-    >
-      { children }
-    </Sentry.ErrorBoundary>
-  );
+  override render() {
+    if (this.state.error) {
+      return (
+        <Alert variant="destructive">
+          <AlertTitle>{this.props.label} failed to load</AlertTitle>
+          <AlertDescription>{this.state.error.message}</AlertDescription>
+        </Alert>
+      );
+    }
+    return this.props.children;
+  }
 }

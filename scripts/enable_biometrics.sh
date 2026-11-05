@@ -21,6 +21,7 @@ RED='\033[0;31m'
 NC='\033[0m' # No Color
 
 # Catch any errors
+# shellcheck disable=SC2154 # exit_status is assigned inside the trap itself.
 trap '
   exit_status=$?
   # Reporting an error must not prevent firewall cleanup or hide the original failure.

@@ -1,0 +1,13 @@
+tgHeatLevelR = 0
+tgHeatLevelL = 0
+heatTimeL = 0
+heatLevelL = 0
+heatTimeR = 0
+heatLevelR = 0
+sensorLabel = "20500-0001-I05-00000000"
+waterLevel = false
+priming = true
+settings = "a461760162676c190190626772190190626c621832"
+doubleTap = {"l":0,"r":0}
+tripleTap = {"l":0,"r":0}
+quadTap = {"l":0,"r":0}

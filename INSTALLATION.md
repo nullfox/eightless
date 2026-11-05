@@ -193,7 +193,7 @@ nmcli connection reload
 
 ## 13. Install the free-sleep app, this will set up a systemctl service that auto runs on boot
 ```
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/throwaway31265/free-sleep/main/scripts/install.sh)"
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/nullfox/eightless/main/scripts/install.sh)"
 ```
 
 ---
@@ -250,7 +250,7 @@ http://192.168.1.50:3000/
 4. Using the free-sleep site, set a temperature. (I would suggest the highest temp on one side and the lowest temp on the other side)
 5. Physically verify the temps change (lay on the cover, use a thermometer, whatever)
 6. If the temps change, you're all set! 
-7. If it's not working, reach out in Discord and share the output of `fs-debug`
+7. If it's not working, open an issue on the repository and share the output of `fs-debug`
 
 ## 18. Add an ssh config
 - This will ask for a public key, ssh access is on port 8822 (ex: `ssh root@<POD_IP> -p 8822')
@@ -271,7 +271,8 @@ sh /home/dac/free-sleep/scripts/unblock_internet_access.sh
 #### Free sleep commands available (run this in the terminal through an SSH session on your pod)
 - `fs-debug` - Prints a debug report  for the pod & free sleep
 - `fs-restart` - Restarts the free sleep service
-- `fs-reset-db` - Deletes the biometrics DB and recreates it (helpful for corrupted DB files)
+- `fs-reset-db` - Deletes the database (settings, schedules and biometrics) and recreates it; existing lowdb JSON files are imported again (helpful for corrupted DB files)
 - `fs-reset` - Wipes free-sleep data and does a fresh install (can fix corrupted DB or issues switching from beta branch to main branch (requires confirmation in a prompt before executing)
 - `fs-update` - Manually runs the update script
-- `fs-dev-server` - Run express server with nodemon (for devs)
+- `fs-dev-server` - Run the server from source with auto-reload (for devs)
+- `fs-token set <token>` / `fs-token clear` - Require (or stop requiring) an API token for changes from the network; the Pod itself is always allowed
