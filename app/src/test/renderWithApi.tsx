@@ -4,7 +4,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render } from '@testing-library/react';
 import type { ReactNode } from 'react';
-import { MemoryRouter } from 'react-router';
+import { RouterProvider, createMemoryRouter } from 'react-router';
 import { TRPCProvider, createTrpcClient } from '@/lib/trpc';
 
 export type FakeResponses = Record<string, unknown>;
@@ -59,12 +59,16 @@ export function renderWithApi(
       return Promise.resolve(Response.json(results));
     },
   });
+  // A data router like the app's, so hooks such as useBlocker work in tests.
+  const router = createMemoryRouter([{ path: '*', element: ui }], {
+    initialEntries: [options.route ?? '/'],
+  });
   const rendered = render(
     <QueryClientProvider client={queryClient}>
       <TRPCProvider trpcClient={trpcClient} queryClient={queryClient}>
-        <MemoryRouter initialEntries={[options.route ?? '/']}>{ui}</MemoryRouter>
+        <RouterProvider router={router} />
       </TRPCProvider>
     </QueryClientProvider>,
   );
-  return { ...rendered, calls, queryClient };
+  return { ...rendered, calls, queryClient, router };
 }
