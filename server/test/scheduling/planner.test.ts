@@ -155,21 +155,20 @@ describe('planEvents', () => {
     expect(alarms[0]).toMatchObject({ vibrationIntensity: 80, durationSeconds: 30 });
   });
 
-  // Old behavior, kept: the scheduled alarm is skipped only while the override has not expired,
-  // and an earlier override expires before the scheduled time, so both ring.
-  test('an alarm moved earlier rings at the new time and still at the scheduled time (as before)', () => {
+  // The old server rang twice here: the override expires before the scheduled time.
+  test('an alarm moved earlier replaces that morning’s scheduled alarm, not the next one', () => {
     const settings = settingsIn();
     settings.left.scheduleOverrides.alarm = {
       disabled: false,
       timeOverride: '06:15',
       expiresAt: '2026-11-03T06:17:00-08:00',
     };
-    const alarms = plan({ settings, from: '2026-11-02T12:00', to: '2026-11-03T12:00' }).filter(
+    const alarms = plan({ settings, from: '2026-11-02T12:00', to: '2026-11-04T12:00' }).filter(
       (event) => event.kind === 'alarm',
     );
     expect(alarms.map((event) => iso(event.at))).toEqual([
       '2026-11-03T06:15:00-08:00',
-      '2026-11-03T07:00:00-08:00',
+      '2026-11-04T07:00:00-08:00',
     ]);
   });
 

@@ -125,9 +125,12 @@ export function planEvents(input: PlanInput): PlannedEvent[] {
     if (power.enabled && alarm.enabled) {
       const alarmDate = dateFor(anchor, alarm.time, power.on);
       const alarmAt = at(alarmDate, alarm.time);
-      // While an alarm override (new time, or skip tonight) has not expired, the scheduled alarm is skipped.
+      // While an alarm override (new time, or skip tonight) has not expired, the scheduled alarm is
+      // skipped. A moved alarm also replaces that morning's scheduled one when it is earlier.
       const overrideExpiry = parseExpiry(settings[side].scheduleOverrides.alarm.expiresAt);
       if (overrideExpiry !== undefined && alarmAt < overrideExpiry) return;
+      const movedDate = movedAlarmDate(side);
+      if (movedDate && formatLocalDate(movedDate) === formatLocalDate(alarmDate)) return;
       add({
         key: key('alarm', side, alarmDate, alarm.time, anchor),
         at: alarmAt,
@@ -174,15 +177,22 @@ export function planEvents(input: PlanInput): PlannedEvent[] {
     }
   }
 
-  // A one-off alarm at timeOverride. The UI sets expiresAt to that time plus 2 minutes; the alarm
-  // fires at the last occurrence of timeOverride before expiresAt, with that weekday's vibration.
+  // The date of a moved alarm: the last occurrence of timeOverride before expiresAt (the server
+  // sets expiresAt to that time plus 2 minutes). Undefined when there is no moved alarm.
+  function movedAlarmDate(side: Side): LocalDate | undefined {
+    const override = settings[side].scheduleOverrides.alarm;
+    if (override.disabled || override.timeOverride === '') return undefined;
+    const expiry = parseExpiry(override.expiresAt);
+    if (expiry === undefined) return undefined;
+    const date = localDateOf(expiry, zone);
+    return at(date, override.timeOverride) > expiry ? addDays(date, -1) : date;
+  }
+
+  // A one-off alarm at the moved time, with that weekday's vibration.
   function planAlarmOverride(side: Side) {
     const override = settings[side].scheduleOverrides.alarm;
-    if (settings[side].awayMode || override.disabled || override.timeOverride === '') return;
-    const expiry = parseExpiry(override.expiresAt);
-    if (expiry === undefined) return;
-    let date = localDateOf(expiry, zone);
-    if (at(date, override.timeOverride) > expiry) date = addDays(date, -1);
+    const date = movedAlarmDate(side);
+    if (settings[side].awayMode || date === undefined) return;
     const weekday = DAYS_OF_WEEK[weekdayIndex(date)];
     if (weekday === undefined) throw new Error('weekday out of range');
     const { alarm } = schedules[side][weekday];

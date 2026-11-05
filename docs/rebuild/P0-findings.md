@@ -176,7 +176,7 @@ Built on `better-sqlite3` (D3's default) while D3 waits for the on-Pod spike.
 **Old behavior read from the code and kept:**
 - Reboot and calibration are only scheduled when daily priming is on (the plan described reboot as depending on `rebootDaily` alone).
 - Temperature steps run whenever the side is not away, with or without the power schedule.
-- **Likely upstream bug, kept and flagged for the owner:** moving tonight's alarm *earlier* rings at the new time *and* the scheduled time. The scheduled alarm is skipped only while the override is unexpired, and the UI sets `expiresAt` to the new time + 2 minutes. Moving it later works as expected. Evidence is the code only; no user report.
+- **Upstream bug, fixed by the owner's decision (2026-11-05):** moving tonight's alarm *earlier* rang at the new time *and* the scheduled time, because the scheduled alarm was skipped only while the override was unexpired (new time + 2 minutes). The planner now also skips the scheduled alarm on the moved alarm's date. Evidence was the code only; no user report.
 - `alarm.duration` is seconds (10-180 in the UI; vibration lasts at least 10 s). `alarmTemperature` is stored but never used by the old server; P8's pre-wake rule mentions it.
 
 **New behavior the plan asked for:** `scheduleOverrides.temperatureSchedules.disabled` pauses steps until `expiresAt`. The old server never read it and nothing writes it today.
