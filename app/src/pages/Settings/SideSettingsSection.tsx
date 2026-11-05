@@ -24,7 +24,7 @@ function MySide({ settings }: { settings: Settings }) {
         type="single"
         spacing={0}
         aria-labelledby={labelId}
-        className="w-auto max-w-[55%] shrink-0"
+        className="w-auto shrink-0"
         value={settings.mySide}
         disabled={update.isPending}
         onValueChange={(value) => {
@@ -35,8 +35,9 @@ function MySide({ settings }: { settings: Settings }) {
         }}
       >
         {LEFT_TO_RIGHT.map((side) => (
-          <ToggleGroupItem key={side} value={side} className="min-w-0 px-3.5 text-[13px]">
-            <span className="truncate">{settings[side].name}</span>
+          <ToggleGroupItem key={side} value={side} className="flex-none px-3.5 text-[13px]">
+            {/* Names can be 20 characters; keep the pill from crowding out its label. */}
+            <span className="max-w-24 truncate">{settings[side].name}</span>
           </ToggleGroupItem>
         ))}
       </ToggleGroup>

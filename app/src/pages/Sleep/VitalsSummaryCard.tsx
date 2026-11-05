@@ -48,7 +48,7 @@ export function VitalsSummaryCard({ range }: { range: MetricsRange }) {
   }
   const { avgHeartRate, minHeartRate, maxHeartRate, avgHRV, avgBreathingRate } = summary.data;
   return (
-    <dl aria-label="Vitals" className="grid grid-cols-3 gap-2">
+    <dl className="grid grid-cols-3 gap-2">
       <Tile title="Heart rate">
         <dd className={VALUE_CLASS}>
           <Reading value={avgHeartRate} unit="bpm" />

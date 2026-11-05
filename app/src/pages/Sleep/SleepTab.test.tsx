@@ -88,7 +88,7 @@ test('shows a valid sleep record with its vitals and an invalid one with its id 
   expect(screen.getByText('8h 15m')).toBeDefined();
   expect(screen.getByText('1 time')).toBeDefined();
   expect(
-    screen.getByRole('button', { name: 'Tuesday night, 10:30 PM to 6:45 AM', pressed: true }),
+    screen.getByRole('button', { name: 'Tue night, 10:30 PM to 6:45 AM', pressed: true }),
   ).toBeDefined();
 
   // Summary values that are null show a dash, not 0.

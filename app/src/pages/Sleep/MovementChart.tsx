@@ -26,7 +26,7 @@ export function MovementChart({
           height={140}
           initialDimension={{ width: 320, height: 140 }}
         >
-          <AreaChart data={points} margin={{ top: 8, right: 4, bottom: 0, left: 0 }}>
+          <AreaChart data={points} margin={{ top: 8, right: 28, bottom: 0, left: 0 }}>
             <CartesianGrid vertical={false} stroke={GRID_STROKE} />
             <XAxis
               dataKey="time"

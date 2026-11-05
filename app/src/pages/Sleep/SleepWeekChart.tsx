@@ -70,7 +70,6 @@ export function SleepWeekChart({
               key={record.id}
               type="button"
               aria-pressed={selected}
-              aria-label={`${nightWeekday(record.enteredBedAt, timeZone, 'long')} night, ${formatTime(record.enteredBedAt, timeZone)} to ${formatTime(record.leftBedAt, timeZone)}`}
               onClick={() => {
                 onSelect(record.id);
               }}
@@ -109,7 +108,11 @@ export function SleepWeekChart({
                   selected ? 'text-foreground font-semibold' : 'text-muted-foreground',
                 )}
               >
-                {nightWeekday(record.enteredBedAt, timeZone, 'short')}
+                {/* The name starts with the visible weekday, so voice control can say it. */}
+                {nightWeekday(record.enteredBedAt, timeZone, 'short')}{' '}
+                <span className="sr-only">
+                  {`night, ${formatTime(record.enteredBedAt, timeZone)} to ${formatTime(record.leftBedAt, timeZone)}`}
+                </span>
               </span>
             </button>
           );

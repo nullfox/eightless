@@ -51,7 +51,7 @@ export function AutopilotTimeline({
       <h2 className="text-[15px] font-semibold">Autopilot tonight</h2>
       <div className="h-64">
         <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={points} margin={{ top: 8, left: -16, right: 4 }}>
+          <LineChart data={points} margin={{ top: 8, left: -16, right: 28 }}>
             <CartesianGrid vertical={false} stroke="var(--border)" />
             <XAxis
               dataKey="time"

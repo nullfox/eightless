@@ -107,7 +107,7 @@ export function VitalsChart({
           height={160}
           initialDimension={{ width: 320, height: 160 }}
         >
-          <LineChart data={points} margin={{ top: 8, right: 4, bottom: 0, left: 0 }}>
+          <LineChart data={points} margin={{ top: 8, right: 28, bottom: 0, left: 0 }}>
             <CartesianGrid vertical={false} stroke={GRID_STROKE} />
             <XAxis
               dataKey="time"
