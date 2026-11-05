@@ -2,9 +2,8 @@
 import { build } from 'esbuild';
 
 // Modules left out of the bundle, installed on the Pod by `npm ci --omit=dev --workspace
-// @free-sleep/server`. Keep this list equal to package.json `dependencies` (the native SQLite
-// driver joins it in P2).
-const external: string[] = [];
+// @free-sleep/server`. Keep this list equal to package.json `dependencies`.
+const external = ['better-sqlite3'];
 
 await build({
   entryPoints: ['src/main.ts'],

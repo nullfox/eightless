@@ -15,14 +15,21 @@ export type Config = {
   port: 3000;
   /** Built SPA, `server/public/`. */
   publicDir: string;
+  /** `<data folder>/free-sleep.db`, shared with the Python biometrics writer. */
+  databaseFile: string;
+  /** `server/drizzle/`, applied at start. */
+  migrationsFolder: string;
 };
 
 export function loadConfig(env: NodeJS.ProcessEnv, serverDir: string): Config {
   const parsed = EnvSchema.parse(env);
+  const dataFolder = path.resolve(parsed.DATA_FOLDER);
   return {
     env: parsed.ENV,
-    dataFolder: path.resolve(parsed.DATA_FOLDER),
+    dataFolder,
     port: 3000,
     publicDir: path.join(serverDir, 'public'),
+    databaseFile: path.join(dataFolder, 'free-sleep.db'),
+    migrationsFolder: path.join(serverDir, 'drizzle'),
   };
 }
