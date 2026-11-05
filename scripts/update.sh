@@ -18,8 +18,8 @@ print_json_if_exists() {
 }
 print_json_if_exists "/home/dac/free-sleep/server/src/serverInfo.json" "Server info"
 
-# The fork's GitHub repository. OWNER/eightless is a placeholder until the repo exists.
-GITHUB_REPO="OWNER/eightless"
+# The fork's GitHub repository.
+GITHUB_REPO="nullfox/eightless"
 BACKUP_PATH="/home/dac/free-sleep-backup"
 APP_DIR="/home/dac/free-sleep"
 

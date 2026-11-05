@@ -36,5 +36,5 @@ export const FRANKEN_COMMAND_NAMES = [
   'ALARM_CLEAR',
 ] as const;
 
-/** The fork's GitHub repository. `OWNER/eightless` is a placeholder until the repo exists. */
-export const GITHUB_REPO = 'OWNER/eightless';
+/** The fork's GitHub repository. */
+export const GITHUB_REPO = 'nullfox/eightless';

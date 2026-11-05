@@ -28,7 +28,7 @@ lives now. Paths are under `app/src/`. Tick each row when reviewed.
 | [ ] | Override dialog (time, Save disabled when unchanged) | `AlarmNotice.tsx` move dialog | `alarm.setOverride { mode: 'move' }`; the server computes the expiry. |
 | [ ] | Enable/disable confirmation dialog | `AlarmNotice.tsx` alert dialog | Skip sends `alarm.setOverride { mode: 'skip', time }` with the last alarm time within the day, so a moved-earlier alarm and the scheduled one are both covered. The old dialog sent a 12-hour `hh:mm` time (bug). |
 | [ ] | Away notices (both / other / this side) | `Notices.tsx` `AwayNotice` | Same three messages. |
-| [ ] | Water low; unhandled water value with "create an issue" link | `Notices.tsx` `WaterNotice` | Link uses `GITHUB_REPO` (still the `OWNER/eightless` placeholder). |
+| [ ] | Water low; unhandled water value with "create an issue" link | `Notices.tsx` `WaterNotice` | Link uses `GITHUB_REPO` (`nullfox/eightless`). |
 | [ ] | Alarm dismissal dialog (pulsing icon, Dismiss Alarm) | `AlarmDismissal.tsx` | `device.clearAlarm`; closes at once (optimistic). Pulse only with `motion-safe`. |
 | [ ] | Refetch on side change and 1–1.5 s delayed refetch after each change | `useDeviceStatus.ts` | Replaced by `device.onStatus` (polling every 5 s while the stream is not delivering), optimistic cache updates and invalidation. |
 

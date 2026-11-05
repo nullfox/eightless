@@ -772,7 +772,7 @@ Resolved 2026-10-30:
 
 | # | Question | Answer | Effect on the plan |
 |---|---|---|---|
-| 1 | Fork name and URL | Project name is **eightless**. No repo URL yet. | Use `OWNER/eightless` as a placeholder in exactly one shell variable (`scripts/install.sh`, `update.sh`) and one TS constant. Rename user-visible "Free Sleep" strings to "eightless" in P7 and P9-7. Keep systemd unit names, service names, `fs-*` shortcuts and `/persistent/free-sleep-data/` unchanged (rule 4.7; renaming them breaks the update path on existing Pods). |
+| 1 | Fork name and URL | Project name is **eightless**. Repo: `nullfox/eightless` (decided 2026-11-05; the placeholder below is replaced). | Use `OWNER/eightless` as a placeholder in exactly one shell variable (`scripts/install.sh`, `update.sh`) and one TS constant. Rename user-visible "Free Sleep" strings to "eightless" in P7 and P9-7. Keep systemd unit names, service names, `fs-*` shortcuts and `/persistent/free-sleep-data/` unchanged (rule 4.7; renaming them breaks the update path on existing Pods). |
 | 2 | HTTP framework | **Hono** | D1 confirmed. |
 | 3 | Pod models available | **Pod 4 only** | Fixtures and adapters are verified for Pod 4 only. Pod 3 and Pod 5 adapters are written from the existing code paths, flagged "unverified on hardware" in a code comment and in `docs/rebuild/P0-findings.md`, and fail loudly on a shape they do not recognize. Do not claim Pod 3 or 5 support in the README until someone tests them. |
 | 4 | Live movement signal for Autopilot | **No, for now** | Tier 1 ships on presence + heart rate only. Out of scope; revisit after the replay tool (P8-8) shows what the current signals miss. |

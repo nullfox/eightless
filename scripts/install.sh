@@ -4,8 +4,8 @@ set -euo pipefail
 
 # --------------------------------------------------------------------------------
 # Variables
-# The fork's GitHub repository. OWNER/eightless is a placeholder until the repo exists.
-GITHUB_REPO="OWNER/eightless"
+# The fork's GitHub repository.
+GITHUB_REPO="nullfox/eightless"
 REPO_URL="https://github.com/$GITHUB_REPO/archive/refs/heads/main.zip"
 ZIP_FILE="free-sleep.zip"
 # GitHub names the folder inside the zip <repository name>-<branch>.

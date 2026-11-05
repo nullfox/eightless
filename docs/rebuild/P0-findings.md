@@ -54,7 +54,7 @@ D3 is still open. It needs the on-Pod install plus the concurrent-write test wit
 
 ## P0-8 Fork identity
 
-The repo URL is the placeholder `OWNER/eightless`. It lives in one TS constant (`app/src/lib/repository.ts`) and one variable per script (`GITHUB_REPO` in `scripts/install.sh` and `scripts/update.sh`). `update.sh` runs on the Pod and fetches `install.sh` over curl, so the two scripts cannot share a file.
+The repo is `nullfox/eightless` (owner's decision, 2026-11-05; it was the placeholder `OWNER/eightless`). It lives in one TS constant (`GITHUB_REPO` in `shared/src/constants.ts`) and one variable per script (`GITHUB_REPO` in `scripts/install.sh` and `scripts/update.sh`). `update.sh` runs on the Pod and fetches `install.sh` over curl, so the two scripts cannot share a file.
 
 Changes:
 - **Sentry DSNs come from the environment. With none set, Sentry is disabled.**
