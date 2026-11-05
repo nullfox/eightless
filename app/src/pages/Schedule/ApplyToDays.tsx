@@ -2,7 +2,7 @@ import { DAYS_OF_WEEK, type DayOfWeek } from '@free-sleep/shared';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { dayName, shortDayName } from './dayNames.ts';
+import { DAYS_FROM_MONDAY, dayName, shortDayName } from './dayNames.ts';
 
 const isDay = (value: string): value is DayOfWeek => DAYS_OF_WEEK.some((day) => day === value);
 
@@ -26,13 +26,24 @@ export function ApplyToDays({
   const targets = picked.filter((candidate) => candidate !== day);
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap gap-2">
+    <section
+      aria-labelledby="apply-title"
+      className="bg-card flex flex-col gap-3 rounded-[22px] p-4.5"
+    >
+      <div className="flex flex-col gap-0.5">
+        <h2 id="apply-title" className="text-[15px] font-semibold">
+          Also apply to
+        </h2>
+        <p className="text-muted-foreground text-xs">
+          Copies this night&apos;s settings to the days you pick.
+        </p>
+      </div>
+      <div className="flex flex-wrap gap-1.5">
         {PRESETS.map((preset) => (
           <Button
             key={preset.label}
             variant="secondary"
-            className="min-h-11"
+            size="sm"
             onClick={() => {
               setPicked([...preset.days]);
             }}
@@ -43,29 +54,22 @@ export function ApplyToDays({
       </div>
       <ToggleGroup
         type="multiple"
-        variant="outline"
-        spacing={0}
         value={targets}
         onValueChange={(values) => {
           setPicked(values.filter(isDay));
         }}
         aria-label="Days to copy to"
-        className="w-full"
+        className="flex-wrap gap-1.5"
       >
-        {DAYS_OF_WEEK.map((option) => (
-          <ToggleGroupItem
-            key={option}
-            value={option}
-            disabled={option === day}
-            aria-label={dayName(option)}
-            className="min-h-11 flex-1 px-0"
-          >
-            {shortDayName(option)}
+        {DAYS_FROM_MONDAY.filter((option) => option !== day).map((option) => (
+          <ToggleGroupItem key={option} value={option} className="flex-none px-3.5 text-[13px]">
+            <span aria-hidden>{shortDayName(option)}</span>
+            <span className="sr-only">{dayName(option)}</span>
           </ToggleGroupItem>
         ))}
       </ToggleGroup>
       <Button
-        className="min-h-11 self-start"
+        className="self-start"
         disabled={targets.length === 0}
         onClick={() => {
           onApply(targets);
@@ -74,6 +78,6 @@ export function ApplyToDays({
       >
         Copy {dayName(day)} to {targets.length === 1 ? '1 day' : `${String(targets.length)} days`}
       </Button>
-    </div>
+    </section>
   );
 }

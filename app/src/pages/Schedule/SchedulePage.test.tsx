@@ -83,9 +83,9 @@ function renderSchedule(responses: FakeResponses = {}) {
 }
 
 async function openMonday() {
-  fireEvent.mouseDown(await screen.findByRole('tab', { name: 'Mon' }));
+  fireEvent.mouseDown(await screen.findByRole('tab', { name: 'Monday' }));
   await waitFor(() => {
-    expect(screen.getByRole('tab', { name: 'Mon' }).getAttribute('aria-selected')).toBe('true');
+    expect(screen.getByRole('tab', { name: 'Monday' }).getAttribute('aria-selected')).toBe('true');
   });
 }
 
@@ -98,10 +98,11 @@ describe('SchedulePage', () => {
     await openMonday();
     expect(screen.queryByText('Unsaved changes')).toBeNull();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Temperature changes' }));
-    fireEvent.change(screen.getByLabelText(`Temperature at ${formatClockTime('23:00')}`), {
-      target: { value: '68' },
+    const lower = screen.getByRole('button', {
+      name: `Decrease Temperature at ${formatClockTime('23:00')}`,
     });
+    fireEvent.click(lower);
+    fireEvent.click(lower);
     expect(screen.getByText('Unsaved changes')).toBeDefined();
 
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
@@ -118,7 +119,6 @@ describe('SchedulePage', () => {
   test('moving a step changes its time on blur', async () => {
     const { calls } = renderSchedule();
     await openMonday();
-    fireEvent.click(screen.getByRole('button', { name: 'Temperature changes' }));
     const time = screen.getByLabelText(`Time of the ${formatClockTime('03:00')} step`);
     fireEvent.change(time, { target: { value: '04:15' } });
     fireEvent.blur(time);
@@ -135,7 +135,7 @@ describe('SchedulePage', () => {
   test('equal power on and off times block saving', async () => {
     const { calls } = renderSchedule();
     await openMonday();
-    fireEvent.change(screen.getByLabelText('Power off'), { target: { value: '22:00' } });
+    fireEvent.change(screen.getByLabelText('Turns off'), { target: { value: '22:00' } });
     expect(screen.getByText('Power on and off must be different times.')).toBeDefined();
     const save = screen.getByRole('button', { name: 'Save' });
     expect(save).toHaveProperty('disabled', true);
@@ -158,8 +158,7 @@ describe('SchedulePage', () => {
   test('a day can be copied to the weekend nights', async () => {
     const { calls } = renderSchedule();
     await openMonday();
-    fireEvent.change(screen.getByLabelText('Power on'), { target: { value: '21:30' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Copy to other days' }));
+    fireEvent.change(screen.getByLabelText('Turns on'), { target: { value: '21:30' } });
     fireEvent.click(screen.getByRole('button', { name: 'Fri–Sat nights' }));
     fireEvent.click(screen.getByRole('button', { name: 'Copy Monday to 2 days' }));
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
@@ -176,7 +175,6 @@ describe('SchedulePage', () => {
   test('test alarm vibrates with the day settings for 10 seconds', async () => {
     const { calls } = renderSchedule();
     await openMonday();
-    fireEvent.click(screen.getByRole('button', { name: 'Alarm' }));
     fireEvent.click(screen.getByRole('button', { name: 'Test alarm' }));
     await waitFor(() => {
       expect(
@@ -210,5 +208,37 @@ describe('SchedulePage', () => {
       expect(router.state.location.pathname).toBe('/sleep');
     });
     expect(useScheduleDraft.getState().draft).toBeUndefined();
+  });
+
+  test('the night strip draws one block per target, labelled where there is room', async () => {
+    renderSchedule();
+    await openMonday();
+    // 10 PM to 7 AM: 82° for 60 minutes, then 70° and 75° for 240 minutes each.
+    const strip = screen.getByRole('img', {
+      name: `82°F from ${formatClockTime('22:00')}, 70°F from ${formatClockTime('23:00')}, 75°F from ${formatClockTime('03:00')}, until ${formatClockTime('07:00')}.`,
+    });
+    const blocks = [...strip.children].filter((block) => block instanceof HTMLElement);
+    expect(blocks.map((block) => block.style.flexGrow)).toEqual(['60', '240', '240']);
+    // 60 of 540 minutes is too narrow for labels; the others show temperature and time.
+    expect(blocks.map((block) => block.textContent)).toEqual([
+      '',
+      `70°${formatClockTime('23:00')}`,
+      `75°${formatClockTime('03:00')}`,
+    ]);
+  });
+
+  test('day dots are dim on days whose power schedule is off', async () => {
+    const stored = schedules();
+    stored.left.tuesday.power.enabled = false;
+    renderSchedule({ 'schedules.get': stored });
+    await openMonday();
+    // The dot dims with opacity-20.
+    const dot = (name: string) =>
+      screen.getByRole('tab', { name }).querySelector('.opacity-20') !== null;
+    expect(dot('Monday')).toBe(false);
+    expect(dot('Tuesday')).toBe(true);
+
+    fireEvent.click(screen.getByRole('switch', { name: 'Power schedule' }));
+    expect(dot('Monday')).toBe(true);
   });
 });

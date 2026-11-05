@@ -1,4 +1,4 @@
-// Pure rules the Schedule page needs: night order of steps, validation, dirty checks and chart data.
+// Pure rules the Schedule page needs: night order of steps, validation, dirty checks and the night strip.
 import {
   DAYS_OF_WEEK,
   isPowerScheduleDurationValid,
@@ -107,21 +107,32 @@ export function tonightDay(epochMs: number, timeZone: string): DayOfWeek {
   return day;
 }
 
-export type ChartPoint = { minute: number; temperatureF: number };
+export type NightBlock = {
+  /** When this target starts (`HH:mm`). */
+  time: string;
+  temperatureF: number;
+  minutes: number;
+  /** Share of the night, 0-100. */
+  percent: number;
+};
 
-/** Target temperature through the night as steps, from power-on to power-off. */
-export function nightPoints(schedule: DailySchedule): ChartPoint[] {
+/**
+ * The night from power-on to power-off as one block per target temperature, in order. A step at
+ * power-on replaces the start temperature; steps at or after power-off never run and are left out.
+ */
+export function nightBlocks(schedule: DailySchedule): NightBlock[] {
   const { power } = schedule;
   const end = minutesAfterPowerOn(power.off, power.on);
-  const points: ChartPoint[] = [{ minute: 0, temperatureF: power.onTemperature }];
+  if (end === 0) return [];
+  const starts = [{ minute: 0, time: power.on, temperatureF: power.onTemperature }];
   for (const [time, temperatureF] of nightOrder(schedule)) {
     const minute = minutesAfterPowerOn(time, power.on);
-    if (minute > end) continue;
-    const last = points.at(-1);
-    if (last?.minute === minute) last.temperatureF = temperatureF;
-    else points.push({ minute, temperatureF });
+    if (minute >= end) continue;
+    if (minute === 0) starts[0] = { minute, time, temperatureF };
+    else starts.push({ minute, time, temperatureF });
   }
-  const last = points.at(-1);
-  if (last && last.minute < end) points.push({ minute: end, temperatureF: last.temperatureF });
-  return points;
+  return starts.map(({ minute, time, temperatureF }, index) => {
+    const minutes = (starts[index + 1]?.minute ?? end) - minute;
+    return { time, temperatureF, minutes, percent: (minutes / end) * 100 };
+  });
 }
