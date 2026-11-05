@@ -2,7 +2,7 @@ import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from '@ta
 import { TRPCClientError } from '@trpc/client';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter, Route, Routes } from 'react-router';
+import { Route, RouterProvider, createBrowserRouter, createRoutesFromElements } from 'react-router';
 import { AppShell } from '@/components/AppShell';
 import { Toaster } from '@/components/ui/sonner';
 import { TRPCProvider, createTrpcClient } from '@/lib/trpc';
@@ -30,22 +30,24 @@ const queryClient = new QueryClient({
   mutationCache: new MutationCache({ onError: promptForTokenOn }),
 });
 const trpcClient = createTrpcClient({ url: '/trpc' });
+// A data router, so pages can block navigation (the Schedule page's unsaved-changes guard).
+const router = createBrowserRouter(
+  createRoutesFromElements(
+    <Route element={<AppShell />}>
+      <Route index element={<ControlPage />} />
+      <Route path="schedules" element={<SchedulePage />} />
+      <Route path="data/*" element={<DataPage />} />
+      <Route path="settings" element={<SettingsPage />} />
+      <Route path="status" element={<StatusPage />} />
+    </Route>,
+  ),
+);
 
 createRoot(root).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <TRPCProvider trpcClient={trpcClient} queryClient={queryClient}>
-        <BrowserRouter>
-          <Routes>
-            <Route element={<AppShell />}>
-              <Route index element={<ControlPage />} />
-              <Route path="schedules" element={<SchedulePage />} />
-              <Route path="data/*" element={<DataPage />} />
-              <Route path="settings" element={<SettingsPage />} />
-              <Route path="status" element={<StatusPage />} />
-            </Route>
-          </Routes>
-        </BrowserRouter>
+        <RouterProvider router={router} />
         <Toaster />
       </TRPCProvider>
     </QueryClientProvider>
