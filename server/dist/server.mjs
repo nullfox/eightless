@@ -34557,7 +34557,9 @@ var EnvSchema = external_exports.object({
   /** Opt-in error reporting (P1-9); with none, Sentry never starts. */
   SENTRY_DSN: external_exports.url().optional(),
   /** A cross-origin client allowed to call the API (the old ALLOWED_ORIGIN). */
-  ALLOWED_ORIGIN: external_exports.string().min(1).optional()
+  ALLOWED_ORIGIN: external_exports.string().min(1).optional(),
+  /** Development and tests only (so e2e can run beside `npm run dev`). The Pod never sets it. */
+  PORT: external_exports.coerce.number().int().min(1).max(65535).optional()
 });
 function loadConfig(env, serverDir2) {
   const parsed = EnvSchema.parse(env);
@@ -34565,7 +34567,7 @@ function loadConfig(env, serverDir2) {
   return {
     env: parsed.ENV,
     dataFolder,
-    port: 3e3,
+    port: parsed.PORT ?? 3e3,
     publicDir: path.join(serverDir2, "public"),
     databaseFile: path.join(dataFolder, "free-sleep.db"),
     migrationsFolder: path.join(serverDir2, "drizzle"),
