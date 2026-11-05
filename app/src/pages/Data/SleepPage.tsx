@@ -8,7 +8,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { useTRPC } from '@/lib/trpc';
 import { formatDate } from '@/lib/time';
-import { useUiStore } from '@/state/uiStore';
+import { useSelectedSide } from '@/state/useSelectedSide';
 import { MovementChart } from './MovementChart.tsx';
 import { SleepRecordCard } from './SleepRecordCard.tsx';
 import { SleepWeekChart } from './SleepWeekChart.tsx';
@@ -68,7 +68,7 @@ function NightDetails({ record, timeZone }: { record: SleepRecord; timeZone: str
 
 export function SleepPage({ timeZone }: { timeZone: string }) {
   const trpc = useTRPC();
-  const side = useUiStore((state) => state.side);
+  const { side } = useSelectedSide();
   // Fixed at mount so the query key (and the range shown) does not change on every render.
   const [now] = useState(() => Math.floor(Date.now() / 1000));
   const [weeksBack, setWeeksBack] = useState(0);

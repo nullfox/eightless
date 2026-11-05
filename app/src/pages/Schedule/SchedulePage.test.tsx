@@ -65,7 +65,7 @@ const schedules = (): Schedules => ({ left: week(), right: week() });
 afterEach(() => {
   cleanup();
   useScheduleDraft.getState().discard();
-  useUiStore.getState().setSide('left');
+  useUiStore.setState({ side: undefined });
 });
 
 function renderSchedule(responses: FakeResponses = {}) {
@@ -199,15 +199,15 @@ describe('SchedulePage', () => {
     await openMonday();
     fireEvent.click(screen.getByRole('switch', { name: 'Power schedule' }));
 
-    await act(() => router.navigate('/data'));
+    await act(() => router.navigate('/sleep'));
     fireEvent.click(await screen.findByRole('button', { name: 'Keep editing' }));
     expect(router.state.location.pathname).toBe('/schedules');
     expect(screen.getByText('Unsaved changes')).toBeDefined();
 
-    await act(() => router.navigate('/data'));
+    await act(() => router.navigate('/sleep'));
     fireEvent.click(await screen.findByRole('button', { name: 'Discard' }));
     await waitFor(() => {
-      expect(router.state.location.pathname).toBe('/data');
+      expect(router.state.location.pathname).toBe('/sleep');
     });
     expect(useScheduleDraft.getState().draft).toBeUndefined();
   });

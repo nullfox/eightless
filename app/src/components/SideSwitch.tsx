@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { formatTemperature } from '@/lib/temperature';
 import { useTRPC } from '@/lib/trpc';
-import { useUiStore } from '@/state/uiStore';
+import { useSelectedSide } from '@/state/useSelectedSide';
 
 const isSide = (value: string): value is Side => SIDES.some((side) => side === value);
 const LEFT_TO_RIGHT: readonly Side[] = ['left', 'right'];
@@ -11,7 +11,7 @@ const LEFT_TO_RIGHT: readonly Side[] = ['left', 'right'];
 /** Picks the bed side every page works on (uiStore). Optionally shows the other side's target. */
 export function SideSwitch({ showTemperature = false }: { showTemperature?: boolean }) {
   const trpc = useTRPC();
-  const { side, setSide } = useUiStore();
+  const { side, setSide } = useSelectedSide();
   const settings = useQuery(trpc.settings.get.queryOptions());
   const status = useQuery({ ...trpc.device.status.queryOptions(), enabled: showTemperature });
 

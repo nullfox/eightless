@@ -17,7 +17,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useTRPC } from '@/lib/trpc';
-import { useUiStore } from '@/state/uiStore';
+import { useSelectedSide } from '@/state/useSelectedSide';
 import { AlarmSection } from './AlarmSection.tsx';
 import { ApplyToDays } from './ApplyToDays.tsx';
 import type { EditDay } from './dayEdit.ts';
@@ -37,7 +37,7 @@ export function SchedulePage() {
   const queryClient = useQueryClient();
   const saved = useQuery(trpc.schedules.get.queryOptions());
   const settings = useQuery(trpc.settings.get.queryOptions());
-  const { side, setSide } = useUiStore();
+  const { side, setSide } = useSelectedSide();
   const { draft, editDay, copyDay, discard } = useScheduleDraft();
   const [openedAt] = useState(() => Date.now());
   const [pickedDay, setPickedDay] = useState<DayOfWeek>();

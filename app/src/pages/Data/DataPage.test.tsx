@@ -5,12 +5,12 @@ import type {
   VitalsSummary,
 } from '@free-sleep/shared';
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { Route, Routes } from 'react-router';
 import { afterEach, expect, test, vi } from 'vitest';
 import { settingsFixture } from '@/test/podFixtures';
 import type { ApiCall } from '@/test/renderWithApi';
 import { renderWithApi } from '@/test/renderWithApi';
 import { DataPage } from './DataPage.tsx';
+import { LogsPage } from './LogsPage.tsx';
 
 // Vitest runs without globals, so Testing Library cannot register its own cleanup.
 afterEach(cleanup);
@@ -82,19 +82,13 @@ const responses = {
   }),
 };
 
-const renderData = (route: string) =>
-  renderWithApi(
-    <Routes>
-      <Route path="data/*" element={<DataPage />} />
-    </Routes>,
-    { responses, route },
-  );
+const renderData = () => renderWithApi(<DataPage />, { responses, route: '/sleep' });
 
 const inputsOf = (calls: ApiCall[], path: string) =>
   calls.filter((call) => call.path === path).map((call) => call.input);
 
 test('shows a valid sleep record with its vitals and an invalid one with its id and reason', async () => {
-  const { calls } = renderData('/data/sleep');
+  const { calls } = renderData();
 
   const unreadable = await screen.findByRole('list', { name: 'Unreadable sleep records' });
   expect(within(unreadable).getByText('Record 7: present_intervals: Invalid input')).toBeDefined();
@@ -119,7 +113,7 @@ test('shows a valid sleep record with its vitals and an invalid one with its id 
 });
 
 test('the movement chart is labelled as movement level with the 200 and 900 thresholds', async () => {
-  renderData('/data/sleep');
+  renderData();
   expect(await screen.findByRole('heading', { name: 'Movement level' })).toBeDefined();
   const levels = screen.getByRole('list', { name: 'Movement levels' });
   expect(
@@ -132,7 +126,7 @@ test('the movement chart is labelled as movement level with the 200 and 900 thre
 });
 
 test('editing the in-bed window sends epoch seconds from Pod-local times', async () => {
-  const { calls } = renderData('/data/sleep');
+  const { calls } = renderData();
   fireEvent.click(await screen.findByRole('button', { name: 'Edit sleep record' }));
 
   const entered = screen.getByLabelText('Entered bed at');
@@ -148,7 +142,7 @@ test('editing the in-bed window sends epoch seconds from Pod-local times', async
 });
 
 test('deleting a record asks first', async () => {
-  const { calls } = renderData('/data/sleep');
+  const { calls } = renderData();
   fireEvent.click(await screen.findByRole('button', { name: 'Delete sleep record' }));
   expect(inputsOf(calls, 'metrics.sleep.delete')).toEqual([]);
   fireEvent.click(await screen.findByRole('button', { name: 'Delete' }));
@@ -158,7 +152,7 @@ test('deleting a record asks first', async () => {
 });
 
 test('logs list the files and show the tail of the newest, then of the chosen one', async () => {
-  const { calls } = renderData('/data/logs');
+  const { calls } = renderWithApi(<LogsPage />, { responses, route: '/settings/logs' });
 
   const tail = await screen.findByLabelText('Contents of free-sleep.log');
   expect(tail.textContent).toBe('first line\nlatest line');

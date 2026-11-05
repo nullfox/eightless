@@ -2,16 +2,30 @@ import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from '@ta
 import { TRPCClientError } from '@trpc/client';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Route, RouterProvider, createBrowserRouter, createRoutesFromElements } from 'react-router';
+import {
+  Navigate,
+  Route,
+  RouterProvider,
+  createBrowserRouter,
+  createRoutesFromElements,
+} from 'react-router';
 import { AppShell } from '@/components/AppShell';
 import { Toaster } from '@/components/ui/sonner';
 import { TRPCProvider, createTrpcClient } from '@/lib/trpc';
 import { ControlPage } from '@/pages/Control/ControlPage';
 import { DataPage } from '@/pages/Data/DataPage';
+import { LogsPage } from '@/pages/Data/LogsPage';
 import { SchedulePage } from '@/pages/Schedule/SchedulePage';
 import { SettingsPage } from '@/pages/Settings/SettingsPage';
 import { StatusPage } from '@/pages/Status/StatusPage';
 import { useUiStore } from '@/state/uiStore';
+// The redesign's fonts, bundled (the Pod has no internet); latin only to keep the app small.
+import '@fontsource/archivo/latin-400.css';
+import '@fontsource/archivo/latin-500.css';
+import '@fontsource/archivo/latin-600.css';
+import '@fontsource/archivo/latin-700.css';
+import '@fontsource/geist-mono/latin-400.css';
+import '@fontsource/geist-mono/latin-500.css';
 import './index.css';
 
 const root = document.getElementById('root');
@@ -36,9 +50,15 @@ const router = createBrowserRouter(
     <Route element={<AppShell />}>
       <Route index element={<ControlPage />} />
       <Route path="schedules" element={<SchedulePage />} />
-      <Route path="data/*" element={<DataPage />} />
+      <Route path="sleep" element={<DataPage />} />
       <Route path="settings" element={<SettingsPage />} />
-      <Route path="status" element={<StatusPage />} />
+      <Route path="settings/status" element={<StatusPage />} />
+      <Route path="settings/logs" element={<LogsPage />} />
+      {/* Paths from before the redesign, so old bookmarks still land somewhere. */}
+      <Route path="data" element={<Navigate to="/sleep" replace />} />
+      <Route path="data/sleep" element={<Navigate to="/sleep" replace />} />
+      <Route path="data/logs" element={<Navigate to="/settings/logs" replace />} />
+      <Route path="status" element={<Navigate to="/settings/status" replace />} />
     </Route>,
   ),
 );

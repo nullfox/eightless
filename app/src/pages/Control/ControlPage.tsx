@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useTRPC } from '@/lib/trpc';
-import { useUiStore } from '@/state/uiStore';
+import { useSelectedSide } from '@/state/useSelectedSide';
 import { AlarmDismissal } from './AlarmDismissal.tsx';
 import { AlarmNotice } from './AlarmNotice.tsx';
 import { AwayNotice, PrimingNotice, WaterNotice } from './Notices.tsx';
@@ -20,7 +20,7 @@ import { useDeviceStatus } from './useDeviceStatus.ts';
 
 export function ControlPage() {
   const trpc = useTRPC();
-  const side = useUiStore((state) => state.side);
+  const { side } = useSelectedSide();
   const status = useDeviceStatus();
   const settings = useQuery(trpc.settings.get.queryOptions());
   const sideStatus = status.data?.[side];

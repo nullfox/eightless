@@ -39,8 +39,11 @@ function LogTail({ name }: { name: string }) {
       {tail.data.truncated && (
         <p className="text-muted-foreground text-xs">Showing the end of the file.</p>
       )}
+      {/* A scrolling region must take focus so keyboards can scroll it (WCAG 2.1.1, axe). */}
       <pre
         ref={scroller}
+        // eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex
+        tabIndex={0}
         aria-label={`Contents of ${name}`}
         onScroll={(event) => {
           const element = event.currentTarget;
