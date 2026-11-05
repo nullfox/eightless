@@ -2,6 +2,7 @@ import { TRPCError } from '@trpc/server';
 import { describe, expect, test } from 'vitest';
 import { getSettings } from '../../src/db/repositories/settings.ts';
 import { getApiTokenHash } from '../../src/db/repositories/settings.ts';
+import { setServiceHealth } from '../../src/db/repositories/serviceHealth.ts';
 import { addSystemSample } from '../../src/db/repositories/systemSamples.ts';
 import { sleepRecords } from '../../src/db/schema.ts';
 import { FrankenConnectionError } from '../../src/driver/franken/connection.ts';
@@ -332,6 +333,28 @@ describe('jobs, services, system', () => {
     const installing = await api.caller().services.enableBiometrics();
     expect(installing.biometrics.jobs.installation.status).toBe('started');
     expect(api.recorded.commands).toEqual(['enable-biometrics']);
+  });
+
+  test('an installation with no result after an hour shows as failed to the app; a late report wins', async () => {
+    const api = createTestApi();
+    await api.caller().services.enableBiometrics();
+    api.clock.now += 60 * 60;
+    expect((await api.caller().services.get()).biometrics.jobs.installation.status).toBe('started');
+    api.clock.now += 1;
+    const stalled = (await api.caller().services.get()).biometrics.jobs.installation;
+    expect(stalled.status).toBe('failed');
+    expect(stalled.message).toMatch(/No result after an hour/);
+    // Internal REST keeps the stored status (frozen contract for Python and the scripts).
+    const rest: unknown = await (await api.http('127.0.0.1').request('/api/services')).json();
+    expect(rest).toMatchObject({ biometrics: { jobs: { installation: { status: 'started' } } } });
+    // The script reports success late: that wins.
+    setServiceHealth(api.db, {
+      name: 'installation',
+      status: 'healthy',
+      message: '',
+      updatedAt: api.clock.now,
+    });
+    expect((await api.caller().services.get()).biometrics.jobs.installation.status).toBe('healthy');
   });
 
   test('system: reboot, update and the API token', async () => {

@@ -43813,6 +43813,25 @@ function servicesDocument(db3) {
     }
   };
 }
+var INSTALL_STALL_SECONDS = 60 * 60;
+function withStalledInstallFailed(document, now3) {
+  const installation = document.biometrics.jobs.installation;
+  if (installation.status !== "started" || !installation.timestamp) return document;
+  const startedAt = Date.parse(installation.timestamp) / 1e3;
+  if (now3 - startedAt <= INSTALL_STALL_SECONDS) return document;
+  const failed = {
+    ...installation,
+    status: "failed",
+    message: "No result after an hour: the installation may have stopped. Try again, or run the command below over SSH."
+  };
+  return {
+    ...document,
+    biometrics: {
+      ...document.biometrics,
+      jobs: { ...document.biometrics.jobs, installation: failed }
+    }
+  };
+}
 
 // src/http/internalRest.ts
 var JobUpdateSchema = external_exports.object({
@@ -78454,8 +78473,9 @@ function createSchedulesRouter(deps2) {
 
 // src/trpc/services.ts
 function createServicesRouter(deps2) {
+  const document = () => withStalledInstallFailed(servicesDocument(deps2.db), deps2.now());
   return router({
-    get: publicProcedure.query(() => servicesDocument(deps2.db)),
+    get: publicProcedure.query(document),
     /** Feature flags only; job statuses come from Python and the scripts. */
     update: protectedProcedure.input(ServicesUpdateSchema).mutation(async ({ input: input2 }) => {
       if (input2.biometrics) setFeatureFlag(deps2.db, "biometrics", input2.biometrics.enabled);
@@ -78465,7 +78485,7 @@ function createServicesRouter(deps2) {
         else await deps2.sentry.stop();
       }
       deps2.scheduler?.markEdited();
-      return servicesDocument(deps2.db);
+      return document();
     }),
     /** Runs scripts/enable_biometrics.sh (sudoers) in the background; it reports progress itself. */
     enableBiometrics: protectedProcedure.mutation(() => {
@@ -78476,7 +78496,7 @@ function createServicesRouter(deps2) {
         updatedAt: deps2.now()
       });
       deps2.commands.startBiometricsInstall();
-      return servicesDocument(deps2.db);
+      return document();
     })
   });
 }
