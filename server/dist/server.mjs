@@ -27162,31 +27162,49 @@ var DeviceStatusSchema = external_exports.strictObject({
 });
 
 // ../shared/src/schemas/metrics.ts
-var IntervalSchema = external_exports.tuple([external_exports.iso.datetime(), external_exports.iso.datetime()]);
+var EpochSecondsSchema = external_exports.number().int();
+var IntervalsSchema = external_exports.array(external_exports.tuple([EpochSecondsSchema, EpochSecondsSchema]));
 var SleepRecordSchema = external_exports.object({
   id: external_exports.number().int(),
-  side: external_exports.string(),
-  entered_bed_at: external_exports.iso.datetime(),
-  left_bed_at: external_exports.iso.datetime(),
-  sleep_period_seconds: external_exports.number().int(),
-  times_exited_bed: external_exports.number().int(),
-  present_intervals: external_exports.array(IntervalSchema),
-  not_present_intervals: external_exports.array(IntervalSchema)
-});
-var VitalsRecordSchema = external_exports.object({
   side: SideSchema,
-  /** Epoch seconds. */
-  timestamp: external_exports.number().int(),
-  heart_rate: external_exports.number().int().min(30).max(90),
-  hrv: external_exports.number().int().min(0).max(200),
-  breathing_rate: external_exports.number().int().min(5).max(30)
+  enteredBedAt: EpochSecondsSchema,
+  leftBedAt: EpochSecondsSchema,
+  sleepPeriodSeconds: external_exports.number().int(),
+  timesExitedBed: external_exports.number().int(),
+  presentIntervals: IntervalsSchema,
+  notPresentIntervals: IntervalsSchema
+});
+var SleepRecordResultSchema = external_exports.discriminatedUnion("status", [
+  external_exports.object({ status: external_exports.literal("valid"), record: SleepRecordSchema }),
+  external_exports.object({ status: external_exports.literal("invalid"), id: external_exports.number().int(), reason: external_exports.string() })
+]);
+var VitalsRecordSchema = external_exports.object({
+  id: external_exports.number().int(),
+  side: SideSchema,
+  /** Start of the 5-minute bucket. */
+  timestamp: EpochSecondsSchema,
+  /** Python writes 0 for HRV and breathing rate it could not compute. */
+  heartRate: external_exports.number().nullable(),
+  hrv: external_exports.number().nullable(),
+  breathingRate: external_exports.number().nullable()
+});
+var VitalsSummarySchema = external_exports.object({
+  avgHeartRate: external_exports.number().int().nullable(),
+  minHeartRate: external_exports.number().int().nullable(),
+  maxHeartRate: external_exports.number().int().nullable(),
+  avgHRV: external_exports.number().int().nullable(),
+  avgBreathingRate: external_exports.number().int().nullable()
 });
 var MovementRecordSchema = external_exports.object({
-  id: external_exports.number(),
+  id: external_exports.number().int(),
   side: SideSchema,
-  /** Epoch seconds. */
-  timestamp: external_exports.number().int(),
-  total_movement: external_exports.number().int()
+  timestamp: EpochSecondsSchema,
+  totalMovement: external_exports.number().int()
+});
+var MetricsRangeSchema = external_exports.object({
+  side: SideSchema.optional(),
+  from: EpochSecondsSchema.optional(),
+  to: EpochSecondsSchema.optional()
 });
 
 // src/db/repositories/featureFlags.ts

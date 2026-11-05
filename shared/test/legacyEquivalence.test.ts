@@ -1,15 +1,13 @@
 // P1-4 acceptance: the shared Zod 4 schemas accept and reject exactly what the old Zod 3 schemas
-// did. Each fixture is checked as-is and after mutating every field it contains.
+// did. Each fixture is checked as-is and after mutating every field it contains. Metrics rows are
+// not compared: the rebuild's metrics API uses epoch seconds by design (HANDOFF.md 8.1, P2-7).
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import {
   DeviceStatusSchema,
-  MovementRecordSchema,
   SchedulesSchema,
   ServicesSchema,
   SettingsSchema,
-  SleepRecordSchema,
-  VitalsRecordSchema,
 } from '../src/index.ts';
 import * as fixtures from './legacyFixtures.ts';
 
@@ -134,24 +132,6 @@ const pairs: { name: string; legacy: SafeParser; shared: SafeParser; fixture: un
     shared: DeviceStatusSchema,
     fixture: fixtures.deviceStatus,
   },
-  {
-    name: 'sleep record',
-    legacy: await legacySchema('db/sleepRecordsSchema.ts', 'sleepRecordSchema'),
-    shared: SleepRecordSchema,
-    fixture: fixtures.sleepRecord,
-  },
-  {
-    name: 'vitals record',
-    legacy: await legacySchema('db/vitalsRecordSchema.ts', 'vitalsRecordSchema'),
-    shared: VitalsRecordSchema,
-    fixture: fixtures.vitalsRecord,
-  },
-  {
-    name: 'movement record',
-    legacy: await legacySchema('db/movementRecordSchema.ts', 'movementRecordSchema'),
-    shared: MovementRecordSchema,
-    fixture: fixtures.movementRecord,
-  },
 ];
 
 describe.each(pairs)('$name schema matches the legacy schema', ({ legacy, shared, fixture }) => {
@@ -175,18 +155,4 @@ describe.each(pairs)('$name schema matches the legacy schema', ({ legacy, shared
     expect(mismatches.map(describeMismatch)).toEqual([]);
     expect(variants.length).toBeGreaterThan(50);
   });
-});
-
-test('extra datetime shapes parse identically', async () => {
-  const legacy = await legacySchema('db/sleepRecordsSchema.ts', 'sleepRecordSchema');
-  // Offsets are what the old loader produced; both versions reject them (P2-7 owns the fix).
-  for (const value of [
-    '2026-11-02T06:10:00Z',
-    '2026-11-02T06:10:00.123Z',
-    '2026-11-01T22:10:00-08:00',
-    '2026-11-02',
-  ]) {
-    const input = { ...fixtures.sleepRecord, entered_bed_at: value };
-    expect(outcome(SleepRecordSchema, input), value).toEqual(outcome(legacy, input));
-  }
 });

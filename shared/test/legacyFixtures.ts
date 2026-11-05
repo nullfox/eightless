@@ -118,27 +118,3 @@ export const deviceStatus = {
   freeSleep: { version: '3.0.3', branch: 'main' },
   wifiStrength: -48,
 };
-
-export const sleepRecord = {
-  id: 7,
-  side: 'left',
-  entered_bed_at: '2026-11-02T06:10:00Z',
-  left_bed_at: '2026-11-02T14:05:00Z',
-  sleep_period_seconds: 28500,
-  times_exited_bed: 1,
-  present_intervals: [
-    ['2026-11-02T06:10:00Z', '2026-11-02T09:00:00Z'],
-    ['2026-11-02T09:05:00Z', '2026-11-02T14:05:00Z'],
-  ],
-  not_present_intervals: [['2026-11-02T09:00:00Z', '2026-11-02T09:05:00Z']],
-};
-
-export const vitalsRecord = {
-  side: 'right',
-  timestamp: 1762070400,
-  heart_rate: 58,
-  hrv: 45,
-  breathing_rate: 14,
-};
-
-export const movementRecord = { id: 3, side: 'left', timestamp: 1762070400, total_movement: 412 };
