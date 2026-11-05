@@ -12,13 +12,15 @@ const EnvSchema = z.object({
   SENTRY_DSN: z.url().optional(),
   /** A cross-origin client allowed to call the API (the old ALLOWED_ORIGIN). */
   ALLOWED_ORIGIN: z.string().min(1).optional(),
+  /** Development and tests only (so e2e can run beside `npm run dev`). The Pod never sets it. */
+  PORT: z.coerce.number().int().min(1).max(65535).optional(),
 });
 
 export type Config = {
   env: 'local' | 'prod';
   dataFolder: string;
-  /** Fixed: the Python streamer and shell scripts call 127.0.0.1:3000. */
-  port: 3000;
+  /** 3000 on the Pod: the Python streamer and shell scripts call 127.0.0.1:3000. */
+  port: number;
   /** Built SPA, `server/public/`. */
   publicDir: string;
   /** `<data folder>/free-sleep.db`, shared with the Python biometrics writer. */
@@ -36,7 +38,7 @@ export function loadConfig(env: NodeJS.ProcessEnv, serverDir: string): Config {
   return {
     env: parsed.ENV,
     dataFolder,
-    port: 3000,
+    port: parsed.PORT ?? 3000,
     publicDir: path.join(serverDir, 'public'),
     databaseFile: path.join(dataFolder, 'free-sleep.db'),
     migrationsFolder: path.join(serverDir, 'drizzle'),
