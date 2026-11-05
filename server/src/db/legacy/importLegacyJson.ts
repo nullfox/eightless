@@ -33,7 +33,10 @@ export class LegacyImportError extends Error {
 }
 
 export function hasLegacyFiles(lowDbFolder: string): boolean {
-  return existsSync(path.join(lowDbFolder, LEGACY_FILES.settings)) || existsSync(path.join(lowDbFolder, LEGACY_FILES.schedules));
+  return (
+    existsSync(path.join(lowDbFolder, LEGACY_FILES.settings)) ||
+    existsSync(path.join(lowDbFolder, LEGACY_FILES.schedules))
+  );
 }
 
 /** Reads and validates one file; undefined when it does not exist. */
@@ -44,12 +47,20 @@ function readLegacyFile<T>(lowDbFolder: string, file: string, schema: z.ZodType<
   try {
     json = JSON.parse(readFileSync(filePath, 'utf8'));
   } catch (error) {
-    throw new LegacyImportError(file, '', `not valid JSON (${error instanceof Error ? error.message : String(error)})`);
+    throw new LegacyImportError(
+      file,
+      '',
+      `not valid JSON (${error instanceof Error ? error.message : String(error)})`,
+    );
   }
   const result = schema.safeParse(json);
   if (!result.success) {
     const issue = result.error.issues[0];
-    throw new LegacyImportError(file, issue?.path.map(String).join('.') ?? '', issue?.message ?? 'invalid');
+    throw new LegacyImportError(
+      file,
+      issue?.path.map(String).join('.') ?? '',
+      issue?.message ?? 'invalid',
+    );
   }
   return result.data;
 }
