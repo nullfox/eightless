@@ -10,11 +10,20 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card } from '@/components/ui/card';
 import { useTRPC } from '@/lib/trpc';
 import { formatTime } from '@/lib/time';
 
-/** Data page: tonight's schedule baseline, the three offsets and the applied target (P8-9). */
+/** Quiet mono axes, as the Sleep page's other charts. */
+const AXIS_STYLE = {
+  stroke: 'var(--muted-foreground)',
+  tickLine: false,
+  axisLine: false,
+  fontSize: 11,
+  fontFamily: 'var(--font-mono)',
+} as const;
+
+/** Sleep page: tonight's schedule baseline, the three offsets and the applied target (P8-9). */
 export function AutopilotTimeline({
   side,
   timeZone,
@@ -38,40 +47,34 @@ export function AutopilotTimeline({
     preWake: row.preWakeOffsetF,
   }));
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Autopilot tonight</CardTitle>
-      </CardHeader>
-      <CardContent className="h-64">
+    <Card className="gap-2.5 p-4.5">
+      <h2 className="text-[15px] font-semibold">Autopilot tonight</h2>
+      <div className="h-64">
         <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={points} margin={{ left: -16, right: 8 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+          <LineChart data={points} margin={{ top: 8, left: -16, right: 4 }}>
+            <CartesianGrid vertical={false} stroke="var(--border)" />
             <XAxis
               dataKey="time"
               type="number"
               domain={['dataMin', 'dataMax']}
               tickFormatter={(value: number) => formatTime(value, timeZone)}
-              stroke="var(--muted-foreground)"
+              minTickGap={24}
+              {...AXIS_STYLE}
             />
-            <YAxis
-              yAxisId="temperature"
-              stroke="var(--muted-foreground)"
-              domain={['dataMin - 2', 'dataMax + 2']}
-            />
-            <YAxis
-              yAxisId="offset"
-              orientation="right"
-              stroke="var(--muted-foreground)"
-              domain={[-5, 5]}
-              hide
-            />
+            <YAxis yAxisId="temperature" domain={['dataMin - 2', 'dataMax + 2']} {...AXIS_STYLE} />
+            <YAxis yAxisId="offset" orientation="right" domain={[-5, 5]} hide />
             <Tooltip
               labelFormatter={(label) =>
                 typeof label === 'number' ? formatTime(label, timeZone) : label
               }
-              contentStyle={{ background: 'var(--popover)', border: '1px solid var(--border)' }}
+              contentStyle={{
+                background: 'var(--popover)',
+                border: 'none',
+                borderRadius: 12,
+                color: 'var(--popover-foreground)',
+              }}
             />
-            <Legend />
+            <Legend iconType="plainline" wrapperStyle={{ fontSize: 12 }} />
             <Line
               yAxisId="temperature"
               type="stepAfter"
@@ -115,7 +118,7 @@ export function AutopilotTimeline({
             />
           </LineChart>
         </ResponsiveContainer>
-      </CardContent>
+      </div>
     </Card>
   );
 }

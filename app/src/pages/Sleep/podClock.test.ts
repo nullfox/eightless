@@ -1,5 +1,11 @@
 import { expect, test } from 'vitest';
-import { fromWallClockInput, hourOfDay, nightWeekday, toWallClockInput } from './podClock.ts';
+import {
+  fromWallClockInput,
+  hourOfDay,
+  nightDate,
+  nightWeekday,
+  toWallClockInput,
+} from './podClock.ts';
 
 const NEW_YORK = 'America/New_York';
 const at = (iso: string) => Date.parse(iso) / 1000;
@@ -32,4 +38,5 @@ test('hour of day and the night a time belongs to', () => {
   // 2 AM Wednesday counts as Tuesday night; 10 PM Wednesday is Wednesday night.
   expect(nightWeekday(at('2026-11-04T07:00:00Z'), NEW_YORK, 'long')).toBe('Tuesday');
   expect(nightWeekday(at('2026-11-05T03:00:00Z'), NEW_YORK, 'long')).toBe('Wednesday');
+  expect(nightDate(at('2026-11-04T07:00:00Z'), NEW_YORK)).toBe('Tue, Nov 3');
 });

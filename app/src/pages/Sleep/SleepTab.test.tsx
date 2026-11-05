@@ -9,8 +9,7 @@ import { afterEach, expect, test, vi } from 'vitest';
 import { settingsFixture } from '@/test/podFixtures';
 import type { ApiCall } from '@/test/renderWithApi';
 import { renderWithApi } from '@/test/renderWithApi';
-import { DataPage } from './DataPage.tsx';
-import { LogsPage } from './LogsPage.tsx';
+import { SleepTab } from './SleepTab.tsx';
 
 // Vitest runs without globals, so Testing Library cannot register its own cleanup.
 afterEach(cleanup);
@@ -69,31 +68,21 @@ const responses = {
   'metrics.vitals.list': vitals,
   'metrics.vitals.summary': summary,
   'metrics.movement.list': movement,
-  'system.logFiles': [
-    { name: 'free-sleep.log', modifiedAt: LEFT },
-    { name: 'older.log', modifiedAt: ENTERED },
-  ],
-  'system.logs': (input: unknown) => ({
-    text:
-      typeof input === 'object' && input !== null && 'name' in input && input.name === 'older.log'
-        ? 'old line'
-        : 'first line\nlatest line',
-    truncated: false,
-  }),
 };
 
-const renderData = () => renderWithApi(<DataPage />, { responses, route: '/sleep' });
+const renderSleep = () => renderWithApi(<SleepTab />, { responses, route: '/sleep' });
 
 const inputsOf = (calls: ApiCall[], path: string) =>
   calls.filter((call) => call.path === path).map((call) => call.input);
 
 test('shows a valid sleep record with its vitals and an invalid one with its id and reason', async () => {
-  const { calls } = renderData();
+  const { calls } = renderSleep();
 
   const unreadable = await screen.findByRole('list', { name: 'Unreadable sleep records' });
   expect(within(unreadable).getByText('Record 7: present_intervals: Invalid input')).toBeDefined();
 
-  expect(await screen.findByText('Sleep summary')).toBeDefined();
+  // The night of Tuesday the 3rd, 10:30 PM to 6:45 AM.
+  expect(await screen.findByRole('heading', { name: 'Tue, Nov 3' })).toBeDefined();
   expect(screen.getByText('10:30 PM')).toBeDefined();
   expect(screen.getByText('6:45 AM')).toBeDefined();
   expect(screen.getByText('8h 15m')).toBeDefined();
@@ -113,7 +102,7 @@ test('shows a valid sleep record with its vitals and an invalid one with its id 
 });
 
 test('the movement chart is labelled as movement level with the 200 and 900 thresholds', async () => {
-  renderData();
+  renderSleep();
   expect(await screen.findByRole('heading', { name: 'Movement level' })).toBeDefined();
   const levels = screen.getByRole('list', { name: 'Movement levels' });
   expect(
@@ -126,7 +115,7 @@ test('the movement chart is labelled as movement level with the 200 and 900 thre
 });
 
 test('editing the in-bed window sends epoch seconds from Pod-local times', async () => {
-  const { calls } = renderData();
+  const { calls } = renderSleep();
   fireEvent.click(await screen.findByRole('button', { name: 'Edit sleep record' }));
 
   const entered = screen.getByLabelText('Entered bed at');
@@ -142,28 +131,11 @@ test('editing the in-bed window sends epoch seconds from Pod-local times', async
 });
 
 test('deleting a record asks first', async () => {
-  const { calls } = renderData();
+  const { calls } = renderSleep();
   fireEvent.click(await screen.findByRole('button', { name: 'Delete sleep record' }));
   expect(inputsOf(calls, 'metrics.sleep.delete')).toEqual([]);
   fireEvent.click(await screen.findByRole('button', { name: 'Delete' }));
   await waitFor(() => {
     expect(inputsOf(calls, 'metrics.sleep.delete')).toEqual([{ id: 12 }]);
   });
-});
-
-test('logs list the files and show the tail of the newest, then of the chosen one', async () => {
-  const { calls } = renderWithApi(<LogsPage />, { responses, route: '/settings/logs' });
-
-  const tail = await screen.findByLabelText('Contents of free-sleep.log');
-  expect(tail.textContent).toBe('first line\nlatest line');
-
-  const picker = screen.getByLabelText('Log file');
-  expect(
-    within(picker)
-      .getAllByRole('option')
-      .map((option) => option.textContent),
-  ).toEqual(['free-sleep.log', 'older.log']);
-  fireEvent.change(picker, { target: { value: 'older.log' } });
-  expect((await screen.findByLabelText('Contents of older.log')).textContent).toBe('old line');
-  expect(inputsOf(calls, 'system.logs')).toContainEqual({ name: 'older.log' });
 });
