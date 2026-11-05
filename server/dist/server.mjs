@@ -27003,7 +27003,7 @@ var TemperatureSchema = external_exports.number().int().min(TEMPERATURE_F.min).m
 var AlarmSchema = external_exports.strictObject({
   vibrationIntensity: external_exports.number().int().min(1).max(100),
   vibrationPattern: external_exports.enum(["double", "rise"]),
-  /** Minutes. */
+  /** Seconds (the old executor vibrated for max(10, duration) seconds; the UI offers 10-180). */
   duration: external_exports.number().int().positive().max(180)
 });
 var AlarmJobSchema = external_exports.strictObject({

@@ -12,8 +12,6 @@ export default defineConfig(
     'server/public/',
     'biometrics/',
     'scripts/python/',
-    // Replaced by Vitest suites in P1-5.
-    'tests/scheduling.test.mjs',
     'coverage/',
     'app/dist/',
     'playwright-report/',

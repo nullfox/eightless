@@ -9,7 +9,7 @@ export const TemperatureSchema = z.number().int().min(TEMPERATURE_F.min).max(TEM
 export const AlarmSchema = z.strictObject({
   vibrationIntensity: z.number().int().min(1).max(100),
   vibrationPattern: z.enum(['double', 'rise']),
-  /** Minutes. */
+  /** Seconds (the old executor vibrated for max(10, duration) seconds; the UI offers 10-180). */
   duration: z.number().int().positive().max(180),
 });
 

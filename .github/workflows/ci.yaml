@@ -35,16 +35,8 @@ jobs:
         with:
           node-version-file: '.nvmrc'
           cache: 'npm'
-          cache-dependency-path: |
-            package-lock.json
-            server/legacy/package-lock.json
       - run: npm ci
       - run: npm test
-      # The last legacy case (node-schedule DST recurrence); removed when the P4 planner replaces it.
-      - name: Legacy scheduling test
-        run: |
-          npm ci --prefix server/legacy --ignore-scripts
-          node --test tests/scheduling.test.mjs
 
   biometrics:
     name: Biometrics (Python ${{ matrix.python-version }}, cbor2 ${{ matrix.cbor-version }})
