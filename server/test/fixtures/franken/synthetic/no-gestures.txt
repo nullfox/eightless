@@ -1,0 +1,10 @@
+tgHeatLevelR = 10
+tgHeatLevelL = -10
+heatTimeL = 3600
+heatLevelL = 2
+heatTimeR = 3600
+heatLevelR = 9
+sensorLabel = "20400-0001-H03-00000000"
+waterLevel = true
+priming = false
+settings = "a461760162676c190190626772190190626c621832"
