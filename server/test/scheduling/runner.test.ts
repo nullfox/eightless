@@ -9,7 +9,9 @@ const local = (seconds: number | null) =>
     ? null
     : DateTime.fromSeconds(seconds, { zone: ZONE }).toFormat("yyyy-MM-dd'T'HH:mm:ss");
 
-describe('SchedulerRunner', () => {
+// Several tests tick every 15 s through a whole night (about 2,900 ticks): around 3 s here, twice
+// that on a CI runner, so the default 5 s timeout is too tight.
+describe('SchedulerRunner', { timeout: 30_000 }, () => {
   test('a night runs each event once, on time, ticking every 15 s', async () => {
     const scheduler = createTestScheduler({ startAt: '2026-11-02T20:00' });
     await scheduler.runBetween('2026-11-02T20:00', '2026-11-03T08:00');

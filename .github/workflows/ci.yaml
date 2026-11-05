@@ -17,11 +17,14 @@ jobs:
       - run: npm run lint
       - run: npm run format:check
       - run: npm run typecheck
-      # docs/rebuild/ and this file quote the pattern on purpose.
+      # docs/rebuild/ and this file quote the pattern on purpose; the root README.md credits Free Sleep.
       - name: No upstream URLs or Sentry DSNs (P0-8)
         run: |
-          if grep -rniE "throwaway31265|ingest\.us\.sentry\.io|paypal" . \
-            --exclude-dir=node_modules --exclude-dir=.git --exclude-dir=rebuild --exclude=ci.yaml; then
+          matches=$(grep -rniE "throwaway31265|ingest\.us\.sentry\.io|paypal" . \
+            --exclude-dir=node_modules --exclude-dir=.git --exclude-dir=rebuild --exclude=ci.yaml \
+            | grep -v '^\./README\.md:' || true)
+          if [ -n "$matches" ]; then
+            echo "$matches"
             echo "Upstream reference found."
             exit 1
           fi
