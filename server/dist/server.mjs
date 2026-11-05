@@ -26691,7 +26691,9 @@ function migrate(db, config3) {
 // src/db/schema.ts
 var schema_exports = {};
 __export(schema_exports, {
+  JOB_RUN_STATUSES: () => JOB_RUN_STATUSES,
   featureFlags: () => featureFlags,
+  jobRuns: () => jobRuns,
   kvMeta: () => kvMeta,
   movement: () => movement,
   scheduleDays: () => scheduleDays,
@@ -26847,6 +26849,36 @@ var featureFlags = sqliteTable(
     enabled: integer2("enabled", { mode: "boolean" }).notNull()
   },
   (table) => [check2("feature_flags_key", sql`${table.key} IN ('biometrics', 'sentryLogging')`)]
+);
+var JOB_RUN_STATUSES = [
+  "running",
+  "succeeded",
+  "skipped",
+  "failed",
+  "missed",
+  "superseded"
+];
+var jobRuns = sqliteTable(
+  "job_runs",
+  {
+    jobKey: text("job_key").notNull(),
+    /** Epoch seconds the event was planned for. */
+    fireAt: integer2("fire_at").notNull(),
+    kind: text("kind").notNull(),
+    status: text("status", { enum: JOB_RUN_STATUSES }).notNull(),
+    startedAt: integer2("started_at"),
+    finishedAt: integer2("finished_at"),
+    /** Error message, skip reason, or the event that superseded this one. */
+    detail: text("detail")
+  },
+  (table) => [
+    primaryKey({ columns: [table.jobKey, table.fireAt] }),
+    index("job_runs_fire_at_idx").on(table.fireAt),
+    check2(
+      "job_runs_status",
+      sql`${table.status} IN ('running', 'succeeded', 'skipped', 'failed', 'missed', 'superseded')`
+    )
+  ]
 );
 
 // src/db/connection.ts

@@ -176,3 +176,36 @@ export const featureFlags = sqliteTable(
   },
   (table) => [check('feature_flags_key', sql`${table.key} IN ('biometrics', 'sentryLogging')`)],
 );
+
+export const JOB_RUN_STATUSES = [
+  'running',
+  'succeeded',
+  'skipped',
+  'failed',
+  'missed',
+  'superseded',
+] as const;
+
+/** The scheduler's ledger: one row per planned event that was run, skipped or missed. */
+export const jobRuns = sqliteTable(
+  'job_runs',
+  {
+    jobKey: text('job_key').notNull(),
+    /** Epoch seconds the event was planned for. */
+    fireAt: integer('fire_at').notNull(),
+    kind: text('kind').notNull(),
+    status: text('status', { enum: JOB_RUN_STATUSES }).notNull(),
+    startedAt: integer('started_at'),
+    finishedAt: integer('finished_at'),
+    /** Error message, skip reason, or the event that superseded this one. */
+    detail: text('detail'),
+  },
+  (table) => [
+    primaryKey({ columns: [table.jobKey, table.fireAt] }),
+    index('job_runs_fire_at_idx').on(table.fireAt),
+    check(
+      'job_runs_status',
+      sql`${table.status} IN ('running', 'succeeded', 'skipped', 'failed', 'missed', 'superseded')`,
+    ),
+  ],
+);
