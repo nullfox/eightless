@@ -4,7 +4,10 @@ import { serve } from '@hono/node-server';
 import { loadConfig } from './config.ts';
 import { openDatabase } from './db/connection.ts';
 import { initializeDatabase } from './db/initialize.ts';
+import { getFeatureFlags } from './db/repositories/featureFlags.ts';
+import { getSchedules } from './db/repositories/schedules.ts';
 import { getSettings } from './db/repositories/settings.ts';
+import { createAlarmExecutor } from './device/alarm.ts';
 import { createDeviceService } from './device/deviceService.ts';
 import { handleGesture } from './device/gestures.ts';
 import {
@@ -18,6 +21,10 @@ import { createFrankenDriver } from './driver/franken/frankenDriver.ts';
 import { DriverMonitor } from './driver/monitor.ts';
 import type { PodDriver } from './driver/podDriver.ts';
 import { createHttpApp } from './http/app.ts';
+import { createPythonJobs, execPython } from './python/pythonJobs.ts';
+import { createEventActions } from './scheduling/actions.ts';
+import { SchedulerRunner } from './scheduling/runner.ts';
+import { rebootPod, runCommand } from './system/commands.ts';
 import { createAppRouter } from './trpc/appRouter.ts';
 import { loadServerInfo } from './system/version.ts';
 
@@ -64,8 +71,11 @@ const monitor = new DriverMonitor({
     statusPollIntervalMs(status && coverModelFromSensorLabel(status.sensorLabel)),
   now,
 });
+// Rule 4.4: with a failed legacy import nothing may act on the (empty) settings and schedules.
+let scheduler: SchedulerRunner | undefined;
 if (initialization.status !== 'legacy-import-failed') {
-  const getCurrentSettings = () => getSettings(database.db);
+  const db = database.db;
+  const getCurrentSettings = () => getSettings(db);
   const deviceService = createDeviceService({ driver, getSettings: getCurrentSettings });
   monitor.subscribe((event) => {
     const status = monitor.latest();
@@ -77,6 +87,36 @@ if (initialization.status !== 'legacy-import-failed') {
       },
     );
   });
+
+  scheduler = new SchedulerRunner({
+    db,
+    now,
+    actions: createEventActions({
+      deviceService,
+      alarms: createAlarmExecutor({ driver, getSettings: getCurrentSettings, now }),
+      driver,
+      // A laptop never runs `sudo reboot`.
+      reboot:
+        config.env === 'local'
+          ? () => {
+              console.log('Scheduled reboot skipped (ENV=local)');
+              return Promise.resolve();
+            }
+          : () => rebootPod(runCommand),
+      python: createPythonJobs({
+        pythonPath: '/home/dac/venv/bin/python',
+        biometricsDir: path.join(serverDir, '..', 'biometrics'),
+        executor: execPython,
+        timeoutMs: 10 * 60 * 1000,
+      }),
+    }),
+    loadContext: () => ({
+      settings: getSettings(db),
+      schedules: getSchedules(db),
+      biometricsEnabled: getFeatureFlags(db).biometrics,
+    }),
+  });
+  scheduler.start(15_000);
 }
 monitor.start();
 
@@ -90,6 +130,7 @@ const server = serve({ fetch: app.fetch, port: config.port }, (info) => {
 function shutdown(signal: string) {
   console.log(`Received ${signal}, shutting down`);
   monitor.stop();
+  scheduler?.stop();
   server.close((error) => {
     if (error) throw error;
     driver.close().then(
