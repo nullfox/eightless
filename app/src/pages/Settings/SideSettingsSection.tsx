@@ -92,18 +92,26 @@ function SideRows({ side, sideSettings }: { side: Side; sideSettings: SideSettin
   );
 }
 
+/**
+ * "My side of the bed" in its own card, so it does not read as a switch for which side's settings
+ * follow; then each side's own settings.
+ */
 export function SideSettingsSection({ settings }: { settings: Settings }) {
   return (
-    <SettingsGroup title="Sides">
-      <MySide settings={settings} />
-      {LEFT_TO_RIGHT.map((side) => (
-        <SideRows key={side} side={side} sideSettings={settings[side]} />
-      ))}
-      <SettingsHint>
-        Away mode disables schedules and temperature control for one side. That side will mirror any
-        temperature or schedule changes from the active side. If both sides are in away mode, no
-        schedules will apply.
-      </SettingsHint>
-    </SettingsGroup>
+    <>
+      <SettingsGroup title="Your side">
+        <MySide settings={settings} />
+      </SettingsGroup>
+      <SettingsGroup title="Sides">
+        {LEFT_TO_RIGHT.map((side) => (
+          <SideRows key={side} side={side} sideSettings={settings[side]} />
+        ))}
+        <SettingsHint>
+          Away mode disables schedules and temperature control for one side. That side will mirror
+          any temperature or schedule changes from the active side. If both sides are in away mode,
+          no schedules will apply.
+        </SettingsHint>
+      </SettingsGroup>
+    </>
   );
 }
