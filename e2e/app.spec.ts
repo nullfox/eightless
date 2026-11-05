@@ -35,26 +35,34 @@ async function expectNoSeriousViolations(page: Page) {
   ).toEqual([]);
 }
 
-test('set the temperature with the dial and see it reflected after a reload', async ({ page }) => {
+test('set the temperature with the ruler and buttons and see it after a reload', async ({
+  page,
+}) => {
   await page.goto('/');
-  // The fake Pod starts with both sides off; the +/- buttons show once the side is on.
+  // The fake Pod starts with both sides off; the ruler and +/- buttons work once the side is on.
   await page.getByRole('button', { name: 'Turn on' }).click();
-  const dial = page.getByRole('slider', { name: 'Target temperature' });
-  await expect(dial).toBeVisible();
-  const before = Number(await dial.getAttribute('aria-valuenow'));
-  // The dial updates at once; wait for the Pod's answer before reloading.
-  const saved = page.waitForResponse(
-    (response) =>
-      response.url().includes('device.setSide') &&
-      response.request().postData()?.includes('targetTemperatureF') === true,
-  );
+  const ruler = page.getByRole('slider', { name: 'Target temperature' });
+  await expect(ruler).toHaveAttribute('aria-disabled', 'false');
+  const before = Number(await ruler.getAttribute('aria-valuenow'));
+  // Each control updates at once; wait for the Pod's answer before going on.
+  const saved = () =>
+    page.waitForResponse(
+      (response) =>
+        response.url().includes('device.setSide') &&
+        response.request().postData()?.includes('targetTemperatureF') === true,
+    );
+  const keySaved = saved();
+  await ruler.press('ArrowRight');
+  await expect(ruler).toHaveAttribute('aria-valuenow', String(before + 1));
+  await keySaved;
+  const tapSaved = saved();
   await page.getByRole('button', { name: 'Increase temperature' }).click();
-  await expect(dial).toHaveAttribute('aria-valuenow', String(before + 1));
-  await saved;
+  await expect(ruler).toHaveAttribute('aria-valuenow', String(before + 2));
+  await tapSaved;
   await page.reload();
   await expect(page.getByRole('slider', { name: 'Target temperature' })).toHaveAttribute(
     'aria-valuenow',
-    String(before + 1),
+    String(before + 2),
   );
 });
 

@@ -1,96 +1,112 @@
+import type { Side } from '@free-sleep/shared';
 import { useQuery } from '@tanstack/react-query';
 import { AutopilotBadge } from '@/components/autopilot/AutopilotBadge';
 import { MorningBrief } from '@/components/autopilot/MorningBrief';
-import { Thermometer } from 'lucide-react';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
-import { SideSwitch } from '@/components/SideSwitch';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useTRPC } from '@/lib/trpc';
 import { useSelectedSide } from '@/state/useSelectedSide';
 import { AlarmDismissal } from './AlarmDismissal.tsx';
 import { AlarmNotice } from './AlarmNotice.tsx';
+import { AwayCard } from './AwayCard.tsx';
+import { Backdrop } from './Backdrop.tsx';
 import { AwayNotice, PrimingNotice, WaterNotice } from './Notices.tsx';
-import { PowerButton } from './PowerButton.tsx';
+import { PowerButton, SleepAnalysisNotice, usePowerToggle } from './PowerButton.tsx';
+import { SidesCard } from './SidesCard.tsx';
+import { SideTabs } from './SideTabs.tsx';
 import { TemperatureControl } from './TemperatureControl.tsx';
+import { TonightCard, TonightStrip } from './Tonight.tsx';
 import { useDeviceStatus } from './useDeviceStatus.ts';
 
+/** The Temperature page. Everything below is per side, so switching sides starts it afresh. */
 export function ControlPage() {
-  const trpc = useTRPC();
   const { side } = useSelectedSide();
+  return <SideControl key={side} side={side} />;
+}
+
+function SideControl({ side }: { side: Side }) {
+  const trpc = useTRPC();
   const status = useDeviceStatus();
   const settings = useQuery(trpc.settings.get.queryOptions());
   const sideStatus = status.data?.[side];
   const away = settings.data?.[side].awayMode ?? false;
-  const badge = status.isPending
-    ? 'Connecting'
-    : status.isError
-      ? 'Offline'
-      : sideStatus?.isOn
-        ? 'Active'
-        : 'Standby';
+  const format = settings.data?.temperatureFormat ?? 'fahrenheit';
+  const power = usePowerToggle(side, sideStatus?.isOn ?? false);
+
+  // The controls, or what stands in for them; TemperatureControl paints its own backdrop.
+  const main = away ? (
+    <AwayCard side={side} />
+  ) : sideStatus ? (
+    <TemperatureControl side={side} status={sideStatus} format={format} />
+  ) : status.isError ? (
+    <div className="mt-10 flex flex-col gap-3">
+      <Alert variant="destructive">
+        <AlertDescription>Unable to reach your Pod. Try connecting again.</AlertDescription>
+      </Alert>
+      <Button
+        className="min-h-12 w-full"
+        onClick={() => {
+          void status.refetch();
+        }}
+      >
+        Reconnect
+      </Button>
+    </div>
+  ) : (
+    <div className="mt-10 flex flex-col items-center gap-6">
+      <Skeleton className="h-40 w-56" />
+      <Skeleton className="h-18 w-full" />
+      <Skeleton className="h-16 w-full" />
+    </div>
+  );
 
   return (
-    <div className="flex flex-col gap-4">
-      <h1 className="sr-only">Control</h1>
-      <SideSwitch showTemperature />
-      <Card>
-        <CardContent className="flex flex-col gap-4">
-          <div className="flex items-center justify-between">
-            <h2 className="flex items-center gap-1.5 text-sm font-medium">
-              <Thermometer aria-hidden className="text-muted-foreground size-4" />
-              Bed temperature
-            </h2>
-            <Badge variant={badge === 'Active' ? 'default' : 'secondary'}>{badge}</Badge>
+    <div className="grid gap-12 min-[900px]:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+      {(away || !sideStatus) && <Backdrop temperatureF={undefined} />}
+      <div className="flex min-w-0 flex-col">
+        <h1 className="sr-only">Temperature</h1>
+        <div className="flex items-start justify-between gap-4">
+          <SideTabs settings={settings.data} status={status.data} />
+          {!away && sideStatus && <PowerButton power={power} />}
+        </div>
+        {main}
+        {sideStatus && settings.data && (
+          <div className="min-[900px]:hidden">
+            <TonightStrip
+              side={side}
+              status={sideStatus}
+              timeZone={settings.data.timeZone}
+              format={format}
+            />
           </div>
-          {sideStatus ? (
-            <>
-              <TemperatureControl
-                key={side}
-                side={side}
-                status={sideStatus}
-                format={settings.data?.temperatureFormat ?? 'fahrenheit'}
-                away={away}
-              />
-              {!away && <PowerButton key={side} side={side} isOn={sideStatus.isOn} />}
-            </>
-          ) : status.isError ? (
-            <>
-              <Alert variant="destructive">
-                <AlertDescription>Unable to reach your Pod. Try connecting again.</AlertDescription>
-              </Alert>
-              <Button
-                className="min-h-12 w-full"
-                onClick={() => {
-                  void status.refetch();
-                }}
-              >
-                Reconnect
-              </Button>
-            </>
-          ) : (
-            <Skeleton className="mx-auto aspect-square w-full max-w-80 rounded-full" />
-          )}
-        </CardContent>
-      </Card>
-      <ErrorBoundary label="Autopilot">
-        <AutopilotBadge
-          side={side}
-          temperatureFormat={settings.data?.temperatureFormat ?? 'fahrenheit'}
-        />
-        <MorningBrief side={side} />
-      </ErrorBoundary>
-      <div className="flex flex-col gap-3">
-        {status.data?.isPriming === true && <PrimingNotice />}
-        <ErrorBoundary label="The alarm notice">
-          <AlarmNotice side={side} />
-        </ErrorBoundary>
-        {settings.data && <AwayNotice settings={settings.data} side={side} />}
-        {status.data && <WaterNotice waterLevel={status.data.waterLevel} />}
+        )}
+        <div className="mt-6 flex flex-col gap-3 empty:hidden">
+          <SleepAnalysisNotice power={power} />
+          <ErrorBoundary label="Autopilot">
+            <AutopilotBadge side={side} temperatureFormat={format} />
+            <MorningBrief side={side} />
+          </ErrorBoundary>
+          {status.data?.isPriming === true && <PrimingNotice />}
+          <ErrorBoundary label="The alarm notice">
+            <AlarmNotice side={side} />
+          </ErrorBoundary>
+          {settings.data && <AwayNotice settings={settings.data} side={side} />}
+          {status.data && <WaterNotice waterLevel={status.data.waterLevel} />}
+        </div>
       </div>
+      {status.data && settings.data && sideStatus && (
+        <div className="hidden min-w-0 flex-col gap-4 pt-1 min-[900px]:flex">
+          <SidesCard settings={settings.data} status={status.data} />
+          <TonightCard
+            side={side}
+            status={sideStatus}
+            timeZone={settings.data.timeZone}
+            format={format}
+          />
+        </div>
+      )}
       <AlarmDismissal side={side} vibrating={sideStatus?.isAlarmVibrating ?? false} />
     </div>
   );

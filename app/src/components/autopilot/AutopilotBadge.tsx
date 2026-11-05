@@ -1,7 +1,6 @@
 import type { Side, TemperatureFormat } from '@free-sleep/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Sparkles } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useTRPC } from '@/lib/trpc';
 import { formatTemperatureDelta, REASON_LABEL } from './format.ts';
@@ -40,16 +39,13 @@ export function AutopilotBadge({
           : `${formatTemperatureDelta(latest.offsetF, temperatureFormat)}, ${REASON_LABEL[latest.reason]}`;
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <Badge variant="secondary" className="gap-1 py-1">
-        <Sparkles aria-hidden className="size-3.5" />
-        {label}
-      </Badge>
+    <div className="bg-card flex flex-wrap items-center gap-3 rounded-[22px] py-2 pr-2 pl-4">
+      <Sparkles aria-hidden className="size-4.5 shrink-0" />
+      <span className="min-w-0 flex-1 text-sm font-medium">{label}</span>
       {paused ? (
         <Button
-          variant="outline"
+          variant="secondary"
           size="sm"
-          className="min-h-11"
           disabled={resume.isPending}
           onClick={() => {
             resume.mutate({ side });
@@ -59,9 +55,8 @@ export function AutopilotBadge({
         </Button>
       ) : (
         <Button
-          variant="outline"
+          variant="secondary"
           size="sm"
-          className="min-h-11"
           disabled={pause.isPending}
           onClick={() => {
             pause.mutate({ side });

@@ -11,7 +11,10 @@ export function PrimingNotice() {
   );
 }
 
-/** While either side is away, the server applies temperature changes to both sides. */
+/**
+ * While either side is away, the server applies temperature changes to both sides. The selected
+ * side being away is said by the away card that replaces the controls.
+ */
 export function AwayNotice({ settings, side }: { settings: Settings; side: Side }) {
   const otherSide = side === 'left' ? 'right' : 'left';
   const thisAway = settings[side].awayMode;
@@ -21,9 +24,7 @@ export function AwayNotice({ settings, side }: { settings: Settings; side: Side 
       ? 'Both sides are in away mode, temperature settings will apply to both sides.'
       : otherAway
         ? 'The other side is in away mode, temperature settings will apply to both sides.'
-        : thisAway
-          ? 'This side is in away mode, temperature control is unavailable.'
-          : undefined;
+        : undefined;
   if (message === undefined) return null;
   return (
     <Alert>
