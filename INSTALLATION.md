@@ -191,7 +191,16 @@ nmcli connection reload
 ---
 
 
-## 13. Install the free-sleep app, this will set up a systemctl service that auto runs on boot
+## 13. Install eightless, this will set up a systemctl service that auto runs on boot
+
+First check the Pod's C library: eightless's database driver needs glibc 2.34 or newer. If the
+version printed is lower, stop here and open an issue (the install would finish, but the server
+could not start).
+```
+ldd --version | head -1
+```
+
+Then install:
 ```
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/nullfox/eightless/main/scripts/install.sh)"
 ```
@@ -226,7 +235,7 @@ nmcli -g ip4.address device show wlan0
 
 ## 15. With a device connected to the SAME Wi-Fi network you set up in step 12, navigate to your pod's IP address (port 3000)
 
-SET YOUR TIME ZONE, OR ELSE SCHEDULING WILL NOT WORK! This can be done on the settings page of the web app. See screenshot below. The site should appear but it should be loading and dulled out. (Unless you have the pod plugged into the cover)
+SET YOUR TIME ZONE, OR ELSE SCHEDULING WILL NOT WORK! New installs start in UTC, and the Settings page says so until you pick yours (under Device). See screenshot below. Until the Pod is connected to the mattress cover it may not report temperatures; that is expected.
 
 http://192.168.1.50:3000/
 
@@ -258,10 +267,10 @@ http://192.168.1.50:3000/
 3. If the site is still up, you should be good. NOTE - The website will not fully load until the Pod is connected to the mattress cover. Once it's plugged in to the cover the site should load and work correctly.
 
 ### Verify the controls work
-1. I would recommend setting up steps 17 and 18 below (block WAN traffic & setup SSH access for debugging & upgrading free-sleep)
+1. I would recommend setting up steps 18 and 19 below (SSH access for debugging & upgrading, and blocking internet traffic)
 2. Disconnect the tag-connect cable and power from your pod
 3. Connect your pod to the cover as you normally would 
-4. Using the free-sleep site, set a temperature. (I would suggest the highest temp on one side and the lowest temp on the other side)
+4. Using the eightless site, set a temperature. (I would suggest the highest temp on one side and the lowest temp on the other side)
 5. Physically verify the temps change (lay on the cover, use a thermometer, whatever)
 6. If the temps change, you're all set! 
 7. If it's not working, open an issue on the repository and share the output of `fs-debug`
@@ -274,10 +283,15 @@ sh /home/dac/free-sleep/scripts/setup_ssh.sh
 ```
 
 ## 19. Add firewall rules to block access to the internet (optional, but recommended)
+Try the rules first: `--test 120` applies them for 120 seconds only and removes them by itself, so
+a mistake cannot lock you out. While they are on, check SSH and the web app from another device on
+your network, then keep them with `--confirm` before the 120 seconds run out.
 ```
-sh /home/dac/free-sleep/scripts/block_internet_access.sh
+sh /home/dac/free-sleep/scripts/block_internet_access.sh --test 120
+# Everything still works? Keep the rules (also across reboots):
+sh /home/dac/free-sleep/scripts/block_internet_access.sh --confirm
 
-# You can undo this with 
+# You can undo this with
 sh /home/dac/free-sleep/scripts/unblock_internet_access.sh
 ```
 
@@ -290,3 +304,6 @@ sh /home/dac/free-sleep/scripts/unblock_internet_access.sh
 - `fs-update` - Manually runs the update script
 - `fs-dev-server` - Run the server from source with auto-reload (for devs)
 - `fs-token set <token>` / `fs-token clear` - Require (or stop requiring) an API token for changes from the network; the Pod itself is always allowed
+
+While the repository is private, `fs-update` and the app's Update button cannot download updates,
+for the same reason as in step 13.
