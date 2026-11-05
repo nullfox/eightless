@@ -48,8 +48,10 @@ describe('DriverMonitor', () => {
       since: 1_000,
       reason: 'Franken did not connect',
     });
+    expect(monitor.failedPollCount()).toBe(1);
     await vi.advanceTimersByTimeAsync(2_000);
     expect(monitor.state()).toEqual({ kind: 'healthy', since: 1_000 });
+    expect(monitor.failedPollCount()).toBe(1);
     monitor.stop();
   });
 });

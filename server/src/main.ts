@@ -34,6 +34,7 @@ import { createEventActions } from './scheduling/actions.ts';
 import { SchedulerRunner } from './scheduling/runner.ts';
 import { rebootPod, runCommand, startBiometricsInstall, updatePod } from './system/commands.ts';
 import { buildHealth } from './system/health.ts';
+import { createSampler, readMachine } from './system/samples.ts';
 import { startSentry, stopSentry } from './system/sentry.ts';
 import { checkForUpdate, loadServerInfo } from './system/version.ts';
 import { readWifiSignal } from './system/wifi.ts';
@@ -85,6 +86,16 @@ const monitor = new DriverMonitor({
   intervalMs: (status) =>
     statusPollIntervalMs(status && coverModelFromSensorLabel(status.sensorLabel)),
   now,
+});
+
+const sampler = createSampler({
+  db,
+  now,
+  readMachine: () => readMachine(config.dataFolder),
+  counters: () => ({
+    frankenReconnects: driver.reconnectCount(),
+    statusReadFailures: monitor.failedPollCount(),
+  }),
 });
 
 let hubModel: PodModel = 'Version not found';
@@ -157,7 +168,21 @@ if (initialized) {
   scheduler = new SchedulerRunner({
     db,
     now,
-    actions: createEventActions({ deviceService, alarms, driver, reboot: commands.reboot, python }),
+    actions: createEventActions({
+      deviceService,
+      alarms,
+      driver,
+      reboot: () => {
+        // The last reading before the reboot; a failed sample must not stop the reboot.
+        try {
+          sampler.record('before-reboot');
+        } catch (error) {
+          console.error('System sample before reboot failed:', error);
+        }
+        return commands.reboot();
+      },
+      python,
+    }),
     loadContext: () => ({
       settings: getSettings(db),
       schedules: getSchedules(db),
@@ -176,6 +201,7 @@ if (initialized) {
   autopilot.start(5 * 60 * 1000);
 }
 monitor.start();
+sampler.start();
 
 const deps: ApiDeps = {
   db,
@@ -227,6 +253,7 @@ const server = serve({ fetch: app.fetch, port: config.port }, (info) => {
 function shutdown(signal: string) {
   console.log(`Received ${signal}, shutting down`);
   monitor.stop();
+  sampler.stop();
   scheduler?.stop();
   autopilot?.stop();
   clearInterval(wifiTimer);

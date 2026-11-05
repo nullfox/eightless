@@ -2,6 +2,7 @@ import { TRPCError } from '@trpc/server';
 import { describe, expect, test } from 'vitest';
 import { getSettings } from '../../src/db/repositories/settings.ts';
 import { getApiTokenHash } from '../../src/db/repositories/settings.ts';
+import { addSystemSample } from '../../src/db/repositories/systemSamples.ts';
 import { sleepRecords } from '../../src/db/schema.ts';
 import { FrankenConnectionError } from '../../src/driver/franken/connection.ts';
 import { DriverInputError } from '../../src/driver/podDriver.ts';
@@ -9,6 +10,19 @@ import { hashToken } from '../../src/http/auth.ts';
 import { overrideExpiry } from '../../src/trpc/alarm.ts';
 import { localSeconds, scheduleWeek } from '../support/scheduleFixtures.ts';
 import { createTestApi } from '../support/api.ts';
+
+const sample = (at: number, bootId: string, uptimeSeconds: number) => ({
+  at,
+  reason: 'interval' as const,
+  bootId,
+  uptimeSeconds,
+  memAvailableBytes: 200_000_000,
+  serverRssBytes: 90_000_000,
+  load1m: 0.5,
+  diskFreeBytes: 3_000_000_000,
+  frankenReconnects: 0,
+  statusReadFailures: 0,
+});
 
 const codeOf = async (promise: Promise<unknown>) => {
   try {
@@ -322,5 +336,19 @@ describe('jobs, services, system', () => {
     expect(getApiTokenHash(api.db)).toBeNull();
     expect(await codeOf(api.caller(false).system.logFiles())).toBe('UNAUTHORIZED');
     expect(await codeOf(api.caller().system.logs({ name: 'missing.log' }))).toBe('NOT_FOUND');
+  });
+
+  test('system: the current boot and the sample history', async () => {
+    const api = createTestApi();
+    expect(await api.caller(false).system.currentBoot()).toBeNull();
+    addSystemSample(api.db, sample(1_000, 'boot-a', 900));
+    addSystemSample(api.db, sample(2_000, 'boot-b', 60));
+    addSystemSample(api.db, sample(2_600, 'boot-b', 660));
+    const boot = await api.caller(false).system.currentBoot();
+    expect([boot?.first.at, boot?.latest.at]).toEqual([2_000, 2_600]);
+    const history = await api.caller().system.samples({ from: 1_500, to: 3_000 });
+    expect(history.map((row) => row.at)).toEqual([2_000, 2_600]);
+    expect(await codeOf(api.caller(false).system.samples({ from: 0, to: 1 }))).toBe('UNAUTHORIZED');
+    expect(await codeOf(api.caller().system.samples({ from: 2, to: 1 }))).toBe('BAD_REQUEST');
   });
 });

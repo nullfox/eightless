@@ -51,6 +51,7 @@ export function createFrankenDriver(connection: FrankenConnection): PodDriver {
     setHubSettings: (settings) => send('SET_SETTINGS', encodeHubSettings(settings)),
     rawCommand: (command, arg) => connection.request(encodeRequest(command, arg)),
     connectionState: () => connection.connectionState(),
+    reconnectCount: () => connection.reconnectCount(),
     close: () => connection.close(),
   };
 }

@@ -37,6 +37,7 @@ export class DriverMonitor {
   private currentState: MonitorState = { kind: 'starting' };
   private timer: NodeJS.Timeout | undefined;
   private running = false;
+  private failedPolls = 0;
 
   constructor(options: {
     driver: PodDriver;
@@ -64,6 +65,11 @@ export class DriverMonitor {
     return this.currentState;
   }
 
+  /** Status reads that failed since start(). */
+  failedPollCount(): number {
+    return this.failedPolls;
+  }
+
   /** One poll: reads status and emits events. Throws if the driver does. */
   async pollOnce(): Promise<void> {
     const status = await this.driver.getStatus();
@@ -83,6 +89,7 @@ export class DriverMonitor {
       try {
         await this.pollOnce();
       } catch (error) {
+        this.failedPolls++;
         this.currentState = {
           kind: 'failed',
           since: this.now(),

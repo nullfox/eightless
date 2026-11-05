@@ -173,6 +173,8 @@ Built on `better-sqlite3` (D3's default) while D3 waits for the on-Pod spike.
 | priming at 00:xx, reboot at hour -1 | never fired (`nextInvocationDate` null) | **kept: no reboot**, rather than a new 23:xx reboot the night before |
 | clock gate | year ≥ 2025, gave up after 20 tries × 5 s | year ≥ 2025, checked every tick |
 
+**Daily reboot, kept, with data to judge it (owner's decision, 2026-11-05):** upstream added it in 2025-02 "to keep it running smoothly" with no named problem. `system_samples` (migration 0005) records every 10 minutes and just before each scheduled reboot: boot id, uptime, MemAvailable, server RSS, 1-minute load, free disk on the data folder, Franken reconnects and failed status reads (both since the server started). Kept 90 days. Status shows "Since boot"; history via `system.samples` or `GET /api/internal/samples` over SSH. To decide: within each boot, does memory, reconnects or failed reads worsen with uptime? In the P10 soak, run one Pod with the reboot off for two weeks or more.
+
 **Old behavior read from the code and kept:**
 - Reboot and calibration are only scheduled when daily priming is on (the plan described reboot as depending on `rebootDaily` alone).
 - Temperature steps run whenever the side is not away, with or without the power schedule.

@@ -96,6 +96,8 @@ export type PodDriver = {
   /** Sends any command from the table; for device.rawCommand. Returns the raw response. */
   rawCommand(command: FrankenCommand, arg: string): Promise<string>;
   connectionState(): ConnectionState;
+  /** Times the connection was lost and made again since the server started. */
+  reconnectCount(): number;
   close(): Promise<void>;
 };
 

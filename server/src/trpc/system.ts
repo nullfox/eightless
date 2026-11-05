@@ -1,7 +1,8 @@
-import { ApiTokenUpdateSchema } from '@free-sleep/shared';
+import { ApiTokenUpdateSchema, SampleRangeSchema } from '@free-sleep/shared';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { setApiTokenHash } from '../db/repositories/settings.ts';
+import { currentBootSamples, systemSamplesBetween } from '../db/repositories/systemSamples.ts';
 import { hashToken } from '../http/auth.ts';
 import { listLogFiles, readLogTail } from '../system/logs.ts';
 import type { ApiDeps } from './deps.ts';
@@ -16,6 +17,11 @@ export function createSystemRouter(deps: ApiDeps) {
       update: await deps.checkForUpdate(),
     })),
     health: publicProcedure.query(() => deps.health()),
+    /** The first and latest sample since the Pod last booted; null before the first sample. */
+    currentBoot: publicProcedure.query(() => currentBootSamples(deps.db) ?? null),
+    samples: protectedProcedure
+      .input(SampleRangeSchema)
+      .query(({ input }) => systemSamplesBetween(deps.db, input)),
     logFiles: protectedProcedure.query(() => listLogFiles(deps.logFolders)),
     logs: protectedProcedure
       .input(z.strictObject({ name: z.string().min(1).max(255) }))

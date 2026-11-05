@@ -52,6 +52,7 @@ describe('FrankenConnection', () => {
     expect(await response).toBe(STATUS);
     expect(franken.requests).toEqual(['14']);
     expect(connection.connectionState()).toEqual({ kind: 'connected', since: 1_000 });
+    expect(connection.reconnectCount()).toBe(0);
   });
 
   test('keeps one request in flight', async () => {
@@ -87,6 +88,7 @@ describe('FrankenConnection', () => {
     const retried = connection.request('14');
     await connectFakeFranken(socketPathOf(connection), () => 'ok = 1');
     expect(await retried).toBe('ok = 1');
+    expect(connection.reconnectCount()).toBe(1);
   });
 
   test('a disconnect mid-message rejects the pending request', async () => {

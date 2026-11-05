@@ -36,6 +36,13 @@
       "when": 1793891737143,
       "tag": "0004_autopilot",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1793900520493,
+      "tag": "0005_system_samples",
+      "breakpoints": true
     }
   ]
 }

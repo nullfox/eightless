@@ -160,6 +160,10 @@ export class FakeDriver implements PodDriver {
     return { kind: 'connected', since: 0 };
   }
 
+  reconnectCount(): number {
+    return 0;
+  }
+
   async close(): Promise<void> {
     return Promise.resolve();
   }

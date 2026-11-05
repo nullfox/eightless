@@ -6,6 +6,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useTRPC } from '@/lib/trpc';
 import { formatDateTime } from '@/lib/time';
 import { JobList } from './JobList.tsx';
+import { SinceBoot } from './SinceBoot.tsx';
 
 const REFRESH_MS = 10_000;
 
@@ -97,6 +98,8 @@ export function StatusPage() {
           </ul>
         )}
       </section>
+
+      <SinceBoot timeZone={timeZone} />
 
       <JobList refreshMs={REFRESH_MS} />
     </div>

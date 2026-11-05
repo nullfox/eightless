@@ -2,6 +2,7 @@
 // (HANDOFF.md 2.2), and the fields they read from the responses.
 import { describe, expect, test } from 'vitest';
 import { getApiTokenHash } from '../../src/db/repositories/settings.ts';
+import { addSystemSample } from '../../src/db/repositories/systemSamples.ts';
 import { hashToken } from '../../src/http/auth.ts';
 import { createTestApi } from '../support/api.ts';
 
@@ -158,5 +159,28 @@ describe('Internal REST v1', () => {
       (await api.http(LOOPBACK).request(post('/api/internal/token', { token: null }))).status,
     ).toBe(204);
     expect(getApiTokenHash(api.db)).toBeNull();
+  });
+
+  test('GET /api/internal/samples returns the samples in range, loopback only', async () => {
+    const api = createTestApi();
+    for (const at of [1_000, 2_000, 3_000]) {
+      addSystemSample(api.db, {
+        at,
+        reason: 'interval',
+        bootId: 'boot-a',
+        uptimeSeconds: at,
+        memAvailableBytes: 1,
+        serverRssBytes: 1,
+        load1m: 0,
+        diskFreeBytes: 1,
+        frankenReconnects: 0,
+        statusReadFailures: 0,
+      });
+    }
+    const response = await api.http(LOOPBACK).request('/api/internal/samples?from=1500&to=3000');
+    const body: unknown = await response.json();
+    expect(body).toMatchObject([{ at: 2_000 }, { at: 3_000 }]);
+    expect((await api.http(LAN).request('/api/internal/samples?from=0&to=1')).status).toBe(403);
+    expect((await api.http(LOOPBACK).request('/api/internal/samples?from=0')).status).toBe(400);
   });
 });

@@ -13,7 +13,7 @@ reference. Routers, one file each in `server/src/trpc/`:
 | `metrics` | `sleep.list`, `sleep.updateWindow`, `sleep.delete`, `vitals.list`, `vitals.summary`, `movement.list`, `presence.get` |
 | `jobs` | `run` |
 | `services` | `get`, `update`, `enableBiometrics` |
-| `system` | `version`, `health`, `logFiles`, `logs`, `reboot`, `update`, `setApiToken` |
+| `system` | `version`, `health`, `currentBoot` (first and latest system sample since boot), `samples` (`{ from, to }`), `logFiles`, `logs`, `reboot`, `update`, `setApiToken` |
 | `autopilot` | `getConfig`, `setConfig`, `pauseTonight`, `resume`, `tonight`, `decisions`, `nightSummary`, `morningBrief` |
 
 Every mutation, `device.rawCommand` and the logs need the API token when one is set (requests from the

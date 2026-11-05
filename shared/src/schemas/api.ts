@@ -111,6 +111,24 @@ export const HealthSchema = z.object({
   components: z.array(HealthComponentSchema),
 });
 
+/** One row of system_samples (see server/src/system/samples.ts). */
+export const SystemSampleSchema = z.object({
+  at: z.number().int(),
+  reason: z.enum(['interval', 'before-reboot']),
+  bootId: z.string(),
+  uptimeSeconds: z.number().int(),
+  memAvailableBytes: z.number().int(),
+  serverRssBytes: z.number().int(),
+  load1m: z.number(),
+  diskFreeBytes: z.number().int(),
+  frankenReconnects: z.number().int(),
+  statusReadFailures: z.number().int(),
+});
+/** Epoch seconds, from <= to. */
+export const SampleRangeSchema = z
+  .strictObject({ from: z.number().int(), to: z.number().int() })
+  .refine((range) => range.from <= range.to, 'from must not be after to');
+
 export const JobHealthSchema = z.object({ status: ServiceStatusSchema, message: z.string() });
 
 export type SideUpdate = z.infer<typeof SideUpdateSchema>;
@@ -120,3 +138,4 @@ export type Presence = z.infer<typeof PresenceSchema>;
 export type HealthStatus = z.infer<typeof HealthStatusSchema>;
 export type HealthComponent = z.infer<typeof HealthComponentSchema>;
 export type Health = z.infer<typeof HealthSchema>;
+export type SystemSample = z.infer<typeof SystemSampleSchema>;

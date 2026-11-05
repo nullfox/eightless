@@ -1,7 +1,7 @@
 // Internal REST v1 (HANDOFF.md 8.2): the small, frozen surface for Python and the shell scripts.
 // Request and response shapes match the old server for the callers listed in 2.2. Documented in
 // server/INTERNAL_API.md; any change here needs the caller and its contract test changed too.
-import { ApiTokenUpdateSchema, ServiceStatusSchema } from '@free-sleep/shared';
+import { ApiTokenUpdateSchema, SampleRangeSchema, ServiceStatusSchema } from '@free-sleep/shared';
 import type { Context } from 'hono';
 import { Hono } from 'hono';
 import { DateTime } from 'luxon';
@@ -9,6 +9,7 @@ import { z } from 'zod';
 import { getFeatureFlags, setFeatureFlag } from '../db/repositories/featureFlags.ts';
 import { getServiceHealth, setServiceHealth } from '../db/repositories/serviceHealth.ts';
 import { getSettings, setApiTokenHash } from '../db/repositories/settings.ts';
+import { systemSamplesBetween } from '../db/repositories/systemSamples.ts';
 import { composeDeviceStatus } from '../device/deviceStatus.ts';
 import { coverModelFromSensorLabel } from '../driver/adapters/podModel.ts';
 import { toLegacyServerStatus } from '../system/health.ts';
@@ -159,6 +160,18 @@ export function createInternalRest(
     if (!parsed.success) return badRequest(context, parsed.error);
     setApiTokenHash(deps.db, parsed.data.token === null ? null : hashToken(parsed.data.token));
     return context.body(null, 204);
+  });
+
+  /** People over SSH: the system samples in [from, to] (epoch seconds), oldest first. */
+  api.get('/internal/samples', (context) => {
+    const denied = loopbackOnly(context);
+    if (denied) return denied;
+    const parsed = SampleRangeSchema.safeParse({
+      from: Number(context.req.query('from')),
+      to: Number(context.req.query('to')),
+    });
+    if (!parsed.success) return badRequest(context, parsed.error);
+    return context.json(systemSamplesBetween(deps.db, parsed.data));
   });
 
   api.all('/*', (context) => context.json({ error: { message: 'Not Found' } }, 404));

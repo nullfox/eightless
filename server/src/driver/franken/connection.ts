@@ -50,6 +50,7 @@ export class FrankenConnection {
   private queue: Promise<unknown> = Promise.resolve();
   private state: ConnectionState;
   private closed = false;
+  private connects = 0;
 
   constructor(options: FrankenConnectionOptions) {
     this.options = options;
@@ -58,6 +59,11 @@ export class FrankenConnection {
 
   connectionState(): ConnectionState {
     return this.state;
+  }
+
+  /** Connections after the first one. */
+  reconnectCount(): number {
+    return Math.max(0, this.connects - 1);
   }
 
   /** Sends one framed message and resolves with the next frame. Requests run one at a time. */
@@ -136,6 +142,7 @@ export class FrankenConnection {
       try {
         const socket = await this.waitForSocket();
         this.adopt(socket);
+        this.connects++;
         this.state = { kind: 'connected', since: this.options.now() };
         return socket;
       } catch (error) {

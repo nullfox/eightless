@@ -280,3 +280,31 @@ export const autopilotDecisions = sqliteTable(
   },
   (table) => [index('autopilot_decisions_side_decided_at_idx').on(table.side, table.decidedAt)],
 );
+
+/**
+ * Pod health every 10 minutes, plus one just before each scheduled reboot, to judge whether the
+ * daily reboot is needed (owner's decision, 2026-11-05). Counters count since the server started.
+ */
+export const systemSamples = sqliteTable(
+  'system_samples',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    /** Epoch seconds. */
+    at: integer('at').notNull(),
+    reason: text('reason', { enum: ['interval', 'before-reboot'] }).notNull(),
+    /** Changes on every boot, whatever caused it. */
+    bootId: text('boot_id').notNull(),
+    uptimeSeconds: integer('uptime_seconds').notNull(),
+    memAvailableBytes: integer('mem_available_bytes').notNull(),
+    serverRssBytes: integer('server_rss_bytes').notNull(),
+    load1m: real('load_1m').notNull(),
+    diskFreeBytes: integer('disk_free_bytes').notNull(),
+    frankenReconnects: integer('franken_reconnects').notNull(),
+    statusReadFailures: integer('status_read_failures').notNull(),
+  },
+  (table) => [
+    index('system_samples_at_idx').on(table.at),
+    index('system_samples_boot_id_idx').on(table.bootId, table.at),
+    check('system_samples_reason', sql`${table.reason} IN ('interval', 'before-reboot')`),
+  ],
+);
