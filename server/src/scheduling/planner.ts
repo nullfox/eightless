@@ -136,6 +136,7 @@ export function planEvents(input: PlanInput): PlannedEvent[] {
         vibrationIntensity: alarm.vibrationIntensity,
         vibrationPattern: alarm.vibrationPattern,
         durationSeconds: alarm.duration,
+        alarmTemperatureF: alarm.alarmTemperature,
       });
     }
   }
@@ -193,6 +194,7 @@ export function planEvents(input: PlanInput): PlannedEvent[] {
       vibrationIntensity: alarm.vibrationIntensity,
       vibrationPattern: alarm.vibrationPattern,
       durationSeconds: alarm.duration,
+      alarmTemperatureF: alarm.alarmTemperature,
     });
   }
 

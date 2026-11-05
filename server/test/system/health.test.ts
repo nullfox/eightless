@@ -15,6 +15,7 @@ const healthy: HealthInputs = {
   pythonVenvPresent: true,
   streamer: { name: 'stream', status: 'healthy', message: '', updatedAt: 9 },
   wifiStrength: 70,
+  autopilot: {},
 };
 
 const statusOf = (inputs: HealthInputs, name: string) =>
@@ -84,6 +85,12 @@ describe('buildHealth', () => {
     ],
     ['streamer never reported', { streamer: undefined }, 'streamer', 'degraded'],
     ['no wifi', { wifiStrength: 0 }, 'wifi', 'degraded'],
+    [
+      'an Autopilot change not sent',
+      { autopilot: { left: { at: 1, error: 'Franken did not connect' } } },
+      'autopilot',
+      'degraded',
+    ],
   ])('%s shows up and rolls up', (_name, change, componentName, expected) => {
     const inputs = { ...healthy, ...change };
     expect(statusOf(inputs, componentName)).toBe(expected);

@@ -10,6 +10,8 @@ export type PlannedEvent = { key: string; at: number } & (
       vibrationIntensity: number;
       vibrationPattern: 'double' | 'rise';
       durationSeconds: number;
+      /** The schedule's alarmTemperature (Autopilot's pre-wake ceiling; the alarm itself does not set it). */
+      alarmTemperatureF: number;
     }
   | { kind: 'prime' }
   | { kind: 'reboot' }

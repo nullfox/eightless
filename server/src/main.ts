@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { serve } from '@hono/node-server';
 import { GITHUB_REPO } from '@free-sleep/shared';
+import { AutopilotRunner } from './autopilot/runner.ts';
 import { loadConfig } from './config.ts';
 import { openDatabase } from './db/connection.ts';
 import { initializeDatabase } from './db/initialize.ts';
@@ -141,6 +142,7 @@ const sentry = {
 if (initialized && getFeatureFlags(db).sentryLogging) sentry.start();
 
 let scheduler: SchedulerRunner | undefined;
+let autopilot: AutopilotRunner | undefined;
 if (initialized) {
   monitor.subscribe((event) => {
     const status = monitor.latest();
@@ -163,6 +165,15 @@ if (initialized) {
     }),
   });
   scheduler.start(15_000);
+  autopilot = new AutopilotRunner({
+    db,
+    driver,
+    deviceService,
+    alarms,
+    now,
+    loadContext: () => ({ settings: getSettings(db), schedules: getSchedules(db) }),
+  });
+  autopilot.start(5 * 60 * 1000);
 }
 monitor.start();
 
@@ -191,6 +202,7 @@ const deps: ApiDeps = {
       pythonVenvPresent: existsSync(PYTHON_PATH),
       streamer: initialized ? getServiceHealth(db, 'stream') : undefined,
       wifiStrength,
+      autopilot: autopilot?.health(),
     }),
   logFolders: [path.join(config.dataFolder, 'logs'), '/var/log'],
   checkForUpdate: () =>
@@ -216,6 +228,7 @@ function shutdown(signal: string) {
   console.log(`Received ${signal}, shutting down`);
   monitor.stop();
   scheduler?.stop();
+  autopilot?.stop();
   clearInterval(wifiTimer);
   server.close((error) => {
     if (error) throw error;

@@ -29,6 +29,13 @@
       "when": 1793860171278,
       "tag": "0003_health_presence_token",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1793891737143,
+      "tag": "0004_autopilot",
+      "breakpoints": true
     }
   ]
 }

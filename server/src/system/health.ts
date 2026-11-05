@@ -5,6 +5,7 @@ import type { DatabaseInitialization } from '../db/initialize.ts';
 import type { ServiceHealthEntry } from '../db/repositories/serviceHealth.ts';
 import type { MonitorState } from '../driver/monitor.ts';
 import type { ConnectionState } from '../driver/podDriver.ts';
+import type { AutopilotHealth } from '../autopilot/runner.ts';
 import type { SchedulerHealth } from '../scheduling/runner.ts';
 
 export type HealthInputs = {
@@ -18,6 +19,8 @@ export type HealthInputs = {
   /** The streamer's own report (service_health 'stream'). */
   streamer: ServiceHealthEntry | undefined;
   wifiStrength: number;
+  /** Undefined when Autopilot is not running (rule 4.4). */
+  autopilot: AutopilotHealth | undefined;
 };
 
 const component = (
@@ -135,6 +138,19 @@ export function buildHealth(inputs: HealthInputs): Health {
       ? component('wifi', 'ok', `signal ${String(inputs.wifiStrength)}%`)
       : component('wifi', 'degraded', 'no active Wi-Fi network reported'),
   );
+
+  if (inputs.autopilot) {
+    const failing = Object.entries(inputs.autopilot).filter(([, side]) => side.error !== undefined);
+    components.push(
+      failing.length === 0
+        ? component('autopilot', 'ok', 'running (each side follows its own setting)')
+        : component(
+            'autopilot',
+            'degraded',
+            failing.map(([side, entry]) => `${side}: ${entry.error ?? ''}`).join('; '),
+          ),
+    );
+  }
 
   const status: HealthStatus = components.some((entry) => entry.status === 'failed')
     ? 'failed'

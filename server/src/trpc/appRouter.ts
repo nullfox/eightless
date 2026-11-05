@@ -1,4 +1,5 @@
 import { createAlarmRouter } from './alarm.ts';
+import { createAutopilotRouter } from './autopilot.ts';
 import type { ApiDeps } from './deps.ts';
 import { createDeviceRouter } from './device.ts';
 import { createJobsRouter } from './jobs.ts';
@@ -19,6 +20,7 @@ export function createAppRouter(deps: ApiDeps) {
     jobs: createJobsRouter(deps),
     services: createServicesRouter(deps),
     system: createSystemRouter(deps),
+    autopilot: createAutopilotRouter(deps),
   });
 }
 

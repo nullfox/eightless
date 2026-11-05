@@ -237,3 +237,46 @@ export const presenceEvents = sqliteTable(
     check('presence_events_side', sql`${table.side} IN ('left', 'right')`),
   ],
 );
+
+/** Per side. params: { maxDeltaF, rules, pausedUntil } as JSON, validated on read. */
+export const autopilotConfig = sqliteTable(
+  'autopilot_config',
+  {
+    side: text('side', { enum: ['left', 'right'] }).primaryKey(),
+    enabled: integer('enabled', { mode: 'boolean' }).notNull(),
+    profile: text('profile', { enum: ['conservative', 'standard'] }).notNull(),
+    params: text('params').notNull(),
+  },
+  (table) => [
+    check('autopilot_config_side', sql`${table.side} IN ('left', 'right')`),
+    check('autopilot_config_profile', sql`${table.profile} IN ('conservative', 'standard')`),
+  ],
+);
+
+/** One row per Autopilot evaluation, including no-change and suspended ones (P8-4). */
+export const autopilotDecisions = sqliteTable(
+  'autopilot_decisions',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    side: text('side', { enum: ['left', 'right'] }).notNull(),
+    decidedAt: integer('decided_at').notNull(),
+    baselineF: integer('baseline_f'),
+    deviceTargetF: integer('device_target_f').notNull(),
+    /** Logged to measure the bed's thermal lag; not a rule input. */
+    deviceCurrentF: integer('device_current_f'),
+    phaseOffsetF: integer('phase_offset_f').notNull(),
+    reactiveOffsetF: integer('reactive_offset_f').notNull(),
+    preWakeOffsetF: integer('pre_wake_offset_f').notNull(),
+    offsetF: integer('offset_f').notNull(),
+    newTargetF: integer('new_target_f'),
+    kind: text('kind', { enum: ['set-target', 'no-change', 'suspended'] }).notNull(),
+    reason: text('reason').notNull(),
+    applied: integer('applied', { mode: 'boolean' }).notNull(),
+    error: text('error'),
+    /** Inputs snapshot for replay and tuning. */
+    inputs: text('inputs').notNull(),
+    /** Controller state after this decision; the next evaluation starts from it. */
+    state: text('state').notNull(),
+  },
+  (table) => [index('autopilot_decisions_side_decided_at_idx').on(table.side, table.decidedAt)],
+);
