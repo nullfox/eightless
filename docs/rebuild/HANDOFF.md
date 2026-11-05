@@ -202,7 +202,7 @@ Versions were the latest published on 2026-10-30 (`npm view <pkg> version`). **V
 
 | Area | Choice | Latest seen | Notes |
 |---|---|---|---|
-| Language | TypeScript | 7.0.2 | **Verify** that `typescript-eslint` works with TS 7. If it does not, use TS 7 for `tsc`/builds and keep a TS 5.x or 6.x devDependency only for `typescript-eslint`. Decide in P0-1. |
+| Language | TypeScript | 7.0.2 + 6.0.x | **Settled in P0-1:** `typescript-eslint` cannot load TS 7.0. `tsc` is TS 7 (`@typescript/native` = `npm:typescript@7`); the `typescript` package name is TS 6 (`npm:@typescript/typescript6`) for ESLint. Revisit when typescript-eslint supports TS 7.1. |
 | Runtime | Node | 24 (`.nvmrc`, Volta pins 24.11.0) | Use `node --env-file` instead of `dotenv-cli`. |
 | HTTP | Hono + `@hono/node-server` | hono 4.13.14 | See D1. |
 | API | tRPC | 11.22.1 (`@trpc/server`, `client`, `tanstack-react-query`) | Use the TanStack React Query integration, not the legacy `@trpc/react-query`. Live status via SSE subscriptions. |
@@ -212,7 +212,7 @@ Versions were the latest published on 2026-10-30 (`npm view <pkg> version`). **V
 | Scheduling | none (own planner) | n/a | Removes `node-schedule`. No third-party cron library. |
 | Logging | pino | 10.4.0 | Plus size-based file rotation. Keep logs under `/persistent/free-sleep-data/logs/` and keep the `/logs` tail feature. |
 | Errors | `@sentry/node` / `@sentry/react` | 11.10.0 | Must be opt-in and DSN from env. See P1-9. |
-| Build (server) | `tsdown` or `esbuild` bundle | verify | Bundle to `server/dist/server.mjs`. Externalize the native SQLite module. Inline `@free-sleep/shared`. |
+| Build (server) | esbuild | 0.28.2 | **Settled in P1-7.** `server/build.ts` bundles to `server/dist/server.mjs` with source maps, `@free-sleep/shared` inlined; deterministic output. Externals list in `build.ts` = package.json `dependencies`. |
 | Unit tests | Vitest | 5.0.5 | Replaces `node --test` for new tests; port `tests/scheduling.test.mjs`. |
 | E2E | Playwright | 1.64.1 | Runs the real app against the server with `FakeDriver` and an in-memory DB. |
 | Frontend | React | 19.3.1 | |
@@ -225,7 +225,7 @@ Versions were the latest published on 2026-10-30 (`npm view <pkg> version`). **V
 | Charts | Recharts (or visx) | verify | Replaces `@mui/x-charts` + d3. Pick one in P7-3 after a phone-performance check. |
 | Lint | ESLint + typescript-eslint | 10.14.0 / 8.72.1 | Flat config, type-checked strict presets. |
 | Format | Prettier + `prettier-plugin-tailwindcss` | 3.9.10 | The repo has no Prettier config today (**verify** with `ls -a`). |
-| Dev TS runner | `tsx` | 4.23.15 | Replaces `ts-node --loader`. |
+| Dev TS runner | none: Node 24 type stripping | n/a | **Settled in P1-8.** `node --watch src/main.ts` runs the sources directly (`erasableSyntaxOnly` keeps them strippable); `tsx` is not needed. |
 
 **Compiler and lint settings (all packages)**
 `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noImplicitOverride`, `noFallthroughCasesInSwitch`, `verbatimModuleSyntax`, `isolatedModules`, `erasableSyntaxOnly`. ESLint: `strictTypeChecked` + `stylisticTypeChecked`, plus `no-explicit-any`, `no-non-null-assertion`, `no-floating-promises`, `no-misused-promises`, `consistent-type-imports`, `switch-exhaustiveness-check`, `no-restricted-imports` (block `moment`, `lodash`, `axios`, `@mui/*`). App adds `react-hooks`, `jsx-a11y`.
@@ -238,7 +238,7 @@ Versions were the latest published on 2026-10-30 (`npm view <pkg> version`). **V
 | D2 | One database | **SQLite file `free-sleep.db`** holds everything | Python already uses it; one backup, one migration story. |
 | D3 | SQLite driver | **`better-sqlite3`** if P0-3 shows a prebuilt aarch64 binary installs cleanly on a Pod; otherwise **`node:sqlite` through Drizzle's `sqlite-proxy` adapter** (no native dependency) | Node 24 ships `node:sqlite` (**verify** its stability level and that `sqlite-proxy` works with it). Both must set the same PRAGMAs as Python: `journal_mode=WAL`, `busy_timeout=5000`, `synchronous=NORMAL`, `foreign_keys=ON`. |
 | D4 | Schema owner | **Node** | Migrations run at server start. Python only inserts. |
-| D5 | Monorepo | npm workspaces, one root lockfile | Pod installs with `npm ci --omit=dev --workspace server` from the repo root. Decide the exact command in P1-7 after reading how `install.sh` hashes the lockfile. |
+| D5 | Monorepo | npm workspaces, one root lockfile | **Settled in P1-7:** libraries bundled into `server.mjs` are server `devDependencies`; modules kept external (the native SQLite driver) are `dependencies`. The Pod runs `npm ci --omit=dev --workspace @free-sleep/server` from the repo root, so no `dist/package.json` is needed. **Verify** that command in a clean clone once the first external dependency lands (P2), and update `install.sh` lockfile hashing in P9-3. |
 | D6 | Server output | Bundle + commit `server/dist` and `server/public` as today | No build on the Pod. CI check stays: dirty tree after build fails the job. |
 | D7 | Scheduling model | **Edge-triggered planner with a durable ledger and a catch-up window.** Not a level-triggered "enforce desired state" loop | A level-triggered loop would fight a person who turns the bed off by hand mid-schedule. Today's behavior (manual change holds until the next scheduled event) is correct. |
 | D8 | Auth | Optional bearer token, off by default, loopback always exempt | Zero-friction on a trusted LAN; protects `rawCommand` and writes when turned on. |

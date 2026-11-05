@@ -89,3 +89,22 @@ No failures existed before the rebuild started.
 - `server`: `npm run build:pr` reproduces the committed `server/dist` byte for byte.
 - `app`: `npm run build` (prod) reproduces the committed `server/public` byte for byte. **`npm run build:pr`, which is what CI runs, does not.** It changes `server/public/index.js` (about 180 lines), so CI's dirty-tree check fails on any PR whose committed UI was built with `build`. This was already true before the rebuild. P1-6 replaces the CI workflow and should build exactly what gets committed.
 - The prod app build runs `@sentry/vite-plugin`, which by default sends telemetry to Sentry. Running the build during this check sent that telemetry once. P1-9 removes the plugin.
+
+---
+
+## Decisions and deviations recorded during P1
+
+Decision-table rows updated in `HANDOFF.md`: TypeScript, Build (server), Dev TS runner, D5.
+
+- **Legacy code moved aside.** The old server and app live in `server/legacy/` and `app/legacy/`, unchanged except for paths, and still build the committed `server/dist/*.js` and `server/public/`. They are outside the new lint, format and typecheck configs. `server/src/serverInfo.json` keeps its path (Python, the scripts and the update check read it there); the legacy server reaches it through a symlink. Deleted at P5-12 and P7-9.
+- **`allowImportingTsExtensions`** is on in the base config: imports name `.ts` files, so Node can run the sources and nothing emits through `tsc`.
+- **`consistent-type-definitions` prefers `type`**, matching the plan's type sketches and the union-heavy modelling.
+- **jsx-a11y:** `eslint-plugin-jsx-a11y` has no release since 2024 and does not support ESLint 10. The app uses the maintained fork `eslint-plugin-jsx-a11y-x` 0.2.0 (es-tooling).
+- **Legacy-equivalence test** loads the old schemas on Zod 3 through `zod/v3` (shipped inside Zod 4) and rejects any that load on Zod 4. It found one porting error (the `power` object is not strict in the old schema). It ran on synthetic fixtures built from the old defaults; rerun it with the P0-7 snapshots once they exist.
+- **New app builds to `app/dist`** until P7-1, because `server/public` still holds the legacy UI.
+- **Sentry modules exist but are not called at startup** yet: the toggle comes from the database (P2) and `services.get` (P5).
+- **CI** was run job by job from a clean clone, not on GitHub: there is no fork repo yet and `origin` is upstream, so nothing was pushed. Legacy lint/build jobs were dropped.
+- **Upstream latent issues noticed, not fixed** (both belong to later tasks):
+  - `sleepRecordSchema` uses `.datetime()`, which rejects UTC offsets, but the old loader returns offset timestamps, so a sleep-record update echoing the API's values likely fails validation. Unverified against a running server; P2-7 / P5-3.
+  - `timeZone` defaults to `'UTC'` and the schema rejects `null`, so the old `timeZone === null` guards can never fire. Relevant to P2-5 and planner rule 7.2 ("time zone not set").
+  - `vitalsRecordSchema` bounds heart rate to 30–90 bpm; it is only used as a type today, but if P2-7 validates vitals rows with it, readings above 90 would be reported invalid.
