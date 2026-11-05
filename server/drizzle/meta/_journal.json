@@ -22,6 +22,13 @@
       "when": 1793858747787,
       "tag": "0002_job_runs",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1793860171278,
+      "tag": "0003_health_presence_token",
+      "breakpoints": true
     }
   ]
 }

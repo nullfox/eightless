@@ -92,6 +92,8 @@ export const settings = sqliteTable(
     primeDailyEnabled: integer('prime_daily_enabled', { mode: 'boolean' }).notNull(),
     /** HH:mm. */
     primeDailyTime: text('prime_daily_time').notNull(),
+    /** SHA-256 hex of the API token; null means writes need no token (D8). */
+    apiTokenHash: text('api_token_hash'),
   },
   (table) => [
     check('settings_single_row', sql`${table.id} = 1`),
@@ -207,5 +209,31 @@ export const jobRuns = sqliteTable(
       'job_runs_status',
       sql`${table.status} IN ('running', 'succeeded', 'skipped', 'failed', 'missed', 'superseded')`,
     ),
+  ],
+);
+
+/** Health reported by the Python side and the shell scripts (POST /api/services) and by Python jobs. */
+export const serviceHealth = sqliteTable('service_health', {
+  /** e.g. stream, installation, analyzeSleepLeft, calibrateRight. */
+  name: text('name').primaryKey(),
+  status: text('status').notNull(),
+  message: text('message').notNull(),
+  /** Epoch seconds the status was received. */
+  updatedAt: integer('updated_at').notNull(),
+});
+
+/** Presence transitions from the streamer; a row only when a side's value changes. */
+export const presenceEvents = sqliteTable(
+  'presence_events',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    side: text('side', { enum: ['left', 'right'] }).notNull(),
+    /** Epoch seconds. */
+    timestamp: integer('timestamp').notNull(),
+    present: integer('present', { mode: 'boolean' }).notNull(),
+  },
+  (table) => [
+    index('presence_events_side_timestamp_idx').on(table.side, table.timestamp),
+    check('presence_events_side', sql`${table.side} IN ('left', 'right')`),
   ],
 );

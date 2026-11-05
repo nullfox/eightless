@@ -1,4 +1,5 @@
 import { SettingsSchema, type Settings, type Side } from '@free-sleep/shared';
+import { eq } from 'drizzle-orm';
 import type { Db } from '../connection.ts';
 import { settings, sideSettings } from '../schema.ts';
 
@@ -54,4 +55,15 @@ export function saveSettings(db: Db, value: Settings): void {
         .run();
     }
   });
+}
+
+/** The stored token hash (D8), or null when writes need no token. Not part of the settings document. */
+export function getApiTokenHash(db: Db): string | null {
+  const row = db.select({ apiTokenHash: settings.apiTokenHash }).from(settings).get();
+  if (!row) throw new Error('No settings row: the database has not been initialized');
+  return row.apiTokenHash;
+}
+
+export function setApiTokenHash(db: Db, hash: string | null): void {
+  db.update(settings).set({ apiTokenHash: hash }).where(eq(settings.id, 1)).run();
 }

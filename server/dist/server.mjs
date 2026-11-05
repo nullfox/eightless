@@ -26696,8 +26696,10 @@ __export(schema_exports, {
   jobRuns: () => jobRuns,
   kvMeta: () => kvMeta,
   movement: () => movement,
+  presenceEvents: () => presenceEvents,
   scheduleDays: () => scheduleDays,
   scheduleTemperatureSteps: () => scheduleTemperatureSteps,
+  serviceHealth: () => serviceHealth,
   settings: () => settings,
   sideSettings: () => sideSettings,
   sleepRecords: () => sleepRecords,
@@ -26769,7 +26771,9 @@ var settings = sqliteTable(
     rebootDaily: integer2("reboot_daily", { mode: "boolean" }).notNull(),
     primeDailyEnabled: integer2("prime_daily_enabled", { mode: "boolean" }).notNull(),
     /** HH:mm. */
-    primeDailyTime: text("prime_daily_time").notNull()
+    primeDailyTime: text("prime_daily_time").notNull(),
+    /** SHA-256 hex of the API token; null means writes need no token (D8). */
+    apiTokenHash: text("api_token_hash")
   },
   (table) => [
     check2("settings_single_row", sql`${table.id} = 1`),
@@ -26878,6 +26882,28 @@ var jobRuns = sqliteTable(
       "job_runs_status",
       sql`${table.status} IN ('running', 'succeeded', 'skipped', 'failed', 'missed', 'superseded')`
     )
+  ]
+);
+var serviceHealth = sqliteTable("service_health", {
+  /** e.g. stream, installation, analyzeSleepLeft, calibrateRight. */
+  name: text("name").primaryKey(),
+  status: text("status").notNull(),
+  message: text("message").notNull(),
+  /** Epoch seconds the status was received. */
+  updatedAt: integer2("updated_at").notNull()
+});
+var presenceEvents = sqliteTable(
+  "presence_events",
+  {
+    id: integer2("id").primaryKey({ autoIncrement: true }),
+    side: text("side", { enum: ["left", "right"] }).notNull(),
+    /** Epoch seconds. */
+    timestamp: integer2("timestamp").notNull(),
+    present: integer2("present", { mode: "boolean" }).notNull()
+  },
+  (table) => [
+    index("presence_events_side_timestamp_idx").on(table.side, table.timestamp),
+    check2("presence_events_side", sql`${table.side} IN ('left', 'right')`)
   ]
 );
 
