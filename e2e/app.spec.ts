@@ -115,6 +115,21 @@ test('away mode is saved', async ({ page }) => {
   );
 });
 
+test('Install biometrics finishes against the fake Pod, then biometrics can be turned on', async ({
+  page,
+}) => {
+  await page.goto('/settings');
+  await page.getByRole('button', { name: 'Install biometrics' }).click();
+  await expect(page.getByText('Installing…')).toBeVisible();
+  // The local server reports success after about 3 s (the Pod's script reports its own).
+  const biometrics = page.getByRole('switch', { name: 'Biometrics' });
+  await expect(biometrics).toBeEnabled({ timeout: 15_000 });
+  await biometrics.click();
+  await expect(biometrics).toHaveAttribute('aria-checked', 'true');
+  await biometrics.click();
+  await expect(biometrics).toHaveAttribute('aria-checked', 'false');
+});
+
 test('Autopilot: turn it on in Settings and see it on the Temperature page', async ({ page }) => {
   await page.goto('/settings');
   const left = page.getByRole('switch', { name: 'Left side' });

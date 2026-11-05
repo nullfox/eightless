@@ -9,7 +9,7 @@ import { openDatabase } from './db/connection.ts';
 import { initializeDatabase } from './db/initialize.ts';
 import { getFeatureFlags } from './db/repositories/featureFlags.ts';
 import { getSchedules } from './db/repositories/schedules.ts';
-import { getServiceHealth } from './db/repositories/serviceHealth.ts';
+import { getServiceHealth, setServiceHealth } from './db/repositories/serviceHealth.ts';
 import { getSettings } from './db/repositories/settings.ts';
 import { createAlarmExecutor } from './device/alarm.ts';
 import { createDeviceService } from './device/deviceService.ts';
@@ -132,9 +132,19 @@ const skipped = (what: string) => () => {
 const commands = {
   reboot: isLocal ? skipped('Reboot') : () => rebootPod(runCommand),
   update: isLocal ? skipped('Update') : () => updatePod(runCommand),
+  // On a Pod the install script reports its own progress. A laptop has nothing to install, so it
+  // reports success itself after a moment, letting the app's install flow be tried end to end.
   startBiometricsInstall: isLocal
     ? () => {
         void skipped('Biometrics install')();
+        setTimeout(() => {
+          setServiceHealth(db, {
+            name: 'installation',
+            status: 'healthy',
+            message: 'Simulated install (no Pod, ENV=local)',
+            updatedAt: now(),
+          });
+        }, 3_000);
       }
     : () => {
         startBiometricsInstall(BIOMETRICS_INSTALLER);

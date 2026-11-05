@@ -78646,8 +78646,18 @@ var skipped = (what) => () => {
 var commands = {
   reboot: isLocal ? skipped("Reboot") : () => rebootPod(runCommand),
   update: isLocal ? skipped("Update") : () => updatePod(runCommand),
+  // On a Pod the install script reports its own progress. A laptop has nothing to install, so it
+  // reports success itself after a moment, letting the app's install flow be tried end to end.
   startBiometricsInstall: isLocal ? () => {
     void skipped("Biometrics install")();
+    setTimeout(() => {
+      setServiceHealth(db2, {
+        name: "installation",
+        status: "healthy",
+        message: "Simulated install (no Pod, ENV=local)",
+        updatedAt: now2()
+      });
+    }, 3e3);
   } : () => {
     startBiometricsInstall(BIOMETRICS_INSTALLER);
   }
