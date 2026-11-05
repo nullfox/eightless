@@ -12,6 +12,8 @@
   "devDependencies": {
     "@free-sleep/shared": "*",
     "@hono/node-server": "2.1.6",
+    "@sentry/core": "11.10.0",
+    "@sentry/node": "11.10.0",
     "@trpc/server": "11.24.0",
     "@types/node": "24.19.2",
     "esbuild": "0.28.2",
