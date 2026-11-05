@@ -37,7 +37,7 @@ Every control and notification in the old pages (`app/legacy/src/pages/{DataPage
 | ☐ | LED brightness slider (Off … 100 %, saves on release) | `DeviceSettingsSection.tsx` | `device.setHubSettings({ ledBrightness })` on release; current value from `device.status`. |
 | ☐ | Side name per side (max 20, saves on blur) | `Settings/SideSettingsSection.tsx` | Also saves on Enter. |
 | ☐ | Away mode per side + hint text | `SideSettingsSection.tsx` | Same hint text. |
-| ☐ | (none) | Tap gestures per side (double, triple, quadruple) | New (`Settings/TapSettings.tsx`). Temperature taps: direction and amount (°F). Alarm taps are editable but the server does not act on them yet; the UI says so. |
+| ☐ | (none) | Tap gestures per side (double, triple, quadruple) | New (`Settings/TapSettings.tsx`). Temperature taps: direction and amount (°F). Alarm taps are not offered (the server does not act on them, as before); a gesture stored as one, like the default quadruple tap, shows "Does nothing" and can be switched to a temperature tap. |
 | ☐ | Prime daily switch, prime time | `Settings/PrimingSection.tsx` | Time saves on blur, not on each keystroke. |
 | ☐ | Prime now button / "Device is currently priming" | `PrimingSection.tsx` | `device.prime`. |
 | ☐ | Priming hint | `PrimingSection.tsx` | Same text. |

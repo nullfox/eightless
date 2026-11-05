@@ -77,6 +77,24 @@ test('a tap change sends the whole tap for that gesture', async () => {
   });
 });
 
+test('a stored alarm tap shows as doing nothing and offers no alarm options', async () => {
+  const { calls } = renderWithApi(<SettingsPage />, { responses });
+  const rightSide = (await screen.findByRole('heading', { name: 'Right side' })).parentElement;
+  if (!rightSide) throw new Error('right side card missing');
+
+  fireEvent.click(within(rightSide).getByRole('button', { name: 'Tap gestures' }));
+  const quadTap = within(rightSide).getByRole('group', { name: 'Quadruple tap' });
+  expect(within(quadTap).getByText('Does nothing.')).toBeDefined();
+  expect(within(rightSide).queryByLabelText('While ringing')).toBeNull();
+  expect(within(rightSide).queryByLabelText('Action')).toBeNull();
+  fireEvent.click(within(quadTap).getByRole('button', { name: 'Use to change temperature' }));
+  await waitFor(() => {
+    expect(inputsOf(calls, 'settings.update')).toEqual([
+      { right: { taps: { quadTap: { type: 'temperature', change: 'increment', amount: 1 } } } },
+    ]);
+  });
+});
+
 test('setting the API token calls system.setApiToken and keeps the token in this browser', async () => {
   const { calls } = renderWithApi(<SettingsPage />, { responses });
   const token = 'correct-horse-battery-staple';

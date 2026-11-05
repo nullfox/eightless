@@ -7,6 +7,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion';
+import { Button } from '@/components/ui/button';
 import { SelectField } from './SettingsLayout.tsx';
 import { useUpdateSettings } from './useSettings.ts';
 
@@ -16,32 +17,18 @@ const GESTURES: readonly { gesture: Gesture; label: string }[] = [
   { gesture: 'quadTap', label: 'Quadruple tap' },
 ];
 
-const DEFAULT_TAP: { [Type in Tap['type']]: Extract<Tap, { type: Type }> } = {
-  temperature: { type: 'temperature', change: 'increment', amount: 1 },
-  alarm: { type: 'alarm', behavior: 'dismiss', snoozeDuration: 60, inactiveAlarmBehavior: 'power' },
+// Alarm taps are not offered: the server does not act on them. A gesture stored as one (the
+// default quadruple tap) shows as doing nothing and can be switched to a temperature tap.
+const TEMPERATURE_TAP: Extract<Tap, { type: 'temperature' }> = {
+  type: 'temperature',
+  change: 'increment',
+  amount: 1,
 };
 
-const TYPE_OPTIONS = [
-  { value: 'temperature', label: 'Change temperature' },
-  { value: 'alarm', label: 'Alarm' },
-] as const;
 const CHANGE_OPTIONS = [
   { value: 'increment', label: 'Warmer' },
   { value: 'decrement', label: 'Cooler' },
 ] as const;
-const BEHAVIOR_OPTIONS = [
-  { value: 'dismiss', label: 'Dismiss' },
-  { value: 'snooze', label: 'Snooze' },
-] as const;
-const INACTIVE_OPTIONS = [
-  { value: 'power', label: 'Toggle power' },
-  { value: 'none', label: 'Nothing' },
-] as const;
-const SNOOZE_OPTIONS = Array.from({ length: 10 }, (_, index) => ({
-  value: String((index + 1) * 60),
-  label: `${String(index + 1)} min`,
-}));
-
 /** 1 to 10 °F, plus the stored amount if it is something else (the schema allows 0 to 10). */
 function amountOptions(current: number) {
   const amounts = Array.from({ length: 10 }, (_, index) => index + 1);
@@ -78,16 +65,6 @@ function GestureSettings({
   return (
     <fieldset className="flex flex-col gap-3 rounded-lg border p-3">
       <legend className="px-1 text-sm font-medium">{label}</legend>
-      <SelectField
-        label="Action"
-        value={tap.type}
-        options={TYPE_OPTIONS}
-        disabled={disabled}
-        onChange={(value) => {
-          const type = pick(TYPE_OPTIONS, value);
-          if (type && type !== tap.type) save(DEFAULT_TAP[type]);
-        }}
-      />
       {tap.type === 'temperature' ? (
         <div className="grid grid-cols-2 gap-3">
           <SelectField
@@ -111,42 +88,19 @@ function GestureSettings({
           />
         </div>
       ) : (
-        <>
-          <div className="grid grid-cols-2 gap-3">
-            <SelectField
-              label="While ringing"
-              value={tap.behavior}
-              options={BEHAVIOR_OPTIONS}
-              disabled={disabled}
-              onChange={(value) => {
-                const behavior = pick(BEHAVIOR_OPTIONS, value);
-                if (behavior) save({ ...tap, behavior });
-              }}
-            />
-            <SelectField
-              label="Snooze for"
-              value={String(tap.snoozeDuration)}
-              options={SNOOZE_OPTIONS}
-              disabled={disabled || tap.behavior !== 'snooze'}
-              onChange={(value) => {
-                save({ ...tap, snoozeDuration: Number(value) });
-              }}
-            />
-          </div>
-          <SelectField
-            label="When no alarm is ringing"
-            value={tap.inactiveAlarmBehavior}
-            options={INACTIVE_OPTIONS}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-muted-foreground text-sm">Does nothing.</p>
+          <Button
+            variant="outline"
+            size="sm"
             disabled={disabled}
-            onChange={(value) => {
-              const inactiveAlarmBehavior = pick(INACTIVE_OPTIONS, value);
-              if (inactiveAlarmBehavior) save({ ...tap, inactiveAlarmBehavior });
+            onClick={() => {
+              save(TEMPERATURE_TAP);
             }}
-          />
-          <p className="text-muted-foreground text-sm">
-            The Pod does not act on alarm taps yet; this choice is saved for when it does.
-          </p>
-        </>
+          >
+            Use to change temperature
+          </Button>
+        </div>
       )}
     </fieldset>
   );
