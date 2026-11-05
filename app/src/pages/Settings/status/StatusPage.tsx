@@ -1,35 +1,24 @@
 import type { HealthComponent, HealthStatus } from '@free-sleep/shared';
 import { useQuery } from '@tanstack/react-query';
-import { AlertTriangle, CheckCircle2, XCircle } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useTRPC } from '@/lib/trpc';
 import { formatDateTime } from '@/lib/time';
+import { SettingsGroup } from '../SettingsLayout.tsx';
+import { SubpageHeader } from '../SubpageHeader.tsx';
 import { JobList } from './JobList.tsx';
 import { SinceBoot } from './SinceBoot.tsx';
+import { StatusChip, type StatusTone } from './StatusChip.tsx';
 
 const REFRESH_MS = 10_000;
 
-const HEALTH_META: Record<HealthStatus, { label: string; icon: typeof CheckCircle2 }> = {
-  ok: { label: 'OK', icon: CheckCircle2 },
-  degraded: { label: 'Degraded', icon: AlertTriangle },
-  failed: { label: 'Failed', icon: XCircle },
+const HEALTH_CHIP: Record<HealthStatus, { label: string; tone: StatusTone }> = {
+  ok: { label: 'Healthy', tone: 'healthy' },
+  degraded: { label: 'Degraded', tone: 'active' },
+  failed: { label: 'Failed', tone: 'failed' },
 };
 
-/** A status is always shown as icon + word, never colour alone. */
-function HealthBadge({ status }: { status: HealthStatus }) {
-  const { label, icon: Icon } = HEALTH_META[status];
-  return (
-    <Badge
-      variant={
-        status === 'failed' ? 'destructive' : status === 'degraded' ? 'outline' : 'secondary'
-      }
-      className="h-6 shrink-0 px-2.5"
-    >
-      <Icon aria-hidden />
-      {label}
-    </Badge>
-  );
+function HealthChip({ status }: { status: HealthStatus }) {
+  return <StatusChip {...HEALTH_CHIP[status]} />;
 }
 
 function ComponentRow({
@@ -40,17 +29,17 @@ function ComponentRow({
   timeZone: string | undefined;
 }) {
   return (
-    <li className="flex flex-col gap-1 border-b py-3">
-      <div className="flex items-start justify-between gap-3">
-        <h3 className="font-medium break-all">{component.name}</h3>
-        <HealthBadge status={component.status} />
+    <li className="flex min-h-14.5 items-center gap-3 py-3">
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <h3 className="text-[15px] break-all">{component.name}</h3>
+        <p className="text-muted-foreground text-xs break-words">{component.message}</p>
+        {component.since !== null && timeZone !== undefined && (
+          <p className="text-muted-foreground text-xs tabular-nums">
+            Since {formatDateTime(component.since, timeZone)}
+          </p>
+        )}
       </div>
-      <p className="text-muted-foreground text-sm break-words">{component.message}</p>
-      {component.since !== null && timeZone !== undefined && (
-        <p className="text-muted-foreground text-xs tabular-nums">
-          Since {formatDateTime(component.since, timeZone)}
-        </p>
-      )}
+      <HealthChip status={component.status} />
     </li>
   );
 }
@@ -62,42 +51,36 @@ export function StatusPage() {
   const timeZone = settings.data?.timeZone;
 
   return (
-    <div className="flex flex-col gap-6">
-      <header className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold">Status</h1>
-        {health.dataUpdatedAt > 0 && timeZone !== undefined && (
-          <p className="text-muted-foreground text-xs tabular-nums">
-            Updated {formatDateTime(Math.floor(health.dataUpdatedAt / 1000), timeZone)}, refreshes
-            every 10 seconds
+    <div className="mx-auto flex w-full max-w-190 flex-col gap-4.5">
+      <SubpageHeader title="System status">
+        <p className="text-muted-foreground text-[13px] tabular-nums">
+          Refreshes every 10 seconds
+          {health.dataUpdatedAt > 0 &&
+            timeZone !== undefined &&
+            ` · Updated ${formatDateTime(Math.floor(health.dataUpdatedAt / 1000), timeZone)}`}
+        </p>
+        {health.data && (
+          <p className="flex items-center gap-2 pt-1 text-sm">
+            Overall <HealthChip status={health.data.status} />
           </p>
         )}
-      </header>
+      </SubpageHeader>
 
-      <section aria-labelledby="health-heading" className="flex flex-col gap-2">
-        <div className="flex items-center justify-between gap-3">
-          <h2 id="health-heading" className="text-lg font-semibold">
-            Server health
-          </h2>
-          {health.data && (
-            <span className="flex items-center gap-2 text-sm">
-              Overall <HealthBadge status={health.data.status} />
-            </span>
-          )}
-        </div>
-        {health.isPending && <Skeleton className="h-40" />}
+      <SettingsGroup title="Server health">
+        {health.isPending && <Skeleton className="my-4 h-40" />}
         {health.isError && (
-          <p role="alert" className="text-destructive text-sm">
+          <p role="alert" className="text-destructive py-4 text-sm">
             Could not load health: {health.error.message}
           </p>
         )}
         {health.data && (
-          <ul aria-label="Health components" className="border-t">
+          <ul aria-label="Health components" className="flex flex-col divide-y divide-white/8">
             {health.data.components.map((component) => (
               <ComponentRow key={component.name} component={component} timeZone={timeZone} />
             ))}
           </ul>
         )}
-      </section>
+      </SettingsGroup>
 
       <SinceBoot timeZone={timeZone} />
 

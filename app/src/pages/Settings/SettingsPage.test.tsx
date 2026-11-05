@@ -3,13 +3,20 @@ import { afterEach, expect, test, vi } from 'vitest';
 import { readApiToken, writeApiToken } from '@/lib/apiToken';
 import type { ApiCall } from '@/test/renderWithApi';
 import { renderWithApi } from '@/test/renderWithApi';
-import { deviceStatusFixture, servicesFixture, settingsFixture } from '@/test/podFixtures';
+import { useUiStore } from '@/state/uiStore';
+import {
+  deviceStatusFixture,
+  healthFixture,
+  servicesFixture,
+  settingsFixture,
+} from '@/test/podFixtures';
 import { SettingsPage } from './SettingsPage.tsx';
 
 // Vitest runs without globals, so Testing Library cannot register its own cleanup.
 afterEach(() => {
   cleanup();
   writeApiToken(undefined);
+  useUiStore.setState({ side: undefined });
 });
 
 // jsdom has no ResizeObserver; the LED brightness slider measures its thumb with one.
@@ -32,22 +39,25 @@ const responses = {
     update: { latest: { version: '3.1.0', branch: 'main' }, updateAvailable: true },
   },
   'system.setApiToken': null,
+  'system.health': healthFixture,
 };
+
+/** One side's rows on the page. */
+const sideGroup = async (name: 'Left side' | 'Right side') => screen.findByRole('group', { name });
 
 const inputsOf = (calls: ApiCall[], path: string) =>
   calls.filter((call) => call.path === path).map((call) => call.input);
 
 test('away mode, temperature format and time zone each send a partial settings.update', async () => {
   const { calls } = renderWithApi(<SettingsPage />, { responses });
-  const leftSide = (await screen.findByRole('heading', { name: 'Left side' })).parentElement;
-  if (!leftSide) throw new Error('left side card missing');
+  const leftSide = await sideGroup('Left side');
 
   fireEvent.click(within(leftSide).getByRole('switch', { name: 'Away mode' }));
   await waitFor(() => {
     expect(inputsOf(calls, 'settings.update')).toEqual([{ left: { awayMode: true } }]);
   });
 
-  fireEvent.click(await screen.findByRole('radio', { name: 'Celsius' }));
+  fireEvent.click(await screen.findByRole('radio', { name: '°C' }));
   await waitFor(() => {
     expect(inputsOf(calls, 'settings.update')).toContainEqual({ temperatureFormat: 'celsius' });
   });
@@ -64,8 +74,7 @@ test('away mode, temperature format and time zone each send a partial settings.u
 
 test('a tap change sends the whole tap for that gesture', async () => {
   const { calls } = renderWithApi(<SettingsPage />, { responses });
-  const rightSide = (await screen.findByRole('heading', { name: 'Right side' })).parentElement;
-  if (!rightSide) throw new Error('right side card missing');
+  const rightSide = await sideGroup('Right side');
 
   fireEvent.click(within(rightSide).getByRole('button', { name: 'Tap gestures' }));
   const doubleTap = within(rightSide).getByRole('group', { name: 'Double tap' });
@@ -79,8 +88,7 @@ test('a tap change sends the whole tap for that gesture', async () => {
 
 test('a stored alarm tap shows as doing nothing and offers no alarm options', async () => {
   const { calls } = renderWithApi(<SettingsPage />, { responses });
-  const rightSide = (await screen.findByRole('heading', { name: 'Right side' })).parentElement;
-  if (!rightSide) throw new Error('right side card missing');
+  const rightSide = await sideGroup('Right side');
 
   fireEvent.click(within(rightSide).getByRole('button', { name: 'Tap gestures' }));
   const quadTap = within(rightSide).getByRole('group', { name: 'Quadruple tap' });
@@ -120,5 +128,55 @@ test('asks for a time zone while the Pod is still on UTC, and offers the update'
   });
   expect(await screen.findByText("Check the Pod's time zone")).toBeDefined();
   expect(await screen.findByText('Latest version: 3.1.0')).toBeDefined();
-  expect(screen.getByRole('button', { name: 'Update Free Sleep' })).toBeDefined();
+  expect(screen.getByRole('button', { name: 'Update' })).toBeDefined();
+});
+
+test('choosing my side of the bed saves it on the Pod and switches this browser to it', async () => {
+  const { calls } = renderWithApi(<SettingsPage />, { responses });
+  const mySide = await screen.findByRole('radiogroup', { name: 'My side of the bed' });
+  expect(within(mySide).getByRole('radio', { name: 'Left' }).getAttribute('aria-checked')).toBe(
+    'true',
+  );
+
+  fireEvent.click(within(mySide).getByRole('radio', { name: 'Right' }));
+  await waitFor(() => {
+    expect(inputsOf(calls, 'settings.update')).toEqual([{ mySide: 'right' }]);
+  });
+  expect(useUiStore.getState().side).toBe('right');
+});
+
+const statusDot = async () => {
+  const link = await screen.findByRole('link', { name: /System status/ });
+  expect(link.getAttribute('href')).toBe('/settings/status');
+  return {
+    link,
+    dot: await within(link).findByText(
+      (_, element) => element?.getAttribute('data-slot') === 'status-dot',
+    ),
+  };
+};
+
+test('the System status row is blue with a count when something is not healthy', async () => {
+  renderWithApi(<SettingsPage />, { responses });
+  const { link, dot } = await statusDot();
+  expect(within(link).getByText('2 of 3 healthy')).toBeDefined();
+  expect(dot.className).toContain('bg-[#a9c9ff]');
+  expect(dot.className).not.toContain('bg-success');
+});
+
+test('the System status row is green when every component is healthy', async () => {
+  const allOk = {
+    status: 'ok',
+    components: healthFixture.components.map((component) => ({ ...component, status: 'ok' })),
+  };
+  renderWithApi(<SettingsPage />, { responses: { ...responses, 'system.health': allOk } });
+  const { link, dot } = await statusDot();
+  expect(within(link).getByText('All healthy')).toBeDefined();
+  expect(dot.className).toContain('bg-success');
+});
+
+test('Logs is a row linking to its page', async () => {
+  renderWithApi(<SettingsPage />, { responses });
+  const logs = await screen.findByRole('link', { name: 'Logs' });
+  expect(logs.getAttribute('href')).toBe('/settings/logs');
 });

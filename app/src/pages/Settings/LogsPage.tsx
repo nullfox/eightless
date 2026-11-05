@@ -2,9 +2,12 @@
 // page is open (the old page streamed it over SSE).
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useId, useRef, useState } from 'react';
-import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useTRPC } from '@/lib/trpc';
+import { cn } from '@/lib/utils';
+import { FOCUS_RING } from '@/components/ui/focus';
+import { SELECT_CLASS, SettingRow } from './SettingsLayout.tsx';
+import { SubpageHeader } from './SubpageHeader.tsx';
 
 const POLL_MS = 3_000;
 /** Within this many pixels of the end counts as "at the bottom", so new lines keep scrolling. */
@@ -26,7 +29,7 @@ function LogTail({ name }: { name: string }) {
     if (element && atBottom.current) element.scrollTop = element.scrollHeight;
   }, [text]);
 
-  if (tail.isPending) return <Skeleton className="h-96" />;
+  if (tail.isPending) return <Skeleton className="h-96 rounded-[22px]" />;
   if (tail.isError) {
     return (
       <p role="alert" className="text-destructive text-sm">
@@ -50,7 +53,10 @@ function LogTail({ name }: { name: string }) {
           atBottom.current =
             element.scrollHeight - element.scrollTop <= element.clientHeight + BOTTOM_SLACK_PX;
         }}
-        className="bg-card h-[60dvh] overflow-y-auto rounded-lg border p-3 font-mono text-xs break-words whitespace-pre-wrap"
+        className={cn(
+          'bg-card h-[60dvh] overflow-y-auto rounded-[22px] p-4.5 font-mono text-xs leading-relaxed break-words whitespace-pre-wrap',
+          FOCUS_RING,
+        )}
       >
         {tail.data.text}
       </pre>
@@ -67,8 +73,9 @@ export function LogsPage() {
   const selected = chosen ?? files.data?.[0]?.name;
 
   return (
-    <div className="flex flex-col gap-4">
-      {files.isPending && <Skeleton className="h-11" />}
+    <div className="flex flex-col gap-4.5">
+      <SubpageHeader title="Logs" />
+      {files.isPending && <Skeleton className="h-14 rounded-[22px]" />}
       {files.isError && (
         <p role="alert" className="text-destructive text-sm">
           Could not list log files: {files.error.message}
@@ -76,22 +83,23 @@ export function LogsPage() {
       )}
       {files.data?.length === 0 && <p className="text-sm">There are no log files.</p>}
       {files.data && files.data.length > 0 && (
-        <div className="flex flex-col gap-2">
-          <Label htmlFor={selectId}>Log file</Label>
-          <select
-            id={selectId}
-            value={selected}
-            onChange={(event) => {
-              setChosen(event.target.value);
-            }}
-            className="border-input dark:bg-input/30 focus-visible:border-ring focus-visible:ring-ring/50 min-h-11 w-full rounded-lg border bg-transparent px-3 text-base outline-none focus-visible:ring-3"
-          >
-            {files.data.map((file) => (
-              <option key={file.name} value={file.name}>
-                {file.name}
-              </option>
-            ))}
-          </select>
+        <div className="bg-card rounded-[22px] px-4.5">
+          <SettingRow label="Log file" labelFor={selectId}>
+            <select
+              id={selectId}
+              value={selected}
+              onChange={(event) => {
+                setChosen(event.target.value);
+              }}
+              className={cn(SELECT_CLASS, 'max-w-[65%]')}
+            >
+              {files.data.map((file) => (
+                <option key={file.name} value={file.name}>
+                  {file.name}
+                </option>
+              ))}
+            </select>
+          </SettingRow>
         </div>
       )}
       {selected !== undefined && <LogTail key={selected} name={selected} />}

@@ -1,19 +1,20 @@
+// The Device group's preference rows: temperature unit, time zone and LED brightness.
 import { TEMPERATURE_FORMATS, TIME_ZONES, type Settings } from '@free-sleep/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { toast } from 'sonner';
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { useTRPC } from '@/lib/trpc';
-import { SelectField, SettingsSection } from './SettingsLayout.tsx';
+import { cn } from '@/lib/utils';
+import { SELECT_CLASS, SettingRow } from './SettingsLayout.tsx';
 import { useUpdateSettings } from './useSettings.ts';
 
-const TIME_ZONE_OPTIONS = TIME_ZONES.map((zone) => ({ value: zone, label: zone }));
-const FORMAT_LABEL = { celsius: 'Celsius', fahrenheit: 'Fahrenheit' } as const;
+const FORMAT_LABEL = { celsius: '°C', fahrenheit: '°F' } as const;
 
 /** Holds the dragged value locally and sends it to the hub when the drag ends. */
-function LedBrightness() {
+export function LedBrightnessRow() {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const status = useQuery(trpc.device.status.queryOptions());
@@ -34,16 +35,17 @@ function LedBrightness() {
   const value = dragged ?? current;
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex min-h-18 flex-col justify-center gap-1 py-2">
       <div className="flex items-center justify-between">
-        <Label id="led-brightness-label">LED brightness</Label>
-        <span className="text-muted-foreground text-sm tabular-nums">
+        <Label id="led-brightness-label" className="text-[15px] font-normal">
+          LED brightness
+        </Label>
+        <span className="text-muted-foreground text-[15px] tabular-nums">
           {value === 0 ? 'Off' : `${String(value)}%`}
         </span>
       </div>
       <Slider
         aria-labelledby="led-brightness-label"
-        className="min-h-11"
         min={0}
         max={100}
         step={1}
@@ -60,43 +62,54 @@ function LedBrightness() {
   );
 }
 
-export function DeviceSettingsSection({ settings }: { settings: Settings }) {
+export function TemperatureUnitRow({ settings }: { settings: Settings }) {
   const update = useUpdateSettings();
+  const labelId = useId();
   return (
-    <SettingsSection title="Device settings">
-      <SelectField
-        label="Time zone"
-        value={settings.timeZone}
-        options={TIME_ZONE_OPTIONS}
+    <SettingRow label={<span id={labelId}>Temperature unit</span>}>
+      <ToggleGroup
+        type="single"
+        spacing={0}
+        aria-labelledby={labelId}
+        className="w-auto shrink-0"
+        value={settings.temperatureFormat}
         disabled={update.isPending}
-        onChange={(value) => {
-          const timeZone = TIME_ZONES.find((zone) => zone === value);
+        onValueChange={(value) => {
+          const temperatureFormat = TEMPERATURE_FORMATS.find((format) => format === value);
+          if (temperatureFormat) update.mutate({ temperatureFormat });
+        }}
+      >
+        {TEMPERATURE_FORMATS.map((format) => (
+          <ToggleGroupItem key={format} value={format} className="px-3.5 text-[13px]">
+            {FORMAT_LABEL[format]}
+          </ToggleGroupItem>
+        ))}
+      </ToggleGroup>
+    </SettingRow>
+  );
+}
+
+export function TimeZoneRow({ settings }: { settings: Settings }) {
+  const update = useUpdateSettings();
+  const selectId = useId();
+  return (
+    <SettingRow label="Time zone" labelFor={selectId}>
+      <select
+        id={selectId}
+        value={settings.timeZone}
+        disabled={update.isPending}
+        onChange={(event) => {
+          const timeZone = TIME_ZONES.find((zone) => zone === event.target.value);
           if (timeZone) update.mutate({ timeZone });
         }}
-      />
-      <div className="flex flex-col gap-2">
-        <Label id="temperature-format-label">Temperature format</Label>
-        <ToggleGroup
-          type="single"
-          variant="outline"
-          spacing={0}
-          aria-labelledby="temperature-format-label"
-          className="w-full"
-          value={settings.temperatureFormat}
-          disabled={update.isPending}
-          onValueChange={(value) => {
-            const temperatureFormat = TEMPERATURE_FORMATS.find((format) => format === value);
-            if (temperatureFormat) update.mutate({ temperatureFormat });
-          }}
-        >
-          {TEMPERATURE_FORMATS.map((format) => (
-            <ToggleGroupItem key={format} value={format} className="min-h-11 flex-1">
-              {FORMAT_LABEL[format]}
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
-      </div>
-      <LedBrightness />
-    </SettingsSection>
+        className={cn(SELECT_CLASS, 'max-w-[60%] text-white/80')}
+      >
+        {TIME_ZONES.map((zone) => (
+          <option key={zone} value={zone}>
+            {zone}
+          </option>
+        ))}
+      </select>
+    </SettingRow>
   );
 }

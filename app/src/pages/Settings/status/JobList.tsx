@@ -2,11 +2,12 @@
 import type { ServiceStatus, Services, Side, StatusInfo } from '@free-sleep/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Play } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useTRPC } from '@/lib/trpc';
 import { formatDateTime } from '@/lib/time';
+import { SettingsGroup } from '../SettingsLayout.tsx';
+import { StatusChip, type StatusTone } from './StatusChip.tsx';
 
 type JobKey = keyof Services['biometrics']['jobs'];
 type RunnableJob = { job: 'analyzeSleep' | 'calibrate'; side: Side };
@@ -27,13 +28,13 @@ const RUNNABLE: Partial<Record<JobKey, RunnableJob>> = {
   calibrateRight: { job: 'calibrate', side: 'right' },
 };
 
-const STATUS_LABEL: Record<ServiceStatus, string> = {
-  not_started: 'Not started',
-  started: 'Started',
-  restarting: 'Restarting',
-  retrying: 'Retrying',
-  failed: 'Failed',
-  healthy: 'Healthy',
+const STATUS_CHIP: Record<ServiceStatus, { label: string; tone: StatusTone }> = {
+  not_started: { label: 'Not started', tone: 'neutral' },
+  started: { label: 'Started', tone: 'active' },
+  restarting: { label: 'Restarting', tone: 'active' },
+  retrying: { label: 'Retrying', tone: 'active' },
+  failed: { label: 'Failed', tone: 'failed' },
+  healthy: { label: 'Healthy', tone: 'healthy' },
 };
 
 function JobRow({
@@ -55,48 +56,41 @@ function JobRow({
   const updatedAt = info.timestamp ? Date.parse(info.timestamp) : Number.NaN;
 
   return (
-    <li className="flex flex-col gap-1 border-b py-3">
-      <div className="flex items-start justify-between gap-3">
-        <h3 className="font-medium">{info.name}</h3>
-        <Badge
-          variant={info.status === 'failed' ? 'destructive' : 'secondary'}
-          className="h-6 shrink-0 px-2.5"
-        >
-          {STATUS_LABEL[info.status]}
-        </Badge>
-      </div>
-      <p className="text-muted-foreground text-sm">{info.description}</p>
-      {info.message && (
-        <p className="text-destructive text-sm break-words whitespace-pre-wrap">
-          Error: {info.message}
-        </p>
-      )}
-      {run.isError && (
-        <p role="alert" className="text-destructive text-sm">
-          Could not start: {run.error.message}
-        </p>
-      )}
-      <div className="flex flex-wrap items-center justify-between gap-2">
+    <li className="flex items-center gap-3 py-3">
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <h3 className="text-[15px]">{info.name}</h3>
+        <p className="text-muted-foreground text-xs">{info.description}</p>
+        {info.message && (
+          <p className="text-destructive text-xs break-words whitespace-pre-wrap">
+            Error: {info.message}
+          </p>
+        )}
+        {run.isError && (
+          <p role="alert" className="text-destructive text-xs">
+            Could not start: {run.error.message}
+          </p>
+        )}
         {!Number.isNaN(updatedAt) && timeZone !== undefined && (
           <p className="text-muted-foreground text-xs tabular-nums">
             {formatDateTime(Math.floor(updatedAt / 1000), timeZone)}
           </p>
         )}
-        {runnable && (
-          <Button
-            variant="outline"
-            className="ml-auto min-h-11 px-4"
-            aria-label={`Run ${info.name}`}
-            disabled={run.isPending || info.status === 'started'}
-            onClick={() => {
-              run.mutate(runnable);
-            }}
-          >
-            <Play aria-hidden />
-            Run
-          </Button>
-        )}
       </div>
+      <StatusChip {...STATUS_CHIP[info.status]} />
+      {runnable && (
+        <Button
+          variant="secondary"
+          size="icon"
+          className="rounded-xl bg-white/10"
+          aria-label={`Run ${info.name}`}
+          disabled={run.isPending || info.status === 'started'}
+          onClick={() => {
+            run.mutate(runnable);
+          }}
+        >
+          <Play aria-hidden />
+        </Button>
+      )}
     </li>
   );
 }
@@ -107,18 +101,15 @@ export function JobList({ refreshMs }: { refreshMs: number }) {
   const settings = useQuery(trpc.settings.get.queryOptions());
 
   return (
-    <section aria-labelledby="jobs-heading" className="flex flex-col gap-2">
-      <h2 id="jobs-heading" className="text-lg font-semibold">
-        Biometrics jobs
-      </h2>
-      {services.isPending && <Skeleton className="h-40" />}
+    <SettingsGroup title="Biometrics jobs">
+      {services.isPending && <Skeleton className="my-4 h-40" />}
       {services.isError && (
-        <p role="alert" className="text-destructive text-sm">
+        <p role="alert" className="text-destructive py-4 text-sm">
           Could not load jobs: {services.error.message}
         </p>
       )}
       {services.data && (
-        <ul aria-label="Biometrics jobs" className="border-t">
+        <ul aria-label="Biometrics jobs" className="flex flex-col divide-y divide-white/8">
           {JOB_ORDER.map((key) => (
             <JobRow
               key={key}
@@ -129,6 +120,6 @@ export function JobList({ refreshMs }: { refreshMs: number }) {
           ))}
         </ul>
       )}
-    </section>
+    </SettingsGroup>
   );
 }
