@@ -21260,7 +21260,9 @@ var SettingsSchema = external_exports.strictObject({
     time: TimeSchema
   }),
   temperatureFormat: TemperatureFormatSchema,
-  rebootDaily: external_exports.boolean()
+  rebootDaily: external_exports.boolean(),
+  /** The side the app opens to. New in eightless; defaults so old settings documents still parse. */
+  mySide: SideSchema.default("left")
 });
 
 // ../shared/src/schemas/services.ts
@@ -21409,6 +21411,7 @@ var SettingsUpdateSchema = external_exports.strictObject({
   timeZone: external_exports.enum(TIME_ZONES).optional(),
   temperatureFormat: TemperatureFormatSchema.optional(),
   rebootDaily: external_exports.boolean().optional(),
+  mySide: SideSchema.optional(),
   primePodDaily: external_exports.strictObject({ enabled: external_exports.boolean().optional(), time: TimeSchema.optional() }).optional(),
   left: SideSettingsUpdateSchema.optional(),
   right: SideSettingsUpdateSchema.optional()
@@ -33669,6 +33672,8 @@ var settings = sqliteTable(
     timeZone: text("time_zone").notNull(),
     temperatureFormat: text("temperature_format", { enum: ["celsius", "fahrenheit"] }).notNull(),
     rebootDaily: integer2("reboot_daily", { mode: "boolean" }).notNull(),
+    /** The side the app opens to. */
+    mySide: text("my_side", { enum: ["left", "right"] }).notNull().default("left"),
     primeDailyEnabled: integer2("prime_daily_enabled", { mode: "boolean" }).notNull(),
     /** HH:mm. */
     primeDailyTime: text("prime_daily_time").notNull(),
@@ -34820,6 +34825,7 @@ function defaultSettings(userId) {
     timeZone: "UTC",
     temperatureFormat: "fahrenheit",
     rebootDaily: true,
+    mySide: "left",
     left: defaultSideSettings("Left"),
     right: defaultSideSettings("Right"),
     primePodDaily: { enabled: false, time: "14:00" }
@@ -34963,6 +34969,7 @@ function getSettings(db3) {
     timeZone: row.timeZone,
     temperatureFormat: row.temperatureFormat,
     rebootDaily: row.rebootDaily,
+    mySide: row.mySide,
     left: side("left"),
     right: side("right"),
     primePodDaily: { enabled: row.primeDailyEnabled, time: row.primeDailyTime }
@@ -34975,6 +34982,7 @@ function saveSettings(db3, value) {
     timeZone: value.timeZone,
     temperatureFormat: value.temperatureFormat,
     rebootDaily: value.rebootDaily,
+    mySide: value.mySide,
     primeDailyEnabled: value.primePodDaily.enabled,
     primeDailyTime: value.primePodDaily.time
   };

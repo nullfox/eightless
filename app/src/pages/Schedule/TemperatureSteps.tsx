@@ -1,24 +1,19 @@
 import { TEMPERATURE_F, type DailySchedule, type TemperatureFormat } from '@free-sleep/shared';
-import { Minus, Plus } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { formatTemperature } from '@/lib/temperature';
+import { formatTemperature, temperatureColor } from '@/lib/temperature';
 import { formatClockTime } from '@/lib/time';
 import type { EditDay } from './dayEdit.ts';
-import { selectClass } from './selectClass.ts';
 import { isWithinPowerWindow, nextStep, nightOrder } from './scheduleRules.ts';
-
-const TEMPERATURES = Array.from(
-  { length: TEMPERATURE_F.max - TEMPERATURE_F.min + 1 },
-  (_, index) => TEMPERATURE_F.min + index,
-);
+import { Stepper } from './Stepper.tsx';
 
 type Props = { schedule: DailySchedule; edit: EditDay; format: TemperatureFormat };
 
-/** The night's target changes, in the order they run. */
+/** The start temperature and the night's target changes, in the order they run. */
 export function TemperatureSteps({ schedule, edit, format }: Props) {
   const { power, temperatures } = schedule;
+  const steps = nightOrder(schedule);
   const setTemperatures = (
     change: (current: DailySchedule['temperatures']) => DailySchedule['temperatures'],
   ) => {
@@ -46,61 +41,90 @@ export function TemperatureSteps({ schedule, edit, format }: Props) {
   };
 
   return (
-    <div className="flex flex-col gap-3">
-      {nightOrder(schedule).length === 0 && (
-        <p className="text-muted-foreground">
-          No changes: the bed stays at the power-on temperature all night.
+    <section
+      aria-label="Temperatures"
+      className="bg-card flex flex-col rounded-[22px] px-4 pt-1.5 pb-4"
+    >
+      <div className="flex min-h-14 items-center gap-3 border-b border-white/8 py-1.5">
+        <div className="flex min-w-0 flex-1 flex-col">
+          <span className="text-[15px] font-semibold">Start temperature</span>
+          <span className="text-muted-foreground text-xs">{formatClockTime(power.on)}</span>
+        </div>
+        <Stepper
+          label="Start temperature"
+          value={power.onTemperature}
+          display={formatTemperature(power.onTemperature, format)}
+          min={TEMPERATURE_F.min}
+          max={TEMPERATURE_F.max}
+          step={1}
+          disabled={!power.enabled}
+          onChange={(onTemperature) => {
+            edit((day) => ({ ...day, power: { ...day.power, onTemperature } }));
+          }}
+        />
+      </div>
+      {steps.length === 0 && (
+        <p className="text-muted-foreground border-b border-white/8 py-3 text-sm">
+          No changes: the bed stays at the start temperature all night.
         </p>
       )}
-      <ul className="flex flex-col gap-3">
-        {nightOrder(schedule).map(([time, temperatureF]) => {
+      <ul>
+        {steps.map(([time, temperatureF]) => {
           const label = formatClockTime(time);
           const inWindow = isWithinPowerWindow(time, power);
           return (
-            <li key={time} className="flex flex-col gap-1">
-              <div className="flex items-center gap-2">
-                <Input
-                  type="time"
-                  className="min-h-11 w-36"
-                  defaultValue={time}
-                  aria-label={`Time of the ${label} step`}
-                  aria-invalid={!inWindow}
-                  onBlur={(event) => {
-                    if (!moveStep(time, event.currentTarget.value))
-                      event.currentTarget.value = time;
-                  }}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter') event.currentTarget.blur();
-                  }}
-                />
-                <select
-                  className={selectClass}
-                  aria-label={`Temperature at ${label}`}
-                  value={temperatureF}
-                  onChange={(event) => {
-                    const value = Number(event.target.value);
-                    setTemperatures((current) => ({ ...current, [time]: value }));
-                  }}
-                >
-                  {TEMPERATURES.map((option) => (
-                    <option key={option} value={option}>
-                      {formatTemperature(option, format)}
-                    </option>
-                  ))}
-                </select>
-                <Button
-                  variant="ghost"
-                  className="text-destructive size-11"
-                  aria-label={`Remove the ${label} step`}
-                  onClick={() => {
-                    setTemperatures(({ [time]: _removed, ...rest }) => rest);
-                  }}
-                >
-                  <Minus />
-                </Button>
+            <li key={time} className="flex flex-col gap-1 border-b border-white/8 py-2">
+              {/* Wraps to two lines on narrow phones instead of overlapping. */}
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <div className="flex flex-[1_0_auto] items-center gap-2.5">
+                  <span
+                    aria-hidden
+                    className="size-2.5 shrink-0 rounded-full"
+                    style={{ background: temperatureColor(temperatureF, 0.7) }}
+                  />
+                  <input
+                    type="time"
+                    className="focus-visible:ring-ring aria-invalid:text-destructive min-h-11 w-24 shrink-0 rounded-lg bg-transparent text-base font-semibold [color-scheme:dark] outline-none focus-visible:ring-2 [&::-webkit-calendar-picker-indicator]:hidden"
+                    defaultValue={time}
+                    aria-label={`Time of the ${label} step`}
+                    aria-invalid={!inWindow}
+                    aria-describedby={inWindow ? undefined : `step-${time}-note`}
+                    onBlur={(event) => {
+                      if (!moveStep(time, event.currentTarget.value))
+                        event.currentTarget.value = time;
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter') event.currentTarget.blur();
+                    }}
+                  />
+                </div>
+                <div className="ml-auto flex items-center gap-1">
+                  <Stepper
+                    label={`Temperature at ${label}`}
+                    value={temperatureF}
+                    display={formatTemperature(temperatureF, format)}
+                    min={TEMPERATURE_F.min}
+                    max={TEMPERATURE_F.max}
+                    step={1}
+                    onChange={(value) => {
+                      setTemperatures((current) => ({ ...current, [time]: value }));
+                    }}
+                  />
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="rounded-[12px] text-white/65"
+                    aria-label={`Remove the ${label} step`}
+                    onClick={() => {
+                      setTemperatures(({ [time]: _removed, ...rest }) => rest);
+                    }}
+                  >
+                    <Trash2 aria-hidden />
+                  </Button>
+                </div>
               </div>
               {!inWindow && (
-                <p className="text-destructive text-sm">
+                <p id={`step-${time}-note`} className="text-destructive text-xs">
                   Outside the power schedule ({formatClockTime(power.on)} to{' '}
                   {formatClockTime(power.off)}).
                 </p>
@@ -109,10 +133,10 @@ export function TemperatureSteps({ schedule, edit, format }: Props) {
           );
         })}
       </ul>
-      <Button variant="secondary" className="min-h-11 self-start" onClick={add}>
+      <Button variant="outline" className="mt-3.5 border-dashed border-white/25" onClick={add}>
         <Plus aria-hidden />
-        Add step
+        Add temperature change
       </Button>
-    </div>
+    </section>
   );
 }

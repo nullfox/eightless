@@ -3,36 +3,44 @@ import { useQuery } from '@tanstack/react-query';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { formatTemperature } from '@/lib/temperature';
 import { useTRPC } from '@/lib/trpc';
-import { useUiStore } from '@/state/uiStore';
+import { useSelectedSide } from '@/state/useSelectedSide';
 
 const isSide = (value: string): value is Side => SIDES.some((side) => side === value);
 const LEFT_TO_RIGHT: readonly Side[] = ['left', 'right'];
 
-/** Picks the bed side every page works on (uiStore). Optionally shows the other side's target. */
+/**
+ * Picks the bed side every page works on (uiStore): a white pill on the chosen side's name.
+ * Optionally shows the other side's target.
+ */
 export function SideSwitch({ showTemperature = false }: { showTemperature?: boolean }) {
   const trpc = useTRPC();
-  const { side, setSide } = useUiStore();
+  const { side, setSide } = useSelectedSide();
   const settings = useQuery(trpc.settings.get.queryOptions());
   const status = useQuery({ ...trpc.device.status.queryOptions(), enabled: showTemperature });
 
   return (
     <ToggleGroup
       type="single"
-      variant="outline"
+      variant="default"
       spacing={0}
       value={side}
       onValueChange={(value) => {
         if (isSide(value)) setSide(value);
       }}
       aria-label="Bed side"
-      className="w-full"
+      className="w-auto"
     >
       {LEFT_TO_RIGHT.map((bedSide) => {
         const name = settings.data?.[bedSide].name ?? (bedSide === 'left' ? 'Left' : 'Right');
         const sideStatus = status.data?.[bedSide];
         return (
-          <ToggleGroupItem key={bedSide} value={bedSide} className="min-h-11 min-w-0 flex-1 gap-2">
-            <span className="truncate">{name}</span>
+          <ToggleGroupItem
+            key={bedSide}
+            value={bedSide}
+            variant="default"
+            className="max-w-40 flex-none gap-2 px-4 text-sm"
+          >
+            <span className="min-w-0 truncate">{name}</span>
             {showTemperature && sideStatus && side !== bedSide && (
               <span className="text-muted-foreground text-xs">
                 {sideStatus.isOn

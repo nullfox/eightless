@@ -89,6 +89,10 @@ export const settings = sqliteTable(
     timeZone: text('time_zone').notNull(),
     temperatureFormat: text('temperature_format', { enum: ['celsius', 'fahrenheit'] }).notNull(),
     rebootDaily: integer('reboot_daily', { mode: 'boolean' }).notNull(),
+    /** The side the app opens to. */
+    mySide: text('my_side', { enum: ['left', 'right'] })
+      .notNull()
+      .default('left'),
     primeDailyEnabled: integer('prime_daily_enabled', { mode: 'boolean' }).notNull(),
     /** HH:mm. */
     primeDailyTime: text('prime_daily_time').notNull(),

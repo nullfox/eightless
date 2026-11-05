@@ -4,7 +4,7 @@ import {
   isWithinPowerWindow,
   nextStep,
   nightOrder,
-  nightPoints,
+  nightBlocks,
   sameContent,
   scheduleIssues,
   tonightDay,
@@ -95,13 +95,28 @@ describe('schedule rules', () => {
     );
   });
 
-  test('chart points step from power-on to power-off and drop steps outside the window', () => {
-    const schedule = night({ temperatures: { '23:00': 70, '12:00': 90, '06:00': 75 } });
-    expect(nightPoints(schedule)).toEqual([
-      { minute: 0, temperatureF: 82 },
-      { minute: 60, temperatureF: 70 },
-      { minute: 480, temperatureF: 75 },
-      { minute: 540, temperatureF: 75 },
+  test('night blocks run from power-on to power-off and drop steps outside the window', () => {
+    // 22:00 to 07:00 is 540 minutes; 12:00 is after power-off, 07:00 is power-off itself.
+    const schedule = night({
+      temperatures: { '23:00': 70, '12:00': 90, '06:00': 75, '07:00': 60 },
+    });
+    expect(nightBlocks(schedule)).toEqual([
+      { time: '22:00', temperatureF: 82, minutes: 60, percent: (60 / 540) * 100 },
+      { time: '23:00', temperatureF: 70, minutes: 420, percent: (420 / 540) * 100 },
+      { time: '06:00', temperatureF: 75, minutes: 60, percent: (60 / 540) * 100 },
     ]);
+  });
+
+  test('a step at power-on replaces the start temperature', () => {
+    const schedule = night({ temperatures: { '22:00': 65 } });
+    expect(nightBlocks(schedule)).toEqual([
+      { time: '22:00', temperatureF: 65, minutes: 540, percent: 100 },
+    ]);
+  });
+
+  test('no blocks when power on and off are the same time', () => {
+    const schedule = night();
+    schedule.power.off = schedule.power.on;
+    expect(nightBlocks(schedule)).toEqual([]);
   });
 });

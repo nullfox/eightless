@@ -8,7 +8,6 @@ import {
 } from '@free-sleep/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import {
   Select,
@@ -58,9 +57,9 @@ function SideAutopilot({ side, config }: { side: Side; config: SideAutopilotConf
   const id = (name: string) => `autopilot-${side}-${name}`;
 
   return (
-    <div className="grid gap-4">
-      <div className="flex min-h-11 items-center justify-between gap-4">
-        <Label htmlFor={id('enabled')} className="text-base">
+    <div role="group" aria-label={`${sideName} side Autopilot`} className="flex flex-col pb-1">
+      <div className="flex min-h-14 items-center justify-between gap-3">
+        <Label htmlFor={id('enabled')} className="flex-1 text-[15px] font-normal">
           {sideName} side
         </Label>
         <Switch
@@ -72,9 +71,11 @@ function SideAutopilot({ side, config }: { side: Side; config: SideAutopilotConf
         />
       </div>
       {config.enabled && (
-        <>
+        <div className="flex flex-col gap-4 pb-3">
           <div className="grid gap-2">
-            <Label htmlFor={id('profile')}>Profile</Label>
+            <Label htmlFor={id('profile')} className="text-muted-foreground text-xs font-normal">
+              Profile
+            </Label>
             <Select
               value={config.profile}
               onValueChange={(profile: AutopilotProfile) => {
@@ -90,8 +91,8 @@ function SideAutopilot({ side, config }: { side: Side; config: SideAutopilotConf
               </SelectContent>
             </Select>
           </div>
-          <div className="grid gap-2">
-            <Label htmlFor={id('max')}>
+          <div className="grid gap-1">
+            <Label htmlFor={id('max')} className="text-muted-foreground text-xs font-normal">
               Largest change from your schedule: {config.maxDeltaF}°F
             </Label>
             <Slider
@@ -107,10 +108,12 @@ function SideAutopilot({ side, config }: { side: Side; config: SideAutopilotConf
             />
           </div>
           {RULES.map((rule) => (
-            <div key={rule.key} className="flex items-start justify-between gap-4">
-              <div className="grid gap-1">
-                <Label htmlFor={id(rule.key)}>{rule.title}</Label>
-                <p className="text-muted-foreground text-sm">{rule.explanation}</p>
+            <div key={rule.key} className="flex items-start justify-between gap-3">
+              <div className="grid gap-0.5">
+                <Label htmlFor={id(rule.key)} className="text-[15px] font-normal">
+                  {rule.title}
+                </Label>
+                <p className="text-muted-foreground text-xs">{rule.explanation}</p>
               </div>
               <Switch
                 id={id(rule.key)}
@@ -121,34 +124,32 @@ function SideAutopilot({ side, config }: { side: Side; config: SideAutopilotConf
               />
             </div>
           ))}
-        </>
+        </div>
       )}
     </div>
   );
 }
 
-/** Settings page section (P8-9). Off by default for each side. */
+/**
+ * Settings page rows (P8-9): what Autopilot does, then each side. Off by default for each side.
+ * The page puts these inside its Autopilot group.
+ */
 export function AutopilotSettings() {
   const trpc = useTRPC();
   const config = useQuery(trpc.autopilot.getConfig.queryOptions());
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Autopilot</CardTitle>
-        <CardDescription>
-          Small, bounded adjustments on top of your schedule, using presence and heart rate. It
-          never goes further than the limit you set, stops while you change the temperature
-          yourself, and logs every decision. It does not detect sleep stages.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="grid gap-6">
-        {config.data && (
-          <>
-            <SideAutopilot side="left" config={config.data.left} />
-            <SideAutopilot side="right" config={config.data.right} />
-          </>
-        )}
-      </CardContent>
-    </Card>
+    <>
+      <p className="text-muted-foreground py-3.5 text-xs leading-relaxed">
+        Small, bounded adjustments on top of your schedule, using presence and heart rate. It never
+        goes further than the limit you set, stops while you change the temperature yourself, and
+        logs every decision. It does not detect sleep stages.
+      </p>
+      {config.data && (
+        <>
+          <SideAutopilot side="left" config={config.data.left} />
+          <SideAutopilot side="right" config={config.data.right} />
+        </>
+      )}
+    </>
   );
 }

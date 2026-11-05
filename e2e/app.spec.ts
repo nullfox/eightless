@@ -4,12 +4,21 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
 const PAGES = [
-  ['/', 'Control'],
+  ['/', 'Temperature'],
   ['/schedules', 'Schedule'],
-  ['/data/sleep', 'Data'],
+  ['/sleep', 'Sleep'],
   ['/settings', 'Settings'],
-  ['/status', 'Status'],
+  ['/settings/status', 'Status'],
+  ['/settings/logs', 'Logs'],
 ] as const;
+
+// Every test is a fresh browser session, so the launch splash would cover the page; it has its
+// own test below.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    sessionStorage.setItem('eightless.splashSeen', '1');
+  });
+});
 
 async function expectNoSeriousViolations(page: Page) {
   const results = await new AxeBuilder({ page })
@@ -26,26 +35,34 @@ async function expectNoSeriousViolations(page: Page) {
   ).toEqual([]);
 }
 
-test('set the temperature with the dial and see it reflected after a reload', async ({ page }) => {
+test('set the temperature with the ruler and buttons and see it after a reload', async ({
+  page,
+}) => {
   await page.goto('/');
-  // The fake Pod starts with both sides off; the +/- buttons show once the side is on.
+  // The fake Pod starts with both sides off; the ruler and +/- buttons work once the side is on.
   await page.getByRole('button', { name: 'Turn on' }).click();
-  const dial = page.getByRole('slider', { name: 'Target temperature' });
-  await expect(dial).toBeVisible();
-  const before = Number(await dial.getAttribute('aria-valuenow'));
-  // The dial updates at once; wait for the Pod's answer before reloading.
-  const saved = page.waitForResponse(
-    (response) =>
-      response.url().includes('device.setSide') &&
-      response.request().postData()?.includes('targetTemperatureF') === true,
-  );
+  const ruler = page.getByRole('slider', { name: 'Target temperature' });
+  await expect(ruler).toHaveAttribute('aria-disabled', 'false');
+  const before = Number(await ruler.getAttribute('aria-valuenow'));
+  // Each control updates at once; wait for the Pod's answer before going on.
+  const saved = () =>
+    page.waitForResponse(
+      (response) =>
+        response.url().includes('device.setSide') &&
+        response.request().postData()?.includes('targetTemperatureF') === true,
+    );
+  const keySaved = saved();
+  await ruler.press('ArrowRight');
+  await expect(ruler).toHaveAttribute('aria-valuenow', String(before + 1));
+  await keySaved;
+  const tapSaved = saved();
   await page.getByRole('button', { name: 'Increase temperature' }).click();
-  await expect(dial).toHaveAttribute('aria-valuenow', String(before + 1));
-  await saved;
+  await expect(ruler).toHaveAttribute('aria-valuenow', String(before + 2));
+  await tapSaved;
   await page.reload();
   await expect(page.getByRole('slider', { name: 'Target temperature' })).toHaveAttribute(
     'aria-valuenow',
-    String(before + 1),
+    String(before + 2),
   );
 });
 
@@ -97,7 +114,7 @@ test('away mode is saved', async ({ page }) => {
   );
 });
 
-test('Autopilot: turn it on in Settings and see it on the Control page', async ({ page }) => {
+test('Autopilot: turn it on in Settings and see it on the Temperature page', async ({ page }) => {
   await page.goto('/settings');
   const left = page.getByRole('switch', { name: 'Left side' });
   await left.click();
@@ -107,7 +124,7 @@ test('Autopilot: turn it on in Settings and see it on the Control page', async (
   await expectNoSeriousViolations(page);
   await page
     .getByRole('navigation', { name: 'Main' })
-    .getByRole('link', { name: 'Control' })
+    .getByRole('link', { name: 'Temperature' })
     .click();
   await expect(page.getByText(/^Autopilot/)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Pause tonight' })).toBeVisible();
@@ -117,19 +134,31 @@ test('Autopilot: turn it on in Settings and see it on the Control page', async (
   await expect(reset).toHaveAttribute('aria-checked', 'false');
 });
 
+// One theme (dark), as the redesign has.
 for (const [path, name] of PAGES) {
-  for (const colorScheme of ['dark', 'light'] as const) {
-    test(`${name} page (${colorScheme}) has no serious accessibility violations`, async ({
-      page,
-    }) => {
-      await page.emulateMedia({ colorScheme });
-      await page.goto(path);
-      await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
-      await page.waitForLoadState('networkidle');
-      await expectNoSeriousViolations(page);
-    });
-  }
+  test(`${name} page has no serious accessibility violations`, async ({ page }) => {
+    await page.goto(path);
+    await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
+    await page.waitForLoadState('networkidle');
+    await expectNoSeriousViolations(page);
+  });
 }
+
+test('the launch splash shows once per session and a tap skips it', async ({ page }) => {
+  // Undo the beforeEach for the first load only.
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem('e2e.splashTest') === null) {
+      sessionStorage.setItem('e2e.splashTest', '1');
+      sessionStorage.removeItem('eightless.splashSeen');
+    }
+  });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Skip intro' }).click();
+  await expect(page.getByRole('button', { name: 'Skip intro' })).toBeHidden();
+  await page.reload();
+  await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Skip intro' })).toBeHidden();
+});
 
 // Behind the dev proxy every request reaches the server from loopback, which is always allowed,
 // so the token prompt is tested against the server directly on a LAN address (built app).

@@ -1,6 +1,6 @@
 # Parity checklist: Data, Settings, Status (P7-2)
 
-Every control and notification in the old pages (`app/legacy/src/pages/{DataPage,SettingsPage,StatusPage}` and the components they use), and where it lives now. Paths are under `app/src/pages/`. Tick each row when reviewed.
+Every control and notification in the old pages (`app/legacy/src/pages/{DataPage,SettingsPage,StatusPage}` and the components they use), and where it lives now. Paths are under `app/src/pages/`. Tick each row when reviewed. After the redesign (2026-11-05), `Data/` is `Sleep/` (`DataPage` is `SleepTab`, `SleepPage` is `SleepWeek`), Logs is `Settings/LogsPage.tsx` and Status is `Settings/status/`.
 
 **Signed off by the owner on 2026-11-05.** Every deliberate change below was reviewed one by one and kept, except the Control page's −/+ buttons, which went back to the old 2 s batching. The old code was then deleted: the `app/legacy/src/` paths above are `app/src/` in upstream commit `e517213`.
 

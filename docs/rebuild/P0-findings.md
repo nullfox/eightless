@@ -233,3 +233,15 @@ Built on `better-sqlite3` (D3's default) while D3 waits for the on-Pod spike.
 - **Dev proxy and auth:** behind the Vite proxy every request reaches the server from loopback, which is always allowed, so the token prompt never appears in `npm run dev`. The e2e test loads the built app from the server's LAN address to cover it.
 - **Recharts** is used for charts without the planned mid-range-phone performance check (needs a device).
 - **Parity checklists** (P7-2): `docs/rebuild/parity/control-schedule.md`, `docs/rebuild/parity/data-settings-status.md`. Signed off by the owner on 2026-11-05, change by change; every deliberate change was kept except the −/+ buttons, which went back to the old 2 s batching. Then P5-12 and P7-9: `server/legacy` and `app/legacy` (204 tracked files) were deleted. The old Zod 3 schemas the equivalence test runs against were kept in `shared/test/legacy/`, and the lint/format ignore was narrowed from `**/legacy/` to that folder, which also brings `server/src/db/legacy/` (the LowDB importer) back under lint and Prettier; both passed unchanged.
+
+## Redesign (owner's Claude Design project, direction 1c)
+
+- **Chosen by the owner (2026-11-05):** the 1c "color-led" direction with the ruler instead of the dial, presets (Cool 62°, Neutral 80°, Warm 95°), "my side of the bed", Status inside Settings (four tabs), the logo and a launch splash. Built from a local render of the prototype, because a dialog in the Claude Design page blocked its screenshot tool.
+- **Dark only**, as the design is. The light theme and its axe runs are gone.
+- **"My side of the bed"** is a Pod setting (`settings.mySide`, migration 0006, default left), not per phone; it replaced the per-phone remembered side added earlier the same day. The P1-4 equivalence test compares outputs without that one added field.
+- **Fonts** are bundled (fontsource, latin only); the design loaded them from Google Fonts, which an offline Pod cannot reach. Icons stay lucide (the design used Material Symbols).
+- **Kept from the parity sign-off over the design:** the −/+ 2 s batching, Status refreshing every 10 s, the long hint texts, alarm intensity as a 1-100 % slider (the design stepped by 10).
+- **Fixed from the design:** the Schedule step rows drew the − button over the time.
+- **Changed for accessibility (axe):** day and night buttons are named by their visible abbreviation first; the scrolling log takes keyboard focus; on phones below about 375 px the seven day pills are narrower than 44 px.
+- **Not verified:** how iOS Safari opens the hidden time inputs on the Schedule tiles; contrast under the Temperature screen's blurred glow was worked out by hand (axe cannot measure it).
+

@@ -1,9 +1,7 @@
 import type { Settings } from '@free-sleep/shared';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import type { ReactNode } from 'react';
-import { CheckCircle2, Wifi, WifiHigh, WifiLow } from 'lucide-react';
+import { RotateCcw, Wifi, WifiHigh, WifiLow } from 'lucide-react';
 import { toast } from 'sonner';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -14,27 +12,19 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useTRPC } from '@/lib/trpc';
-import { SettingSwitch, SettingsSection } from './SettingsLayout.tsx';
+import { cn } from '@/lib/utils';
+import { LedBrightnessRow, TemperatureUnitRow, TimeZoneRow } from './DeviceSettingRows.tsx';
+import { LinkRow, SettingRow, SettingSwitch, SettingsGroup } from './SettingsLayout.tsx';
 import { UpdateDialog } from './UpdateDialog.tsx';
 import { useUpdateSettings } from './useSettings.ts';
 
 /** The driver reports this when it cannot tell the model. */
 const UNKNOWN_MODEL = 'Version not found';
 
-function InfoRow({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="flex items-center justify-between gap-3 text-sm">
-      <span className="text-muted-foreground">{label}</span>
-      <span className="flex flex-wrap justify-end gap-1.5">{children}</span>
-    </div>
-  );
-}
-
-/** Thresholds as the old WiFi chip: under 40 % weak, under 70 % fair. */
-function WifiStrength({ percent }: { percent: number }) {
+/** Thresholds as the old WiFi chip: under 40 % weak, under 70 % fair. Hidden at 0 (unknown). */
+function WifiRow({ percent }: { percent: number }) {
   if (percent === 0) return null;
   const { label, Icon } =
     percent < 40
@@ -43,44 +33,91 @@ function WifiStrength({ percent }: { percent: number }) {
         ? { label: 'Fair', Icon: WifiHigh }
         : { label: 'Good', Icon: Wifi };
   return (
-    <InfoRow label="Wi-Fi strength">
-      <Badge variant={percent < 40 ? 'destructive' : 'secondary'} className="h-6 px-2.5">
-        <Icon aria-hidden />
+    <SettingRow label="Wi-Fi">
+      <span
+        className={cn(
+          'flex items-center gap-1.5 text-[15px] tabular-nums',
+          percent < 40 ? 'text-destructive' : 'text-white/70',
+        )}
+      >
+        <Icon aria-hidden className="size-4.5" />
         {label}, {percent}%
-      </Badge>
-    </InfoRow>
+      </span>
+    </SettingRow>
   );
 }
 
-function VersionStatus() {
+/** The cover and hub models, when the driver knows them. */
+function HardwareRow({ cover, hub }: { cover: string; hub: string }) {
+  const parts = [
+    cover === UNKNOWN_MODEL ? undefined : `${cover} cover`,
+    hub === UNKNOWN_MODEL ? undefined : `${hub} hub`,
+  ].filter((part) => part !== undefined);
+  if (parts.length === 0) return null;
+  return (
+    <SettingRow label="Device">
+      <span className="text-right text-[15px] text-white/70">{parts.join(' · ')}</span>
+    </SettingRow>
+  );
+}
+
+/** The running build, whether an update is out, and the update flow when one is. */
+function SoftwareRow({ build }: { build: { version: string; branch: string } | undefined }) {
   const trpc = useTRPC();
   const version = useQuery(trpc.system.version.queryOptions());
-  if (!version.data) return null;
-  const { current, update } = version.data;
+  const update = version.data?.update;
+  const available = update !== undefined && 'updateAvailable' in update && update.updateAvailable;
 
-  // Over JSON the failed check arrives as { reason } (its `latest: undefined` is dropped).
-  if ('reason' in update) {
-    return (
-      <p className="text-muted-foreground text-sm">Could not check for updates: {update.reason}</p>
-    );
-  }
-  if (update.updateAvailable !== true) {
-    return (
-      <p className="flex items-center gap-2 text-sm">
-        <CheckCircle2 aria-hidden className="size-4" />
-        Up to date
-      </p>
-    );
-  }
   return (
-    <Alert>
-      <AlertTitle>Free Sleep update available</AlertTitle>
-      <AlertDescription className="flex flex-col gap-2">
-        <span>Latest version: {update.latest.version}</span>
-        <span>Current version: {current.version}</span>
-        <UpdateDialog current={current.version} latest={update.latest.version} />
-      </AlertDescription>
-    </Alert>
+    <SettingRow
+      label="eightless"
+      hint={
+        <span className="flex flex-col">
+          {build && (
+            <span className="tabular-nums">
+              v{build.version} · {build.branch}
+            </span>
+          )}
+          {/* Over JSON the failed check arrives as { reason } (its `latest: undefined` is dropped). */}
+          {update !== undefined &&
+            ('reason' in update ? (
+              <span>Could not check for updates: {update.reason}</span>
+            ) : available ? (
+              <span className="text-[#9cc2ff]">Latest version: {update.latest.version}</span>
+            ) : (
+              <span>Up to date</span>
+            ))}
+        </span>
+      }
+    >
+      {version.data && update !== undefined && !('reason' in update) && available && (
+        <UpdateDialog current={version.data.current.version} latest={update.latest.version} />
+      )}
+    </SettingRow>
+  );
+}
+
+/** Green when every health component is ok, blue otherwise; always with words as well. */
+function SystemStatusRow() {
+  const trpc = useTRPC();
+  const health = useQuery(trpc.system.health.queryOptions());
+  const components = health.data?.components ?? [];
+  const okCount = components.filter((component) => component.status === 'ok').length;
+  const allOk = health.data?.status === 'ok';
+  return (
+    <LinkRow to="/settings/status" label="System status">
+      {health.data && (
+        <span className="flex items-center gap-1.5 text-sm text-white/70">
+          <span
+            aria-hidden
+            data-slot="status-dot"
+            // The design's blue for anything short of healthy.
+            className={cn('size-1.75 rounded-full', allOk ? 'bg-success' : 'bg-[#a9c9ff]')}
+          />
+          {allOk ? 'All healthy' : `${String(okCount)} of ${String(components.length)} healthy`}
+        </span>
+      )}
+    </LinkRow>
   );
 }
 
@@ -97,29 +134,36 @@ function RebootButton() {
     }),
   );
   return (
-    <AlertDialog>
-      <AlertDialogTrigger asChild>
-        <Button variant="outline" className="min-h-11 w-full" disabled={reboot.isPending}>
-          Reboot Pod now
-        </Button>
-      </AlertDialogTrigger>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Reboot the Pod now?</AlertDialogTitle>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel className="min-h-11">Cancel</AlertDialogCancel>
-          <AlertDialogAction
-            className="min-h-11"
-            onClick={() => {
-              reboot.mutate();
-            }}
+    <div className="py-3">
+      <AlertDialog>
+        <AlertDialogTrigger asChild>
+          <Button
+            variant="secondary"
+            className="min-h-11.5 w-full text-sm"
+            disabled={reboot.isPending}
           >
-            Reboot
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+            <RotateCcw aria-hidden />
+            Reboot Pod now
+          </Button>
+        </AlertDialogTrigger>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Reboot the Pod now?</AlertDialogTitle>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="min-h-11">Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              className="min-h-11"
+              onClick={() => {
+                reboot.mutate();
+              }}
+            >
+              Reboot
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
   );
 }
 
@@ -130,37 +174,25 @@ export function DeviceSection({ settings }: { settings: Settings }) {
   const device = status.data;
 
   return (
-    <SettingsSection title="Device">
-      {device && (
-        <div className="flex flex-col gap-3">
-          <InfoRow label="Device">
-            {device.coverVersion !== UNKNOWN_MODEL && (
-              <Badge variant="secondary">{device.coverVersion} cover</Badge>
-            )}
-            {device.hubVersion !== UNKNOWN_MODEL && (
-              <Badge variant="secondary">{device.hubVersion} hub</Badge>
-            )}
-          </InfoRow>
-          <InfoRow label="Free Sleep build">
-            <Badge variant="secondary">v{device.freeSleep.version}</Badge>
-            <Badge variant="secondary">{device.freeSleep.branch}</Badge>
-          </InfoRow>
-          <WifiStrength percent={device.wifiStrength} />
-        </div>
-      )}
-      <VersionStatus />
-      <RebootButton />
+    <SettingsGroup title="Device">
+      <TemperatureUnitRow settings={settings} />
+      <TimeZoneRow settings={settings} />
+      <LedBrightnessRow />
       <SettingSwitch
         label="Reboot once a day"
+        hint="Automatically reboot the Pod once a day to keep it running smoothly. The reboot is scheduled 1 hour before the daily prime time."
         checked={settings.rebootDaily}
         disabled={update.isPending}
         onCheckedChange={(rebootDaily) => {
           update.mutate({ rebootDaily });
         }}
-      >
-        Automatically reboot the Pod once a day to keep it running smoothly. The reboot is scheduled
-        1 hour before the daily prime time.
-      </SettingSwitch>
-    </SettingsSection>
+      />
+      {device && <WifiRow percent={device.wifiStrength} />}
+      {device && <HardwareRow cover={device.coverVersion} hub={device.hubVersion} />}
+      <SoftwareRow build={device?.freeSleep} />
+      <SystemStatusRow />
+      <LinkRow to="/settings/logs" label="Logs" />
+      <RebootButton />
+    </SettingsGroup>
   );
 }

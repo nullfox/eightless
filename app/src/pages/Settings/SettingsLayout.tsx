@@ -1,97 +1,134 @@
-// Building blocks shared by the settings sections: a titled card, a labelled switch row and a
-// hint. Every interactive row is at least 44 px tall.
+// Building blocks for the Settings page (the redesign's grouped list): a group with a mono
+// uppercase heading and a rounded card of rows, a row with a label (and hint) on the left and its
+// control on the right, a switch row, a native select and a longer hint. Every interactive row is
+// at least 44 px tall.
+import { ChevronRight } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useId } from 'react';
-import { Info } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Link } from 'react-router';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
+import { FOCUS_RING } from '@/components/ui/focus';
+import { cn } from '@/lib/utils';
 
-export function SettingsSection({ title, children }: { title: string; children: ReactNode }) {
+export function SettingsGroup({ title, children }: { title: string; children: ReactNode }) {
   const titleId = useId();
   return (
-    <section aria-labelledby={titleId}>
-      <Card>
-        <CardHeader>
-          <CardTitle>
-            <h2 id={titleId} className="text-base font-semibold">
-              {title}
-            </h2>
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-4">{children}</CardContent>
-      </Card>
+    <section aria-labelledby={titleId} className="flex flex-col gap-2">
+      <h2
+        id={titleId}
+        className="text-muted-foreground pl-1 font-mono text-[11px] tracking-[0.12em] uppercase"
+      >
+        {title}
+      </h2>
+      <div className="bg-card flex flex-col divide-y divide-white/8 rounded-[22px] px-4.5">
+        {children}
+      </div>
     </section>
+  );
+}
+
+/** Label and optional hint on the left, the control on the right. */
+export function SettingRow({
+  label,
+  hint,
+  labelFor,
+  hintId,
+  children,
+  className,
+}: {
+  label: ReactNode;
+  hint?: ReactNode;
+  /** The id of the control the label names, when it is a form control. */
+  labelFor?: string;
+  /** Set when the control points at the hint with aria-describedby. */
+  hintId?: string;
+  children?: ReactNode;
+  className?: string;
+}) {
+  return (
+    <div className={cn('flex min-h-14 items-center gap-3 py-2.5', className)}>
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+        {labelFor === undefined ? (
+          <span className="text-[15px]">{label}</span>
+        ) : (
+          <Label htmlFor={labelFor} className="text-[15px] leading-snug font-normal">
+            {label}
+          </Label>
+        )}
+        {hint !== undefined && (
+          <span id={hintId} className="text-muted-foreground text-xs">
+            {hint}
+          </span>
+        )}
+      </div>
+      {children}
+    </div>
   );
 }
 
 export function SettingSwitch({
   label,
+  hint,
   checked,
   disabled,
   onCheckedChange,
-  children,
 }: {
   label: string;
+  hint?: ReactNode;
   checked: boolean;
   disabled?: boolean;
   onCheckedChange: (checked: boolean) => void;
-  children?: ReactNode;
 }) {
   const switchId = useId();
-  const descriptionId = useId();
+  const hintId = useId();
   return (
-    <div className="flex flex-col gap-1">
-      <div className="flex min-h-11 items-center justify-between gap-4">
-        <Label htmlFor={switchId} className="min-h-11 flex-1">
-          {label}
-        </Label>
-        <Switch
-          id={switchId}
-          checked={checked}
-          disabled={disabled}
-          onCheckedChange={onCheckedChange}
-          aria-describedby={children ? descriptionId : undefined}
-        />
-      </div>
-      {children && (
-        <div id={descriptionId} className="text-muted-foreground text-sm">
-          {children}
-        </div>
-      )}
-    </div>
+    <SettingRow label={label} hint={hint} labelFor={switchId} hintId={hintId}>
+      <Switch
+        id={switchId}
+        checked={checked}
+        disabled={disabled}
+        onCheckedChange={onCheckedChange}
+        aria-describedby={hint === undefined ? undefined : hintId}
+      />
+    </SettingRow>
   );
 }
 
-/** A native select: the phone's own picker is the easiest to use one-handed in the dark. */
+/** A native select's look: the phone's own picker is the easiest to use one-handed in the dark. */
+export const SELECT_CLASS = cn(
+  'min-h-11 rounded-[10px] border-0 bg-white/8 px-3 text-[15px] [color-scheme:dark] disabled:opacity-50',
+  FOCUS_RING,
+);
+
+/** A native select with its label above it (used inside the tap gesture settings). */
 export function SelectField({
   label,
   value,
   options,
   disabled,
-  invalid,
   onChange,
 }: {
   label: string;
   value: string;
   options: readonly { value: string; label: string }[];
   disabled?: boolean;
-  invalid?: boolean;
   onChange: (value: string) => void;
 }) {
   const selectId = useId();
   return (
     <div className="flex flex-col gap-2">
-      <Label htmlFor={selectId}>{label}</Label>
+      <Label htmlFor={selectId} className="text-muted-foreground text-xs font-normal">
+        {label}
+      </Label>
       <select
         id={selectId}
         value={value}
         disabled={disabled}
-        aria-invalid={invalid}
         onChange={(event) => {
           onChange(event.target.value);
         }}
-        className="border-input dark:bg-input/30 focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:border-destructive min-h-11 w-full rounded-lg border bg-transparent px-3 text-base outline-none focus-visible:ring-3 disabled:opacity-50"
+        className={cn(SELECT_CLASS, 'w-full')}
       >
         {options.map((option) => (
           <option key={option.value} value={option.value}>
@@ -103,11 +140,36 @@ export function SelectField({
   );
 }
 
-export function SettingsHint({ children }: { children: ReactNode }) {
+/** A whole row that opens another page or a dialog, with a chevron at the end. */
+export const NAV_ROW_CLASS = cn(
+  'flex min-h-14 w-full items-center gap-3 rounded-lg text-left text-[15px]',
+  FOCUS_RING,
+);
+
+export function NavRowChevron() {
+  return <ChevronRight aria-hidden className="size-5 shrink-0 opacity-50" />;
+}
+
+/** A row linking to a page inside Settings; `children` sit before the chevron. */
+export function LinkRow({
+  to,
+  label,
+  children,
+}: {
+  to: string;
+  label: string;
+  children?: ReactNode;
+}) {
   return (
-    <div className="bg-muted text-muted-foreground flex gap-2 rounded-lg p-3 text-sm">
-      <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
-      <div>{children}</div>
-    </div>
+    <Link to={to} className={NAV_ROW_CLASS}>
+      <span className="flex-1">{label}</span>
+      {children}
+      <NavRowChevron />
+    </Link>
   );
+}
+
+/** A longer explanation at the foot of a group. */
+export function SettingsHint({ children }: { children: ReactNode }) {
+  return <div className="text-muted-foreground py-3.5 text-xs leading-relaxed">{children}</div>;
 }

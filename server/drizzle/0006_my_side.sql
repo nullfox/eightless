@@ -1,0 +1,1 @@
+ALTER TABLE `settings` ADD `my_side` text DEFAULT 'left' NOT NULL;

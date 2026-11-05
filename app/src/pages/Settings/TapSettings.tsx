@@ -63,10 +63,11 @@ function GestureSettings({
   const disabled = update.isPending;
 
   return (
-    <fieldset className="flex flex-col gap-3 rounded-lg border p-3">
-      <legend className="px-1 text-sm font-medium">{label}</legend>
+    <fieldset className="rounded-[14px] bg-black/20 p-3">
+      {/* Floated so the legend sits inside the tinted box rather than on its edge. */}
+      <legend className="float-left mb-2 w-full text-sm font-medium">{label}</legend>
       {tap.type === 'temperature' ? (
-        <div className="grid grid-cols-2 gap-3">
+        <div className="clear-both grid grid-cols-2 gap-3">
           <SelectField
             label="Direction"
             value={tap.change}
@@ -88,10 +89,10 @@ function GestureSettings({
           />
         </div>
       ) : (
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="clear-both flex flex-wrap items-center justify-between gap-3">
           <p className="text-muted-foreground text-sm">Does nothing.</p>
           <Button
-            variant="outline"
+            variant="secondary"
             size="sm"
             disabled={disabled}
             onClick={() => {
@@ -109,9 +110,11 @@ function GestureSettings({
 export function TapSettings({ side, sideSettings }: { side: Side; sideSettings: SideSettings }) {
   return (
     <Accordion type="single" collapsible>
-      <AccordionItem value="taps">
-        <AccordionTrigger className="min-h-11 items-center">Tap gestures</AccordionTrigger>
-        <AccordionContent className="flex h-auto flex-col gap-3">
+      <AccordionItem value="taps" className="border-0">
+        <AccordionTrigger className="min-h-14 text-[15px] font-normal">
+          Tap gestures
+        </AccordionTrigger>
+        <AccordionContent className="flex h-auto flex-col gap-2">
           {GESTURES.map(({ gesture, label }) => (
             <GestureSettings
               key={gesture}
