@@ -6,6 +6,8 @@ const EnvSchema = z.object({
   ENV: z.enum(['local', 'prod']),
   /** Persistent data root, `/persistent/free-sleep-data/` on the Pod. Relative paths resolve from the cwd. */
   DATA_FOLDER: z.string().min(1),
+  /** Development only (P3-7): append raw Franken request/response pairs to this file. */
+  FRANKEN_RECORD_FILE: z.string().min(1).optional(),
 });
 
 export type Config = {
@@ -19,6 +21,7 @@ export type Config = {
   databaseFile: string;
   /** `server/drizzle/`, applied at start. */
   migrationsFolder: string;
+  frankenRecordFile: string | undefined;
 };
 
 export function loadConfig(env: NodeJS.ProcessEnv, serverDir: string): Config {
@@ -31,5 +34,6 @@ export function loadConfig(env: NodeJS.ProcessEnv, serverDir: string): Config {
     publicDir: path.join(serverDir, 'public'),
     databaseFile: path.join(dataFolder, 'free-sleep.db'),
     migrationsFolder: path.join(serverDir, 'drizzle'),
+    frankenRecordFile: parsed.FRANKEN_RECORD_FILE,
   };
 }

@@ -32,6 +32,14 @@ export function hubModelFromDeviceLabel(
   return isPod3Layout ? 'Pod 3' : 'Version not found'; // Pod 3 unverified
 }
 
+/**
+ * The old monitor polled every 2 s on covers with gestures and every 60 s on Pod 3. Before the
+ * first status (model unknown) it retries every 2 s.
+ */
+export function statusPollIntervalMs(coverModel: PodModel | undefined): number {
+  return coverModel === 'Pod 3' ? 60_000 : 2_000;
+}
+
 const POD3_DEVICE_LABEL = '/deviceinfo/device-label';
 const POD4_DEVICE_LABEL = '/persistent/deviceinfo/device-label';
 

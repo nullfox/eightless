@@ -6,7 +6,7 @@ var __export = (target, all) => {
 };
 
 // src/main.ts
-import path4 from "node:path";
+import path5 from "node:path";
 
 // ../node_modules/@hono/node-server/dist/constants-BLSFu_RU.mjs
 var X_ALREADY_SENT = "x-hono-already-sent";
@@ -2187,10 +2187,10 @@ function mergeDefs(...defs) {
 function cloneDef(schema) {
   return mergeDefs(schema._zod.def);
 }
-function getElementAtPath(obj, path5) {
-  if (!path5)
+function getElementAtPath(obj, path6) {
+  if (!path6)
     return obj;
-  return path5.reduce((acc, key) => acc?.[key], obj);
+  return path6.reduce((acc, key) => acc?.[key], obj);
 }
 function promiseAllObject(promisesObj) {
   const keys = Object.keys(promisesObj);
@@ -2530,11 +2530,11 @@ function explicitlyAborted(x, startIndex = 0) {
   }
   return false;
 }
-function prefixIssues(path5, issues) {
+function prefixIssues(path6, issues) {
   return issues.map((iss) => {
     var _a3;
     (_a3 = iss).path ?? (_a3.path = []);
-    iss.path.unshift(path5);
+    iss.path.unshift(path6);
     return iss;
   });
 }
@@ -2996,16 +2996,16 @@ function flattenError(error62, mapper = (issue2) => issue2.message) {
 }
 function formatError(error62, mapper = (issue2) => issue2.message) {
   const fieldErrors = { _errors: [] };
-  const processError = (error63, path5 = []) => {
+  const processError = (error63, path6 = []) => {
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path5, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path6, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path5, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path6, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path5, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path6, ...issue2.path]);
       } else {
-        const fullpath = [...path5, ...issue2.path];
+        const fullpath = [...path6, ...issue2.path];
         if (fullpath.length === 0) {
           fieldErrors._errors.push(mapper(issue2));
         } else {
@@ -3044,17 +3044,17 @@ function formatError(error62, mapper = (issue2) => issue2.message) {
 }
 function treeifyError(error62, mapper = (issue2) => issue2.message) {
   const result = { errors: [] };
-  const processError = (error63, path5 = []) => {
+  const processError = (error63, path6 = []) => {
     var _a3;
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path5, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path6, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path5, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path6, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path5, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path6, ...issue2.path]);
       } else {
-        const fullpath = [...path5, ...issue2.path];
+        const fullpath = [...path6, ...issue2.path];
         if (fullpath.length === 0) {
           result.errors.push(mapper(issue2));
           continue;
@@ -3093,8 +3093,8 @@ function treeifyError(error62, mapper = (issue2) => issue2.message) {
 }
 function toDotPath(_path) {
   const segs = [];
-  const path5 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
-  for (const seg of path5) {
+  const path6 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
+  for (const seg of path6) {
     if (typeof seg === "number")
       segs.push(`[${seg}]`);
     else if (typeof seg === "symbol")
@@ -3360,10 +3360,10 @@ function nanoidOfLength(length) {
 var duration = /^P(?:(\d+W)|(?!.*W)(?=\d|T\d)(\d+Y)?(\d+M)?(\d+D)?(T(?=\d)(\d+H)?(\d+M)?(\d+([.,]\d+)?S)?)?)$/;
 var extendedDuration = /^[-+]?P(?!$)(?:(?:[-+]?\d+Y)|(?:[-+]?\d+[.,]\d+Y$))?(?:(?:[-+]?\d+M)|(?:[-+]?\d+[.,]\d+M$))?(?:(?:[-+]?\d+W)|(?:[-+]?\d+[.,]\d+W$))?(?:(?:[-+]?\d+D)|(?:[-+]?\d+[.,]\d+D$))?(?:T(?=[\d+-])(?:(?:[-+]?\d+H)|(?:[-+]?\d+[.,]\d+H$))?(?:(?:[-+]?\d+M)|(?:[-+]?\d+[.,]\d+M$))?(?:[-+]?\d+(?:[.,]\d+)?S)?)??$/;
 var guid = /^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$/;
-var uuid = (version3) => {
-  if (!version3)
+var uuid = (version4) => {
+  if (!version4)
     return /^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/;
-  return new RegExp(`^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-${version3}[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`);
+  return new RegExp(`^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-${version4}[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`);
 };
 var uuid4 = /* @__PURE__ */ uuid(4);
 var uuid6 = /* @__PURE__ */ uuid(6);
@@ -5899,9 +5899,9 @@ var $ZodTransform = /* @__PURE__ */ $constructor("$ZodTransform", (inst, def) =>
     }
     const _out = def.transform(payload.value, payload);
     if (ctx.async) {
-      const output2 = _out instanceof Promise ? _out : Promise.resolve(_out);
-      return output2.then((output3) => {
-        payload.value = output3;
+      const output3 = _out instanceof Promise ? _out : Promise.resolve(_out);
+      return output3.then((output4) => {
+        payload.value = output4;
         return payload;
       });
     }
@@ -6351,12 +6351,12 @@ var $ZodFunction = /* @__PURE__ */ $constructor("$ZodFunction", (inst, def) => {
       output: inst._def.output
     });
   };
-  inst.output = (output2) => {
+  inst.output = (output3) => {
     const F = inst.constructor;
     return new F({
       type: "function",
       input: inst._def.input,
-      output: output2
+      output: output3
     });
   };
   return inst;
@@ -19773,14 +19773,14 @@ var ZodTransform = /* @__PURE__ */ $constructor("ZodTransform", (inst, def) => {
         payload.issues.push(util_exports.issue(_issue));
       }
     };
-    const output2 = def.transform(payload.value, payload);
-    if (output2 instanceof Promise) {
-      return output2.then((output3) => {
-        payload.value = output3;
+    const output3 = def.transform(payload.value, payload);
+    if (output3 instanceof Promise) {
+      return output3.then((output4) => {
+        payload.value = output4;
         return payload;
       });
     }
-    payload.value = output2;
+    payload.value = output3;
     return payload;
   };
 });
@@ -20232,13 +20232,13 @@ function resolveRef(ref, ctx) {
   if (!ref.startsWith("#")) {
     throw new Error("External $ref is not supported, only local refs (#/...) are allowed");
   }
-  const path5 = ref.slice(1).split("/").filter(Boolean);
-  if (path5.length === 0) {
+  const path6 = ref.slice(1).split("/").filter(Boolean);
+  if (path6.length === 0) {
     return ctx.rootSchema;
   }
   const defsKey = ctx.version === "draft-2020-12" ? "$defs" : "definitions";
-  if (path5[0] === defsKey) {
-    const key = path5[1] === void 0 ? void 0 : decodeJSONPointerSegment(path5[1]);
+  if (path6[0] === defsKey) {
+    const key = path6[1] === void 0 ? void 0 : decodeJSONPointerSegment(path6[1]);
     if (!key || !ctx.defs[key]) {
       throw new Error(`Reference not found: ${ref}`);
     }
@@ -20852,10 +20852,10 @@ function fromJSONSchema(schema, params) {
   } catch {
     throw new Error("fromJSONSchema input is not valid JSON (possibly cyclic); use $defs/$ref for recursive schemas");
   }
-  const version3 = detectVersion(normalized, params?.defaultTarget);
+  const version4 = detectVersion(normalized, params?.defaultTarget);
   const defs = normalized.$defs || normalized.definitions || {};
   const ctx = {
-    version: version3,
+    version: version4,
     defs,
     refs: /* @__PURE__ */ new Map(),
     processing: /* @__PURE__ */ new Set(),
@@ -21092,7 +21092,9 @@ var EnvSchema = external_exports.object({
   /** `local` is a dev machine (no Pod hardware); `prod` is the Pod. */
   ENV: external_exports.enum(["local", "prod"]),
   /** Persistent data root, `/persistent/free-sleep-data/` on the Pod. Relative paths resolve from the cwd. */
-  DATA_FOLDER: external_exports.string().min(1)
+  DATA_FOLDER: external_exports.string().min(1),
+  /** Development only (P3-7): append raw Franken request/response pairs to this file. */
+  FRANKEN_RECORD_FILE: external_exports.string().min(1).optional()
 });
 function loadConfig(env, serverDir2) {
   const parsed = EnvSchema.parse(env);
@@ -21103,7 +21105,8 @@ function loadConfig(env, serverDir2) {
     port: 3e3,
     publicDir: path.join(serverDir2, "public"),
     databaseFile: path.join(dataFolder, "free-sleep.db"),
-    migrationsFolder: path.join(serverDir2, "drizzle")
+    migrationsFolder: path.join(serverDir2, "drizzle"),
+    frankenRecordFile: parsed.FRANKEN_RECORD_FILE
   };
 }
 
@@ -22279,7 +22282,7 @@ Subquery.prototype.getSQL = function() {
 function mapResultRow(columns, row, joinsNotNullableMap) {
   const nullifyMap = {};
   const result = columns.reduce(
-    (result2, { path: path5, field }, columnIndex) => {
+    (result2, { path: path6, field }, columnIndex) => {
       let decoder;
       if (is(field, Column)) {
         decoder = field;
@@ -22291,8 +22294,8 @@ function mapResultRow(columns, row, joinsNotNullableMap) {
         decoder = field.sql.decoder;
       }
       let node2 = result2;
-      for (const [pathChunkIndex, pathChunk] of path5.entries()) {
-        if (pathChunkIndex < path5.length - 1) {
+      for (const [pathChunkIndex, pathChunk] of path6.entries()) {
+        if (pathChunkIndex < path6.length - 1) {
           if (!(pathChunk in node2)) {
             node2[pathChunk] = {};
           }
@@ -22300,8 +22303,8 @@ function mapResultRow(columns, row, joinsNotNullableMap) {
         } else {
           const rawValue = row[columnIndex];
           const value = node2[pathChunk] = rawValue === null ? null : decoder.mapFromDriverValue(rawValue);
-          if (joinsNotNullableMap && is(field, Column) && path5.length === 2) {
-            const objectName = path5[0];
+          if (joinsNotNullableMap && is(field, Column) && path6.length === 2) {
+            const objectName = path6[0];
             if (!(objectName in nullifyMap)) {
               nullifyMap[objectName] = value === null ? getTableName(field.table) : false;
             } else if (typeof nullifyMap[objectName] === "string" && nullifyMap[objectName] !== getTableName(field.table)) {
@@ -26943,6 +26946,7 @@ var DAYS_OF_WEEK = [
   "saturday"
 ];
 var TEMPERATURE_F = { min: 55, max: 110 };
+var TEMPERATURE_LEVEL = { min: -100, max: 100 };
 var TIME_PATTERN = /^([01]\d|2[0-3]):([0-5]\d)$/;
 
 // ../shared/src/timeZones.ts
@@ -27252,6 +27256,27 @@ function saveSchedules(db, value) {
 }
 
 // src/db/repositories/settings.ts
+function getSettings(db) {
+  const row = db.select().from(settings).get();
+  if (!row) throw new Error("No settings row: the database has not been initialized");
+  const sides = db.select().from(sideSettings).all();
+  const side = (name) => {
+    const sideRow = sides.find((candidate) => candidate.side === name);
+    if (!sideRow) throw new Error(`No side_settings row for ${name}`);
+    const scheduleOverrides = JSON.parse(sideRow.scheduleOverrides);
+    const taps = JSON.parse(sideRow.taps);
+    return { name: sideRow.name, awayMode: sideRow.awayMode, scheduleOverrides, taps };
+  };
+  return SettingsSchema.parse({
+    id: row.userId,
+    timeZone: row.timeZone,
+    temperatureFormat: row.temperatureFormat,
+    rebootDaily: row.rebootDaily,
+    left: side("left"),
+    right: side("right"),
+    primePodDaily: { enabled: row.primeDailyEnabled, time: row.primeDailyTime }
+  });
+}
 function saveSettings(db, value) {
   const row = {
     id: 1,
@@ -27303,16 +27328,24 @@ function readLegacyFile(lowDbFolder, file2, schema) {
   try {
     json3 = JSON.parse(readFileSync(filePath, "utf8"));
   } catch (error62) {
-    throw new LegacyImportError(file2, "", `not valid JSON (${error62 instanceof Error ? error62.message : String(error62)})`);
+    throw new LegacyImportError(
+      file2,
+      "",
+      `not valid JSON (${error62 instanceof Error ? error62.message : String(error62)})`
+    );
   }
   const result = schema.safeParse(json3);
   if (!result.success) {
     const issue2 = result.error.issues[0];
-    throw new LegacyImportError(file2, issue2?.path.map(String).join(".") ?? "", issue2?.message ?? "invalid");
+    throw new LegacyImportError(
+      file2,
+      issue2?.path.map(String).join(".") ?? "",
+      issue2?.message ?? "invalid"
+    );
   }
   return result.data;
 }
-function importLegacyJson(db, lowDbFolder, now, newUserId) {
+function importLegacyJson(db, lowDbFolder, now2, newUserId) {
   const settings2 = readLegacyFile(lowDbFolder, LEGACY_FILES.settings, SettingsSchema);
   const schedules = readLegacyFile(lowDbFolder, LEGACY_FILES.schedules, SchedulesSchema);
   const services = readLegacyFile(lowDbFolder, LEGACY_FILES.services, ServicesSchema);
@@ -27323,7 +27356,7 @@ function importLegacyJson(db, lowDbFolder, now, newUserId) {
       db,
       services ? { biometrics: services.biometrics.enabled, sentryLogging: services.sentryLogging.enabled } : DEFAULT_FEATURE_FLAGS
     );
-    setMeta(db, "legacy_import_at", now.toISOString());
+    setMeta(db, "legacy_import_at", now2.toISOString());
   });
 }
 
@@ -27348,6 +27381,3846 @@ function initializeDatabase(options) {
   });
   return { status: "created-defaults" };
 }
+
+// src/device/deviceService.ts
+function createDeviceService(deps) {
+  async function updateSide(side, update) {
+    const settings2 = deps.getSettings();
+    const bothSides = settings2.left.awayMode || settings2.right.awayMode;
+    const sides = bothSides ? ["left", "right"] : [side];
+    if (update.isOn !== void 0) {
+      for (const target of sides) await deps.driver.setPower(target, update.isOn);
+    }
+    if (update.targetTemperatureF !== void 0) {
+      for (const target of sides)
+        await deps.driver.setTargetTemperature(target, update.targetTemperatureF);
+    }
+    if (update.secondsRemaining !== void 0) {
+      for (const target of sides)
+        await deps.driver.setRemainingSeconds(target, update.secondsRemaining);
+    }
+  }
+  return { updateSide };
+}
+
+// src/device/gestures.ts
+function gestureAction(tap, currentTargetF) {
+  if (tap.type === "alarm") return { kind: "skip", reason: "alarm-taps-not-supported" };
+  const change = tap.change === "increment" ? tap.amount : -tap.amount;
+  const targetTemperatureF = Math.round(currentTargetF + change);
+  if (targetTemperatureF < TEMPERATURE_F.min || targetTemperatureF > TEMPERATURE_F.max) {
+    return { kind: "skip", reason: "at-temperature-limit" };
+  }
+  return { kind: "set-target", targetTemperatureF };
+}
+async function handleGesture(event, deps) {
+  const action = gestureAction(
+    deps.settings[event.side].taps[event.gesture],
+    deps.status[event.side].targetTemperatureF
+  );
+  if (action.kind === "set-target") {
+    await deps.deviceService.updateSide(event.side, {
+      targetTemperatureF: action.targetTemperatureF
+    });
+  }
+  return action;
+}
+
+// src/driver/adapters/podModel.ts
+import { existsSync as existsSync2, readFileSync as readFileSync2 } from "node:fs";
+import path4 from "node:path";
+var hardwareRevision = (label) => label.split("-")[2];
+function coverModelFromSensorLabel(sensorLabel) {
+  const revision = hardwareRevision(sensorLabel);
+  if (revision === void 0) return "Version not found";
+  if (revision >= "J00") return "Pod 5";
+  if (revision >= "I00") return "Pod 4";
+  if (revision >= "H00") return "Pod 3";
+  return "Version not found";
+}
+function statusPollIntervalMs(coverModel) {
+  return coverModel === "Pod 3" ? 6e4 : 2e3;
+}
+function resolveDacSocketPath(dataFolder) {
+  const configured = path4.join(dataFolder, "dac_sock_path.txt");
+  if (existsSync2(configured)) return readFileSync2(configured, "utf8").replace(/\r?\n/g, "");
+  return "/deviceinfo/dac.sock";
+}
+
+// ../node_modules/cbor2/lib/constants.js
+var MT = {
+  POS_INT: 0,
+  NEG_INT: 1,
+  BYTE_STRING: 2,
+  UTF8_STRING: 3,
+  ARRAY: 4,
+  MAP: 5,
+  TAG: 6,
+  SIMPLE_FLOAT: 7
+};
+var TAG = {
+  DATE_STRING: 0,
+  DATE_EPOCH: 1,
+  POS_BIGINT: 2,
+  NEG_BIGINT: 3,
+  DECIMAL_FRAC: 4,
+  BIGFLOAT: 5,
+  BASE64URL_EXPECTED: 21,
+  BASE64_EXPECTED: 22,
+  BASE16_EXPECTED: 23,
+  CBOR: 24,
+  URI: 32,
+  BASE64URL: 33,
+  BASE64: 34,
+  MIME: 36,
+  DATE_EPOCH_DAYS: 100,
+  // https://github.com/input-output-hk/cbor-sets-spec/blob/master/CBOR_SETS.md
+  SET: 258,
+  JSON: 262,
+  WTF8: 273,
+  // https://github.com/mishoo/cbor.lisp/blob/e1428a5/clext-spec.txt
+  SYMBOL: 280,
+  DATE_FULL: 1004,
+  REGEXP: 21066,
+  SELF_DESCRIBED: 55799,
+  // Always invalid: https://www.ietf.org/archive/id/draft-bormann-cbor-notable-tags-10.html#name-invalid-tag
+  INVALID_16: 65535,
+  INVALID_32: 4294967295,
+  INVALID_64: 0xffffffffffffffffn
+};
+var NUMBYTES = {
+  ZERO: 0,
+  ONE: 24,
+  TWO: 25,
+  FOUR: 26,
+  EIGHT: 27,
+  INDEFINITE: 31
+};
+var SIMPLE = {
+  FALSE: 20,
+  TRUE: 21,
+  NULL: 22,
+  UNDEFINED: 23
+};
+var SYMS = class {
+  /**
+   * A 0xFF byte as been found in the stream.  Used as a sentinal.
+   */
+  static BREAK = /* @__PURE__ */ Symbol.for("github.com/hildjj/cbor2/break");
+  /**
+   * Original CBOR encoding for round-tripping and crypto.
+   */
+  static ENCODED = /* @__PURE__ */ Symbol.for("github.com/hildjj/cbor2/cbor-encoded");
+  /**
+   * Pre-encoded version of length for arrays and maps.  Must include the
+   * major type.
+   */
+  static LENGTH = /* @__PURE__ */ Symbol.for("github.com/hildjj/cbor2/length");
+};
+var DCBOR_INT = {
+  MIN: -(2n ** 63n),
+  MAX: 2n ** 64n - 1n
+};
+
+// ../node_modules/cbor2/lib/tag.js
+var Tag = class _Tag {
+  static #tags = /* @__PURE__ */ new Map();
+  tag;
+  contents;
+  /**
+   * A tag wrapped around another value.
+   *
+   * @param tag The tag number.
+   * @param contents The value that follows the tag number.
+   */
+  constructor(tag, contents = void 0) {
+    this.tag = tag;
+    this.contents = contents;
+  }
+  /**
+   * When constructing the commented version of this tag, should the contents
+   * be written as well?  If true, the comment function should output the
+   * contents values itself (only used for tag 24 so far).
+   *
+   * @type {boolean}
+   * @readonly
+   */
+  get noChildren() {
+    const decoder = _Tag.#tags.get(this.tag);
+    return Boolean(decoder?.noChildren);
+  }
+  /**
+   * Register a decoder for a give tag number.
+   *
+   * @param tag The tag number.
+   * @param decoder Decoder function.
+   * @param description If provided, use this when commenting to add a type
+   *   name in parens after the tag number.
+   * @returns Old decoder for this tag, if there was one.
+   */
+  static registerDecoder(tag, decoder, description) {
+    const old = this.#tags.get(tag);
+    this.#tags.set(tag, decoder);
+    if (old) {
+      if (!("comment" in decoder)) {
+        decoder.comment = old.comment;
+      }
+      if (!("noChildren" in decoder)) {
+        decoder.noChildren = old.noChildren;
+      }
+    }
+    if (description && !decoder.comment) {
+      decoder.comment = () => `(${description})`;
+    }
+    return old;
+  }
+  /**
+   * Remove the encoder for this tag number.
+   *
+   * @param tag Tag number.
+   * @returns Old decoder, if there was one.
+   */
+  static clearDecoder(tag) {
+    const old = this.#tags.get(tag);
+    this.#tags.delete(tag);
+    return old;
+  }
+  /**
+   * Get the decoder for a given tag number.
+   *
+   * @param tag The tag number.
+   * @returns The decoder function, if there is one.
+   */
+  static getDecoder(tag) {
+    return this.#tags.get(tag);
+  }
+  /**
+   * Get all registered decoders clone of the map.
+   *
+   * @returns Map containing current decoders, as a copy.
+   */
+  static getAllDecoders() {
+    return new Map(this.#tags);
+  }
+  /**
+   * Iterate over just the contents, so that the tag works more like an
+   * array.
+   *
+   * @yields One time, the contained value.
+   */
+  *[Symbol.iterator]() {
+    yield this.contents;
+  }
+  /**
+   * Makes Tag act like an array, so that no special casing is needed when
+   * the tag's contents are available.
+   *
+   * @param contents The value associated with the tag.
+   * @returns Always returns 1.
+   */
+  push(contents) {
+    this.contents = contents;
+    return 1;
+  }
+  /**
+   * Convert this tagged value to a useful data type, if possible.
+   *
+   * @param options Options for decoding.
+   * @returns The converted value.
+   */
+  decode(options) {
+    const decoder = options?.tags?.get(this.tag) ?? (options?.ignoreGlobalTags ? void 0 : _Tag.#tags.get(this.tag));
+    if (decoder) {
+      return decoder(this, options);
+    }
+    return this;
+  }
+  comment(options, depth) {
+    const decoder = options?.tags?.get(this.tag) ?? (options?.ignoreGlobalTags ? void 0 : _Tag.#tags.get(this.tag));
+    if (decoder?.comment) {
+      return decoder.comment(this, options, depth);
+    }
+    return void 0;
+  }
+  toCBOR() {
+    return [this.tag, this.contents];
+  }
+  [/* @__PURE__ */ Symbol.for("nodejs.util.inspect.custom")](_depth, inspectOptions, inspect) {
+    return `${this.tag}(${inspect(this.contents, inspectOptions)})`;
+  }
+};
+
+// ../node_modules/cbor2/lib/box.js
+function getEncoded(obj) {
+  if (obj != null && typeof obj === "object") {
+    return obj[SYMS.ENCODED];
+  }
+  return void 0;
+}
+function getEncodedLength(obj) {
+  if (obj != null && typeof obj === "object") {
+    return obj[SYMS.LENGTH];
+  }
+  return void 0;
+}
+function saveEncoded(obj, orig) {
+  Object.defineProperty(obj, SYMS.ENCODED, {
+    configurable: true,
+    enumerable: false,
+    value: orig
+  });
+}
+function box(value, orig) {
+  const o = Object(value);
+  saveEncoded(o, orig);
+  return o;
+}
+
+// ../node_modules/cbor2/lib/utils.js
+var CBOR_RANGES = /* @__PURE__ */ Symbol("CBOR_RANGES");
+function setRanges(u8, ranges) {
+  Object.defineProperty(u8, CBOR_RANGES, {
+    configurable: false,
+    enumerable: false,
+    writable: false,
+    value: ranges
+  });
+}
+function getRanges(u8) {
+  return u8[CBOR_RANGES];
+}
+function hasRanges(u8) {
+  return getRanges(u8) !== void 0;
+}
+function subarrayRanges(u8, begin = 0, end = u8.length - 1) {
+  const ret = u8.subarray(begin, end);
+  const ranges = getRanges(u8);
+  if (ranges) {
+    const rng = [];
+    for (const r of ranges) {
+      if (r[0] >= begin && r[0] + r[1] <= end) {
+        const s = [...r];
+        s[0] -= begin;
+        rng.push(s);
+      }
+    }
+    if (rng.length) {
+      setRanges(ret, rng);
+    }
+  }
+  return ret;
+}
+function hexToU8native(str) {
+  return Uint8Array.fromHex(str);
+}
+function hexToU8fallback(str) {
+  let len = Math.ceil(str.length / 2);
+  const res = new Uint8Array(len);
+  len--;
+  for (let end = str.length, start = end - 2; end >= 0; end = start, start -= 2, len--) {
+    res[len] = parseInt(str.substring(start, end), 16);
+  }
+  return res;
+}
+var hexToU8 = typeof Uint8Array.fromHex === "function" ? (
+  /* c8 ignore next */
+  hexToU8native
+) : (
+  /* c8 ignore next */
+  hexToU8fallback
+);
+function u8toHexNative(u8) {
+  return u8.toHex();
+}
+function u8toHexFallback(u8) {
+  return u8.reduce((t, v) => t + v.toString(16).padStart(2, "0"), "");
+}
+var u8toHex = typeof Uint8Array.prototype.toHex === "function" ? (
+  /* c8 ignore next */
+  u8toHexNative
+) : (
+  /* c8 ignore next */
+  u8toHexFallback
+);
+function u8concat(u8s) {
+  const sz = u8s.reduce((t, v) => t + v.length, 0);
+  const ranged = u8s.some((v) => hasRanges(v));
+  const ranges = [];
+  const ret = new Uint8Array(sz);
+  let len = 0;
+  for (const u8 of u8s) {
+    if (!(u8 instanceof Uint8Array)) {
+      throw new TypeError(`Invalid array: ${u8}`);
+    }
+    ret.set(u8, len);
+    if (ranged) {
+      const rgs = u8[CBOR_RANGES] ?? [[0, u8.length]];
+      for (const r of rgs) {
+        r[0] += len;
+      }
+      ranges.push(...rgs);
+    }
+    len += u8.length;
+  }
+  if (ranged) {
+    setRanges(ret, ranges);
+  }
+  return ret;
+}
+function base64ToBytesNative(base643) {
+  return Uint8Array.fromBase64(base643);
+}
+function base64ToBytesFallback(base643) {
+  const binString = atob(base643);
+  return Uint8Array.from(binString, (m) => m.codePointAt(0));
+}
+var base64ToBytes = typeof Uint8Array.fromBase64 === "function" ? (
+  /* c8 ignore next */
+  base64ToBytesNative
+) : (
+  /* c8 ignore next */
+  base64ToBytesFallback
+);
+var urlToNotUrl = {
+  "-": "+",
+  "_": "/"
+};
+function base64UrlToBytes(base64url3) {
+  const s = base64url3.replace(/[_-]/g, (m) => urlToNotUrl[m]);
+  return base64ToBytes(s.padEnd(Math.ceil(s.length / 4) * 4, "="));
+}
+function isBigEndian() {
+  const array2 = new Uint8Array(4);
+  const view = new Uint32Array(array2.buffer);
+  return !((view[0] = 1) & array2[0]);
+}
+function stringToHex(str) {
+  let res = "";
+  for (const c of str) {
+    const cp = c.codePointAt(0)?.toString(16).padStart(4, "0");
+    if (res) {
+      res += ", ";
+    }
+    res += `U+${cp}`;
+  }
+  return res;
+}
+function u8toUBigIntHex(buf) {
+  if (buf.length === 0) {
+    return 0n;
+  }
+  return BigInt("0x" + buf.toHex());
+}
+function u8toUBigIntDV(buf) {
+  const len = buf.byteLength;
+  const fast = len - len % 8;
+  const dv = new DataView(buf.buffer, buf.byteOffset, len);
+  let bi = 0n;
+  let i = 0;
+  for (; i < fast; i += 8) {
+    bi = bi << 64n | dv.getBigUint64(i, false);
+  }
+  for (; i < len; i++) {
+    bi = bi << 8n | BigInt(buf[i]);
+  }
+  return bi;
+}
+var u8toUBigInt = typeof Uint8Array.prototype.toHex === "function" ? (
+  /* c8 ignore next */
+  u8toUBigIntHex
+) : (
+  /* c8 ignore next */
+  u8toUBigIntDV
+);
+
+// ../node_modules/cbor2/lib/typeEncoderMap.js
+var TypeEncoderMap = class {
+  #types = /* @__PURE__ */ new Map();
+  /**
+   * Register an encoder for a given type.
+   *
+   * @param typ The class to encode.  This is the function for the constructor
+   *   of objects of this type.  For example, Uint8Array the value of the
+   *   constructor property of a Uint8Array instance.
+   * @param encoder The function to use for encoding this type.
+   * @returns Previous registration, or undefined if none.
+   */
+  registerEncoder(typ, encoder) {
+    const old = this.#types.get(typ);
+    this.#types.set(typ, encoder);
+    return old;
+  }
+  /**
+   * Get the encoder for a given class.
+   *
+   * @param typ Constructor function.
+   * @returns Encoder, or undefined if none specified.
+   */
+  get(typ) {
+    return this.#types.get(typ);
+  }
+  /**
+   * Delete the encoder for a given class.
+   *
+   * @param typ Constructor function.
+   * @returns True if class found and deleted, otherwise false.
+   */
+  delete(typ) {
+    return this.#types.delete(typ);
+  }
+  /**
+   * Remove all classes from the map.
+   */
+  clear() {
+    this.#types.clear();
+  }
+};
+
+// ../node_modules/cbor2/lib/sorts.js
+function sortCoreDeterministic(a, b) {
+  const [_ka, _va, a8] = a;
+  const [_kb, _vb, b8] = b;
+  const len = Math.min(a8.length, b8.length);
+  for (let i = 0; i < len; i++) {
+    const diff = a8[i] - b8[i];
+    if (diff !== 0) {
+      return diff;
+    }
+  }
+  return 0;
+}
+
+// ../node_modules/cbor2/lib/writer.js
+var Writer = class _Writer {
+  static defaultOptions = {
+    chunkSize: 4096
+  };
+  #opts;
+  #chunks = [];
+  #dv = null;
+  // View over last chunk.
+  #offset = 0;
+  #length = 0;
+  constructor(opts = {}) {
+    this.#opts = {
+      ..._Writer.defaultOptions,
+      ...opts
+    };
+    if (this.#opts.chunkSize < 8) {
+      throw new RangeError(`Expected size >= 8, got ${this.#opts.chunkSize}`);
+    }
+    this.#alloc();
+  }
+  get length() {
+    return this.#length;
+  }
+  read() {
+    this.#trim();
+    const ret = new Uint8Array(this.#length);
+    let len = 0;
+    for (const u8 of this.#chunks) {
+      ret.set(u8, len);
+      len += u8.length;
+    }
+    this.#alloc();
+    return ret;
+  }
+  write(buf) {
+    const len = buf.length;
+    if (len > this.#left()) {
+      this.#trim();
+      if (len > this.#opts.chunkSize) {
+        this.#chunks.push(buf);
+        this.#alloc();
+      } else {
+        this.#alloc();
+        this.#chunks[this.#chunks.length - 1].set(buf);
+        this.#offset = len;
+      }
+    } else {
+      this.#chunks[this.#chunks.length - 1].set(buf, this.#offset);
+      this.#offset += len;
+    }
+    this.#length += len;
+  }
+  writeUint8(n) {
+    this.#makeSpace(1);
+    this.#dv.setUint8(this.#offset, n);
+    this.#advance(1);
+  }
+  writeUint16(n, littleEndian = false) {
+    this.#makeSpace(2);
+    this.#dv.setUint16(this.#offset, n, littleEndian);
+    this.#advance(2);
+  }
+  writeUint32(n, littleEndian = false) {
+    this.#makeSpace(4);
+    this.#dv.setUint32(this.#offset, n, littleEndian);
+    this.#advance(4);
+  }
+  writeBigUint64(n, littleEndian = false) {
+    this.#makeSpace(8);
+    this.#dv.setBigUint64(this.#offset, n, littleEndian);
+    this.#advance(8);
+  }
+  writeInt16(n, littleEndian = false) {
+    this.#makeSpace(2);
+    this.#dv.setInt16(this.#offset, n, littleEndian);
+    this.#advance(2);
+  }
+  writeInt32(n, littleEndian = false) {
+    this.#makeSpace(4);
+    this.#dv.setInt32(this.#offset, n, littleEndian);
+    this.#advance(4);
+  }
+  writeBigInt64(n, littleEndian = false) {
+    this.#makeSpace(8);
+    this.#dv.setBigInt64(this.#offset, n, littleEndian);
+    this.#advance(8);
+  }
+  writeFloat32(n, littleEndian = false) {
+    this.#makeSpace(4);
+    this.#dv.setFloat32(this.#offset, n, littleEndian);
+    this.#advance(4);
+  }
+  writeFloat64(n, littleEndian = false) {
+    this.#makeSpace(8);
+    this.#dv.setFloat64(this.#offset, n, littleEndian);
+    this.#advance(8);
+  }
+  clear() {
+    this.#length = 0;
+    this.#chunks = [];
+    this.#alloc();
+  }
+  #alloc() {
+    const buf = new Uint8Array(this.#opts.chunkSize);
+    this.#chunks.push(buf);
+    this.#offset = 0;
+    this.#dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+  }
+  // Always push a new chunk right after trimming.
+  #trim() {
+    if (this.#offset === 0) {
+      this.#chunks.pop();
+      return;
+    }
+    const last = this.#chunks.length - 1;
+    this.#chunks[last] = this.#chunks[last].subarray(0, this.#offset);
+    this.#offset = 0;
+    this.#dv = null;
+  }
+  #left() {
+    const last = this.#chunks.length - 1;
+    return this.#chunks[last].length - this.#offset;
+  }
+  #makeSpace(sz) {
+    if (this.#left() < sz) {
+      this.#trim();
+      this.#alloc();
+    }
+  }
+  #advance(sz) {
+    this.#offset += sz;
+    this.#length += sz;
+  }
+};
+
+// ../node_modules/cbor2/lib/float.js
+var F16_SIGN = 1n << 15n;
+var F16_EXPONENT = 31n << 10n;
+var F16_QUIET = 1n << 9n;
+var F16_PAYLOAD = F16_QUIET - 1n;
+var F16_SIGNIFICAND = F16_QUIET | F16_PAYLOAD;
+var F32_SIGN = 1n << 31n;
+var F32_EXPONENT = 255n << 23n;
+var F32_QUIET = 1n << 22n;
+var F32_PAYLOAD = F32_QUIET - 1n;
+var F32_SIGNIFICAND = F32_QUIET | F32_PAYLOAD;
+var F64_SIGN = 1n << 63n;
+var F64_EXPONENT = 2047n << 52n;
+var F64_QUIET = 1n << 51n;
+var F64_PAYLOAD = F64_QUIET - 1n;
+var F64_SIGNIFICAND = F64_QUIET | F64_PAYLOAD;
+var NOT_F16 = F64_PAYLOAD - (F16_PAYLOAD << 42n);
+var NOT_F32 = F64_PAYLOAD - (F32_PAYLOAD << 29n);
+var RADIX_PREFIX = {
+  2: "0b",
+  8: "0o",
+  16: "0x"
+};
+var NAN_SIZE;
+(function(NAN_SIZE2) {
+  NAN_SIZE2[NAN_SIZE2["NATURAL"] = -2] = "NATURAL";
+  NAN_SIZE2[NAN_SIZE2["UNKNOWN"] = -1] = "UNKNOWN";
+  NAN_SIZE2[NAN_SIZE2["F16"] = 2] = "F16";
+  NAN_SIZE2[NAN_SIZE2["F32"] = 4] = "F32";
+  NAN_SIZE2[NAN_SIZE2["F64"] = 8] = "F64";
+})(NAN_SIZE || (NAN_SIZE = {}));
+function formatNAN(nan2, _depth, inspectOptions, inspect) {
+  let ret = "nan'";
+  if (!nan2.quiet) {
+    ret += "!";
+  }
+  if (nan2.sign === -1) {
+    ret += "-";
+  }
+  ret += inspect(Math.abs(nan2.payload), inspectOptions);
+  ret += "'";
+  ret += nan2.encodingIndicator;
+  return ret;
+}
+var NAN = class extends Number {
+  // Full f64 as unsigned.
+  #value;
+  #size = NAN_SIZE.UNKNOWN;
+  constructor(bytes, quiet = true, size = NAN_SIZE.UNKNOWN) {
+    super(NaN);
+    const orig = bytes;
+    if (typeof bytes === "number") {
+      if (!Number.isSafeInteger(bytes)) {
+        throw new Error(`Invalid NAN payload: ${bytes}`);
+      }
+      bytes = BigInt(bytes);
+      let s = 0n;
+      if (bytes < 0) {
+        s = F64_SIGN;
+        bytes = -bytes;
+      }
+      if (bytes >= F64_QUIET) {
+        throw new Error(`Payload too large: ${orig}`);
+      }
+      const q = quiet ? F64_QUIET : 0n;
+      this.#value = s | F64_EXPONENT | q | bytes;
+      switch (size) {
+        case NAN_SIZE.NATURAL:
+          throw new Error("NAN_SIZE.NATURAL only valid for bigint constructor");
+        case NAN_SIZE.UNKNOWN:
+          size = this.preferredSize;
+          break;
+        case NAN_SIZE.F16:
+          if (this.#value & NOT_F16) {
+            throw new Error("Invalid size for payload");
+          }
+          break;
+        case NAN_SIZE.F32:
+          if (this.#value & NOT_F32) {
+            throw new Error("Invalid size for payload");
+          }
+          break;
+        case NAN_SIZE.F64:
+          break;
+        default:
+          throw new Error(`Invalid size: ${size}`);
+      }
+      this.#size = size;
+    } else if (typeof bytes === "bigint") {
+      let nat = NAN_SIZE.UNKNOWN;
+      if ((bytes & F64_EXPONENT) === F64_EXPONENT) {
+        this.#value = bytes;
+        nat = NAN_SIZE.F64;
+      } else if ((bytes & F32_EXPONENT) === F32_EXPONENT) {
+        const s = (bytes & F32_SIGN) << 32n;
+        this.#value = s | F64_EXPONENT | (bytes & F32_SIGNIFICAND) << 29n;
+        nat = NAN_SIZE.F32;
+      } else if ((bytes & F16_EXPONENT) === F16_EXPONENT) {
+        const s = (bytes & F16_SIGN) << 48n;
+        this.#value = s | F64_EXPONENT | (bytes & F16_SIGNIFICAND) << 42n;
+        nat = NAN_SIZE.F16;
+      } else {
+        throw new Error(`Invalid raw NaN value: ${bytes}`);
+      }
+      if (size === NAN_SIZE.UNKNOWN) {
+        this.#size = this.preferredSize;
+      } else if (size === NAN_SIZE.NATURAL) {
+        this.#size = nat;
+      } else {
+        if (size < nat) {
+          throw new Error("Invalid bigint NaN size");
+        }
+        this.#size = size;
+      }
+    } else {
+      const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+      switch (bytes.length) {
+        case 3: {
+          if (bytes[0] !== 249) {
+            throw new Error("Invalid CBOR encoding for half float");
+          }
+          const val = BigInt(dv.getUint16(1, false));
+          if ((val & F16_EXPONENT) !== F16_EXPONENT) {
+            throw new Error("Not a NaN");
+          }
+          const s = (val & F16_SIGN) << 48n;
+          this.#value = s | F64_EXPONENT | (val & F16_SIGNIFICAND) << 42n;
+          this.#size = NAN_SIZE.F16;
+          break;
+        }
+        case 5: {
+          if (bytes[0] !== 250) {
+            throw new Error("Invalid CBOR encoding for single float");
+          }
+          const val = BigInt(dv.getUint32(1, false));
+          if ((val & F32_EXPONENT) !== F32_EXPONENT) {
+            throw new Error("Not a NaN");
+          }
+          const s = (val & F32_SIGN) << 32n;
+          this.#value = s | F64_EXPONENT | (val & F32_SIGNIFICAND) << 29n;
+          this.#size = NAN_SIZE.F32;
+          break;
+        }
+        case 9: {
+          if (bytes[0] !== 251) {
+            throw new Error("Invalid CBOR encoding for double float");
+          }
+          this.#value = dv.getBigUint64(1, false);
+          if ((this.#value & F64_EXPONENT) !== F64_EXPONENT) {
+            throw new Error("Not a NaN (NaNaN)");
+          }
+          this.#size = NAN_SIZE.F64;
+          break;
+        }
+        default:
+          throw new RangeError(`Invalid NAN size (should be 2, 4, or 8): ${bytes.length - 1}`);
+      }
+    }
+    if (!this.payload && !this.quiet) {
+      throw new Error("Signalling NaN with zero payload");
+    }
+  }
+  /**
+   * Get the CBOR bytes for this NaN.
+   */
+  get bytes() {
+    const buf = new ArrayBuffer(this.#size + 1);
+    const dv = new DataView(buf);
+    switch (this.#size) {
+      case NAN_SIZE.F16: {
+        dv.setUint8(0, 249);
+        const s = this.#value & F64_SIGN ? F16_SIGN : 0n;
+        const val = s | F16_EXPONENT | (this.#value & F64_SIGNIFICAND) >> 42n;
+        dv.setUint16(1, Number(val), false);
+        break;
+      }
+      case NAN_SIZE.F32: {
+        dv.setUint8(0, 250);
+        const s = this.#value & F64_SIGN ? F32_SIGN : 0n;
+        const val = s | F32_EXPONENT | (this.#value & F64_SIGNIFICAND) >> 29n;
+        dv.setUint32(1, Number(val), false);
+        break;
+      }
+      case NAN_SIZE.F64:
+        dv.setUint8(0, 251);
+        dv.setBigUint64(1, this.#value);
+        break;
+    }
+    return new Uint8Array(buf);
+  }
+  /**
+   * Is the quiet bit set?
+   */
+  get quiet() {
+    return Boolean(this.#value & F64_QUIET);
+  }
+  /**
+   * If negative -1, otherwise 1.  Should never be 0, since you should use
+   * a real NaN or Infinity for those.
+   */
+  get sign() {
+    return this.#value & F64_SIGN ? -1 : 1;
+  }
+  /**
+   * Payload, as in IEEE754-2019.
+   */
+  get payload() {
+    return Number(this.#value & F64_PAYLOAD) * this.sign;
+  }
+  /**
+   * Full 64-bit encoding, with sign and quiet bit intact.
+   */
+  get raw() {
+    return this.#value;
+  }
+  /**
+   * Encoding indicator, based on the preferred size.
+   */
+  get encodingIndicator() {
+    switch (this.#size) {
+      case NAN_SIZE.F16:
+        return "_1";
+      case NAN_SIZE.F32:
+        return "_2";
+    }
+    return "_3";
+  }
+  /**
+   * The desired encoding size (2, 4, or 8).
+   */
+  get size() {
+    return this.#size;
+  }
+  /**
+   * How many bytes should this NaN be encoded as in prefrerred encoding?
+   */
+  get preferredSize() {
+    if ((this.#value & NOT_F16) === 0n) {
+      return NAN_SIZE.F16;
+    }
+    if ((this.#value & NOT_F32) === 0n) {
+      return NAN_SIZE.F32;
+    }
+    return NAN_SIZE.F64;
+  }
+  /**
+   * Is this currrently configured for preferred encoding?
+   */
+  get isShortestEncoding() {
+    return this.preferredSize === this.#size;
+  }
+  /**
+   * Write to a CBOR stream.
+   * @param w Writer.
+   */
+  toCBOR(w) {
+    w.write(this.bytes);
+  }
+  /**
+   * Convert to a string in the given radix.
+   *
+   * @param radix Base for output.  Valid values: 2, 8, 10, and 16.
+   * @returns String in the selected radix, with the correct radix prefix if
+   *   radix is not 10.
+   */
+  toString(radix = 10) {
+    return formatNAN(this, 1, {}, (n) => (RADIX_PREFIX[radix] ?? "") + n.toString(radix));
+  }
+  [/* @__PURE__ */ Symbol.for("nodejs.util.inspect.custom")](depth, inspectOptions, inspect) {
+    return formatNAN(this, depth, inspectOptions, inspect);
+  }
+};
+function parseHalf(buf, offset = 0, rejectSubnormals = false) {
+  const sign = buf[offset] & 128 ? -1 : 1;
+  const exp = (buf[offset] & 124) >> 2;
+  const mant = (buf[offset] & 3) << 8 | buf[offset + 1];
+  if (exp === 0) {
+    if (rejectSubnormals && mant !== 0) {
+      throw new Error(`Unwanted subnormal: ${sign * 5960464477539063e-23 * mant}`);
+    }
+    return sign * 5960464477539063e-23 * mant;
+  } else if (exp === 31) {
+    if (mant) {
+      return NaN;
+    }
+    return sign * Infinity;
+  }
+  return sign * 2 ** (exp - 25) * (1024 + mant);
+}
+function halfToUint(half) {
+  const dvu32 = new DataView(new ArrayBuffer(4));
+  dvu32.setFloat32(0, half, false);
+  const u = dvu32.getUint32(0, false);
+  if ((u & 8191) !== 0) {
+    return null;
+  }
+  let s16 = u >> 16 & 32768;
+  const exp = u >> 23 & 255;
+  const mant = u & 8388607;
+  if (exp === 0 && mant === 0) {
+  } else if (exp >= 113 && exp <= 142) {
+    s16 += (exp - 112 << 10) + (mant >> 13);
+  } else if (exp >= 103 && exp < 113) {
+    if (mant & (1 << 126 - exp) - 1) {
+      return null;
+    }
+    s16 += mant + 8388608 >> 126 - exp;
+  } else if (exp === 255) {
+    s16 |= 31744;
+    s16 |= mant >> 13;
+  } else {
+    return null;
+  }
+  return s16;
+}
+function flushToZero(n) {
+  if (n !== 0) {
+    const a = new ArrayBuffer(8);
+    const dv = new DataView(a);
+    dv.setFloat64(0, n, false);
+    const b = dv.getBigUint64(0, false);
+    if ((b & 0x7ff0000000000000n) === 0n) {
+      return b & 0x8000000000000000n ? -0 : 0;
+    }
+  }
+  return n;
+}
+function checkSubnormal(buf) {
+  switch (buf.length) {
+    case 2:
+      parseHalf(buf, 0, true);
+      break;
+    case 4: {
+      const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+      const n = dv.getUint32(0, false);
+      if ((n & 2139095040) === 0 && n & 8388607) {
+        throw new Error(`Unwanted subnormal: ${dv.getFloat32(0, false)}`);
+      }
+      break;
+    }
+    case 8: {
+      const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+      const n = dv.getBigUint64(0, false);
+      if ((n & 0x7ff0000000000000n) === 0n && n & 0x000fffffffffffn) {
+        throw new Error(`Unwanted subnormal: ${dv.getFloat64(0, false)}`);
+      }
+      break;
+    }
+    default:
+      throw new TypeError(`Bad input to isSubnormal: ${buf}`);
+  }
+}
+
+// ../node_modules/@cto.af/wtf8/lib/errors.js
+var DecodeError = class extends TypeError {
+  code = "ERR_ENCODING_INVALID_ENCODED_DATA";
+  constructor() {
+    super("The encoded data was not valid for encoding wtf-8");
+  }
+};
+var InvalidEncodingError = class extends RangeError {
+  code = "ERR_ENCODING_NOT_SUPPORTED";
+  constructor(label) {
+    super(`Invalid encoding: "${label}"`);
+  }
+};
+
+// ../node_modules/@cto.af/wtf8/lib/const.js
+var BOM = 65279;
+var EMPTY = new Uint8Array(0);
+var MIN_HIGH_SURROGATE = 55296;
+var MIN_LOW_SURROGATE = 56320;
+var REPLACEMENT = 65533;
+var WTF8 = "wtf-8";
+
+// ../node_modules/@cto.af/wtf8/lib/decode.js
+function isArrayBufferView(input2) {
+  return input2 && typeof input2 === "object" && !(input2 instanceof ArrayBuffer) && !(input2 instanceof SharedArrayBuffer) && input2.buffer instanceof ArrayBuffer;
+}
+function getUint8(input2) {
+  if (!input2) {
+    return EMPTY;
+  }
+  if (input2 instanceof Uint8Array) {
+    return input2;
+  }
+  if (isArrayBufferView(input2)) {
+    return new Uint8Array(input2.buffer, input2.byteOffset, input2.byteLength);
+  }
+  return new Uint8Array(input2);
+}
+var REMAINDER = [
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  -1,
+  -1,
+  -1,
+  -1,
+  1,
+  1,
+  2,
+  3
+];
+var Wtf8Decoder = class _Wtf8Decoder {
+  static DEFAULT_BUFFERSIZE = 4096;
+  encoding = WTF8;
+  fatal;
+  ignoreBOM;
+  bufferSize;
+  #left = 0;
+  #cur = 0;
+  #pending = 0;
+  #first = true;
+  #buf;
+  constructor(label = "wtf8", options = void 0) {
+    if (label.toLowerCase().replace("-", "") !== "wtf8") {
+      throw new InvalidEncodingError(label);
+    }
+    this.fatal = Boolean(options?.fatal);
+    this.ignoreBOM = Boolean(options?.ignoreBOM);
+    this.bufferSize = Math.floor(options?.bufferSize ?? _Wtf8Decoder.DEFAULT_BUFFERSIZE);
+    if (isNaN(this.bufferSize) || this.bufferSize < 1) {
+      throw new RangeError(`Invalid buffer size: ${options?.bufferSize}`);
+    }
+    this.#buf = new Uint16Array(this.bufferSize);
+  }
+  decode(input2, options) {
+    const streaming = Boolean(options?.stream);
+    const bytes = getUint8(input2);
+    const res = [];
+    const out = this.#buf;
+    const maxSize = this.bufferSize - 3;
+    let pos = 0;
+    const fatal = () => {
+      this.#cur = 0;
+      this.#left = 0;
+      this.#pending = 0;
+      if (this.fatal) {
+        throw new DecodeError();
+      }
+      out[pos++] = REPLACEMENT;
+    };
+    const fatals = () => {
+      const p = this.#pending;
+      for (let i = 0; i < p; i++) {
+        fatal();
+      }
+    };
+    const oneByte = (b) => {
+      if (this.#left === 0) {
+        const n = REMAINDER[b >> 4];
+        switch (n) {
+          case -1:
+            fatal();
+            break;
+          case 0:
+            out[pos++] = b;
+            break;
+          case 1:
+            this.#cur = b & 31;
+            if ((this.#cur & 30) === 0) {
+              fatal();
+            } else {
+              this.#left = 1;
+              this.#pending = 1;
+            }
+            break;
+          case 2:
+            this.#cur = b & 15;
+            this.#left = 2;
+            this.#pending = 1;
+            break;
+          case 3:
+            if (b & 8) {
+              fatal();
+            } else {
+              this.#cur = b & 7;
+              this.#left = 3;
+              this.#pending = 1;
+            }
+            break;
+        }
+      } else {
+        if ((b & 192) !== 128) {
+          fatals();
+          return oneByte(b);
+        }
+        if (this.#pending === 1 && this.#left === 2 && this.#cur === 0 && (b & 32) === 0) {
+          fatals();
+          return oneByte(b);
+        }
+        if (this.#left === 3 && this.#cur === 0 && (b & 48) === 0) {
+          fatals();
+          return oneByte(b);
+        }
+        this.#cur = this.#cur << 6 | b & 63;
+        this.#pending++;
+        if (--this.#left === 0) {
+          if (this.ignoreBOM || !this.#first || this.#cur !== BOM) {
+            if (this.#cur < 65536) {
+              out[pos++] = this.#cur;
+            } else {
+              const cp = this.#cur - 65536;
+              out[pos++] = cp >>> 10 & 1023 | MIN_HIGH_SURROGATE;
+              out[pos++] = cp & 1023 | MIN_LOW_SURROGATE;
+            }
+          }
+          this.#cur = 0;
+          this.#pending = 0;
+          this.#first = false;
+        }
+      }
+    };
+    for (const b of bytes) {
+      if (pos >= maxSize) {
+        res.push(String.fromCharCode.apply(null, out.subarray(0, pos)));
+        pos = 0;
+      }
+      oneByte(b);
+    }
+    if (!streaming) {
+      this.#first = true;
+      if (this.#cur || this.#left) {
+        fatals();
+      }
+    }
+    if (pos > 0) {
+      res.push(String.fromCharCode.apply(null, out.subarray(0, pos)));
+    }
+    return res.join("");
+  }
+};
+
+// ../node_modules/@cto.af/wtf8/lib/encode.js
+function utf8length(str) {
+  let len = 0;
+  for (const s of str) {
+    const cp = s.codePointAt(0);
+    if (cp < 128) {
+      len++;
+    } else if (cp < 2048) {
+      len += 2;
+    } else if (cp < 65536) {
+      len += 3;
+    } else {
+      len += 4;
+    }
+  }
+  return len;
+}
+var Wtf8Encoder = class {
+  encoding = WTF8;
+  encode(input2) {
+    if (!input2) {
+      return EMPTY;
+    }
+    const buf = new Uint8Array(utf8length(String(input2)));
+    this.encodeInto(input2, buf);
+    return buf;
+  }
+  encodeInto(source, destination) {
+    const str = String(source);
+    const len = str.length;
+    const outLen = destination.length;
+    let written = 0;
+    let read = 0;
+    for (read = 0; read < len; read++) {
+      const c = str.codePointAt(read);
+      if (c < 128) {
+        if (written >= outLen) {
+          break;
+        }
+        destination[written++] = c;
+      } else if (c < 2048) {
+        if (written >= outLen - 1) {
+          break;
+        }
+        destination[written++] = 192 | c >> 6;
+        destination[written++] = 128 | c & 63;
+      } else if (c < 65536) {
+        if (written >= outLen - 2) {
+          break;
+        }
+        destination[written++] = 224 | c >> 12;
+        destination[written++] = 128 | c >> 6 & 63;
+        destination[written++] = 128 | c & 63;
+      } else {
+        if (written >= outLen - 3) {
+          break;
+        }
+        destination[written++] = 240 | c >> 18;
+        destination[written++] = 128 | c >> 12 & 63;
+        destination[written++] = 128 | c >> 6 & 63;
+        destination[written++] = 128 | c & 63;
+        read++;
+      }
+    }
+    return {
+      read,
+      written
+    };
+  }
+};
+
+// ../node_modules/cbor2/lib/encoder.js
+var { ENCODED } = SYMS;
+var HALF = MT.SIMPLE_FLOAT << 5 | NUMBYTES.TWO;
+var FLOAT = MT.SIMPLE_FLOAT << 5 | NUMBYTES.FOUR;
+var DOUBLE = MT.SIMPLE_FLOAT << 5 | NUMBYTES.EIGHT;
+var TRUE = MT.SIMPLE_FLOAT << 5 | SIMPLE.TRUE;
+var FALSE = MT.SIMPLE_FLOAT << 5 | SIMPLE.FALSE;
+var UNDEFINED = MT.SIMPLE_FLOAT << 5 | SIMPLE.UNDEFINED;
+var NULL = MT.SIMPLE_FLOAT << 5 | SIMPLE.NULL;
+var TE = new TextEncoder();
+var WE = new Wtf8Encoder();
+var defaultEncodeOptions = {
+  ...Writer.defaultOptions,
+  avoidInts: false,
+  cde: false,
+  collapseBigInts: true,
+  dateTag: TAG.DATE_EPOCH,
+  dcbor: false,
+  float64: false,
+  flushToZero: false,
+  forceEndian: null,
+  ignoreOriginalEncoding: false,
+  largeNegativeAsBigInt: false,
+  reduceUnsafeNumbers: false,
+  rejectBigInts: false,
+  rejectCustomSimples: false,
+  rejectDuplicateKeys: false,
+  rejectFloats: false,
+  rejectUndefined: false,
+  simplifyNegativeZero: false,
+  sortKeys: null,
+  stringNormalization: null,
+  types: null,
+  wtf8: false,
+  ignoreGlobalTags: false
+};
+var cdeEncodeOptions = {
+  cde: true,
+  ignoreOriginalEncoding: true,
+  sortKeys: sortCoreDeterministic
+};
+var dcborEncodeOptions = {
+  ...cdeEncodeOptions,
+  dcbor: true,
+  largeNegativeAsBigInt: true,
+  reduceUnsafeNumbers: true,
+  rejectCustomSimples: true,
+  rejectDuplicateKeys: true,
+  rejectUndefined: true,
+  simplifyNegativeZero: true,
+  stringNormalization: "NFC"
+};
+function cborAbs(value) {
+  const neg = value < 0;
+  if (typeof value === "bigint") {
+    return [neg ? -value - 1n : value, neg];
+  }
+  return [neg ? -value - 1 : value, neg];
+}
+function writeFloat(val, w, opts) {
+  if (opts.rejectFloats) {
+    throw new Error(`Attempt to encode an unwanted floating point number: ${val}`);
+  }
+  if (isNaN(val)) {
+    w.writeUint8(HALF);
+    w.writeUint16(32256);
+  } else if (!opts.float64 && Math.fround(val) === val) {
+    const half = halfToUint(val);
+    if (half === null) {
+      w.writeUint8(FLOAT);
+      w.writeFloat32(val);
+    } else {
+      w.writeUint8(HALF);
+      w.writeUint16(half);
+    }
+  } else {
+    w.writeUint8(DOUBLE);
+    w.writeFloat64(val);
+  }
+}
+function writeInt(val, w, mt) {
+  const [pos, neg] = cborAbs(val);
+  if (neg && mt) {
+    throw new TypeError(`Negative size: ${val}`);
+  }
+  mt ??= neg ? MT.NEG_INT : MT.POS_INT;
+  mt <<= 5;
+  if (pos < 24) {
+    w.writeUint8(mt | pos);
+  } else if (pos <= 255) {
+    w.writeUint8(mt | NUMBYTES.ONE);
+    w.writeUint8(pos);
+  } else if (pos <= 65535) {
+    w.writeUint8(mt | NUMBYTES.TWO);
+    w.writeUint16(pos);
+  } else if (pos <= 4294967295) {
+    w.writeUint8(mt | NUMBYTES.FOUR);
+    w.writeUint32(pos);
+  } else {
+    w.writeUint8(mt | NUMBYTES.EIGHT);
+    w.writeBigUint64(BigInt(pos));
+  }
+}
+function writeTag(tag, w, opts) {
+  if (typeof tag === "number") {
+    writeInt(tag, w, MT.TAG);
+  } else if (typeof tag === "object" && !opts.ignoreOriginalEncoding && SYMS.ENCODED in tag) {
+    w.write(tag[SYMS.ENCODED]);
+  } else if (tag <= Number.MAX_SAFE_INTEGER) {
+    writeInt(Number(tag), w, MT.TAG);
+  } else {
+    w.writeUint8(MT.TAG << 5 | NUMBYTES.EIGHT);
+    w.writeBigUint64(BigInt(tag));
+  }
+}
+function writeBigInt(val, w, opts) {
+  const [pos, neg] = cborAbs(val);
+  if (opts.collapseBigInts && (!opts.largeNegativeAsBigInt || val >= -0x8000000000000000n)) {
+    if (pos <= 0xffffffffn) {
+      writeInt(Number(val), w);
+      return;
+    }
+    if (pos <= 0xffffffffffffffffn) {
+      const mt = (neg ? MT.NEG_INT : MT.POS_INT) << 5;
+      w.writeUint8(mt | NUMBYTES.EIGHT);
+      w.writeBigUint64(pos);
+      return;
+    }
+  }
+  if (opts.rejectBigInts) {
+    throw new Error(`Attempt to encode unwanted bigint: ${val}`);
+  }
+  const tag = neg ? TAG.NEG_BIGINT : TAG.POS_BIGINT;
+  const s = pos.toString(16);
+  const z2 = s.length % 2 ? "0" : "";
+  writeTag(tag, w, opts);
+  const buf = hexToU8(z2 + s);
+  writeInt(buf.length, w, MT.BYTE_STRING);
+  w.write(buf);
+}
+function writeNumber(val, w, opts) {
+  if (opts.flushToZero) {
+    val = flushToZero(val);
+  }
+  if (Object.is(val, -0)) {
+    if (opts.simplifyNegativeZero) {
+      if (opts.avoidInts) {
+        writeFloat(0, w, opts);
+      } else {
+        writeInt(0, w);
+      }
+    } else {
+      writeFloat(val, w, opts);
+    }
+  } else if (!opts.avoidInts && Number.isSafeInteger(val)) {
+    writeInt(val, w);
+  } else if (opts.reduceUnsafeNumbers && Math.floor(val) === val && val >= DCBOR_INT.MIN && val <= DCBOR_INT.MAX) {
+    writeBigInt(BigInt(val), w, opts);
+  } else {
+    writeFloat(val, w, opts);
+  }
+}
+function writeString(val, w, opts) {
+  const s = opts.stringNormalization ? val.normalize(opts.stringNormalization) : val;
+  if (opts.wtf8 && !val.isWellFormed()) {
+    const wtf8 = WE.encode(s);
+    writeTag(TAG.WTF8, w, opts);
+    writeInt(wtf8.length, w, MT.BYTE_STRING);
+    w.write(wtf8);
+  } else {
+    const utf8 = TE.encode(s);
+    writeInt(utf8.length, w, MT.UTF8_STRING);
+    w.write(utf8);
+  }
+}
+function writeArray(obj, w, opts) {
+  const a = obj;
+  writeLength(a, a.length, MT.ARRAY, w, opts);
+  for (const i of a) {
+    writeUnknown(i, w, opts);
+  }
+}
+function writeUint8Array(u, w) {
+  writeInt(u.length, w, MT.BYTE_STRING);
+  w.write(u);
+}
+var TYPES = new TypeEncoderMap();
+TYPES.registerEncoder(Array, writeArray);
+TYPES.registerEncoder(Uint8Array, writeUint8Array);
+function registerEncoder(typ, encoder) {
+  return TYPES.registerEncoder(typ, encoder);
+}
+function writeLength(obj, len, mt, w, opts) {
+  const enc = getEncodedLength(obj);
+  if (enc && !opts.ignoreOriginalEncoding) {
+    w.write(enc);
+  } else {
+    writeInt(len, w, mt);
+  }
+}
+function writeObject(obj, w, opts) {
+  if (obj === null) {
+    w.writeUint8(NULL);
+    return;
+  }
+  if (!opts.ignoreOriginalEncoding && SYMS.ENCODED in obj) {
+    w.write(obj[SYMS.ENCODED]);
+    return;
+  }
+  const constructor = obj.constructor;
+  if (constructor) {
+    const encoder = opts.types?.get(constructor) ?? (opts.ignoreGlobalTags ? void 0 : TYPES.get(constructor));
+    if (encoder) {
+      const res = encoder(obj, w, opts);
+      if (res !== void 0) {
+        if (!Array.isArray(res) || res.length !== 2) {
+          throw new Error("Invalid encoder return value");
+        }
+        if (typeof res[0] === "bigint" || isFinite(Number(res[0]))) {
+          writeTag(res[0], w, opts);
+        }
+        writeUnknown(res[1], w, opts);
+      }
+      return;
+    }
+  }
+  if (typeof obj.toCBOR === "function") {
+    const res = obj.toCBOR(w, opts);
+    if (res) {
+      if (typeof res[0] === "bigint" || isFinite(Number(res[0]))) {
+        writeTag(res[0], w, opts);
+      }
+      writeUnknown(res[1], w, opts);
+    }
+    return;
+  }
+  if (typeof obj.toJSON === "function") {
+    writeUnknown(obj.toJSON(), w, opts);
+    return;
+  }
+  const entries = Object.entries(obj).map(
+    // Circular
+    (e) => [e[0], e[1], encode3(e[0], opts)]
+  );
+  if (opts.sortKeys) {
+    entries.sort(opts.sortKeys);
+  }
+  writeLength(obj, entries.length, MT.MAP, w, opts);
+  for (const [_k, v, e] of entries) {
+    w.write(e);
+    writeUnknown(v, w, opts);
+  }
+}
+function writeSymbol(sym, w, opts) {
+  if (!sym.description || sym !== Symbol.for(sym.description)) {
+    throw new TypeError(`Private or empty symbol: ${sym.toString()}`);
+  }
+  writeTag(280, w, opts);
+  writeString(sym.description, w, opts);
+}
+function writeUnknown(val, w, opts) {
+  switch (typeof val) {
+    case "number":
+      writeNumber(val, w, opts);
+      break;
+    case "bigint":
+      writeBigInt(val, w, opts);
+      break;
+    case "string":
+      writeString(val, w, opts);
+      break;
+    case "boolean":
+      w.writeUint8(val ? TRUE : FALSE);
+      break;
+    case "undefined":
+      if (opts.rejectUndefined) {
+        throw new Error("Attempt to encode unwanted undefined.");
+      }
+      w.writeUint8(UNDEFINED);
+      break;
+    case "object":
+      writeObject(val, w, opts);
+      break;
+    case "symbol":
+      writeSymbol(val, w, opts);
+      break;
+    default:
+      throw new TypeError(`Unknown type: ${typeof val}, ${String(val)}`);
+  }
+}
+function encode3(val, options = {}) {
+  const opts = { ...defaultEncodeOptions };
+  if (options.dcbor) {
+    Object.assign(opts, dcborEncodeOptions);
+  } else if (options.cde) {
+    Object.assign(opts, cdeEncodeOptions);
+  }
+  Object.assign(opts, options);
+  const w = new Writer(opts);
+  writeUnknown(val, w, opts);
+  return w.read();
+}
+
+// ../node_modules/cbor2/lib/options.js
+var DiagnosticSizes;
+(function(DiagnosticSizes2) {
+  DiagnosticSizes2[DiagnosticSizes2["NEVER"] = -1] = "NEVER";
+  DiagnosticSizes2[DiagnosticSizes2["PREFERRED"] = 0] = "PREFERRED";
+  DiagnosticSizes2[DiagnosticSizes2["ALWAYS"] = 1] = "ALWAYS";
+})(DiagnosticSizes || (DiagnosticSizes = {}));
+
+// ../node_modules/cbor2/lib/simple.js
+var Simple = class _Simple {
+  static KnownSimple = /* @__PURE__ */ new Map([
+    [SIMPLE.FALSE, false],
+    [SIMPLE.TRUE, true],
+    [SIMPLE.NULL, null],
+    [SIMPLE.UNDEFINED, void 0]
+  ]);
+  value;
+  constructor(value) {
+    this.value = value;
+  }
+  static create(num) {
+    if (!_Simple.KnownSimple.has(num)) {
+      return new _Simple(num);
+    }
+    return _Simple.KnownSimple.get(num);
+  }
+  toCBOR(w, opts) {
+    if (opts.rejectCustomSimples) {
+      throw new Error(`Cannot encode non-standard Simple value: ${this.value}`);
+    }
+    writeInt(this.value, w, MT.SIMPLE_FLOAT);
+  }
+  toString() {
+    return `simple(${this.value})`;
+  }
+  /**
+   * Convert this simple value to a useful data type, if possible.
+   *
+   * @returns The converted value.
+   */
+  decode() {
+    if (!_Simple.KnownSimple.has(this.value)) {
+      return this;
+    }
+    return _Simple.KnownSimple.get(this.value);
+  }
+  [/* @__PURE__ */ Symbol.for("nodejs.util.inspect.custom")](_depth, inspectOptions, inspect) {
+    return `simple(${inspect(this.value, inspectOptions)})`;
+  }
+};
+
+// ../node_modules/cbor2/lib/decodeStream.js
+var TD = new TextDecoder("utf8", { fatal: true, ignoreBOM: true });
+var DecodeStream = class _DecodeStream {
+  static defaultOptions = {
+    maxDepth: 1024,
+    encoding: "hex",
+    requirePreferred: false
+  };
+  #src;
+  #view;
+  #offset = 0;
+  #opts;
+  constructor(src, opts) {
+    this.#opts = {
+      ..._DecodeStream.defaultOptions,
+      ...opts
+    };
+    if (typeof src === "string") {
+      switch (this.#opts.encoding) {
+        case "hex":
+          this.#src = hexToU8(src);
+          break;
+        case "base64":
+          this.#src = base64ToBytes(src);
+          break;
+        default:
+          throw new TypeError(`Encoding not implemented: "${this.#opts.encoding}"`);
+      }
+    } else {
+      this.#src = src;
+    }
+    this.#view = new DataView(this.#src.buffer, this.#src.byteOffset, this.#src.byteLength);
+  }
+  /**
+   * Get the chunk of this stream from the given position to the current offset.
+   *
+   * @param begin Position to read from.  Should be <= current offset.
+   * @returns Subarray of input stream (not copy).
+   */
+  toHere(begin) {
+    return subarrayRanges(this.#src, begin, this.#offset);
+  }
+  /**
+   * Get the stream of events describing the CBOR item.  Yields Value tuples.
+   *
+   * @throws On invalid input or extra data in input.
+   * @yields MtAiValue for each value in the stream.
+   * @example
+   * ```js
+   * const s = new DecodeStream(buffer);
+   * for (const [majorType, additionalInfo, value] of s) {
+   *  ...
+   * }
+   * ```
+   */
+  *[Symbol.iterator]() {
+    yield* this.#nextVal(0);
+    if (this.#offset !== this.#src.length) {
+      throw new Error("Extra data in input");
+    }
+  }
+  /**
+   * Get a stream of events describing all CBOR items in the input CBOR Sequence
+   * consisting of multiple CBOR items. Yields Value tuples.
+   *
+   * Note that this includes items indicating the start of an array or map, and
+   * the end of an indefinite-length item, and tag numbers separate from the tag
+   * content. Does not guarantee that the input is valid.
+   *
+   * Will attempt to read all items in an array or map, even if indefinite.
+   * Throws when there is insufficient data to do so. The same applies when
+   * reading tagged items, byte strings and text strings.
+   *
+   * @throws On insufficient data.
+   * @yields MtAiValue for each value in the sequence.
+   * @example
+   * ```js
+   * const s = new DecodeStream(buffer);
+   * for (const [majorType, additionalInfo, value] of s.seq()) {
+   *  ...
+   * }
+   * ```
+   */
+  *seq() {
+    while (this.#offset < this.#src.length) {
+      yield* this.#nextVal(0);
+    }
+  }
+  /**
+   * Get the next CBOR value from the input stream.  Yields Value tuples.
+   *
+   * @param depth The current depth in the CBOR tree.
+   * @throws Maximum depth exceeded, invalid input.
+   * @yields Information about every sub-item found in the input.
+   */
+  *#nextVal(depth) {
+    if (depth++ > this.#opts.maxDepth) {
+      throw new Error(`Maximum depth ${this.#opts.maxDepth} exceeded`);
+    }
+    const prevOffset = this.#offset;
+    const octet = this.#view.getUint8(this.#offset++);
+    const mt = octet >> 5;
+    const ai = octet & 31;
+    let val = ai;
+    let simple = false;
+    let len = 0;
+    switch (ai) {
+      case NUMBYTES.ONE:
+        len = 1;
+        val = this.#view.getUint8(this.#offset);
+        if (mt === MT.SIMPLE_FLOAT) {
+          if (val < 32) {
+            throw new Error(`Invalid simple encoding in extra byte: ${val}`);
+          }
+          simple = true;
+        } else if (this.#opts.requirePreferred && val < 24) {
+          throw new Error(`Unexpectedly long integer encoding (1) for ${val}`);
+        }
+        break;
+      case NUMBYTES.TWO:
+        len = 2;
+        if (mt === MT.SIMPLE_FLOAT) {
+          val = parseHalf(this.#src, this.#offset);
+        } else {
+          val = this.#view.getUint16(this.#offset, false);
+          if (this.#opts.requirePreferred && val <= 255) {
+            throw new Error(`Unexpectedly long integer encoding (2) for ${val}`);
+          }
+        }
+        break;
+      case NUMBYTES.FOUR:
+        len = 4;
+        if (mt === MT.SIMPLE_FLOAT) {
+          val = this.#view.getFloat32(this.#offset, false);
+        } else {
+          val = this.#view.getUint32(this.#offset, false);
+          if (this.#opts.requirePreferred && val <= 65535) {
+            throw new Error(`Unexpectedly long integer encoding (4) for ${val}`);
+          }
+        }
+        break;
+      case NUMBYTES.EIGHT: {
+        len = 8;
+        if (mt === MT.SIMPLE_FLOAT) {
+          val = this.#view.getFloat64(this.#offset, false);
+        } else {
+          val = this.#view.getBigUint64(this.#offset, false);
+          if (val <= Number.MAX_SAFE_INTEGER) {
+            val = Number(val);
+          }
+          if (this.#opts.requirePreferred && val <= 4294967295) {
+            throw new Error(`Unexpectedly long integer encoding (8) for ${val}`);
+          }
+        }
+        break;
+      }
+      case 28:
+      case 29:
+      case 30:
+        throw new Error(`Additional info not implemented: ${ai}`);
+      case NUMBYTES.INDEFINITE:
+        switch (mt) {
+          case MT.POS_INT:
+          case MT.NEG_INT:
+          case MT.TAG:
+            throw new Error(`Invalid indefinite encoding for MT ${mt}`);
+          case MT.SIMPLE_FLOAT:
+            yield [mt, ai, SYMS.BREAK, prevOffset, 0];
+            return;
+        }
+        val = Infinity;
+        break;
+      default:
+        simple = true;
+    }
+    this.#offset += len;
+    switch (mt) {
+      case MT.POS_INT:
+        yield [mt, ai, val, prevOffset, len];
+        break;
+      case MT.NEG_INT:
+        yield [mt, ai, typeof val === "bigint" ? -1n - val : -1 - Number(val), prevOffset, len];
+        break;
+      case MT.BYTE_STRING:
+        if (val === Infinity) {
+          yield* this.#stream(mt, depth, prevOffset);
+        } else {
+          yield [mt, ai, this.#read(val), prevOffset, val];
+        }
+        break;
+      case MT.UTF8_STRING:
+        if (val === Infinity) {
+          yield* this.#stream(mt, depth, prevOffset);
+        } else {
+          yield [mt, ai, TD.decode(this.#read(val)), prevOffset, val];
+        }
+        break;
+      case MT.ARRAY:
+        if (val === Infinity) {
+          yield* this.#stream(mt, depth, prevOffset, false);
+        } else {
+          const nval = Number(val);
+          yield [mt, ai, nval, prevOffset, len];
+          for (let i = 0; i < nval; i++) {
+            yield* this.#nextVal(depth + 1);
+          }
+        }
+        break;
+      case MT.MAP:
+        if (val === Infinity) {
+          yield* this.#stream(mt, depth, prevOffset, false);
+        } else {
+          const nval = Number(val);
+          yield [mt, ai, nval, prevOffset, len];
+          for (let i = 0; i < nval; i++) {
+            yield* this.#nextVal(depth);
+            yield* this.#nextVal(depth);
+          }
+        }
+        break;
+      case MT.TAG:
+        yield [mt, ai, val, prevOffset, len];
+        yield* this.#nextVal(depth);
+        break;
+      case MT.SIMPLE_FLOAT: {
+        const oval = val;
+        if (simple) {
+          val = Simple.create(Number(val));
+        }
+        yield [mt, ai, val, prevOffset, oval];
+        break;
+      }
+    }
+  }
+  #read(size) {
+    const a = subarrayRanges(this.#src, this.#offset, this.#offset += size);
+    if (a.length !== size) {
+      throw new Error(`Unexpected end of stream reading ${size} bytes, got ${a.length}`);
+    }
+    return a;
+  }
+  *#stream(mt, depth, prevOffset, check3 = true) {
+    yield [mt, NUMBYTES.INDEFINITE, Infinity, prevOffset, Infinity];
+    while (true) {
+      const child = this.#nextVal(depth);
+      const first = child.next();
+      const [nmt, ai, val] = first.value;
+      if (val === SYMS.BREAK) {
+        yield first.value;
+        child.next();
+        return;
+      }
+      if (check3) {
+        if (nmt !== mt) {
+          throw new Error(`Unmatched major type.  Expected ${mt}, got ${nmt}.`);
+        }
+        if (ai === NUMBYTES.INDEFINITE) {
+          throw new Error("New stream started in typed stream");
+        }
+      }
+      yield first.value;
+      yield* child;
+    }
+  }
+};
+
+// ../node_modules/cbor2/lib/container.js
+var LENGTH_FOR_AI = /* @__PURE__ */ new Map([
+  [NUMBYTES.ZERO, 1],
+  [NUMBYTES.ONE, 2],
+  [NUMBYTES.TWO, 3],
+  [NUMBYTES.FOUR, 5],
+  [NUMBYTES.EIGHT, 9]
+]);
+var EMPTY_BUF = new Uint8Array(0);
+function createObject(kve, opts) {
+  return !opts.boxed && !opts.preferMap && kve.every(([k]) => typeof k === "string") ? Object.fromEntries(kve) : new Map(kve);
+}
+var CBORcontainer = class _CBORcontainer {
+  static defaultDecodeOptions = {
+    ...DecodeStream.defaultOptions,
+    ParentType: _CBORcontainer,
+    boxed: false,
+    cde: false,
+    dcbor: false,
+    diagnosticSizes: DiagnosticSizes.PREFERRED,
+    collapseBigInts: false,
+    convertUnsafeIntsToFloat: false,
+    createObject,
+    keepNanPayloads: false,
+    maxBigIntBytes: 1e4,
+    pretty: false,
+    preferBigInt: false,
+    preferMap: false,
+    rejectLargeNegatives: false,
+    rejectBigInts: false,
+    rejectDuplicateKeys: false,
+    rejectFloats: false,
+    rejectInts: false,
+    rejectLongLoundNaN: false,
+    rejectLongFloats: false,
+    rejectNegativeZero: false,
+    rejectSimple: false,
+    rejectStreaming: false,
+    rejectStringsNotNormalizedAs: null,
+    rejectSubnormals: false,
+    rejectUndefined: false,
+    rejectUnsafeFloatInts: false,
+    saveOriginal: false,
+    sortKeys: null,
+    tags: null,
+    ignoreGlobalTags: false
+  };
+  /**
+   * Throw errors when decoding for bytes that were not encoded with {@link
+   * https://www.ietf.org/archive/id/draft-ietf-cbor-cde-05.html CBOR Common
+   * Deterministic Encoding Profile}.
+   *
+   * CDE does not mandate this checking, so it is up to the application
+   * whether it wants to ensure that inputs were not encoded incompetetently
+   * or maliciously.  To turn all of these on at once, set the cbor option to
+   * true.
+   */
+  static cdeDecodeOptions = {
+    cde: true,
+    rejectStreaming: true,
+    requirePreferred: true,
+    sortKeys: sortCoreDeterministic
+  };
+  /**
+   * Throw errors when decoding for bytes that were not encoded with {@link
+   * https://www.ietf.org/archive/id/draft-mcnally-deterministic-cbor-11.html
+   * dCBOR: A Deterministic CBOR Application Profile}.
+   *
+   * The dCBOR spec mandates that these errors be thrown when decoding dCBOR.
+   * Turn this on by setting the `dcbor` option to true, which also enables
+   * `cde` mode.
+   */
+  static dcborDecodeOptions = {
+    ...this.cdeDecodeOptions,
+    dcbor: true,
+    convertUnsafeIntsToFloat: true,
+    rejectDuplicateKeys: true,
+    rejectLargeNegatives: true,
+    rejectLongLoundNaN: true,
+    rejectLongFloats: true,
+    rejectNegativeZero: true,
+    rejectSimple: true,
+    rejectUndefined: true,
+    rejectUnsafeFloatInts: true,
+    rejectStringsNotNormalizedAs: "NFC"
+  };
+  parent;
+  mt;
+  ai;
+  left;
+  offset;
+  count = 0;
+  children = [];
+  depth = 0;
+  #opts;
+  #encodedChildren = null;
+  // Only call new from create() and super().
+  constructor(mav, left, parent, opts) {
+    [this.mt, this.ai, , this.offset] = mav;
+    this.left = left;
+    this.parent = parent;
+    this.#opts = opts;
+    if (parent) {
+      this.depth = parent.depth + 1;
+    }
+    if (this.mt === MT.MAP) {
+      if (this.#opts.sortKeys || this.#opts.rejectDuplicateKeys) {
+        this.#encodedChildren = [];
+      }
+    }
+    if (this.#opts.rejectStreaming && this.ai === NUMBYTES.INDEFINITE) {
+      throw new Error("Streaming not supported");
+    }
+  }
+  get isStreaming() {
+    return this.left === Infinity;
+  }
+  get done() {
+    return this.left === 0;
+  }
+  /**
+   * Factory method that returns the given ParentType if the mt/ai dictate
+   * that is necessary, otherwise returns the given value.
+   *
+   * @param mav Major Type, Additional Information, and Associated value from
+   *   token.
+   * @param parent If this item is inside another item, the direct parent.
+   * @param opts Options controlling creation.
+   * @param stream The stream being decoded from.
+   * @returns ParentType instance or value.
+   * @throws Invalid major type, which should only occur from tests.
+   */
+  static create(mav, parent, opts, stream) {
+    const [mt, ai, value, offset] = mav;
+    switch (mt) {
+      case MT.POS_INT:
+      case MT.NEG_INT: {
+        if (opts.rejectInts) {
+          throw new Error(`Unexpected integer: ${value}`);
+        }
+        if (opts.rejectLargeNegatives && value < -0x8000000000000000n) {
+          throw new Error(`Invalid 65bit negative number: ${value}`);
+        }
+        let val = value;
+        if (opts.preferBigInt) {
+          val = BigInt(val);
+        } else if (opts.convertUnsafeIntsToFloat && val >= DCBOR_INT.MIN && val <= DCBOR_INT.MAX) {
+          val = Number(value);
+        }
+        if (opts.boxed) {
+          return box(val, stream.toHere(offset));
+        }
+        return val;
+      }
+      case MT.SIMPLE_FLOAT:
+        if (ai > NUMBYTES.ONE) {
+          if (typeof value === "symbol") {
+            return value;
+          }
+          if (opts.rejectFloats) {
+            throw new Error(`Decoding unwanted floating point number: ${value}`);
+          }
+          if (opts.rejectNegativeZero && Object.is(value, -0)) {
+            throw new Error("Decoding negative zero");
+          }
+          if (isNaN(value)) {
+            const buf = stream.toHere(offset);
+            const val = new NAN(buf);
+            if (opts.rejectLongLoundNaN) {
+              if (val.payload || buf.length > 3) {
+                throw new Error(`Invalid NaN encoding: "${u8toHex(buf)}"`);
+              }
+            } else if (opts.keepNanPayloads) {
+              if (val.payload || val.sign === -1) {
+                if (opts.rejectLongFloats && !val.isShortestEncoding) {
+                  throw new Error(`NaN should have been encoded shorter: ${value}`);
+                }
+                return val;
+              }
+            }
+          }
+          if (opts.rejectSubnormals) {
+            checkSubnormal(stream.toHere(offset + 1));
+          }
+          if (opts.rejectLongFloats) {
+            const buf = encode3(value, {
+              chunkSize: 9,
+              reduceUnsafeNumbers: opts.rejectUnsafeFloatInts
+            });
+            if (buf[0] >> 5 !== mt) {
+              throw new Error(`Should have been encoded as int, not float: ${value}`);
+            }
+            if (buf.length < LENGTH_FOR_AI.get(ai)) {
+              throw new Error(`Number should have been encoded shorter: ${value}`);
+            }
+          }
+          if (typeof value === "number" && opts.boxed) {
+            return box(value, stream.toHere(offset));
+          }
+        } else {
+          if (opts.rejectSimple) {
+            if (value instanceof Simple) {
+              throw new Error(`Invalid simple value: ${value}`);
+            }
+          }
+          if (opts.rejectUndefined) {
+            if (value === void 0) {
+              throw new Error("Unexpected undefined");
+            }
+          }
+        }
+        return value;
+      case MT.BYTE_STRING:
+      case MT.UTF8_STRING:
+        if (value === Infinity) {
+          return new opts.ParentType(mav, Infinity, parent, opts);
+        }
+        if (opts.rejectStringsNotNormalizedAs && typeof value === "string") {
+          const n = value.normalize(opts.rejectStringsNotNormalizedAs);
+          if (value !== n) {
+            throw new Error(`String not normalized as "${opts.rejectStringsNotNormalizedAs}", got [${stringToHex(value)}] instead of [${stringToHex(n)}]`);
+          }
+        }
+        if (opts.boxed) {
+          return box(value, stream.toHere(offset));
+        }
+        return value;
+      case MT.ARRAY:
+        return new opts.ParentType(mav, value, parent, opts);
+      case MT.MAP:
+        return new opts.ParentType(mav, value * 2, parent, opts);
+      case MT.TAG: {
+        const ret = new opts.ParentType(mav, 1, parent, opts);
+        ret.children = new Tag(value);
+        return ret;
+      }
+    }
+    throw new TypeError(`Invalid major type: ${mt}`);
+  }
+  static decodeToEncodeOpts(decode4) {
+    return {
+      ...defaultEncodeOptions,
+      avoidInts: decode4.rejectInts,
+      float64: !decode4.rejectLongFloats,
+      flushToZero: decode4.rejectSubnormals,
+      largeNegativeAsBigInt: decode4.rejectLargeNegatives,
+      sortKeys: decode4.sortKeys
+    };
+  }
+  /**
+   * Add the given child to the list of children, and update how many are
+   * still needed.
+   *
+   * @param child Any child item.
+   * @param stream Stream being read from.
+   * @param offset Offset of start of child in stream.
+   * @returns The number of items still needed.
+   */
+  push(child, stream, offset) {
+    this.children.push(child);
+    if (this.#encodedChildren) {
+      const buf = getEncoded(child) || stream.toHere(offset);
+      this.#encodedChildren.push(buf);
+    }
+    return --this.left;
+  }
+  /**
+   * Replace the last child with this one.  Usually after having called
+   * convert on the most recent child.
+   *
+   * @param child New child value.
+   * @param item The key or value container.  Used to check for dups.
+   * @param stream The stream being read from.
+   * @returns Previous child value.
+   * @throws Duplicate key.
+   */
+  replaceLast(child, item, stream) {
+    let ret = void 0;
+    let last = -Infinity;
+    if (this.children instanceof Tag) {
+      last = 0;
+      ret = this.children.contents;
+      this.children.contents = child;
+    } else {
+      last = this.children.length - 1;
+      ret = this.children[last];
+      this.children[last] = child;
+    }
+    if (this.#encodedChildren) {
+      const buf = getEncoded(child) || stream.toHere(item.offset);
+      this.#encodedChildren[last] = buf;
+    }
+    return ret;
+  }
+  /**
+   * Converts the childen to the most appropriate form known.
+   *
+   * @param stream Stream that we are reading from.
+   * @returns Anything BUT a CBORcontainer.
+   * @throws Invalid major type.  Only possible in testing.
+   */
+  convert(stream) {
+    let ret = void 0;
+    switch (this.mt) {
+      case MT.ARRAY:
+        ret = this.children;
+        break;
+      case MT.MAP: {
+        const pu = this.#pairs();
+        if (this.#opts.sortKeys) {
+          let lastKey = void 0;
+          for (const kve of pu) {
+            if (lastKey) {
+              if (this.#opts.sortKeys(lastKey, kve) >= 0) {
+                throw new Error(`Duplicate or out of order key: "0x${kve[2]}"`);
+              }
+            }
+            lastKey = kve;
+          }
+        } else if (this.#opts.rejectDuplicateKeys) {
+          const ks = /* @__PURE__ */ new Set();
+          for (const [_k, _v, e] of pu) {
+            const hex3 = u8toHex(e);
+            if (ks.has(hex3)) {
+              throw new Error(`Duplicate key: "0x${hex3}"`);
+            }
+            ks.add(hex3);
+          }
+        }
+        ret = this.#opts.createObject(pu, this.#opts);
+        break;
+      }
+      case MT.BYTE_STRING: {
+        return u8concat(this.children);
+      }
+      case MT.UTF8_STRING: {
+        const str = this.children.join("");
+        ret = this.#opts.boxed ? box(str, stream.toHere(this.offset)) : str;
+        break;
+      }
+      case MT.TAG:
+        ret = this.children.decode(this.#opts);
+        break;
+      default:
+        throw new TypeError(`Invalid mt on convert: ${this.mt}`);
+    }
+    if (this.#opts.saveOriginal && ret && typeof ret === "object") {
+      saveEncoded(ret, stream.toHere(this.offset));
+    }
+    return ret;
+  }
+  #pairs() {
+    const ary = this.children;
+    const len = ary.length;
+    if (len % 2) {
+      throw new Error("Missing map value");
+    }
+    const ret = new Array(len / 2);
+    if (this.#encodedChildren) {
+      for (let i = 0; i < len; i += 2) {
+        ret[i >> 1] = [ary[i], ary[i + 1], this.#encodedChildren[i]];
+      }
+    } else {
+      for (let i = 0; i < len; i += 2) {
+        ret[i >> 1] = [ary[i], ary[i + 1], EMPTY_BUF];
+      }
+    }
+    return ret;
+  }
+};
+
+// ../node_modules/cbor2/lib/diagnostic.js
+var INDENT = "  ";
+var TE2 = new TextEncoder();
+var DiagContainer = class extends CBORcontainer {
+  close = "";
+  quote = '"';
+  /**
+   * Is this a streaming UTF8 string or byte string, which has no items in the
+   * stream?
+   *
+   * @readonly
+   * @returns True if cleanup needed.
+   */
+  get isEmptyStream() {
+    return (this.mt === MT.UTF8_STRING || this.mt === MT.BYTE_STRING) && this.count === 0;
+  }
+};
+function sized(mt, ai, value, opts) {
+  let str = "";
+  if (ai === NUMBYTES.INDEFINITE) {
+    str += "_";
+  } else if (opts.diagnosticSizes === DiagnosticSizes.NEVER) {
+    return "";
+  } else {
+    let output_size = opts.diagnosticSizes === DiagnosticSizes.ALWAYS;
+    if (!output_size) {
+      let correct_ai = NUMBYTES.ZERO;
+      if (Object.is(value, -0)) {
+        correct_ai = NUMBYTES.TWO;
+      } else if (mt === MT.POS_INT || mt === MT.NEG_INT) {
+        const neg = value < 0;
+        const one = typeof value === "bigint" ? 1n : 1;
+        const pos = neg ? -value - one : value;
+        if (pos <= 23) {
+          correct_ai = Number(pos);
+        } else if (pos <= 255) {
+          correct_ai = NUMBYTES.ONE;
+        } else if (pos <= 65535) {
+          correct_ai = NUMBYTES.TWO;
+        } else if (pos <= 4294967295) {
+          correct_ai = NUMBYTES.FOUR;
+        } else {
+          correct_ai = NUMBYTES.EIGHT;
+        }
+      } else if (isFinite(value)) {
+        if (Math.fround(value) === value) {
+          if (halfToUint(value) == null) {
+            correct_ai = NUMBYTES.FOUR;
+          } else {
+            correct_ai = NUMBYTES.TWO;
+          }
+        } else {
+          correct_ai = NUMBYTES.EIGHT;
+        }
+      } else {
+        correct_ai = NUMBYTES.TWO;
+      }
+      output_size = correct_ai !== ai;
+    }
+    if (output_size) {
+      str += "_";
+      if (ai < NUMBYTES.ONE) {
+        str += "i";
+      } else {
+        str += String(ai - 24);
+      }
+    }
+  }
+  return str;
+}
+function diagnose(src, options) {
+  const opts = {
+    ...CBORcontainer.defaultDecodeOptions,
+    ...options,
+    ParentType: DiagContainer
+  };
+  const stream = new DecodeStream(src, opts);
+  let parent = void 0;
+  let ret = void 0;
+  let str = "";
+  for (const mav of stream) {
+    const [mt, ai, val] = mav;
+    if (parent) {
+      if (parent.count > 0 && val !== SYMS.BREAK) {
+        if (parent.mt === MT.MAP && parent.count % 2) {
+          str += ": ";
+        } else {
+          str += ",";
+          if (!opts.pretty) {
+            str += " ";
+          }
+        }
+      }
+      if (opts.pretty) {
+        if (parent.mt !== MT.MAP || parent.count % 2 === 0) {
+          str += `
+${INDENT.repeat(parent.depth + 1)}`;
+        }
+      }
+    }
+    ret = CBORcontainer.create(mav, parent, opts, stream);
+    switch (mt) {
+      case MT.POS_INT:
+      case MT.NEG_INT:
+        str += String(val);
+        str += sized(mt, ai, val, opts);
+        break;
+      case MT.SIMPLE_FLOAT:
+        if (val !== SYMS.BREAK) {
+          if (typeof val === "number") {
+            const num = Object.is(val, -0) ? "-0.0" : String(val);
+            str += num;
+            if (isFinite(val) && !/[.e]/.test(num)) {
+              str += ".0";
+            }
+            str += sized(mt, ai, val, opts);
+          } else if (val instanceof Simple) {
+            str += "simple(";
+            str += String(val.value);
+            str += sized(MT.POS_INT, ai, val.value, opts);
+            str += ")";
+          } else {
+            str += String(val);
+          }
+        }
+        break;
+      case MT.BYTE_STRING:
+        if (val === Infinity) {
+          str += "(_ ";
+          ret.close = ")";
+          ret.quote = "'";
+        } else {
+          str += "h'";
+          str += u8toHex(val);
+          str += "'";
+          str += sized(MT.POS_INT, ai, val.length, opts);
+        }
+        break;
+      case MT.UTF8_STRING:
+        if (val === Infinity) {
+          str += "(_ ";
+          ret.close = ")";
+        } else {
+          str += JSON.stringify(val);
+          str += sized(MT.POS_INT, ai, TE2.encode(val).length, opts);
+        }
+        break;
+      case MT.ARRAY: {
+        str += "[";
+        const s = sized(MT.POS_INT, ai, val, opts);
+        str += s;
+        if (s) {
+          str += " ";
+        }
+        if (opts.pretty && val) {
+          ret.close = `
+${INDENT.repeat(ret.depth)}]`;
+        } else {
+          ret.close = "]";
+        }
+        break;
+      }
+      case MT.MAP: {
+        str += "{";
+        const s = sized(MT.POS_INT, ai, val, opts);
+        str += s;
+        if (s) {
+          str += " ";
+        }
+        if (opts.pretty && val) {
+          ret.close = `
+${INDENT.repeat(ret.depth)}}`;
+        } else {
+          ret.close = "}";
+        }
+        break;
+      }
+      case MT.TAG:
+        str += String(val);
+        str += sized(MT.POS_INT, ai, val, opts);
+        str += "(";
+        ret.close = ")";
+        break;
+    }
+    if (ret === SYMS.BREAK) {
+      if (parent?.isStreaming) {
+        parent.left = 0;
+      } else {
+        throw new Error("Unexpected BREAK");
+      }
+    } else if (parent) {
+      parent.count++;
+      parent.left--;
+    }
+    if (ret instanceof DiagContainer) {
+      parent = ret;
+    }
+    while (parent?.done) {
+      if (parent.isEmptyStream) {
+        str = str.slice(0, -3);
+        str += `${parent.quote}${parent.quote}_`;
+      } else if (parent.mt === MT.MAP && parent.count % 2 !== 0) {
+        throw new Error(`Odd streaming map size: ${parent.count}`);
+      } else {
+        str += parent.close;
+      }
+      parent = parent.parent;
+    }
+  }
+  return str;
+}
+
+// ../node_modules/cbor2/lib/comment.js
+var TD2 = new TextDecoder();
+var CommentContainer = class extends CBORcontainer {
+  depth = 0;
+  leaf = false;
+  value;
+  length;
+  [SYMS.ENCODED];
+  constructor(mav, left, parent, opts) {
+    super(mav, left, parent, opts);
+    if (this.parent) {
+      this.depth = this.parent.depth + 1;
+    } else {
+      this.depth = opts.initialDepth;
+    }
+    [, , this.value, , this.length] = mav;
+  }
+  numBytes() {
+    switch (this.ai) {
+      case NUMBYTES.ONE:
+        return 1;
+      case NUMBYTES.TWO:
+        return 2;
+      case NUMBYTES.FOUR:
+        return 4;
+      case NUMBYTES.EIGHT:
+        return 8;
+    }
+    return 0;
+  }
+};
+function isCommentContainer(o) {
+  return o instanceof CommentContainer;
+}
+function pl(num, unit) {
+  if (num === Infinity) {
+    return "Indefinite";
+  }
+  if (unit) {
+    return `${num} ${unit}${num !== 1 && num !== 1n ? "s" : ""}`;
+  }
+  return String(num);
+}
+function spaces(num) {
+  return "".padStart(num, " ");
+}
+function output2(container, options, index2) {
+  let ret = "";
+  ret += spaces(container.depth * 2);
+  const enc = getEncoded(container);
+  ret += u8toHex(enc.subarray(0, 1));
+  const numLen = container.numBytes();
+  if (numLen) {
+    ret += " ";
+    ret += u8toHex(enc.subarray(1, numLen + 1));
+  }
+  ret = ret.padEnd(options.minCol + 1, " ");
+  ret += "-- ";
+  if (index2 !== void 0) {
+    ret += spaces(container.depth * 2);
+    if (index2 !== "") {
+      ret += `[${index2}] `;
+    }
+  }
+  let noChildren = false;
+  const [firstChild] = container.children;
+  switch (container.mt) {
+    case MT.POS_INT:
+      ret += `Unsigned: ${firstChild}`;
+      if (typeof firstChild === "bigint") {
+        ret += "n";
+      }
+      break;
+    case MT.NEG_INT:
+      ret += `Negative: ${firstChild}`;
+      if (typeof firstChild === "bigint") {
+        ret += "n";
+      }
+      break;
+    case MT.BYTE_STRING:
+      ret += `Bytes (Length: ${pl(container.length)})`;
+      break;
+    case MT.UTF8_STRING:
+      ret += `UTF8 (Length: ${pl(container.length)})`;
+      if (container.length !== Infinity) {
+        ret += `: ${JSON.stringify(firstChild)}`;
+      }
+      break;
+    case MT.ARRAY:
+      ret += `Array (Length: ${pl(container.value, "item")})`;
+      break;
+    case MT.MAP:
+      ret += `Map (Length: ${pl(container.value, "pair")})`;
+      break;
+    case MT.TAG: {
+      ret += `Tag #${container.value}`;
+      const ct = container.children;
+      const [tagChild] = ct.contents.children;
+      const t = new Tag(ct.tag, tagChild);
+      saveEncoded(t, enc);
+      const c = t.comment(options, container.depth);
+      if (c) {
+        ret += ": ";
+        ret += c;
+      }
+      noChildren ||= t.noChildren;
+      break;
+    }
+    case MT.SIMPLE_FLOAT:
+      if (firstChild === SYMS.BREAK) {
+        ret += "BREAK";
+      } else if (container.ai > NUMBYTES.ONE) {
+        if (Object.is(firstChild, -0)) {
+          ret += "Float: -0";
+        } else {
+          ret += `Float: ${firstChild}`;
+        }
+      } else {
+        ret += "Simple: ";
+        if (firstChild instanceof Simple) {
+          ret += firstChild.value;
+        } else {
+          ret += firstChild;
+        }
+      }
+      break;
+  }
+  if (noChildren) {
+  } else if (container.leaf) {
+    ret += "\n";
+    if (enc.length > numLen + 1) {
+      const ind = spaces((container.depth + 1) * 2);
+      const ranges = getRanges(enc);
+      if (ranges?.length) {
+        ranges.sort((a, b) => {
+          const start = a[0] - b[0];
+          if (start) {
+            return start;
+          }
+          return b[1] - a[1];
+        });
+        let max = 0;
+        for (const [start, len, type] of ranges) {
+          if (start < max) {
+            continue;
+          }
+          max = start + len;
+          if (type === "<<") {
+            ret += spaces(options.minCol + 1);
+            ret += "--";
+            ret += ind;
+            ret += "<< ";
+            const buf = subarrayRanges(enc, start, start + len);
+            const bufRanges = getRanges(buf);
+            if (bufRanges) {
+              const rInd = bufRanges.findIndex(([s2, l2, t2]) => s2 === 0 && l2 === len && t2 === "<<");
+              if (rInd >= 0) {
+                bufRanges.splice(rInd, 1);
+              }
+            }
+            ret += diagnose(buf);
+            ret += " >>\n";
+            ret += comment(buf, {
+              initialDepth: container.depth + 1,
+              minCol: options.minCol,
+              noPrefixHex: true
+            });
+            continue;
+          } else if (type === "'") {
+            ret += spaces(options.minCol + 1);
+            ret += "--";
+            ret += ind;
+            ret += "'";
+            ret += TD2.decode(enc.subarray(start, start + len));
+            ret += "'\n";
+          }
+          if (start > numLen) {
+            for (let i = start; i < start + len; i += 8) {
+              const end = Math.min(i + 8, start + len);
+              ret += ind;
+              ret += u8toHex(enc.subarray(i, end));
+              ret += "\n";
+            }
+          }
+        }
+      } else {
+        for (let i = numLen + 1; i < enc.length; i += 8) {
+          ret += ind;
+          ret += u8toHex(enc.subarray(i, i + 8));
+          ret += "\n";
+        }
+      }
+    }
+  } else {
+    ret += "\n";
+    let i = 0;
+    for (const c of container.children) {
+      if (isCommentContainer(c)) {
+        let kv = String(i);
+        if (container.mt === MT.MAP) {
+          kv = i % 2 ? `val ${(i - 1) / 2}` : `key ${i / 2}`;
+        } else if (container.mt === MT.TAG) {
+          kv = "";
+        }
+        ret += output2(c, options, kv);
+      }
+      i++;
+    }
+  }
+  return ret;
+}
+var CommentOptionsDefault = {
+  ...CBORcontainer.defaultDecodeOptions,
+  initialDepth: 0,
+  noPrefixHex: false,
+  minCol: 0
+};
+function comment(src, options) {
+  const opts = {
+    ...CommentOptionsDefault,
+    ...options,
+    ParentType: CommentContainer,
+    saveOriginal: true
+  };
+  const stream = new DecodeStream(src, opts);
+  let parent = void 0;
+  let root = void 0;
+  for (const mav of stream) {
+    root = CBORcontainer.create(mav, parent, opts, stream);
+    if (mav[2] === SYMS.BREAK) {
+      if (parent?.isStreaming) {
+        parent.left = 1;
+      } else {
+        throw new Error("Unexpected BREAK");
+      }
+    }
+    if (!isCommentContainer(root)) {
+      const c = new CommentContainer(mav, 0, parent, opts);
+      c.leaf = true;
+      c.children.push(root);
+      saveEncoded(c, stream.toHere(mav[3]));
+      root = c;
+    }
+    let d = (root.depth + 1) * 2;
+    const nb = root.numBytes();
+    if (nb) {
+      d += 1;
+      d += nb * 2;
+    }
+    opts.minCol = Math.max(opts.minCol, d);
+    if (parent) {
+      parent.push(root, stream, mav[3]);
+    }
+    parent = root;
+    while (parent?.done) {
+      root = parent;
+      if (!root.leaf) {
+        saveEncoded(root, stream.toHere(root.offset));
+      }
+      ({ parent } = parent);
+    }
+  }
+  if (options) {
+    options.minCol = opts.minCol;
+  }
+  let ret = opts.noPrefixHex ? "" : `0x${u8toHex(stream.toHere(0))}
+`;
+  ret += output2(root, opts);
+  return ret;
+}
+
+// ../node_modules/cbor2/lib/types.js
+var LE = !isBigEndian();
+function assertNumber(contents) {
+  if (typeof contents === "object" && contents) {
+    if (contents.constructor !== Number) {
+      throw new Error(`Expected number: ${contents}`);
+    }
+  } else if (typeof contents !== "number") {
+    throw new Error(`Expected number: ${contents}`);
+  }
+}
+function assertString(contents) {
+  if (typeof contents === "object" && contents) {
+    if (contents.constructor !== String) {
+      throw new Error(`Expected string: ${contents}`);
+    }
+  } else if (typeof contents !== "string") {
+    throw new Error(`Expected string: ${contents}`);
+  }
+}
+function assertU8(contents) {
+  if (!(contents instanceof Uint8Array)) {
+    throw new Error(`Expected Uint8Array: ${contents}`);
+  }
+}
+function assertArray(contents) {
+  if (!Array.isArray(contents)) {
+    throw new Error(`Expected Array: ${contents}`);
+  }
+}
+registerEncoder(Map, (obj, w, opts) => {
+  const kve = [...obj.entries()].map((e) => [e[0], e[1], encode3(e[0], opts)]);
+  if (opts.rejectDuplicateKeys) {
+    const dups = /* @__PURE__ */ new Set();
+    for (const [_k, _v, e] of kve) {
+      const hex3 = u8toHex(e);
+      if (dups.has(hex3)) {
+        throw new Error(`Duplicate map key: 0x${hex3}`);
+      }
+      dups.add(hex3);
+    }
+  }
+  if (opts.sortKeys) {
+    kve.sort(opts.sortKeys);
+  }
+  writeLength(obj, obj.size, MT.MAP, w, opts);
+  for (const [_k, v, e] of kve) {
+    w.write(e);
+    writeUnknown(v, w, opts);
+  }
+});
+function dateString(tag) {
+  assertString(tag.contents);
+  return new Date(tag.contents);
+}
+dateString.comment = (tag) => {
+  assertString(tag.contents);
+  const decoded = new Date(tag.contents);
+  return `(String ${tag.tag === TAG.DATE_FULL ? "Full " : ""}Date) ${decoded.toISOString()}`;
+};
+Tag.registerDecoder(TAG.DATE_STRING, dateString);
+Tag.registerDecoder(TAG.DATE_FULL, dateString);
+function dateEpoch(tag) {
+  assertNumber(tag.contents);
+  return new Date(tag.contents * 1e3);
+}
+dateEpoch.comment = (tag) => {
+  assertNumber(tag.contents);
+  const decoded = new Date(tag.contents * 1e3);
+  return `(Epoch Date) ${decoded.toISOString()}`;
+};
+Tag.registerDecoder(TAG.DATE_EPOCH, dateEpoch);
+var DAY_MS = 1e3 * 60 * 60 * 24;
+function dateEpochDays(tag) {
+  assertNumber(tag.contents);
+  return new Date(tag.contents * DAY_MS);
+}
+dateEpochDays.comment = (tag) => {
+  assertNumber(tag.contents);
+  const decoded = new Date(tag.contents * DAY_MS);
+  return `(Epoch Date) ${decoded.toISOString()}`;
+};
+Tag.registerDecoder(TAG.DATE_EPOCH_DAYS, dateEpochDays);
+registerEncoder(Date, (obj, _w, opts) => {
+  switch (opts.dateTag) {
+    case TAG.DATE_EPOCH:
+      return [opts.dateTag, obj.valueOf() / 1e3];
+    case TAG.DATE_STRING:
+      return [opts.dateTag, obj.toISOString().replace(/\.000Z$/, "Z")];
+    case TAG.DATE_EPOCH_DAYS:
+      return [opts.dateTag, Math.floor(obj.valueOf() / DAY_MS)];
+    case TAG.DATE_FULL:
+      return [opts.dateTag, obj.toISOString().split("T")[0]];
+    default:
+      throw new Error(`Unsupported date tag: ${opts.dateTag}`);
+  }
+});
+function u8toBigInt(neg, tag, opts) {
+  assertU8(tag.contents);
+  const bigIntBytes = tag.contents.byteLength;
+  if (bigIntBytes > opts.maxBigIntBytes) {
+    throw new RangeError(`CBOR bignum exceeds maximum size: ${bigIntBytes} > ${opts.maxBigIntBytes} bytes`);
+  }
+  if (opts.rejectBigInts) {
+    throw new Error(`Decoding unwanted big integer: tag ${tag.tag} (${bigIntBytes} bytes)`);
+  }
+  if (opts.requirePreferred && tag.contents[0] === 0) {
+    throw new Error(`Decoding non-preferred bigint: tag ${tag.tag} (${bigIntBytes} bytes, leading zero)`);
+  }
+  let bi = u8toUBigInt(tag.contents);
+  if (neg) {
+    bi = -1n - bi;
+  }
+  const safeInt = bi >= Number.MIN_SAFE_INTEGER && bi <= Number.MAX_SAFE_INTEGER;
+  if (opts.requirePreferred && safeInt) {
+    throw new Error(`Decoding bigint that could have been int: ${bi}n`);
+  }
+  if (opts.collapseBigInts && safeInt) {
+    bi = Number(bi);
+  }
+  if (opts.boxed) {
+    return box(bi, tag.contents);
+  }
+  return bi;
+}
+var u8toBigIntPos = u8toBigInt.bind(null, false);
+var u8toBigIntNeg = u8toBigInt.bind(null, true);
+u8toBigIntPos.comment = (tag, opts) => {
+  const bi = u8toBigInt(false, tag, opts);
+  return `(Positive BigInt) ${bi}n`;
+};
+u8toBigIntNeg.comment = (tag, opts) => {
+  const bi = u8toBigInt(true, tag, opts);
+  return `(Negative BigInt) ${bi}n`;
+};
+Tag.registerDecoder(TAG.POS_BIGINT, u8toBigIntPos);
+Tag.registerDecoder(TAG.NEG_BIGINT, u8toBigIntNeg);
+function embeddedCBOR(tag, _opts) {
+  assertU8(tag.contents);
+  return tag;
+}
+embeddedCBOR.comment = (tag, opts, depth) => {
+  assertU8(tag.contents);
+  const embeddedOpts = {
+    ...opts,
+    initialDepth: depth + 2,
+    noPrefixHex: true
+  };
+  const orig = getEncoded(tag);
+  const tagAI = orig[0] & 31;
+  let offset = 2 ** (tagAI - 24) + 1;
+  const contentsAI = orig[offset] & 31;
+  let malStr = u8toHex(orig.subarray(offset, ++offset));
+  if (contentsAI >= 24) {
+    malStr += " ";
+    malStr += u8toHex(orig.subarray(offset, offset + 2 ** (contentsAI - 24)));
+  }
+  embeddedOpts.minCol = Math.max(embeddedOpts.minCol, (depth + 1) * 2 + malStr.length);
+  const c = comment(tag.contents, embeddedOpts);
+  let ret = "Embedded CBOR\n";
+  ret += `${"".padStart((depth + 1) * 2, " ")}${malStr}`.padEnd(embeddedOpts.minCol + 1, " ");
+  ret += `-- Bytes (Length: ${tag.contents.length})
+`;
+  ret += c;
+  return ret;
+};
+embeddedCBOR.noChildren = true;
+Tag.registerDecoder(TAG.CBOR, embeddedCBOR);
+Tag.registerDecoder(TAG.URI, (tag) => {
+  assertString(tag.contents);
+  return new URL(tag.contents);
+}, "URI");
+registerEncoder(URL, (obj) => [TAG.URI, obj.toString()]);
+Tag.registerDecoder(TAG.BASE64URL, (tag) => {
+  assertString(tag.contents);
+  return base64UrlToBytes(tag.contents);
+}, "Base64url-encoded");
+Tag.registerDecoder(TAG.BASE64, (tag) => {
+  assertString(tag.contents);
+  return base64ToBytes(tag.contents);
+}, "Base64-encoded");
+Tag.registerDecoder(35, (tag) => {
+  assertString(tag.contents);
+  return new RegExp(tag.contents);
+}, "RegExp");
+Tag.registerDecoder(21065, (tag) => {
+  assertString(tag.contents);
+  const str = `^(?:${tag.contents})$`;
+  return new RegExp(str, "u");
+}, "I-RegExp");
+Tag.registerDecoder(TAG.REGEXP, (tag) => {
+  assertArray(tag.contents);
+  if (tag.contents.length < 1 || tag.contents.length > 2) {
+    throw new Error(`Invalid RegExp Array: ${tag.contents}`);
+  }
+  return new RegExp(tag.contents[0], tag.contents[1]);
+}, "RegExp");
+registerEncoder(RegExp, (obj) => [TAG.REGEXP, [obj.source, obj.flags]]);
+Tag.registerDecoder(64, (tag) => {
+  assertU8(tag.contents);
+  return tag.contents;
+}, "uint8 Typed Array");
+function convertToTyped(tag, Typ, littleEndian) {
+  assertU8(tag.contents);
+  let len = tag.contents.length;
+  if (len % Typ.BYTES_PER_ELEMENT !== 0) {
+    throw new Error(`Number of bytes must be divisible by ${Typ.BYTES_PER_ELEMENT}, got: ${len}`);
+  }
+  len /= Typ.BYTES_PER_ELEMENT;
+  const ret = new Typ(len);
+  const dv = new DataView(tag.contents.buffer, tag.contents.byteOffset, tag.contents.byteLength);
+  const getter = dv[`get${Typ.name.replace(/Array/, "")}`].bind(dv);
+  for (let i = 0; i < len; i++) {
+    ret[i] = getter(i * Typ.BYTES_PER_ELEMENT, littleEndian);
+  }
+  return ret;
+}
+function writeTyped(w, littleTag, bigTag, array2, opts) {
+  const endian = opts.forceEndian ?? LE;
+  const tag = endian ? littleTag : bigTag;
+  writeTag(tag, w, opts);
+  writeInt(array2.byteLength, w, MT.BYTE_STRING);
+  if (LE === endian) {
+    w.write(new Uint8Array(array2.buffer, array2.byteOffset, array2.byteLength));
+  } else {
+    const nm = `write${array2.constructor.name.replace(/Array/, "")}`;
+    const setter = w[nm].bind(w);
+    for (const i of array2) {
+      setter(i, endian);
+    }
+  }
+}
+Tag.registerDecoder(65, (tag) => convertToTyped(tag, Uint16Array, false), "uint16, big endian, Typed Array");
+Tag.registerDecoder(66, (tag) => convertToTyped(tag, Uint32Array, false), "uint32, big endian, Typed Array");
+Tag.registerDecoder(67, (tag) => convertToTyped(tag, BigUint64Array, false), "uint64, big endian, Typed Array");
+Tag.registerDecoder(68, (tag) => {
+  assertU8(tag.contents);
+  return new Uint8ClampedArray(tag.contents);
+}, "uint8 Typed Array, clamped arithmetic");
+registerEncoder(Uint8ClampedArray, (u) => [
+  68,
+  new Uint8Array(u.buffer, u.byteOffset, u.byteLength)
+]);
+Tag.registerDecoder(69, (tag) => convertToTyped(tag, Uint16Array, true), "uint16, little endian, Typed Array");
+registerEncoder(Uint16Array, (obj, w, opts) => writeTyped(w, 69, 65, obj, opts));
+Tag.registerDecoder(70, (tag) => convertToTyped(tag, Uint32Array, true), "uint32, little endian, Typed Array");
+registerEncoder(Uint32Array, (obj, w, opts) => writeTyped(w, 70, 66, obj, opts));
+Tag.registerDecoder(71, (tag) => convertToTyped(tag, BigUint64Array, true), "uint64, little endian, Typed Array");
+registerEncoder(BigUint64Array, (obj, w, opts) => writeTyped(w, 71, 67, obj, opts));
+Tag.registerDecoder(72, (tag) => {
+  assertU8(tag.contents);
+  return new Int8Array(tag.contents);
+}, "sint8 Typed Array");
+registerEncoder(Int8Array, (u) => [
+  72,
+  new Uint8Array(u.buffer, u.byteOffset, u.byteLength)
+]);
+Tag.registerDecoder(73, (tag) => convertToTyped(tag, Int16Array, false), "sint16, big endian, Typed Array");
+Tag.registerDecoder(74, (tag) => convertToTyped(tag, Int32Array, false), "sint32, big endian, Typed Array");
+Tag.registerDecoder(75, (tag) => convertToTyped(tag, BigInt64Array, false), "sint64, big endian, Typed Array");
+Tag.registerDecoder(77, (tag) => convertToTyped(tag, Int16Array, true), "sint16, little endian, Typed Array");
+registerEncoder(Int16Array, (obj, w, opts) => writeTyped(w, 77, 73, obj, opts));
+Tag.registerDecoder(78, (tag) => convertToTyped(tag, Int32Array, true), "sint32, little endian, Typed Array");
+registerEncoder(Int32Array, (obj, w, opts) => writeTyped(w, 78, 74, obj, opts));
+Tag.registerDecoder(79, (tag) => convertToTyped(tag, BigInt64Array, true), "sint64, little endian, Typed Array");
+registerEncoder(BigInt64Array, (obj, w, opts) => writeTyped(w, 79, 75, obj, opts));
+Tag.registerDecoder(81, (tag) => convertToTyped(tag, Float32Array, false), "IEEE 754 binary32, big endian, Typed Array");
+Tag.registerDecoder(82, (tag) => convertToTyped(tag, Float64Array, false), "IEEE 754 binary64, big endian, Typed Array");
+Tag.registerDecoder(85, (tag) => convertToTyped(tag, Float32Array, true), "IEEE 754 binary32, little endian, Typed Array");
+registerEncoder(Float32Array, (obj, w, opts) => writeTyped(w, 85, 81, obj, opts));
+Tag.registerDecoder(86, (tag) => convertToTyped(tag, Float64Array, true), "IEEE 754 binary64, big endian, Typed Array");
+registerEncoder(Float64Array, (obj, w, opts) => writeTyped(w, 86, 82, obj, opts));
+Tag.registerDecoder(TAG.SET, (tag, opts) => {
+  assertArray(tag.contents);
+  if (opts.sortKeys) {
+    const eopts = CBORcontainer.decodeToEncodeOpts(opts);
+    let lastVal = null;
+    for (const v of tag.contents) {
+      const nextVal = [v, void 0, encode3(v, eopts)];
+      if (lastVal && opts.sortKeys(lastVal, nextVal) >= 0) {
+        throw new Error(`Set items out of order in tag #${TAG.SET}`);
+      }
+      lastVal = nextVal;
+    }
+  }
+  return new Set(tag.contents);
+}, "Set");
+registerEncoder(Set, (obj, _w, opts) => {
+  let items = [...obj];
+  if (opts.sortKeys) {
+    const noValues = items.map((v) => [v, void 0, encode3(v, opts)]);
+    noValues.sort(opts.sortKeys);
+    items = noValues.map(([v]) => v);
+  }
+  return [TAG.SET, items];
+});
+Tag.registerDecoder(TAG.JSON, (tag) => {
+  assertString(tag.contents);
+  return JSON.parse(tag.contents);
+}, "JSON-encoded");
+function decodeWTF8(tag) {
+  assertU8(tag.contents);
+  const WD = new Wtf8Decoder();
+  return WD.decode(tag.contents);
+}
+decodeWTF8.comment = (tag) => {
+  assertU8(tag.contents);
+  const WD = new Wtf8Decoder();
+  return `(WTF8 string): ${JSON.stringify(WD.decode(tag.contents))}`;
+};
+Tag.registerDecoder(TAG.WTF8, decodeWTF8);
+Tag.registerDecoder(TAG.SELF_DESCRIBED, (tag) => tag.contents, "Self-Described");
+Tag.registerDecoder(TAG.INVALID_16, () => {
+  throw new Error(`Tag always invalid: ${TAG.INVALID_16}`);
+}, "Invalid");
+Tag.registerDecoder(TAG.INVALID_32, () => {
+  throw new Error(`Tag always invalid: ${TAG.INVALID_32}`);
+}, "Invalid");
+Tag.registerDecoder(TAG.INVALID_64, () => {
+  throw new Error(`Tag always invalid: ${TAG.INVALID_64}`);
+}, "Invalid");
+Tag.registerDecoder(TAG.SYMBOL, (tag) => {
+  let key = tag.contents;
+  if (Array.isArray(tag.contents)) {
+    if (tag.contents.length !== 1) {
+      throw new Error(`Expected Array of size 1: ${tag.contents}`);
+    }
+    [key] = tag.contents;
+  }
+  assertString(key);
+  if (!key.length) {
+    throw new Error(`Expected non-empty string: ${tag.contents}`);
+  }
+  return Symbol.for(key);
+}, "Symbol");
+function intentionallyUnimplemented(obj) {
+  throw new Error(`Encoding ${obj.constructor.name} intentionally unimplmented.  It is not concrete enough to interoperate.  Convert to Uint8Array first.`);
+}
+registerEncoder(ArrayBuffer, intentionallyUnimplemented);
+registerEncoder(DataView, intentionallyUnimplemented);
+if (typeof SharedArrayBuffer !== "undefined") {
+  registerEncoder(SharedArrayBuffer, intentionallyUnimplemented);
+}
+function writeBoxed(obj) {
+  return [NaN, obj.valueOf()];
+}
+registerEncoder(Boolean, writeBoxed);
+registerEncoder(Number, writeBoxed);
+registerEncoder(String, writeBoxed);
+registerEncoder(BigInt, writeBoxed);
+
+// ../node_modules/cbor2/package.json
+var package_default = {
+  name: "cbor2",
+  version: "2.4.1",
+  description: "Encode and parse data in the Concise Binary Object Representation (CBOR) data format (RFC8949).",
+  exports: {
+    ".": "./lib/index.js",
+    "./comment": "./lib/comment.js",
+    "./decoder": "./lib/decoder.js",
+    "./diagnostic": "./lib/diagnostic.js",
+    "./encoder": "./lib/encoder.js",
+    "./simple": "./lib/simple.js",
+    "./sorts": "./lib/sorts.js",
+    "./tag": "./lib/tag.js",
+    "./types": "./lib/types.js",
+    "./utils": "./lib/utils.js",
+    "./writer": "./lib/writer.js"
+  },
+  files: [
+    "lib"
+  ],
+  type: "module",
+  types: "./lib/index.d.ts",
+  repository: {
+    type: "git",
+    url: "git+ssh://git@github.com/hildjj/cbor2.git"
+  },
+  homepage: "https://github.com/hildjj/cbor2",
+  keywords: [
+    "coap",
+    "cbor",
+    "json",
+    "rfc7049",
+    "rfc8949",
+    "rfc8742"
+  ],
+  author: {
+    name: "Joe Hildebrand",
+    email: "joe-github@cursive.net"
+  },
+  contributors: [
+    {
+      name: "\u0130rfan Bilalo\u011Flu",
+      email: "irfanbilaloglu@gmail.com",
+      url: "https://github.com/irfan798"
+    },
+    {
+      name: "Mark Wubben",
+      url: "https://novemberborn.net"
+    },
+    {
+      name: "gkgoat",
+      url: "https://github.com/gkgoat1"
+    },
+    {
+      name: "Lukas Br\xF6cker",
+      url: "https://github.com/fensterhebel"
+    },
+    {
+      name: "Jakob Pachmann",
+      url: "https://github.com/v0xyc0n"
+    },
+    {
+      name: "Zwyx",
+      url: "https://github.com/zwyx"
+    }
+  ],
+  license: "MIT",
+  dependencies: {
+    "@cto.af/wtf8": "1.0.0"
+  },
+  packageManager: "pnpm@12.14.0",
+  engines: {
+    node: ">=22"
+  }
+};
+
+// ../node_modules/cbor2/lib/decoder.js
+function normalizeOptions(options) {
+  const opts = { ...CBORcontainer.defaultDecodeOptions };
+  if (options.dcbor) {
+    Object.assign(opts, CBORcontainer.dcborDecodeOptions);
+  } else if (options.cde) {
+    Object.assign(opts, CBORcontainer.cdeDecodeOptions);
+  }
+  Object.assign(opts, options);
+  if (Object.hasOwn(opts, "rejectLongNumbers")) {
+    throw new TypeError("rejectLongNumbers has changed to requirePreferred");
+  }
+  if (opts.boxed) {
+    opts.saveOriginal = true;
+  }
+  const { maxBigIntBytes } = opts;
+  if (maxBigIntBytes !== Infinity && (!Number.isSafeInteger(maxBigIntBytes) || maxBigIntBytes < 0)) {
+    throw new RangeError("maxBigIntBytes must be Infinity or a non-negative safe integer");
+  }
+  return opts;
+}
+var StateMachine = class {
+  /**
+   * Top-most pending parent.
+   */
+  parent = void 0;
+  /**
+   * If parent is undefined, the current value from the stream.
+   */
+  ret = void 0;
+  /**
+   * Go to the next state based on the event.
+   *
+   * @param mav Next event to process.
+   * @param opts Stream options.
+   * @param stream Currently-reading stream.  Will be advanced.
+   * @throws On unexpected BREAK.
+   */
+  step(mav, opts, stream) {
+    this.ret = CBORcontainer.create(mav, this.parent, opts, stream);
+    if (mav[2] === SYMS.BREAK) {
+      if (this.parent?.isStreaming) {
+        this.parent.left = 0;
+      } else {
+        throw new Error("Unexpected BREAK");
+      }
+    } else if (this.parent) {
+      this.parent.push(this.ret, stream, mav[3]);
+    }
+    if (this.ret instanceof CBORcontainer) {
+      this.parent = this.ret;
+    }
+    while (this.parent?.done) {
+      this.ret = this.parent.convert(stream);
+      const p = this.parent.parent;
+      p?.replaceLast(this.ret, this.parent, stream);
+      this.parent = p;
+    }
+  }
+};
+function decode3(src, options = {}) {
+  const opts = normalizeOptions(options);
+  const stream = new DecodeStream(src, opts);
+  const state = new StateMachine();
+  for (const mav of stream) {
+    state.step(mav, opts, stream);
+  }
+  return state.ret;
+}
+
+// ../node_modules/cbor2/lib/index.js
+var { version: version3 } = package_default;
+var { cdeDecodeOptions, dcborDecodeOptions, defaultDecodeOptions } = CBORcontainer;
+
+// src/driver/podDriver.ts
+var FRANKEN_COMMANDS = {
+  HELLO: "0",
+  SET_TEMP: "1",
+  SET_ALARM: "2",
+  ALARM_LEFT: "5",
+  ALARM_RIGHT: "6",
+  SET_SETTINGS: "8",
+  LEFT_TEMP_DURATION: "9",
+  RIGHT_TEMP_DURATION: "10",
+  TEMP_LEVEL_LEFT: "11",
+  TEMP_LEVEL_RIGHT: "12",
+  PRIME: "13",
+  DEVICE_STATUS: "14",
+  ALARM_CLEAR: "16"
+};
+var DriverInputError = class extends Error {
+  constructor(message) {
+    super(message);
+    this.name = "DriverInputError";
+  }
+};
+function assertTemperatureF(temperatureF) {
+  if (!Number.isInteger(temperatureF) || temperatureF < TEMPERATURE_F.min || temperatureF > TEMPERATURE_F.max) {
+    throw new DriverInputError(
+      `Target temperature must be an integer from ${String(TEMPERATURE_F.min)} to ${String(TEMPERATURE_F.max)} \xB0F, got ${String(temperatureF)}`
+    );
+  }
+}
+function assertPositiveSeconds(seconds) {
+  if (!Number.isInteger(seconds) || seconds <= 0) {
+    throw new DriverInputError(`Seconds must be a positive integer, got ${String(seconds)}`);
+  }
+}
+function assertAlarmVibration(alarm) {
+  if (!Number.isInteger(alarm.intensity) || alarm.intensity < 1 || alarm.intensity > 100) {
+    throw new DriverInputError(
+      `Alarm intensity must be an integer from 1 to 100, got ${String(alarm.intensity)}`
+    );
+  }
+  assertPositiveSeconds(alarm.durationSeconds);
+  if (!Number.isInteger(alarm.startAt))
+    throw new DriverInputError("Alarm startAt must be epoch seconds");
+}
+
+// src/driver/franken/protocol.ts
+var FRAME_SEPARATOR = "\n\n";
+var ON_DURATION_SECONDS = 43200;
+function encodeRequest(command, arg) {
+  const number4 = FRANKEN_COMMANDS[command];
+  return arg === void 0 ? number4 : `${number4}
+${arg.replace(/\n/g, "")}`;
+}
+var FrameReader = class {
+  buffered = "";
+  push(chunk) {
+    this.buffered += chunk;
+    const parts = this.buffered.split(FRAME_SEPARATOR);
+    this.buffered = parts.pop() ?? "";
+    return parts;
+  }
+};
+function temperatureFFromLevel(level) {
+  return Math.round(82.5 + level / 100 * 27.5);
+}
+function levelFromTemperatureF(temperatureF) {
+  const level = Math.round((temperatureF - 82.5) / 27.5 * 100);
+  if (level < TEMPERATURE_LEVEL.min || level > TEMPERATURE_LEVEL.max) {
+    throw new RangeError(`${String(temperatureF)} \xB0F is outside the hardware range`);
+  }
+  return level;
+}
+var toHex = (bytes) => Buffer.from(bytes).toString("hex");
+function encodeAlarm(alarm) {
+  return toHex(
+    encode3({
+      pl: alarm.intensity,
+      du: alarm.durationSeconds,
+      pi: alarm.pattern,
+      tt: alarm.startAt
+    })
+  );
+}
+var SETTINGS_KEYS = [
+  ["gainLeft", "gl"],
+  ["gainRight", "gr"],
+  ["ledBrightness", "lb"]
+];
+function encodeHubSettings(settings2) {
+  const payload = {};
+  for (const [name, key] of SETTINGS_KEYS) {
+    const value = settings2[name];
+    if (value !== void 0) payload[key] = value;
+  }
+  return toHex(encode3(payload));
+}
+var RawSettingsSchema = external_exports.object({
+  v: external_exports.number(),
+  gl: external_exports.number(),
+  gr: external_exports.number(),
+  lb: external_exports.number()
+});
+function decodeHubSettings(hex3) {
+  const raw2 = RawSettingsSchema.parse(decode3(Buffer.from(hex3.replace(/"/g, ""), "hex")));
+  return { v: raw2.v, gainLeft: raw2.gl, gainRight: raw2.gr, ledBrightness: raw2.lb };
+}
+var integerString = external_exports.string().regex(/^-?\d+$/);
+var RawStatusSchema = external_exports.object({
+  tgHeatLevelR: integerString,
+  tgHeatLevelL: integerString,
+  heatTimeL: external_exports.string().regex(/^\d+$/),
+  heatLevelL: integerString,
+  heatTimeR: external_exports.string().regex(/^\d+$/),
+  heatLevelR: integerString,
+  sensorLabel: external_exports.string(),
+  waterLevel: external_exports.enum(["true", "false"]),
+  priming: external_exports.enum(["true", "false"]),
+  settings: external_exports.string(),
+  doubleTap: external_exports.string().optional(),
+  tripleTap: external_exports.string().optional(),
+  quadTap: external_exports.string().optional()
+});
+var TapFieldSchema = external_exports.object({ l: external_exports.number().int(), r: external_exports.number().int() });
+function parseStatusResponse(response) {
+  const fields = Object.fromEntries(
+    response.split("\n").filter((line) => line.includes(" = ")).map((line) => {
+      const at = line.indexOf(" = ");
+      return [line.slice(0, at), line.slice(at + 3)];
+    })
+  );
+  const raw2 = RawStatusSchema.parse(fields);
+  const taps = (side2) => {
+    if (raw2.doubleTap === void 0 || raw2.tripleTap === void 0 || raw2.quadTap === void 0)
+      return void 0;
+    const count = (field) => TapFieldSchema.parse(JSON.parse(field))[side2];
+    return {
+      doubleTap: count(raw2.doubleTap),
+      tripleTap: count(raw2.tripleTap),
+      quadTap: count(raw2.quadTap)
+    };
+  };
+  const side = (current, target, time3, tapSide) => {
+    const secondsRemaining = Number(time3);
+    return {
+      currentTemperatureLevel: Number(current),
+      targetTemperatureLevel: Number(target),
+      currentTemperatureF: temperatureFFromLevel(Number(current)),
+      targetTemperatureF: temperatureFFromLevel(Number(target)),
+      secondsRemaining,
+      isOn: secondsRemaining > 0,
+      taps: taps(tapSide)
+    };
+  };
+  return {
+    left: side(raw2.heatLevelL, raw2.tgHeatLevelL, raw2.heatTimeL, "l"),
+    right: side(raw2.heatLevelR, raw2.tgHeatLevelR, raw2.heatTimeR, "r"),
+    isWaterLevelOk: raw2.waterLevel === "true",
+    isPriming: raw2.priming === "true",
+    settings: decodeHubSettings(raw2.settings),
+    sensorLabel: raw2.sensorLabel
+  };
+}
+
+// src/driver/fake/fakeDriver.ts
+var POD4_SENSOR_LABEL = '"20500-0001-I05-00000000"';
+var FakeDriver = class {
+  /** Every command, in order, including ones scripted to fail. */
+  calls = [];
+  now;
+  sides;
+  failures = [];
+  isPriming = false;
+  isWaterLevelOk = true;
+  ledBrightness = 50;
+  constructor(now2) {
+    this.now = now2;
+    const side = () => ({
+      targetTemperatureF: 83,
+      currentTemperatureF: 80,
+      offAt: void 0,
+      taps: { doubleTap: 0, tripleTap: 0, quadTap: 0 }
+    });
+    this.sides = { left: side(), right: side() };
+  }
+  // ----- scripting -----
+  /** The next `times` calls (status reads included) throw `error`. */
+  failNext(error62, times = 1) {
+    for (let index2 = 0; index2 < times; index2++) this.failures.push(error62);
+  }
+  tap(side, gesture) {
+    this.sides[side].taps[gesture]++;
+  }
+  setCurrentTemperature(side, temperatureF) {
+    this.sides[side].currentTemperatureF = temperatureF;
+  }
+  setWaterLevelOk(isOk) {
+    this.isWaterLevelOk = isOk;
+  }
+  finishPriming() {
+    this.isPriming = false;
+  }
+  // ----- PodDriver -----
+  async getStatus() {
+    this.throwIfScriptedToFail();
+    const side = (name) => {
+      const state = this.sides[name];
+      const secondsRemaining = state.offAt === void 0 ? 0 : Math.max(0, state.offAt - this.now());
+      return {
+        currentTemperatureLevel: levelFromTemperatureF(state.currentTemperatureF),
+        targetTemperatureLevel: levelFromTemperatureF(state.targetTemperatureF),
+        currentTemperatureF: state.currentTemperatureF,
+        targetTemperatureF: state.targetTemperatureF,
+        secondsRemaining,
+        isOn: secondsRemaining > 0,
+        taps: { ...state.taps }
+      };
+    };
+    return Promise.resolve({
+      left: side("left"),
+      right: side("right"),
+      isWaterLevelOk: this.isWaterLevelOk,
+      isPriming: this.isPriming,
+      settings: { v: 1, gainLeft: 400, gainRight: 400, ledBrightness: this.ledBrightness },
+      sensorLabel: POD4_SENSOR_LABEL
+    });
+  }
+  async setPower(side, on) {
+    this.record({ method: "setPower", side, on });
+    this.sides[side].offAt = on ? this.now() + ON_DURATION_SECONDS : void 0;
+    return Promise.resolve();
+  }
+  async setTargetTemperature(side, temperatureF) {
+    assertTemperatureF(temperatureF);
+    this.record({ method: "setTargetTemperature", side, temperatureF });
+    this.sides[side].targetTemperatureF = temperatureF;
+    return Promise.resolve();
+  }
+  async setRemainingSeconds(side, seconds) {
+    assertPositiveSeconds(seconds);
+    this.record({ method: "setRemainingSeconds", side, seconds });
+    this.sides[side].offAt = this.now() + seconds;
+    return Promise.resolve();
+  }
+  async prime() {
+    this.record({ method: "prime" });
+    this.isPriming = true;
+    return Promise.resolve();
+  }
+  async setAlarm(side, alarm) {
+    assertAlarmVibration(alarm);
+    this.record({ method: "setAlarm", side, alarm });
+    return Promise.resolve();
+  }
+  async clearAlarm() {
+    this.record({ method: "clearAlarm" });
+    return Promise.resolve();
+  }
+  async setHubSettings(settings2) {
+    this.record({ method: "setHubSettings", settings: settings2 });
+    if (settings2.ledBrightness !== void 0) this.ledBrightness = settings2.ledBrightness;
+    return Promise.resolve();
+  }
+  async rawCommand(command, arg) {
+    this.record({ method: "rawCommand", command, arg });
+    return Promise.resolve("");
+  }
+  connectionState() {
+    return { kind: "connected", since: 0 };
+  }
+  async close() {
+    return Promise.resolve();
+  }
+  record(call) {
+    this.calls.push(call);
+    this.throwIfScriptedToFail();
+  }
+  throwIfScriptedToFail() {
+    const failure2 = this.failures.shift();
+    if (failure2) throw failure2;
+  }
+};
+
+// src/driver/franken/connection.ts
+import { appendFile, unlink } from "node:fs/promises";
+import { createServer as createServer2 } from "node:net";
+var FrankenTimeoutError = class extends Error {
+  constructor(message) {
+    super(message);
+    this.name = "FrankenTimeoutError";
+  }
+};
+var FrankenConnectionError = class extends Error {
+  constructor(message) {
+    super(message);
+    this.name = "FrankenConnectionError";
+  }
+};
+var FrankenConnection = class {
+  options;
+  server;
+  socket;
+  /** A connection that arrived while none was being waited for (the old server kept the newest). */
+  spareSocket;
+  socketWaiter;
+  connecting;
+  reader = new FrameReader();
+  /** Frames nobody was waiting for are handed to the next request, as the old server did. */
+  unclaimedFrames = [];
+  frameWaiter;
+  queue = Promise.resolve();
+  state;
+  closed = false;
+  constructor(options) {
+    this.options = options;
+    this.state = { kind: "connecting", since: options.now() };
+  }
+  connectionState() {
+    return this.state;
+  }
+  /** Sends one framed message and resolves with the next frame. Requests run one at a time. */
+  request(message) {
+    const run2 = () => this.exchange(message);
+    const result = this.queue.then(run2, run2);
+    this.queue = result.catch(() => void 0);
+    return result;
+  }
+  async close() {
+    this.closed = true;
+    this.socketWaiter?.reject(new FrankenConnectionError("Connection closed"));
+    this.socket?.destroy();
+    this.spareSocket?.destroy();
+    await this.closeServer();
+  }
+  async exchange(message) {
+    const socket = await this.ensureConnected();
+    await new Promise((resolve, reject) => {
+      socket.write(`${message}${FRAME_SEPARATOR}`, (error62) => {
+        if (error62) reject(error62);
+        else resolve();
+      });
+    });
+    const response = await this.readFrame(socket);
+    if (this.options.recordFile !== void 0) {
+      const line = JSON.stringify({ at: this.options.now(), request: message, response });
+      await appendFile(this.options.recordFile, `${line}
+`);
+    }
+    return response;
+  }
+  readFrame(socket) {
+    const queued = this.unclaimedFrames.shift();
+    if (queued !== void 0) return Promise.resolve(queued);
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        this.frameWaiter = void 0;
+        this.dropSocket(socket);
+        reject(
+          new FrankenTimeoutError(
+            `No Franken response within ${String(this.options.responseTimeoutMs)} ms`
+          )
+        );
+      }, this.options.responseTimeoutMs);
+      this.frameWaiter = {
+        resolve: (frame) => {
+          clearTimeout(timer);
+          resolve(frame);
+        },
+        reject: (error62) => {
+          clearTimeout(timer);
+          reject(error62);
+        }
+      };
+    });
+  }
+  ensureConnected() {
+    if (this.socket && !this.socket.destroyed) return Promise.resolve(this.socket);
+    this.connecting ??= this.connect().finally(() => {
+      this.connecting = void 0;
+    });
+    return this.connecting;
+  }
+  /** Waits for Franken, restarting the listener after each timeout, up to maxConnectAttempts. */
+  async connect() {
+    this.state = { kind: "connecting", since: this.options.now() };
+    for (let attempt = 1; attempt <= this.options.maxConnectAttempts; attempt++) {
+      if (this.closed) throw new FrankenConnectionError("Connection closed");
+      await this.listen();
+      try {
+        const socket = await this.waitForSocket();
+        this.adopt(socket);
+        this.state = { kind: "connected", since: this.options.now() };
+        return socket;
+      } catch (error62) {
+        if (!(error62 instanceof FrankenTimeoutError)) throw error62;
+        await this.closeServer();
+      }
+    }
+    const reason = `Franken did not connect after ${String(this.options.maxConnectAttempts)} attempts`;
+    this.state = { kind: "failed", since: this.options.now(), reason };
+    throw new FrankenConnectionError(reason);
+  }
+  waitForSocket() {
+    const spare = this.spareSocket;
+    this.spareSocket = void 0;
+    if (spare && !spare.destroyed) return Promise.resolve(spare);
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        this.socketWaiter = void 0;
+        reject(new FrankenTimeoutError("Timed out waiting for Franken to connect"));
+      }, this.options.connectTimeoutMs);
+      this.socketWaiter = {
+        resolve: (socket) => {
+          clearTimeout(timer);
+          resolve(socket);
+        },
+        reject: (error62) => {
+          clearTimeout(timer);
+          reject(error62);
+        }
+      };
+    });
+  }
+  dropSocket(socket) {
+    if (this.socket === socket) {
+      this.socket = void 0;
+      this.state = { kind: "connecting", since: this.options.now() };
+    }
+    socket.destroy();
+  }
+  adopt(socket) {
+    this.socket = socket;
+    this.reader = new FrameReader();
+    this.unclaimedFrames = [];
+    socket.setEncoding("utf8");
+    socket.on("data", (chunk) => {
+      for (const frame of this.reader.push(chunk)) {
+        const waiter = this.frameWaiter;
+        this.frameWaiter = void 0;
+        if (waiter) waiter.resolve(frame);
+        else this.unclaimedFrames.push(frame);
+      }
+    });
+    let lastError;
+    socket.on("error", (error62) => {
+      lastError = error62;
+    });
+    socket.on("close", () => {
+      if (this.socket !== socket) return;
+      this.socket = void 0;
+      this.state = { kind: "connecting", since: this.options.now() };
+      const waiter = this.frameWaiter;
+      this.frameWaiter = void 0;
+      waiter?.reject(
+        new FrankenConnectionError(
+          `Franken disconnected${lastError ? `: ${lastError.message}` : ""}`
+        )
+      );
+    });
+  }
+  handleIncoming(socket) {
+    socket.on("error", () => void 0);
+    const waiter = this.socketWaiter;
+    this.socketWaiter = void 0;
+    if (waiter) {
+      waiter.resolve(socket);
+      return;
+    }
+    this.spareSocket?.destroy();
+    this.spareSocket = socket;
+  }
+  async listen() {
+    if (this.server) return;
+    try {
+      await unlink(this.options.socketPath);
+    } catch (error62) {
+      if (!(error62 instanceof Error && "code" in error62 && error62.code === "ENOENT")) throw error62;
+    }
+    const server2 = createServer2((socket) => {
+      this.handleIncoming(socket);
+    });
+    await new Promise((resolve, reject) => {
+      server2.once("error", reject);
+      server2.listen(this.options.socketPath, () => {
+        server2.off("error", reject);
+        resolve();
+      });
+    });
+    this.server = server2;
+  }
+  async closeServer() {
+    const server2 = this.server;
+    this.server = void 0;
+    if (!server2) return;
+    await new Promise((resolve) => {
+      server2.close(() => {
+        resolve();
+      });
+    });
+  }
+};
+
+// src/driver/franken/frankenDriver.ts
+var NO_ARGUMENT = "empty";
+function createFrankenDriver(connection) {
+  const send = async (command, arg) => {
+    await connection.request(encodeRequest(command, arg));
+  };
+  const duration3 = (side) => side === "left" ? "LEFT_TEMP_DURATION" : "RIGHT_TEMP_DURATION";
+  return {
+    getStatus: async () => parseStatusResponse(await connection.request(encodeRequest("DEVICE_STATUS"))),
+    setPower: (side, on) => send(duration3(side), on ? String(ON_DURATION_SECONDS) : "0"),
+    setTargetTemperature: async (side, temperatureF) => {
+      assertTemperatureF(temperatureF);
+      await send(
+        side === "left" ? "TEMP_LEVEL_LEFT" : "TEMP_LEVEL_RIGHT",
+        String(levelFromTemperatureF(temperatureF))
+      );
+    },
+    setRemainingSeconds: async (side, seconds) => {
+      assertPositiveSeconds(seconds);
+      await send(duration3(side), String(seconds));
+    },
+    prime: () => send("PRIME", NO_ARGUMENT),
+    setAlarm: async (side, alarm) => {
+      assertAlarmVibration(alarm);
+      await send(side === "left" ? "ALARM_LEFT" : "ALARM_RIGHT", encodeAlarm(alarm));
+    },
+    clearAlarm: () => send("ALARM_CLEAR", NO_ARGUMENT),
+    setHubSettings: (settings2) => send("SET_SETTINGS", encodeHubSettings(settings2)),
+    rawCommand: (command, arg) => connection.request(encodeRequest(command, arg)),
+    connectionState: () => connection.connectionState(),
+    close: () => connection.close()
+  };
+}
+
+// src/driver/monitor.ts
+function changedGestures(previous, next) {
+  const changes = [];
+  for (const side of ["left", "right"]) {
+    const before = previous?.[side].taps;
+    const after = next[side].taps;
+    if (!before || !after) continue;
+    for (const gesture of GestureSchema.options) {
+      if (before[gesture] !== after[gesture]) changes.push({ side, gesture });
+    }
+  }
+  return changes;
+}
+var DriverMonitor = class {
+  driver;
+  intervalMs;
+  now;
+  listeners = /* @__PURE__ */ new Set();
+  latestStatus;
+  currentState = { kind: "starting" };
+  timer;
+  running = false;
+  constructor(options) {
+    this.driver = options.driver;
+    this.intervalMs = options.intervalMs;
+    this.now = options.now;
+  }
+  subscribe(listener) {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  }
+  latest() {
+    return this.latestStatus;
+  }
+  state() {
+    return this.currentState;
+  }
+  /** One poll: reads status and emits events. Throws if the driver does. */
+  async pollOnce() {
+    const status = await this.driver.getStatus();
+    const gestures = changedGestures(this.latestStatus, status);
+    this.latestStatus = status;
+    if (this.currentState.kind !== "healthy")
+      this.currentState = { kind: "healthy", since: this.now() };
+    this.emit({ kind: "status", status });
+    for (const { side, gesture } of gestures) this.emit({ kind: "gesture", side, gesture });
+  }
+  /** Polls until stop(). A failed poll is recorded in state() and retried at the next interval. */
+  start() {
+    if (this.running) return;
+    this.running = true;
+    const loop = async () => {
+      try {
+        await this.pollOnce();
+      } catch (error62) {
+        this.currentState = {
+          kind: "failed",
+          since: this.now(),
+          reason: error62 instanceof Error ? error62.message : String(error62)
+        };
+      }
+      if (this.running)
+        this.timer = setTimeout(() => void loop(), this.intervalMs(this.latestStatus));
+    };
+    void loop();
+  }
+  stop() {
+    this.running = false;
+    clearTimeout(this.timer);
+  }
+  emit(event) {
+    for (const listener of this.listeners) listener(event);
+  }
+};
 
 // ../node_modules/@hono/node-server/dist/utils/stream.mjs
 import { Readable as Readable2 } from "node:stream";
@@ -27477,7 +31350,7 @@ var baseMimes = {
 };
 
 // ../node_modules/@hono/node-server/dist/serve-static.mjs
-import { createReadStream, existsSync as existsSync2, statSync } from "node:fs";
+import { createReadStream, existsSync as existsSync3, statSync } from "node:fs";
 import { join } from "node:path";
 var COMPRESSIBLE_CONTENT_TYPE_REGEX = /^\s*(?:text\/[^;\s]+|application\/(?:javascript|json|xml|xml-dtd|ecmascript|dart|postscript|rtf|tar|toml|vnd\.dart|vnd\.ms-fontobject|vnd\.ms-opentype|wasm|x-httpd-php|x-javascript|x-ns-proxy-autoconfig|x-sh|x-tar|x-virtualbox-hdd|x-virtualbox-ova|x-virtualbox-ovf|x-virtualbox-vbox|x-virtualbox-vdi|x-virtualbox-vhd|x-virtualbox-vmdk|x-www-form-urlencoded)|font\/(?:otf|ttf)|image\/(?:bmp|vnd\.adobe\.photoshop|vnd\.microsoft\.icon|vnd\.ms-dds|x-icon|x-ms-bmp)|message\/rfc822|model\/gltf-binary|x-shader\/x-fragment|x-shader\/x-vertex|[^;\s]+?\+(?:json|text|xml|yaml))(?:[;\s]|$)/i;
 var ENCODINGS = {
@@ -27486,10 +31359,10 @@ var ENCODINGS = {
   gzip: ".gz"
 };
 var ENCODINGS_ORDERED_KEYS = Object.keys(ENCODINGS);
-var getStats = (path5) => {
+var getStats = (path6) => {
   let stats;
   try {
-    stats = statSync(path5);
+    stats = statSync(path6);
   } catch {
   }
   return stats;
@@ -27546,7 +31419,7 @@ var tryDecodeURI = (str) => tryDecode(str, decodeURI);
 var serveStatic = (options = { root: "" }) => {
   const root = options.root || "";
   const optionPath = options.path;
-  if (root !== "" && !existsSync2(root)) console.error(`serveStatic: root path '${root}' is not found, are you sure it's correct?`);
+  if (root !== "" && !existsSync3(root)) console.error(`serveStatic: root path '${root}' is not found, are you sure it's correct?`);
   return async (c, next) => {
     if (c.finalized) return next();
     if (c.req.method !== "GET" && c.req.method !== "HEAD") return next();
@@ -27560,29 +31433,29 @@ var serveStatic = (options = { root: "" }) => {
       await options.onNotFound?.(c.req.path, c);
       return next();
     }
-    let path5 = join(root, !optionPath && options.rewriteRequestPath ? options.rewriteRequestPath(filename, c) : filename);
-    let stats = getStats(path5);
+    let path6 = join(root, !optionPath && options.rewriteRequestPath ? options.rewriteRequestPath(filename, c) : filename);
+    let stats = getStats(path6);
     if (stats && stats.isDirectory()) {
       const indexFile = options.index ?? "index.html";
-      path5 = join(path5, indexFile);
-      stats = getStats(path5);
+      path6 = join(path6, indexFile);
+      stats = getStats(path6);
     }
     if (!stats) {
-      await options.onNotFound?.(path5, c);
+      await options.onNotFound?.(path6, c);
       return next();
     }
-    const mimeType = getMimeType(path5);
+    const mimeType = getMimeType(path6);
     c.header("Content-Type", mimeType || "application/octet-stream");
     if (options.precompressed && (!mimeType || mimeType === "application/octet-stream" || COMPRESSIBLE_CONTENT_TYPE_REGEX.test(mimeType))) {
       const acceptEncodingSet = new Set(c.req.header("Accept-Encoding")?.split(",").map((encoding) => encoding.trim()));
       for (const encoding of ENCODINGS_ORDERED_KEYS) {
         if (!acceptEncodingSet.has(encoding)) continue;
-        const precompressedStats = getStats(path5 + ENCODINGS[encoding]);
+        const precompressedStats = getStats(path6 + ENCODINGS[encoding]);
         if (precompressedStats) {
           c.header("Content-Encoding", encoding);
           c.header("Vary", "Accept-Encoding", { append: true });
           stats = precompressedStats;
-          path5 = path5 + ENCODINGS[encoding];
+          path6 = path6 + ENCODINGS[encoding];
           break;
         }
       }
@@ -27597,7 +31470,7 @@ var serveStatic = (options = { root: "" }) => {
       result = c.body(null);
     } else if (!range) {
       c.header("Content-Length", size.toString());
-      result = c.body(createStreamBody(createReadStream(path5)), 200);
+      result = c.body(createStreamBody(createReadStream(path6)), 200);
     } else {
       c.header("Accept-Ranges", "bytes");
       const resolvedRange = resolveByteRange(parseByteRange(range) ?? {
@@ -27610,7 +31483,7 @@ var serveStatic = (options = { root: "" }) => {
       } else {
         const { start, end } = resolvedRange;
         const chunkSize = end - start + 1;
-        const stream = createReadStream(path5, {
+        const stream = createReadStream(path6, {
           start,
           end
         });
@@ -27619,7 +31492,7 @@ var serveStatic = (options = { root: "" }) => {
         result = c.body(createStreamBody(stream), 206);
       }
     }
-    await options.onFound?.(path5, c);
+    await options.onFound?.(path6, c);
     return result;
   };
 };
@@ -27728,28 +31601,28 @@ var noop = () => {
 var freezeIfAvailable = (obj) => {
   if (Object.freeze) Object.freeze(obj);
 };
-function createInnerProxy(callback, path5, memo3) {
+function createInnerProxy(callback, path6, memo3) {
   var _memo$cacheKey;
-  const cacheKey2 = path5.join(".");
+  const cacheKey2 = path6.join(".");
   (_memo$cacheKey = memo3[cacheKey2]) !== null && _memo$cacheKey !== void 0 || (memo3[cacheKey2] = new Proxy(noop, {
     get(_obj, key) {
       if (typeof key !== "string" || key === "then") return;
-      return createInnerProxy(callback, [...path5, key], memo3);
+      return createInnerProxy(callback, [...path6, key], memo3);
     },
     apply(_1, _2, args) {
-      const lastOfPath = path5[path5.length - 1];
-      if (lastOfPath === "valueOf" || lastOfPath === "toString" || lastOfPath === "toJSON") return `tRPC.proxy(${path5.slice(0, -1).join(".")})`;
+      const lastOfPath = path6[path6.length - 1];
+      if (lastOfPath === "valueOf" || lastOfPath === "toString" || lastOfPath === "toJSON") return `tRPC.proxy(${path6.slice(0, -1).join(".")})`;
       let opts = {
         args,
-        path: path5
+        path: path6
       };
       if (lastOfPath === "call") opts = {
         args: args.length >= 2 ? [args[1]] : [],
-        path: path5.slice(0, -1)
+        path: path6.slice(0, -1)
       };
       else if (lastOfPath === "apply") opts = {
         args: args.length >= 2 ? args[1] : [],
-        path: path5.slice(0, -1)
+        path: path6.slice(0, -1)
       };
       freezeIfAvailable(opts.args);
       freezeIfAvailable(opts.path);
@@ -27886,12 +31759,12 @@ function _objectSpread2(e) {
   return e;
 }
 function getErrorShape(opts) {
-  const { path: path5, error: error62, config: config3 } = opts;
+  const { path: path6, error: error62, config: config3 } = opts;
   const formatted = getFormattedErrorShape(error62);
   if (formatted !== void 0) return formatted;
   const shape = getDefaultErrorShape({
     error: error62,
-    path: path5,
+    path: path6,
     isDev: config3.isDev
   });
   return config3.errorFormatter(_objectSpread2(_objectSpread2({}, opts), {}, { shape }));
@@ -28029,13 +31902,13 @@ function createRouterFactory(config3) {
       };
     }
     const separator = config3.pathSeparator;
-    function step(from, path5 = []) {
+    function step(from, path6 = []) {
       const aggregate = emptyObject();
       for (const [key, item] of Object.entries(from !== null && from !== void 0 ? from : {})) {
-        if (separator !== "." && key.includes(separator)) throw new Error(`Key "${[...path5, key].join(".")}" contains the pathSeparator ${JSON.stringify(separator)}, so its URL would be ambiguous. Rename it or pick another pathSeparator.`);
+        if (separator !== "." && key.includes(separator)) throw new Error(`Key "${[...path6, key].join(".")}" contains the pathSeparator ${JSON.stringify(separator)}, so its URL would be ambiguous. Rename it or pick another pathSeparator.`);
         if (isLazy(item)) {
-          lazy2[[...path5, key].join(".")] = createLazyLoader({
-            path: path5,
+          lazy2[[...path6, key].join(".")] = createLazyLoader({
+            path: path6,
             ref: item,
             key,
             aggregate
@@ -28043,14 +31916,14 @@ function createRouterFactory(config3) {
           continue;
         }
         if (isRouter(item)) {
-          aggregate[key] = step(getRouterInput(item), [...path5, key]);
+          aggregate[key] = step(getRouterInput(item), [...path6, key]);
           continue;
         }
         if (!isProcedure(item)) {
-          aggregate[key] = step(item, [...path5, key]);
+          aggregate[key] = step(item, [...path6, key]);
           continue;
         }
-        const newPath = [...path5, key].join(".");
+        const newPath = [...path6, key].join(".");
         if (procedures[newPath]) throw new Error(`Duplicate key: ${newPath}`);
         procedures[newPath] = item;
         aggregate[key] = item;
@@ -28074,14 +31947,14 @@ function createRouterFactory(config3) {
 function isProcedure(procedureOrRouter) {
   return typeof procedureOrRouter === "function";
 }
-async function getProcedureAtPath(router2, path5) {
+async function getProcedureAtPath(router2, path6) {
   const { _def } = router2;
-  let procedure = _def.procedures[path5];
+  let procedure = _def.procedures[path6];
   while (!procedure) {
-    const key = Object.keys(_def.lazy).find((key2) => path5 === key2 || path5.startsWith(key2 + "."));
+    const key = Object.keys(_def.lazy).find((key2) => path6 === key2 || path6.startsWith(key2 + "."));
     if (!key) return null;
     await _def.lazy[key].load();
-    procedure = _def.procedures[path5];
+    procedure = _def.procedures[path6];
   }
   return procedure;
 }
@@ -28090,15 +31963,15 @@ function createCallerFactory() {
     const { _def } = router2;
     return function createCaller(ctxOrCallback, opts) {
       return createRecursiveProxy(async (innerOpts) => {
-        const { path: path5, args } = innerOpts;
-        const fullPath = path5.join(".");
-        if (path5.length === 1 && path5[0] === "_def") return _def;
+        const { path: path6, args } = innerOpts;
+        const fullPath = path6.join(".");
+        if (path6.length === 1 && path6[0] === "_def") return _def;
         const procedure = await getProcedureAtPath(router2, fullPath);
         let ctx = void 0;
         try {
           if (!procedure) throw new TRPCError({
             code: "NOT_FOUND",
-            message: `No procedure found on path "${path5}"`
+            message: `No procedure found on path "${path6}"`
           });
           ctx = isFunction(ctxOrCallback) ? await Promise.resolve(ctxOrCallback()) : ctxOrCallback;
           return await procedure({
@@ -28158,9 +32031,9 @@ function mergeRouters(...routerList) {
 function resolvePathSeparator(value) {
   return value !== null && value !== void 0 ? value : ".";
 }
-function urlPathToProcedurePath(path5, separator) {
-  if (separator === ".") return path5;
-  return path5.split(separator).join(".");
+function urlPathToProcedurePath(path6, separator) {
+  if (separator === ".") return path6;
+  return path6.split(separator).join(".");
 }
 function _OverloadYield(e, d) {
   this.v = e, this.k = d;
@@ -28525,11 +32398,11 @@ var jsonContentTypeHandler = {
       }
       return acc;
     });
-    const calls = await Promise.all(paths.map(async (path5, index2) => {
-      const procedure = await getProcedureAtPath(opts.router, path5);
+    const calls = await Promise.all(paths.map(async (path6, index2) => {
+      const procedure = await getProcedureAtPath(opts.router, path6);
       return {
         batchIndex: index2,
-        path: path5,
+        path: path6,
         procedure,
         getRawInput: async () => {
           let input2 = (await getInputs.read())[index2];
@@ -29180,9 +33053,9 @@ function isPromise2(value) {
   return (isObject2(value) || isFunction(value)) && typeof (value === null || value === void 0 ? void 0 : value["then"]) === "function" && typeof (value === null || value === void 0 ? void 0 : value["catch"]) === "function";
 }
 var MaxDepthError = class extends Error {
-  constructor(path5) {
-    super("Max depth reached at path: " + path5.join("."));
-    this.path = path5;
+  constructor(path6) {
+    super("Max depth reached at path: " + path6.join("."));
+    this.path = path6;
   }
 };
 function createBatchStreamProducer(_x3) {
@@ -29200,16 +33073,16 @@ function _createBatchStreamProducer() {
       mergedIterables.add(iterable2);
       return idx;
     }
-    function encodePromise(promise2, path5) {
+    function encodePromise(promise2, path6) {
       return registerAsync(/* @__PURE__ */ (function() {
         var _ref = _wrapAsyncGenerator(function* (idx) {
-          const error62 = checkMaxDepth(path5);
+          const error62 = checkMaxDepth(path6);
           if (error62) {
             promise2.catch((cause) => {
               var _opts$onError;
               (_opts$onError = opts.onError) === null || _opts$onError === void 0 || _opts$onError.call(opts, {
                 error: cause,
-                path: path5
+                path: path6
               });
             });
             promise2 = Promise.reject(error62);
@@ -29219,20 +33092,20 @@ function _createBatchStreamProducer() {
             yield [
               idx,
               PROMISE_STATUS_FULFILLED,
-              encode3(next, path5)
+              encode4(next, path6)
             ];
           } catch (cause) {
             var _opts$onError2, _opts$formatError;
             (_opts$onError2 = opts.onError) === null || _opts$onError2 === void 0 || _opts$onError2.call(opts, {
               error: cause,
-              path: path5
+              path: path6
             });
             yield [
               idx,
               PROMISE_STATUS_REJECTED,
               (_opts$formatError = opts.formatError) === null || _opts$formatError === void 0 ? void 0 : _opts$formatError.call(opts, {
                 error: cause,
-                path: path5
+                path: path6
               })
             ];
           }
@@ -29242,12 +33115,12 @@ function _createBatchStreamProducer() {
         };
       })());
     }
-    function encodeAsyncIterable(iterable2, path5) {
+    function encodeAsyncIterable(iterable2, path6) {
       return registerAsync(/* @__PURE__ */ (function() {
         var _ref2 = _wrapAsyncGenerator(function* (idx) {
           try {
             var _usingCtx$2 = _usingCtx();
-            const error62 = checkMaxDepth(path5);
+            const error62 = checkMaxDepth(path6);
             if (error62) throw error62;
             const iterator = _usingCtx$2.a(iteratorResource(iterable2));
             try {
@@ -29257,28 +33130,28 @@ function _createBatchStreamProducer() {
                   yield [
                     idx,
                     ASYNC_ITERABLE_STATUS_RETURN,
-                    encode3(next.value, path5)
+                    encode4(next.value, path6)
                   ];
                   break;
                 }
                 yield [
                   idx,
                   ASYNC_ITERABLE_STATUS_YIELD,
-                  encode3(next.value, path5)
+                  encode4(next.value, path6)
                 ];
               }
             } catch (cause) {
               var _opts$onError3, _opts$formatError2;
               (_opts$onError3 = opts.onError) === null || _opts$onError3 === void 0 || _opts$onError3.call(opts, {
                 error: cause,
-                path: path5
+                path: path6
               });
               yield [
                 idx,
                 ASYNC_ITERABLE_STATUS_ERROR,
                 (_opts$formatError2 = opts.formatError) === null || _opts$formatError2 === void 0 ? void 0 : _opts$formatError2.call(opts, {
                   error: cause,
-                  path: path5
+                  path: path6
                 })
               ];
             }
@@ -29293,27 +33166,27 @@ function _createBatchStreamProducer() {
         };
       })());
     }
-    function checkMaxDepth(path5) {
-      if (opts.maxDepth && path5.length > opts.maxDepth) return new MaxDepthError(path5);
+    function checkMaxDepth(path6) {
+      if (opts.maxDepth && path6.length > opts.maxDepth) return new MaxDepthError(path6);
       return null;
     }
-    function encodeAsync3(value, path5) {
-      if (isPromise2(value)) return [CHUNK_VALUE_TYPE_PROMISE, encodePromise(value, path5)];
+    function encodeAsync3(value, path6) {
+      if (isPromise2(value)) return [CHUNK_VALUE_TYPE_PROMISE, encodePromise(value, path6)];
       if (isAsyncIterable(value)) {
-        if (opts.maxDepth && path5.length >= opts.maxDepth) throw new Error("Max depth reached");
-        return [CHUNK_VALUE_TYPE_ASYNC_ITERABLE, encodeAsyncIterable(value, path5)];
+        if (opts.maxDepth && path6.length >= opts.maxDepth) throw new Error("Max depth reached");
+        return [CHUNK_VALUE_TYPE_ASYNC_ITERABLE, encodeAsyncIterable(value, path6)];
       }
       return null;
     }
-    function encode3(value, path5) {
+    function encode4(value, path6) {
       if (value === void 0) return [[]];
-      const reg = encodeAsync3(value, path5);
+      const reg = encodeAsync3(value, path6);
       if (reg) return [[placeholder], [null, ...reg]];
       if (!isPlainObject2(value)) return [[value]];
       const newObj = emptyObject();
       const asyncValues = [];
       for (const [key, item] of Object.entries(value)) {
-        const transformed = encodeAsync3(item, [...path5, key]);
+        const transformed = encodeAsync3(item, [...path6, key]);
         if (!transformed) {
           newObj[key] = item;
           continue;
@@ -29324,7 +33197,7 @@ function _createBatchStreamProducer() {
       return [[newObj], ...asyncValues];
     }
     const newHead = emptyObject();
-    for (const [key, item] of Object.entries(data)) newHead[key] = encode3(item, [key]);
+    for (const [key, item] of Object.entries(data)) newHead[key] = encode4(item, [key]);
     yield newHead;
     let iterable = mergedIterables;
     if (opts.pingMs) iterable = withPing(mergedIterables, opts.pingMs);
@@ -29479,13 +33352,13 @@ var sseHeaders = {
   "X-Accel-Buffering": "no",
   Connection: "keep-alive"
 };
-function decodePath(path5) {
+function decodePath(path6) {
   try {
-    return decodeURIComponent(path5);
+    return decodeURIComponent(path6);
   } catch (cause) {
     throw new TRPCError({
       code: "BAD_REQUEST",
-      message: `Invalid URL-encoding in path "${path5}"`,
+      message: `Invalid URL-encoding in path "${path6}"`,
       cause
     });
   }
@@ -29754,11 +33627,11 @@ async function resolveResponse(opts) {
               var _call$procedure$_def$2, _call$procedure3, _opts$onError2;
               const error63 = getTRPCErrorFromUnknown(errorOpts.error);
               const input2 = call === null || call === void 0 ? void 0 : call.result();
-              const path5 = call === null || call === void 0 ? void 0 : call.path;
+              const path6 = call === null || call === void 0 ? void 0 : call.path;
               const type = (_call$procedure$_def$2 = call === null || call === void 0 || (_call$procedure3 = call.procedure) === null || _call$procedure3 === void 0 ? void 0 : _call$procedure3._def.type) !== null && _call$procedure$_def$2 !== void 0 ? _call$procedure$_def$2 : "unknown";
               (_opts$onError2 = opts.onError) === null || _opts$onError2 === void 0 || _opts$onError2.call(opts, {
                 error: error63,
-                path: path5,
+                path: path6,
                 input: input2,
                 ctx: ctxManager.valueOrUndefined(),
                 req: opts.req,
@@ -29769,7 +33642,7 @@ async function resolveResponse(opts) {
                 ctx: ctxManager.valueOrUndefined(),
                 error: error63,
                 input: input2,
-                path: path5,
+                path: path6,
                 type
               });
             }
@@ -29885,14 +33758,14 @@ async function resolveResponse(opts) {
           const call = info === null || info === void 0 ? void 0 : info.calls[errorOpts.path[0]];
           const error62 = getTRPCErrorFromUnknown(errorOpts.error);
           const input2 = call === null || call === void 0 ? void 0 : call.result();
-          const path5 = call === null || call === void 0 ? void 0 : call.path;
+          const path6 = call === null || call === void 0 ? void 0 : call.path;
           const type = (_call$procedure$_def$3 = call === null || call === void 0 || (_call$procedure4 = call.procedure) === null || _call$procedure4 === void 0 ? void 0 : _call$procedure4._def.type) !== null && _call$procedure$_def$3 !== void 0 ? _call$procedure$_def$3 : "unknown";
           return getErrorShape({
             config: config3,
             ctx: ctxManager.valueOrUndefined(),
             error: error62,
             input: input2,
-            path: path5,
+            path: path6,
             type
           });
         }
@@ -29965,10 +33838,10 @@ async function resolveResponse(opts) {
 }
 
 // ../node_modules/@trpc/server/dist/adapters/fetch/index.mjs
-var trimSlashes = (path5) => {
-  path5 = path5.startsWith("/") ? path5.slice(1) : path5;
-  path5 = path5.endsWith("/") ? path5.slice(0, -1) : path5;
-  return path5;
+var trimSlashes = (path6) => {
+  path6 = path6.startsWith("/") ? path6.slice(1) : path6;
+  path6 = path6.endsWith("/") ? path6.slice(0, -1) : path6;
+  return path6;
 };
 async function fetchRequestHandler(opts) {
   const resHeaders = new Headers();
@@ -29982,11 +33855,11 @@ async function fetchRequestHandler(opts) {
   const url2 = new URL(opts.req.url);
   const pathname = trimSlashes(url2.pathname);
   const endpoint = trimSlashes(opts.endpoint);
-  const path5 = trimSlashes(pathname.slice(endpoint.length));
+  const path6 = trimSlashes(pathname.slice(endpoint.length));
   return await resolveResponse(_objectSpread2(_objectSpread2({}, opts), {}, {
     req: opts.req,
     createContext,
-    path: path5,
+    path: path6,
     error: null,
     onError(o) {
       var _opts$onError;
@@ -30082,26 +33955,26 @@ var throwNestingLimitExceeded = () => {
 };
 
 // ../node_modules/hono/dist/utils/url.js
-var splitPath = (path5) => {
-  const paths = path5.split("/");
+var splitPath = (path6) => {
+  const paths = path6.split("/");
   if (paths[0] === "") paths.shift();
   return paths;
 };
 var splitRoutingPath = (routePath) => {
-  const { groups, path: path5 } = extractGroupsFromPath(routePath);
-  const paths = splitPath(path5);
+  const { groups, path: path6 } = extractGroupsFromPath(routePath);
+  const paths = splitPath(path6);
   return replaceGroupMarks(paths, groups);
 };
-var extractGroupsFromPath = (path5) => {
+var extractGroupsFromPath = (path6) => {
   const groups = [];
-  path5 = path5.replace(/\{[^}]+\}/g, (match2, index2) => {
+  path6 = path6.replace(/\{[^}]+\}/g, (match2, index2) => {
     const mark = `@${index2}`;
     groups.push([mark, match2]);
     return mark;
   });
   return {
     groups,
-    path: path5
+    path: path6
   };
 };
 var replaceGroupMarks = (paths, groups) => {
@@ -30164,8 +34037,8 @@ var getPath = (request) => {
       const queryIndex = url2.indexOf("?", i);
       const hashIndex = url2.indexOf("#", i);
       const end = queryIndex === -1 ? hashIndex === -1 ? void 0 : hashIndex : hashIndex === -1 ? queryIndex : Math.min(queryIndex, hashIndex);
-      const path5 = url2.slice(start, end);
-      return tryDecodeURI2(path5.includes("%25") ? path5.replace(/%25/g, "%2525") : path5);
+      const path6 = url2.slice(start, end);
+      return tryDecodeURI2(path6.includes("%25") ? path6.replace(/%25/g, "%2525") : path6);
     } else if (charCode === 63 || charCode === 35) break;
   }
   return url2.slice(start, i);
@@ -30187,9 +34060,9 @@ var mergePath = (base, sub, ...rest) => {
   if (rest.length) sub = mergePath(sub, ...rest);
   return `${base?.[0] === "/" ? "" : "/"}${base}${sub === "/" ? "" : `${base?.at(-1) === "/" ? "" : "/"}${sub?.[0] === "/" ? sub.slice(1) : sub}`}`;
 };
-var checkOptionalParameter = (path5) => {
-  if (path5.charCodeAt(path5.length - 1) !== 63 || !path5.includes(":")) return null;
-  const segments = path5.split("/");
+var checkOptionalParameter = (path6) => {
+  if (path6.charCodeAt(path6.length - 1) !== 63 || !path6.includes(":")) return null;
+  const segments = path6.split("/");
   const results = [];
   let basePath = "";
   segments.forEach((segment) => {
@@ -30300,9 +34173,9 @@ var HonoRequest = class {
   */
   path;
   bodyCache = {};
-  constructor(request, path5 = "/", matchResult = [[]]) {
+  constructor(request, path6 = "/", matchResult = [[]]) {
     this.raw = request;
-    this.path = path5;
+    this.path = path6;
     this.#matchResult = matchResult;
   }
   param(key) {
@@ -30995,7 +34868,7 @@ var COMPOSED_HANDLER = "__COMPOSED_HANDLER";
 // ../node_modules/hono/dist/utils/mount.js
 var getPathPrefixLength = (c, pathPrefix, routePath) => {
   if (!/[:*]/.test(pathPrefix)) return pathPrefix.length;
-  const path5 = c.req.path;
+  const path6 = c.req.path;
   const matchResult = c.req[GET_MATCH_RESULT];
   const paramNames = /* @__PURE__ */ new Set();
   let length = 0;
@@ -31010,8 +34883,8 @@ var getPathPrefixLength = (c, pathPrefix, routePath) => {
       const value = matchResult.length === 2 ? matchResult[1][matchResult[0][c.req.routeIndex][1][pattern[1]]] : matchResult[0][c.req.routeIndex][1][pattern[1]];
       length += value.length + 1;
     } else if (pattern || part.endsWith("*")) {
-      const end = path5.indexOf("/", length + 1);
-      length = end === -1 ? path5.length : end;
+      const end = path6.indexOf("/", length + 1);
+      length = end === -1 ? path6.length : end;
     } else length += part.length + 1;
   }
   return length;
@@ -31063,8 +34936,8 @@ var Hono = class Hono2 {
         return this;
       };
     });
-    this.on = (method, path5, ...handlers2) => {
-      for (const p of [path5].flat()) {
+    this.on = (method, path6, ...handlers2) => {
+      for (const p of [path6].flat()) {
         this.#path = p;
         for (const m of [method].flat()) {
           const methodName = m.toUpperCase();
@@ -31118,8 +34991,8 @@ var Hono = class Hono2 {
   * app.route("/api", app2) // GET /api/user
   * ```
   */
-  route(path5, app2) {
-    const subApp = this.basePath(path5);
+  route(path6, app2) {
+    const subApp = this.basePath(path6);
     app2.routes.map((r) => {
       let handler;
       if (app2.errorHandler === errorHandler) handler = r.handler;
@@ -31144,9 +35017,9 @@ var Hono = class Hono2 {
   * const api = new Hono().basePath('/api')
   * ```
   */
-  basePath(path5) {
+  basePath(path6) {
     const subApp = this.#clone();
-    subApp._basePath = mergePath(this._basePath, path5);
+    subApp._basePath = mergePath(this._basePath, path6);
     return subApp;
   }
   /**
@@ -31222,7 +35095,7 @@ var Hono = class Hono2 {
   * })
   * ```
   */
-  mount(path5, applicationHandler, options) {
+  mount(path6, applicationHandler, options) {
     let replaceRequest;
     let optionHandler;
     if (options) {
@@ -31244,25 +35117,25 @@ var Hono = class Hono2 {
       }
       return [c.env, executionContext];
     };
-    const mergedPath = mergePath(this._basePath, path5);
+    const mergedPath = mergePath(this._basePath, path6);
     const defaultReplaceRequest = (c) => createMountedRequest(c, mergedPath.replace(/\/$/, ""), mergePath(mergedPath, "*"));
     const handler = async (c, next) => {
       const res = await applicationHandler(replaceRequest ? replaceRequest(c.req.raw) : defaultReplaceRequest(c), ...getOptions(c));
       if (res) return res;
       await next();
     };
-    this.#addRoute("ALL", mergePath(path5, "*"), handler);
+    this.#addRoute("ALL", mergePath(path6, "*"), handler);
     return this;
   }
-  #addRoute(method, path5, handler, baseRoutePath) {
-    path5 = mergePath(this._basePath, path5);
+  #addRoute(method, path6, handler, baseRoutePath) {
+    path6 = mergePath(this._basePath, path6);
     const r = {
       basePath: baseRoutePath !== void 0 ? mergePath(this._basePath, baseRoutePath) : this._basePath,
-      path: path5,
+      path: path6,
       method,
       handler
     };
-    this.router.add(method, path5, [handler, r]);
+    this.router.add(method, path6, [handler, r]);
     this.routes.push(r);
   }
   #handleError(err, c) {
@@ -31271,10 +35144,10 @@ var Hono = class Hono2 {
   }
   #dispatch(request, executionCtx, env, method) {
     if (method === "HEAD") return (async () => new Response(null, await this.#dispatch(request, executionCtx, env, "GET")))();
-    const path5 = this.getPath(request, { env });
-    const matchResult = this.router.match(method, path5);
+    const path6 = this.getPath(request, { env });
+    const matchResult = this.router.match(method, path6);
     const c = new Context(request, {
-      path: path5,
+      path: path6,
       matchResult,
       env,
       executionCtx,
@@ -31362,19 +35235,19 @@ var createNullObject = () => /* @__PURE__ */ Object.create(null);
 
 // ../node_modules/hono/dist/router/reg-exp-router/matcher.js
 var emptyParam = [];
-function match(method, path5) {
+function match(method, path6) {
   const matchers = this.buildAllMatchers();
-  const match2 = ((method2, path6) => {
+  const match2 = ((method2, path7) => {
     const matcher = matchers[method2] || matchers["ALL"];
-    const staticMatch = matcher[2][path6];
+    const staticMatch = matcher[2][path7];
     if (staticMatch) return staticMatch;
-    const match3 = path6.match(matcher[0]);
+    const match3 = path7.match(matcher[0]);
     if (!match3) return [[], emptyParam];
     const index2 = match3.indexOf("", 1);
     return [matcher[1][index2], match3];
   });
   this.match = match2;
-  return match2(method, path5);
+  return match2(method, path6);
 }
 
 // ../node_modules/hono/dist/router/reg-exp-router/node.js
@@ -31467,11 +35340,11 @@ var Trie = class {
   #root = new Node();
   #index = 0;
   paths = createNullObject();
-  insert(path5, isStatic) {
+  insert(path6, isStatic) {
     const keys = [];
     if (isStatic) {
-      this.#root.insert(path5.split(""), -1, [], this.#context, keys);
-      this.paths[path5] = [
+      this.#root.insert(path6.split(""), -1, [], this.#context, keys);
+      this.paths[path6] = [
         -1,
         [],
         keys
@@ -31480,7 +35353,7 @@ var Trie = class {
     }
     const paramAssoc = [];
     const groups = [];
-    let markedPath = path5;
+    let markedPath = path6;
     for (let i = 0; ; ) {
       let replaced = false;
       markedPath = markedPath.replace(/\{(?:\{[\d,]+\}|[^}])+\}/g, (m) => {
@@ -31501,7 +35374,7 @@ var Trie = class {
       }
     }
     this.#root.insert(tokens, this.#index, paramAssoc, this.#context, keys);
-    this.paths[path5] = [
+    this.paths[path6] = [
       this.#index++,
       paramAssoc,
       keys
@@ -31554,14 +35427,14 @@ var RegExpRouter = class {
     this.#handlers = { ["ALL"]: [] };
     this.#tries = { ["ALL"]: new Trie() };
   }
-  #insertPath(method, path5) {
+  #insertPath(method, path6) {
     try {
-      this.#tries[method].insert(path5, !/\*|\/:/.test(path5));
+      this.#tries[method].insert(path6, !/\*|\/:/.test(path6));
     } catch (e) {
-      throw e === PATH_ERROR ? new UnsupportedPathError(path5) : e;
+      throw e === PATH_ERROR ? new UnsupportedPathError(path6) : e;
     }
   }
-  add(method, path5, handler) {
+  add(method, path6, handler) {
     const handlers2 = this.#handlers;
     if (!handlers2) throw new Error(MESSAGE_MATCHER_IS_ALREADY_BUILT);
     const tries = this.#tries;
@@ -31570,12 +35443,12 @@ var RegExpRouter = class {
       handlers2[method] = [...handlers2["ALL"]];
       for (const p in tries["ALL"].paths) this.#insertPath(method, p);
     }
-    if (path5 === "/*") path5 = "*";
+    if (path6 === "/*") path6 = "*";
     const methods = method === "ALL" ? Object.keys(handlers2) : [method];
-    const paths = checkOptionalParameter(path5) || [path5];
-    for (const path6 of paths) for (const m of methods) {
-      if (!tries[m].paths[path6]) this.#insertPath(m, path6);
-      handlers2[m].push([handler, path6]);
+    const paths = checkOptionalParameter(path6) || [path6];
+    for (const path7 of paths) for (const m of methods) {
+      if (!tries[m].paths[path7]) this.#insertPath(m, path7);
+      handlers2[m].push([handler, path7]);
     }
   }
   match = match;
@@ -31600,14 +35473,14 @@ var RegExpRouter = class {
       }, createNullObject())];
     });
     const wildcards = Object.keys(own2).filter((p) => endsWithWildcard(trie.paths[p][2]));
-    for (const path5 in trie.paths) {
-      const [index2, , keys] = trie.paths[path5];
-      const indexes = [...own2[path5]];
-      for (const p of wildcards) if (p !== path5 && covers(trie.paths[p][2], keys)) indexes.push(...own2[p]);
+    for (const path6 in trie.paths) {
+      const [index2, , keys] = trie.paths[path6];
+      const indexes = [...own2[path6]];
+      for (const p of wildcards) if (p !== path6 && covers(trie.paths[p][2], keys)) indexes.push(...own2[p]);
       const data = indexes.sort((a, b) => a - b).map((i) => entries[i]);
       if (index2 === -1) {
         const last = Math.max(-1, ...data.flatMap(([, map2]) => Object.values(map2)));
-        staticMap[path5] = [data, last === -1 ? emptyParam : path5.match(regexp).slice(0, last + 1)];
+        staticMap[path6] = [data, last === -1 ? emptyParam : path6.match(regexp).slice(0, last + 1)];
       } else handlerData[index2] = data;
     }
     return [
@@ -31626,15 +35499,15 @@ var SmartRouter = class {
   constructor(init) {
     this.#routers = init.routers;
   }
-  add(method, path5, handler) {
+  add(method, path6, handler) {
     if (!this.#routes) throw new Error(MESSAGE_MATCHER_IS_ALREADY_BUILT);
     this.#routes.push([
       method,
-      path5,
+      path6,
       handler
     ]);
   }
-  match(method, path5) {
+  match(method, path6) {
     if (!this.#routes) throw new Error("Fatal error");
     const routers = this.#routers;
     const routes = this.#routes;
@@ -31645,7 +35518,7 @@ var SmartRouter = class {
       const router2 = routers[i];
       try {
         for (let i2 = 0, len2 = routes.length; i2 < len2; i2++) router2.add(...routes[i2]);
-        res = router2.match(method, path5);
+        res = router2.match(method, path6);
       } catch (e) {
         if (e instanceof UnsupportedPathError) continue;
         throw e;
@@ -31674,9 +35547,9 @@ var Node3 = class Node4 {
   #patterns = [];
   #pattern;
   #params = emptyParams;
-  insert(method, path5, handler) {
+  insert(method, path6, handler) {
     let curNode = this;
-    const parts = splitRoutingPath(path5);
+    const parts = splitRoutingPath(path6);
     const possibleKeys = /* @__PURE__ */ new Set();
     let i = 0;
     for (const p of parts) {
@@ -31712,11 +35585,11 @@ var Node3 = class Node4 {
       }
     }
   }
-  search(method, path5) {
+  search(method, path6) {
     const handlerSets = [];
     this.#params = emptyParams;
     let curNodes = [this];
-    const parts = splitPath(path5);
+    const parts = splitPath(path6);
     const curNodesQueue = [];
     const len = parts.length;
     let partOffsets = null;
@@ -31752,13 +35625,13 @@ var Node3 = class Node4 {
           if (matcher !== true) {
             if (!partOffsets) {
               partOffsets = [];
-              let offset = path5[0] === "/" ? 1 : 0;
+              let offset = path6[0] === "/" ? 1 : 0;
               for (let p = 0; p < len; p++) {
                 partOffsets[p] = offset;
                 offset += parts[p].length + 1;
               }
             }
-            const restPathString = path5.slice(partOffsets[i]);
+            const restPathString = path6.slice(partOffsets[i]);
             const m = matcher.exec(restPathString);
             if (m) {
               if (!Object.hasOwn(params, name)) params[name] = m[0];
@@ -31799,11 +35672,11 @@ var Node3 = class Node4 {
 var TrieRouter = class {
   name = "TrieRouter";
   #node = new Node3();
-  add(method, path5, handler) {
-    for (const result of checkOptionalParameter(path5) || [path5]) this.#node.insert(method, result, handler);
+  add(method, path6, handler) {
+    for (const result of checkOptionalParameter(path6) || [path6]) this.#node.insert(method, result, handler);
   }
-  match(method, path5) {
-    return this.#node.search(method, path5);
+  match(method, path6) {
+    return this.#node.search(method, path6);
   }
 };
 
@@ -32049,10 +35922,10 @@ function createBuilder(initDef = {}) {
         middlewares: [createInputMiddleware(parser)]
       });
     },
-    output(output2) {
-      const parser = getParseFn(output2);
+    output(output3) {
+      const parser = getParseFn(output3);
       return createNewBuilder(_def, {
-        output: output2,
+        output: output3,
         middlewares: [createOutputMiddleware(parser)]
       });
     },
@@ -32271,8 +36144,9 @@ function loadServerInfo() {
 }
 
 // src/main.ts
-var serverDir = path4.resolve(import.meta.dirname, "..");
+var serverDir = path5.resolve(import.meta.dirname, "..");
 var config2 = loadConfig(process.env, serverDir);
+var now = () => Math.floor(Date.now() / 1e3);
 var database = openDatabase({
   file: config2.databaseFile,
   migrationsFolder: config2.migrationsFolder
@@ -32288,6 +36162,35 @@ if (initialization.status === "legacy-import-failed") {
 } else {
   console.log(`Database ready (${initialization.status})`);
 }
+var driver = config2.env === "local" ? new FakeDriver(now) : createFrankenDriver(
+  new FrankenConnection({
+    socketPath: resolveDacSocketPath(config2.dataFolder),
+    responseTimeoutMs: 1e4,
+    connectTimeoutMs: 25e3,
+    maxConnectAttempts: 10,
+    recordFile: config2.frankenRecordFile,
+    now
+  })
+);
+var monitor = new DriverMonitor({
+  driver,
+  intervalMs: (status) => statusPollIntervalMs(status && coverModelFromSensorLabel(status.sensorLabel)),
+  now
+});
+if (initialization.status !== "legacy-import-failed") {
+  const getCurrentSettings = () => getSettings(database.db);
+  const deviceService = createDeviceService({ driver, getSettings: getCurrentSettings });
+  monitor.subscribe((event) => {
+    const status = monitor.latest();
+    if (event.kind !== "gesture" || !status) return;
+    handleGesture(event, { settings: getCurrentSettings(), status, deviceService }).catch(
+      (error62) => {
+        console.error(`Gesture ${event.gesture} on ${event.side} failed:`, error62);
+      }
+    );
+  });
+}
+monitor.start();
 var appRouter = createAppRouter({ serverInfo: loadServerInfo() });
 var app = createHttpApp({ appRouter, publicDir: config2.publicDir });
 var server = serve({ fetch: app.fetch, port: config2.port }, (info) => {
@@ -32295,10 +36198,19 @@ var server = serve({ fetch: app.fetch, port: config2.port }, (info) => {
 });
 function shutdown(signal) {
   console.log(`Received ${signal}, shutting down`);
+  monitor.stop();
   server.close((error62) => {
     if (error62) throw error62;
-    database.close();
-    process.exit(0);
+    driver.close().then(
+      () => {
+        database.close();
+        process.exit(0);
+      },
+      (closeError) => {
+        console.error("Driver close failed:", closeError);
+        process.exit(1);
+      }
+    );
   });
 }
 process.once("SIGINT", shutdown);
