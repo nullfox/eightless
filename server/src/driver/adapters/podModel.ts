@@ -63,10 +63,16 @@ export async function detectHubModel(): Promise<PodModel> {
 
 /**
  * dac.sock location: `<data folder>/dac_sock_path.txt` if the installer wrote one, else the Pod 3
- * path, as the old server did. (Pod 4/5 installs write the file.)
+ * path, as the old server did. (Pod 4/5 installs write the file.) The fallback is wrong on a Pod 4
+ * or 5 and only shows up later as Franken never connecting, so it warns.
  */
 export function resolveDacSocketPath(dataFolder: string): string {
   const configured = path.join(dataFolder, 'dac_sock_path.txt');
   if (existsSync(configured)) return readFileSync(configured, 'utf8').replace(/\r?\n/g, '');
-  return '/deviceinfo/dac.sock';
+  const pod3Path = '/deviceinfo/dac.sock';
+  console.warn(
+    `${configured} is missing, so using the Pod 3 path ${pod3Path}. ` +
+      "If Franken can't connect, write frank's DAC_SOCKET path to that file.",
+  );
+  return pod3Path;
 }

@@ -117,6 +117,59 @@ class InstallSourceTests(unittest.TestCase):
         self.assertIn('curl -L -o free-sleep.zip https://example.invalid/main.zip', self.log.read_text())
 
 
+class DacSocketPathTests(unittest.TestCase):
+    """The step that records frank's dac.sock path, with the Pod's folders under a temporary root."""
+
+    def setUp(self):
+        self.temporary_folder = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temporary_folder.cleanup)
+        self.root = Path(self.temporary_folder.name)
+        self.saved_path = self.root / 'persistent/free-sleep-data/dac_sock_path.txt'
+        self.frank_script = self.root / 'opt/eight/bin/frank.sh'
+        self.frank_unit = self.root / 'lib/systemd/system/frank.service'
+        for file in (self.frank_script, self.frank_unit):
+            file.parent.mkdir(parents=True)
+
+    def run_step(self):
+        installer = (scripts_path / 'install.sh').read_text()
+        step = installer.split('# Setup /persistent/free-sleep-data', 1)[1].split('\n', 1)[1]
+        step = step.split('# DO NOT REMOVE', 1)[0]
+        for prefix in ('/persistent/', '/opt/', '/lib/'):
+            step = step.replace(prefix, str(self.root) + prefix)
+        result = subprocess.run(['bash'], input='set -euo pipefail\n' + step, text=True, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        return result
+
+    def test_reads_the_path_from_frank_sh(self):
+        self.frank_script.write_text('export DAC_SOCKET=/from/script/dac.sock ./frank\n')
+        self.frank_unit.write_text('Environment=DAC_SOCKET=/from/unit/dac.sock\n')
+        self.run_step()
+        self.assertEqual(self.saved_path.read_text(), '/from/script/dac.sock\n')
+
+    def test_reads_the_systemd_unit_when_frank_sh_is_missing(self):
+        self.frank_unit.write_text('[Service]\nEnvironment=DAC_SOCKET=/persistent/deviceinfo/dac.sock\n')
+        self.run_step()
+        self.assertEqual(self.saved_path.read_text(), '/persistent/deviceinfo/dac.sock\n')
+
+    def test_reads_the_systemd_unit_when_frank_sh_has_no_path(self):
+        self.frank_script.write_text('./frank\n')
+        self.frank_unit.write_text('Environment="DAC_SOCKET=/from/unit/dac.sock"\n')
+        self.run_step()
+        self.assertEqual(self.saved_path.read_text(), '/from/unit/dac.sock\n')
+
+    def test_writes_nothing_and_continues_when_neither_has_a_path(self):
+        result = self.run_step()
+        self.assertFalse(self.saved_path.exists())
+        self.assertIn('frank.service not found or not readable', result.stdout)
+
+    def test_keeps_a_path_saved_by_an_earlier_install(self):
+        self.saved_path.parent.mkdir(parents=True)
+        self.saved_path.write_text('/earlier/dac.sock\n')
+        self.frank_unit.write_text('Environment=DAC_SOCKET=/from/unit/dac.sock\n')
+        self.run_step()
+        self.assertEqual(self.saved_path.read_text(), '/earlier/dac.sock\n')
+
+
 class UpdateRestoreTests(unittest.TestCase):
     """update.sh with /home/dac moved to a temporary folder and the installer download stubbed."""
 

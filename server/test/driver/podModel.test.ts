@@ -1,7 +1,7 @@
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import {
   coverModelFromSensorLabel,
   hubModelFromDeviceLabel,
@@ -33,15 +33,22 @@ describe('hub model from device-label', () => {
 });
 
 describe('dac.sock path', () => {
-  test('uses dac_sock_path.txt from the data folder, without its newline', () => {
+  test('uses dac_sock_path.txt from the data folder, without its newline or a warning', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const dataFolder = mkdtempSync(path.join(tmpdir(), 'eightless-data-'));
     writeFileSync(path.join(dataFolder, 'dac_sock_path.txt'), '/persistent/deviceinfo/dac.sock\n');
     expect(resolveDacSocketPath(dataFolder)).toBe('/persistent/deviceinfo/dac.sock');
+    expect(warn).not.toHaveBeenCalled();
+    warn.mockRestore();
   });
 
-  test('falls back to the Pod 3 path, as the old server did', () => {
-    expect(resolveDacSocketPath(mkdtempSync(path.join(tmpdir(), 'eightless-data-')))).toBe(
-      '/deviceinfo/dac.sock',
-    );
+  test('falls back to the Pod 3 path as the old server did, and warns which file is missing', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const dataFolder = mkdtempSync(path.join(tmpdir(), 'eightless-data-'));
+    expect(resolveDacSocketPath(dataFolder)).toBe('/deviceinfo/dac.sock');
+    expect(warn).toHaveBeenCalledOnce();
+    expect(warn.mock.calls[0]?.[0]).toContain(path.join(dataFolder, 'dac_sock_path.txt'));
+    expect(warn.mock.calls[0]?.[0]).toContain('/deviceinfo/dac.sock');
+    warn.mockRestore();
   });
 });
