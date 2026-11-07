@@ -205,6 +205,20 @@ class FirewallScriptTests(unittest.TestCase):
         self.assertIn('ExecStart=%s -f %s' % (self.tools / 'nft', self.saved_nft), self.unit.read_text())
         self.assertIn('systemctl enable free-sleep-firewall.service', self.log.read_text())
 
+    def test_time_servers_are_ip_addresses_so_sync_works_without_dns(self):
+        self.use_nft()
+        drop_in = self.root / 'etc/systemd/timesyncd.conf.d/local.conf'
+        drop_in.parent.mkdir(parents=True)
+        drop_in.write_text('[Time]\nNTP=hostname.example.com\n')
+        self.block()
+        for config in (self.root / 'etc/systemd/timesyncd.conf', drop_in):
+            servers = [line.split('=', 1)[1] for line in config.read_text().splitlines()
+                       if line.startswith(('NTP=', 'FallbackNTP='))]
+            self.assertEqual(len(servers), 2, config)
+            for address in ' '.join(servers).split():
+                self.assertRegex(address, r'^\d+\.\d+\.\d+\.\d+$')
+        self.assertIn('systemctl restart systemd-timesyncd', self.log.read_text())
+
     def test_nft_unblock_removes_the_table_and_can_run_twice(self):
         self.use_nft()
         self.block()

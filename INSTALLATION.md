@@ -291,6 +291,9 @@ sh /home/dac/free-sleep/scripts/block_internet_access.sh --test 120
 # Everything still works? Keep the rules (also across reboots):
 sh /home/dac/free-sleep/scripts/block_internet_access.sh --confirm
 
+# Schedules depend on the clock. This should say "System clock synchronized: yes" within a few minutes:
+timedatectl
+
 # You can undo this with
 sh /home/dac/free-sleep/scripts/unblock_internet_access.sh
 ```

@@ -91,16 +91,21 @@ EOF
   fi
 }
 
-# NTP stays allowed so the clock keeps working; point timesyncd at public pools, as the old script did.
+# NTP stays allowed so the clock keeps working. The servers are IP addresses (time.google.com, then
+# time.cloudflare.com) because these rules drop DNS unless the Pod's resolver is on the LAN. A drop-in
+# overrides timesyncd.conf, and one Pod 5 was seen shipping one with hostnames, so write that as well.
 configure_time_sync() {
-  cat > /etc/systemd/timesyncd.conf <<EOF
+  mkdir -p /etc/systemd/timesyncd.conf.d
+  for config in /etc/systemd/timesyncd.conf /etc/systemd/timesyncd.conf.d/local.conf; do
+    cat > "$config" <<EOF
 [Time]
-NTP=pool.ntp.org 0.pool.ntp.org 1.pool.ntp.org 2.pool.ntp.org 3.pool.ntp.org
-FallbackNTP=time1.google.com time2.google.com time3.google.com time4.google.com
+NTP=216.239.35.0 216.239.35.4 216.239.35.8 216.239.35.12
+FallbackNTP=162.159.200.1 162.159.200.123
 RootDistanceMaxSec=5
 PollIntervalMinSec=32
 PollIntervalMaxSec=2048
 EOF
+  done
   systemctl restart systemd-timesyncd
 }
 
