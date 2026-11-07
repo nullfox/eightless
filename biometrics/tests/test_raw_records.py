@@ -239,5 +239,31 @@ class RawConsumerTests(unittest.TestCase):
                 self.assertEqual(len(data['piezo-dual']), 1)
 
 
+class LostPiezoSampleTests(unittest.TestCase):
+    LOST = np.iinfo(np.int32).max
+
+    def decode(self, samples):
+        return load_raw_files._decode_piezo_data(np.array(samples, dtype=np.int32).tobytes()).tolist()
+
+    def test_records_without_lost_samples_are_unchanged(self):
+        self.assertEqual(self.decode([-420, 0, 420]), [-420, 0, 420])
+
+    def test_lost_samples_are_interpolated_between_their_neighbours(self):
+        self.assertEqual(self.decode([-400, self.LOST, self.LOST, -100]), [-400, -300, -200, -100])
+
+    def test_lost_samples_at_the_edges_take_the_nearest_good_sample(self):
+        self.assertEqual(self.decode([self.LOST, -400, -100, self.LOST]), [-400, -400, -100, -100])
+
+    def test_a_record_with_only_lost_samples_is_flat(self):
+        self.assertEqual(self.decode([self.LOST, self.LOST]), [0, 0])
+
+    def test_load_piezo_row_repairs_every_channel(self):
+        raw = np.array([-400, self.LOST, -200], dtype=np.int32).tobytes()
+        row = {'left1': raw, 'left2': raw, 'right1': raw, 'right2': raw}
+        load_raw_files.load_piezo_row(row, 'right')
+        for channel, samples in row.items():
+            self.assertEqual(samples.tolist(), [-400, -300, -200], channel)
+
+
 if __name__ == '__main__':
     unittest.main()

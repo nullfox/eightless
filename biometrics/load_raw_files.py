@@ -117,8 +117,21 @@ def get_current_files(folder_path: str):
     ]
 
 
+# The firmware writes INT32_MAX in place of a sample it lost, seen in about 2% of records on one Pod 5.
+# The real signal is far smaller, so each marker is a huge spike that swamps any window it lands in.
+LOST_PIEZO_SAMPLE = np.iinfo(np.int32).max
+
+
 def _decode_piezo_data(raw_bytes: bytes) -> np.ndarray:
-    return np.frombuffer(raw_bytes, dtype=np.int32)
+    """Decodes int32 samples, interpolating over lost ones (nearest good sample at the edges)."""
+    samples = np.frombuffer(raw_bytes, dtype=np.int32)
+    lost = samples == LOST_PIEZO_SAMPLE
+    if not lost.any():
+        return samples
+    if lost.all():
+        return np.zeros_like(samples)
+    positions = np.arange(len(samples))
+    return np.interp(positions, positions[~lost], samples[~lost]).astype(np.int32)
 
 
 def load_piezo_row(data: dict, side: Side):
