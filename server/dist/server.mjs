@@ -35217,7 +35217,11 @@ async function detectHubModel() {
 function resolveDacSocketPath(dataFolder) {
   const configured = path4.join(dataFolder, "dac_sock_path.txt");
   if (existsSync2(configured)) return readFileSync2(configured, "utf8").replace(/\r?\n/g, "");
-  return "/deviceinfo/dac.sock";
+  const pod3Path = "/deviceinfo/dac.sock";
+  console.warn(
+    `${configured} is missing, so using the Pod 3 path ${pod3Path}. If Franken can't connect, write frank's DAC_SOCKET path to that file.`
+  );
+  return pod3Path;
 }
 
 // ../node_modules/cbor2/lib/constants.js
