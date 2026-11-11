@@ -157,7 +157,7 @@ NODE_MODULES_BACKUP="/home/dac/free-sleep-backup/node_modules"
 NODE_MODULES_NEW="$REPO_DIR/node_modules"
 
 install_server_dependencies() {
-  sudo -u "$USERNAME" bash -c "cd '$REPO_DIR' && /home/$USERNAME/.volta/bin/npm ci --omit=dev --workspace @free-sleep/server"
+  sudo -u "$USERNAME" bash -c "cd '$REPO_DIR' && /home/$USERNAME/.volta/bin/npm ci --omit=dev --ignore-scripts --workspace @free-sleep/server"
 }
 
 echo "Reviewing npm dependencies for changes..."

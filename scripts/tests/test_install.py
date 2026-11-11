@@ -117,6 +117,29 @@ class InstallSourceTests(unittest.TestCase):
         self.assertIn('curl -L -o free-sleep.zip https://example.invalid/main.zip', self.log.read_text())
 
 
+class ServerDependencyTests(unittest.TestCase):
+    """The installer's npm ci, with sudo replaced by a stub that records the command."""
+
+    def test_npm_ci_runs_no_dependency_scripts(self):
+        # The Pod's Python lacks modules node-gyp needs, so a dependency's build script fails there.
+        with tempfile.TemporaryDirectory() as folder:
+            commands = Path(folder)
+            log = commands / 'sudo.log'
+            sudo = commands / 'sudo'
+            sudo.write_text('#!/bin/sh\nprintf "%s\\n" "$@" > "$SUDO_LOG"\n')
+            sudo.chmod(0o755)
+            installer = (scripts_path / 'install.sh').read_text()
+            function = 'install_server_dependencies() {' + installer.split(
+                'install_server_dependencies() {', 1)[1].split('\n}\n', 1)[0] + '\n}\n'
+            script = 'USERNAME=dac\nREPO_DIR=/home/dac/free-sleep\n' + function + 'install_server_dependencies\n'
+            result = subprocess.run(['bash'], input=script, text=True, capture_output=True,
+                                    env=dict(os.environ, PATH=folder + ':' + os.environ['PATH'],
+                                             SUDO_LOG=str(log)))
+            self.assertEqual(result.returncode, 0, result.stderr)
+            command = log.read_text().splitlines()[-1]
+            self.assertIn('npm ci --omit=dev --ignore-scripts --workspace @free-sleep/server', command)
+
+
 class DacSocketPathTests(unittest.TestCase):
     """The step that records frank's dac.sock path, with the Pod's folders under a temporary root."""
 
