@@ -1,5 +1,5 @@
 // What a tap does, from the side's tap settings. Alarm taps (snooze/dismiss) are not implemented,
-// as before (HANDOFF.md section 12: default stay skipped).
+// as before.
 import {
   TEMPERATURE_F,
   type Gesture,

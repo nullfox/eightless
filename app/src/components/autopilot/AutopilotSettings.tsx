@@ -131,7 +131,7 @@ function SideAutopilot({ side, config }: { side: Side; config: SideAutopilotConf
 }
 
 /**
- * Settings page rows (P8-9): what Autopilot does, then each side. Off by default for each side.
+ * Settings page rows: what Autopilot does, then each side. Off by default for each side.
  * The page puts these inside its Autopilot group.
  */
 export function AutopilotSettings() {

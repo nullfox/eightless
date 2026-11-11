@@ -1,4 +1,4 @@
-// P7-8: the main flows on a phone viewport against npm run dev (FakeDriver, fresh database).
+// The main flows on a phone viewport against npm run dev (FakeDriver, fresh database).
 import { networkInterfaces } from 'node:os';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';

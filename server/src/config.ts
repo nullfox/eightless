@@ -6,9 +6,9 @@ const EnvSchema = z.object({
   ENV: z.enum(['local', 'prod']),
   /** Persistent data root, `/persistent/free-sleep-data/` on the Pod. Relative paths resolve from the cwd. */
   DATA_FOLDER: z.string().min(1),
-  /** Development only (P3-7): append raw Franken request/response pairs to this file. */
+  /** Development only: append raw Franken request/response pairs to this file. */
   FRANKEN_RECORD_FILE: z.string().min(1).optional(),
-  /** Opt-in error reporting (P1-9); with none, Sentry never starts. */
+  /** Opt-in error reporting; with none, Sentry never starts. */
   SENTRY_DSN: z.url().optional(),
   /** A cross-origin client allowed to call the API (the old ALLOWED_ORIGIN). */
   ALLOWED_ORIGIN: z.string().min(1).optional(),

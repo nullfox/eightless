@@ -1,4 +1,4 @@
-// Autopilot Tier 1 configuration and decision shapes (HANDOFF.md section 6).
+// Autopilot Tier 1 configuration and decision shapes (see docs/autopilot-safety.md).
 import { z } from 'zod';
 import { SideSchema } from './schedules.ts';
 

@@ -17,7 +17,7 @@ export type ApiDeps = {
   monitor: Pick<DriverMonitor, 'subscribe' | 'latest'>;
   deviceService: DeviceService;
   alarms: AlarmExecutor;
-  /** Undefined when not running (rule 4.4). */
+  /** Undefined when not running (it does not after a failed import). */
   scheduler: Pick<SchedulerRunner, 'markEdited'> | undefined;
   presence: PresenceTracker;
   python: PythonJobs;

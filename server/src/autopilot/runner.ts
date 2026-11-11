@@ -1,4 +1,4 @@
-// Runs Autopilot every few minutes per side (P8-4): gathers inputs, calls decide(), applies a
+// Runs Autopilot every few minutes per side: gathers inputs, calls decide(), applies a
 // change through the device service, and records one decision row per evaluation.
 import {
   PROFILE_PARAMETERS,
@@ -26,7 +26,7 @@ import { decide, INITIAL_STATE, type ControllerState } from './decide.ts';
 import { presenceAt, sleepOnsetAt } from './presence.ts';
 
 const HOUR = 3600;
-/** A manual change holds Autopilot off at least this long (P8-5). */
+/** A manual change holds Autopilot off at least this long. */
 export const MANUAL_SUSPEND_SECONDS = HOUR;
 const RETENTION_SECONDS = 180 * 86_400;
 
@@ -128,7 +128,7 @@ export class AutopilotRunner {
     else if (baselineF === undefined) suspension = 'no-schedule';
     else if (now < state.manualSuspendUntil) suspension = 'manual-override';
     else if (deviceTargetF !== baselineF && deviceTargetF !== state.lastAppliedTargetF) {
-      // Neither the schedule nor Autopilot set this: someone changed it by hand (P8-5).
+      // Neither the schedule nor Autopilot set this: someone changed it by hand.
       state = {
         ...state,
         manualSuspendUntil: Math.max(now + MANUAL_SUSPEND_SECONDS, end.nextEventAt ?? 0),

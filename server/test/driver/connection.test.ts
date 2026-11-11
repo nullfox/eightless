@@ -111,7 +111,7 @@ describe('FrankenConnection', () => {
     });
   });
 
-  test('the recorder writes pairs that the protocol parser reads back (P3-7)', async () => {
+  test('the recorder writes pairs that the protocol parser reads back', async () => {
     const recordFile = path.join(path.dirname(tempSocketPath()), 'record.jsonl');
     const connection = newConnection({ recordFile });
     const response = connection.request('14');

@@ -1,4 +1,4 @@
-// P8-8: what decide() would have done on stored nights. Run against a COPY of a Pod's database
+// What decide() would have done on stored nights. Run against a COPY of a Pod's database
 // (opening it applies migrations):
 //   node server/src/autopilot/replay.ts <copy-of-free-sleep.db> <from YYYY-MM-DD> <to YYYY-MM-DD> [left|right] [conservative|standard]
 // Uses today's schedules and settings for every night (history of edits is not stored) and

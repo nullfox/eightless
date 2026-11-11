@@ -1,4 +1,4 @@
-// P2-1 / P2-2: the migrations apply to an empty file and to a Prisma-created database, leave
+// The migrations apply to an empty file and to a Prisma-created database, leave
 // the Prisma tables' rows and schema untouched, and give a fresh file the same schema as Prisma.
 import { DatabaseSync } from 'node:sqlite';
 import { describe, expect, test } from 'vitest';

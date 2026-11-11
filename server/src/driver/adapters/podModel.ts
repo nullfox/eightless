@@ -1,5 +1,5 @@
 // Pod 3/4/5 differences, normalized here so nothing else branches on the model.
-// Verified on hardware: none yet. Pod 4 is the only model available (HANDOFF.md owner decision 3);
+// Verified on hardware: none yet. Pod 4 is the only model available;
 // the Pod 3 and Pod 5 rules are ported from the old server and are unverified.
 import { access, readFile } from 'node:fs/promises';
 import { existsSync, readFileSync } from 'node:fs';

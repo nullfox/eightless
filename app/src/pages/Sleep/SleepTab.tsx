@@ -9,7 +9,7 @@ import { useTRPC } from '@/lib/trpc';
 import { useSelectedSide } from '@/state/useSelectedSide';
 import { SleepWeek } from './SleepWeek.tsx';
 
-/** Last night's brief and tonight's Autopilot timeline for the selected side (P8-9, P8-11). */
+/** Last night's brief and tonight's Autopilot timeline for the selected side. */
 function AutopilotNight({
   timeZone,
   temperatureFormat,

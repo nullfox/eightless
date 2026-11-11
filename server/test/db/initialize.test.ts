@@ -1,4 +1,4 @@
-// P2-5 defaults and P2-6 legacy import (HANDOFF.md rules 4.3 and 4.4).
+// Defaults for a new install, and the one-time import of the old LowDB JSON files.
 import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';

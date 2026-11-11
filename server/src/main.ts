@@ -68,7 +68,7 @@ if (!initialized)
   console.error(`Legacy settings import failed, nothing imported: ${initialization.error.message}`);
 else console.log(`Database ready (${initialization.status})`);
 
-// The only place that chooses between hardware and the fake (P3-6).
+// The only place that chooses between hardware and the fake.
 const driver: PodDriver = isLocal
   ? new FakeDriver(now)
   : createFrankenDriver(

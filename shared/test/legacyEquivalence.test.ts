@@ -1,6 +1,6 @@
-// P1-4 acceptance: the shared Zod 4 schemas accept and reject exactly what the old Zod 3 schemas
+// The shared Zod 4 schemas accept and reject exactly what the old Zod 3 schemas
 // did. Each fixture is checked as-is and after mutating every field it contains. Metrics rows are
-// not compared: the rebuild's metrics API uses epoch seconds by design (HANDOFF.md 8.1, P2-7).
+// not compared: the rebuild's metrics API uses epoch seconds by design.
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import {

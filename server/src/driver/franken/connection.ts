@@ -14,7 +14,7 @@ export type FrankenConnectionOptions = {
   connectTimeoutMs: number;
   /** Old server: 10. */
   maxConnectAttempts: number;
-  /** P3-7: append every request/response pair here as JSON lines (development only). */
+  /** Appends every request/response pair here as JSON lines (development only). */
   recordFile: string | undefined;
   now: () => number;
 };

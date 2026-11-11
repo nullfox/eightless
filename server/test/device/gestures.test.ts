@@ -31,7 +31,7 @@ describe('gestureAction', () => {
   });
 });
 
-test('a scripted tap on the FakeDriver changes the target as configured (P3-4)', async () => {
+test('a scripted tap on the FakeDriver changes the target as configured', async () => {
   const driver = new FakeDriver(() => 1_000);
   const settings = defaultSettings('user'); // left doubleTap: decrement 1; quadTap: alarm
   const deviceService = createDeviceService({ driver, getSettings: () => settings });

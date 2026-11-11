@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { rebootPod, updatePod, type CommandRunner } from '../../src/system/commands.ts';
 
-test('reboot and update run exactly the sudoers-approved argv (P5-10)', async () => {
+test('reboot and update run exactly the sudoers-approved argv', async () => {
   const calls: (readonly string[])[] = [];
   const run: CommandRunner = (file, args) => {
     calls.push([file, ...args]);

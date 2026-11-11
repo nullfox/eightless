@@ -13,7 +13,7 @@ type SidePatch = Partial<Status[Side]>;
 
 /**
  * Device status, kept fresh by the live stream (device.onStatus) and by polling device.status
- * whenever the stream is not delivering (P5-4).
+ * whenever the stream is not delivering.
  */
 export function useDeviceStatus() {
   const trpc = useTRPC();
@@ -64,7 +64,7 @@ function useOptimisticStatus<Input extends { side: Side }>(patchFor: (input: Inp
   };
 }
 
-/** Power and target temperature for one side (both are reversible, so optimistic, P7-4). */
+/** Power and target temperature for one side (both are reversible, so optimistic). */
 export function useSetSide() {
   const trpc = useTRPC();
   const optimistic = useOptimisticStatus((input: SideUpdate) => ({

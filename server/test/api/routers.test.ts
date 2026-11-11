@@ -65,7 +65,7 @@ describe('device', () => {
     },
   );
 
-  test('driver errors map: input -> BAD_REQUEST, connection -> SERVICE_UNAVAILABLE (P5-1)', async () => {
+  test('driver errors map: input -> BAD_REQUEST, connection -> SERVICE_UNAVAILABLE', async () => {
     const api = createTestApi();
     api.driver.failNext(new DriverInputError('bad'));
     expect(await codeOf(api.caller().device.prime())).toBe('BAD_REQUEST');
@@ -97,7 +97,7 @@ describe('device', () => {
     );
   });
 
-  test('onStatus yields the latest status, then changes only, and unsubscribes on abort (P5-4)', async () => {
+  test('onStatus yields the latest status, then changes only, and unsubscribes on abort', async () => {
     const api = createTestApi();
     let listeners = 0;
     const subscribe = api.monitor.subscribe.bind(api.monitor);

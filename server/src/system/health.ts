@@ -12,14 +12,14 @@ export type HealthInputs = {
   database: DatabaseInitialization;
   driver: ConnectionState;
   monitor: MonitorState;
-  /** Undefined when the scheduler is not running (rule 4.4). */
+  /** Undefined when the scheduler is not running (it does not after a failed import). */
   scheduler: SchedulerHealth | undefined;
   biometricsEnabled: boolean;
   pythonVenvPresent: boolean;
   /** The streamer's own report (service_health 'stream'). */
   streamer: ServiceHealthEntry | undefined;
   wifiStrength: number;
-  /** Undefined when Autopilot is not running (rule 4.4). */
+  /** Undefined when Autopilot is not running (it does not after a failed import). */
   autopilot: AutopilotHealth | undefined;
 };
 

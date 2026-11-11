@@ -1,4 +1,4 @@
-// One-time copy of the old LowDB JSON files into SQLite (HANDOFF.md rules 4.3 and 4.4).
+// One-time copy of the old LowDB JSON files into SQLite. A failed import is reported, never replaced by defaults.
 // The files are read, never moved or changed, so a rollback to the old server still finds them.
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';

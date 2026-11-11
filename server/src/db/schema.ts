@@ -14,7 +14,7 @@ import {
 
 // ---------------------------------------------------------------------------------------------
 // Tables created by the old Prisma migrations. Python writes them. Do not alter them in this
-// release (HANDOFF.md rule 4.1): column types, nullability and index names match Prisma exactly.
+// release (an older release must still open the database after a rollback): column types, nullability and index names match Prisma exactly.
 
 export const sleepRecords = sqliteTable(
   'sleep_records',
@@ -71,7 +71,7 @@ export const movement = sqliteTable(
 );
 
 // ---------------------------------------------------------------------------------------------
-// Tables added by the rebuild (HANDOFF.md section 9). Booleans are 0/1 integers.
+// Tables added by the rebuild. Booleans are 0/1 integers.
 
 /** Small named values: `legacy_import_at`, `scheduler_cursor`, ... */
 export const kvMeta = sqliteTable('kv_meta', {
@@ -257,7 +257,7 @@ export const autopilotConfig = sqliteTable(
   ],
 );
 
-/** One row per Autopilot evaluation, including no-change and suspended ones (P8-4). */
+/** One row per Autopilot evaluation, including no-change and suspended ones. */
 export const autopilotDecisions = sqliteTable(
   'autopilot_decisions',
   {

@@ -21,7 +21,7 @@ export type PlannedEvent = { key: string; at: number } & (
 
 export type EventKind = PlannedEvent['kind'];
 
-/** How late an event may still run (HANDOFF.md 7.3). A late alarm is worse than a missed one. */
+/** How late an event may still run. A late alarm is worse than a missed one. */
 export const GRACE_SECONDS: Record<EventKind, number> = {
   'power-on': 20 * 60,
   'power-off': 20 * 60,

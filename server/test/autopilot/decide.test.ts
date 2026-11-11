@@ -173,7 +173,7 @@ describe('rules (6.5)', () => {
   });
 });
 
-describe('safety (6.7)', () => {
+describe('safety (docs/autopilot-safety.md)', () => {
   test('1. the target never leaves baseline ± maxDeltaF or 55-110 °F', () => {
     for (let baselineF = 55; baselineF <= 110; baselineF++) {
       for (const deviceTargetF of [55, baselineF - 4, baselineF, baselineF + 4, 110]) {

@@ -58,7 +58,7 @@ describe('SchedulerRunner', { timeout: 30_000 }, () => {
     expect(scheduler.driver.calls).toEqual([]);
   });
 
-  test('saving a schedule never back-fires a step whose time already passed (P4-4)', async () => {
+  test('saving a schedule never back-fires a step whose time already passed', async () => {
     const scheduler = createTestScheduler({ startAt: '2026-11-02T21:00' });
     await scheduler.runBetween('2026-11-02T21:00', '2026-11-02T21:59');
     // At 22:35 the user adds a 22:20 step. That is inside the 20-minute grace, so only the edit
@@ -106,7 +106,7 @@ describe('SchedulerRunner', { timeout: 30_000 }, () => {
     expect(scheduler.reboots).toEqual([]);
   });
 
-  test('a failing state event is retried each tick inside its grace, then succeeds (P4-7)', async () => {
+  test('a failing state event is retried each tick inside its grace, then succeeds', async () => {
     const scheduler = createTestScheduler({ startAt: '2026-11-02T21:00' });
     await scheduler.tickAt('2026-11-02T21:00');
     scheduler.driver.failNext(new Error('Franken did not connect'), 3);

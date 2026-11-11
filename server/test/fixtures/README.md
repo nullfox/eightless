@@ -4,7 +4,7 @@
 
 A `sqlite3 .dump` of a database created by the legacy server's Prisma migrations, plus a few rows
 in the formats `biometrics/db.py` writes. The migration tests load it to stand in for a Pod's
-existing `free-sleep.db` until real snapshots exist (P0-7).
+existing `free-sleep.db` until real snapshots exist.
 
 To regenerate:
 
@@ -40,5 +40,5 @@ Then put back the two comment lines at the top.
 
 Synthetic `settingsDB.json`, `schedulesDB.json` and `servicesDB.json` in the old server's shapes
 (complete documents, as the old server writes them back after merging its defaults on every
-start). Replace or supplement with real Pod copies from P0-7 (kept out of git under
+start). Replace or supplement with real Pod copies (kept out of git under
 `fixtures/private/`).

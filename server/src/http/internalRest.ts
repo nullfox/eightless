@@ -1,4 +1,4 @@
-// Internal REST v1 (HANDOFF.md 8.2): the small, frozen surface for Python and the shell scripts.
+// Internal REST v1: the small, frozen surface for Python and the shell scripts.
 // Request and response shapes match the old server for the callers listed in 2.2. Documented in
 // server/INTERNAL_API.md; any change here needs the caller and its contract test changed too.
 import { ApiTokenUpdateSchema, SampleRangeSchema, ServiceStatusSchema } from '@free-sleep/shared';
@@ -133,7 +133,7 @@ export function createInternalRest(
     return context.json(health, health.status === 'failed' ? 503 : 200);
   });
 
-  /** Everything the Python side used to read from LowDB files and two endpoints (P6-1). */
+  /** Everything the Python side used to read from LowDB files and two endpoints. */
   api.get('/internal/context', (context) => {
     const denied = loopbackOnly(context);
     if (denied) return denied;

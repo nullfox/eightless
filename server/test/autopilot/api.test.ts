@@ -23,7 +23,7 @@ const codeOf = async (promise: Promise<unknown>) => {
   }
 };
 
-describe('autopilot router (P8-7)', () => {
+describe('autopilot router', () => {
   test('off by default; setConfig validates and saves; writes need authorization', async () => {
     const api = createTestApi();
     expect((await api.caller().autopilot.getConfig()).left.enabled).toBe(false);
@@ -133,7 +133,7 @@ function seedNight(
   }
 }
 
-describe('morning brief (P8-11)', () => {
+describe('morning brief', () => {
   const display = { timeZone: 'UTC', temperatureFormat: 'fahrenheit' as const };
 
   test('a night with Autopilot off', () => {
@@ -206,7 +206,7 @@ describe('morning brief (P8-11)', () => {
   });
 });
 
-describe('replay (P8-8)', () => {
+describe('replay', () => {
   test('replays a stored night and stays within the profile bound', () => {
     const api = createTestApi();
     saveSchedules(api.db, scheduleWeek());

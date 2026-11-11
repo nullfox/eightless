@@ -1,4 +1,4 @@
-// Wall-clock times in the Pod's time zone -> instants, with the DST rules of HANDOFF.md 7.2:
+// Wall-clock times in the Pod's time zone -> instants, with these DST rules:
 // a time that does not exist (spring forward) fires at the first valid instant after the gap; a
 // time that occurs twice (fall back) fires once, at the first occurrence.
 import { DateTime } from 'luxon';

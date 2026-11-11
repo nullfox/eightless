@@ -1,4 +1,4 @@
-// What the schedule alone says (P8-3) and when the night ends, from the planner.
+// What the schedule alone says, and when the night ends, from the planner.
 import type { Schedules, Settings, Side } from '@free-sleep/shared';
 import type { PlannedEvent } from '../scheduling/events.ts';
 import { planEvents } from '../scheduling/planner.ts';

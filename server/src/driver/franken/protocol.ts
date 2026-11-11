@@ -17,8 +17,8 @@ import {
 export const FRAME_SEPARATOR = '\n\n';
 
 /**
- * The old server turned a side on with this duration. It may cap schedules longer than 12 hours;
- * P0-6 checks on hardware and P4-6 handles the outcome.
+ * The old server turned a side on with this duration. It may cap schedules longer than 12 hours
+ * (unverified on hardware).
  */
 export const ON_DURATION_SECONDS = 43_200;
 

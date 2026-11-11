@@ -1,4 +1,4 @@
-// Autopilot Tier 1 controller (HANDOFF.md 6.5-6.7). Pure: time and every reading are inputs.
+// Autopilot Tier 1 controller (rules and guards: docs/autopilot-safety.md). Pure: time and every reading are inputs.
 //
 // The target is the schedule baseline plus three independent offsets (night phase, reactive
 // heart-rate cooling, pre-wake warming), summed, clamped to baseline ± maxDeltaF and 55-110 °F,
@@ -23,7 +23,7 @@ export type ControllerState = {
   lastChangeAt: number;
   /** What Autopilot last set (or accepted after a manual change); null before any. */
   lastAppliedTargetF: number | null;
-  /** A manual change suspends Autopilot until this time (P8-5). */
+  /** A manual change suspends Autopilot until this time. */
   manualSuspendUntil: number;
 };
 

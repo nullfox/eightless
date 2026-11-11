@@ -28,7 +28,7 @@ function plan(overrides: Partial<Omit<PlanInput, 'from' | 'to'>> & { from: strin
 const summary = (events: ReturnType<typeof planEvents>) =>
   events.map((event) => `${iso(event.at)} ${event.kind}${'side' in event ? ` ${event.side}` : ''}`);
 
-describe('localInstant (DST rules, HANDOFF.md 7.2)', () => {
+describe('localInstant (DST rules)', () => {
   test('an ordinary time', () => {
     expect(localInstant({ year: 2026, month: 11, day: 2 }, '21:30', ZONE)).toBe(
       localSeconds('2026-11-02T21:30'),

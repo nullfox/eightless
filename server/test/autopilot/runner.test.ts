@@ -65,7 +65,7 @@ async function setup(options: { config?: Partial<SideAutopilotConfig>; now?: str
   return { db, clock, driver, runner, alarms, evaluateAt, decisions, targetCalls };
 }
 
-describe('AutopilotRunner (P8-4)', () => {
+describe('AutopilotRunner', () => {
   test('early in the night it cools one step, and records the decision with the bed temperature', async () => {
     const autopilot = await setup();
     await autopilot.evaluateAt('2026-11-02T22:30');
@@ -124,7 +124,7 @@ describe('AutopilotRunner (P8-4)', () => {
         return Promise.resolve();
       },
     ],
-  ] as const)('6.7.3: %s suspends Autopilot and nothing is applied', async (reason, arrange) => {
+  ] as const)('safety 3: %s suspends Autopilot and nothing is applied', async (reason, arrange) => {
     const autopilot = await setup();
     await arrange(autopilot);
     autopilot.driver.calls.length = 0;
@@ -133,7 +133,7 @@ describe('AutopilotRunner (P8-4)', () => {
     expect(autopilot.targetCalls()).toEqual([]);
   });
 
-  test('6.7.8: nothing runs before the clock is set', async () => {
+  test('safety 8: nothing runs before the clock is set', async () => {
     const autopilot = await setup({ now: '2010-01-01T22:30' });
     // In bed, on schedule, early night: everything else says "cool one step".
     addPresenceEvent(autopilot.db, {
@@ -146,7 +146,7 @@ describe('AutopilotRunner (P8-4)', () => {
     expect(autopilot.targetCalls()).toEqual([]);
   });
 
-  test('P8-5 / 6.7.4: a +2 °F manual change at 02:00 holds Autopilot off until 03:00', async () => {
+  test('safety 4: a +2 °F manual change at 02:00 holds Autopilot off until 03:00', async () => {
     const autopilot = await setup();
     await autopilot.evaluateAt('2026-11-02T22:30');
     await autopilot.driver.setTargetTemperature('left', 79); // the user, 2 °F above Autopilot's 77
@@ -165,7 +165,7 @@ describe('AutopilotRunner (P8-4)', () => {
     expect(autopilot.targetCalls()).toHaveLength(1);
   });
 
-  test('6.7.6: a driver failure is recorded with the intended target, and the next evaluation retries', async () => {
+  test('safety 6: a driver failure is recorded with the intended target, and the next evaluation retries', async () => {
     const autopilot = await setup();
     autopilot.driver.targetFailures = 1;
     await autopilot.evaluateAt('2026-11-02T22:30');
@@ -177,7 +177,7 @@ describe('AutopilotRunner (P8-4)', () => {
     expect(autopilot.decisions()[1]).toMatchObject({ newTargetF: 77, applied: true });
   });
 
-  test('6.7.5: turned off, it puts back the schedule value only if it set the current one', async () => {
+  test('safety 5: turned off, it puts back the schedule value only if it set the current one', async () => {
     const autopilot = await setup();
     await autopilot.evaluateAt('2026-11-02T22:30');
     saveAutopilotConfig(autopilot.db, 'left', { ...DEFAULT_SIDE_AUTOPILOT_CONFIG, enabled: false });
@@ -197,7 +197,7 @@ describe('AutopilotRunner (P8-4)', () => {
     expect(autopilot.targetCalls()).toHaveLength(calls);
   });
 
-  test('6.7.5: with no memory of an offset, a user setting is never touched', async () => {
+  test('safety 5: with no memory of an offset, a user setting is never touched', async () => {
     const autopilot = await setup({ config: { enabled: false } });
     await autopilot.driver.setTargetTemperature('left', 75);
     autopilot.driver.calls.length = 0;

@@ -11,7 +11,7 @@ const primeRequest = (headers: Record<string, string> = {}) =>
     headers: { 'content-type': 'application/json', ...headers },
   });
 
-describe('auth matrix (P5-7)', () => {
+describe('auth matrix', () => {
   test('no token set: writes are open on the LAN', async () => {
     const api = createTestApi();
     expect((await api.http().request(primeRequest())).status).toBe(200);
@@ -44,7 +44,7 @@ describe('auth matrix (P5-7)', () => {
   });
 });
 
-describe('HTTP errors (P5-1)', () => {
+describe('HTTP errors', () => {
   test('a Franken connection failure is 503', async () => {
     const api = createTestApi();
     api.driver.failNext(new FrankenConnectionError('Franken did not connect'));

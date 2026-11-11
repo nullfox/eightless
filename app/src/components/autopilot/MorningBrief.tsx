@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useTRPC } from '@/lib/trpc';
 
 /**
- * Last night in a few plain sentences (P8-11). On the Control page it appears only in the
+ * Last night in a few plain sentences. On the Control page it appears only in the
  * morning (within 6 hours of leaving bed); `always` shows it regardless (Data page).
  */
 export function MorningBrief({ side, always = false }: { side: Side; always?: boolean }) {

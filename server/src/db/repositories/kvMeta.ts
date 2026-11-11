@@ -3,7 +3,7 @@ import type { Db } from '../connection.ts';
 import { kvMeta } from '../schema.ts';
 
 /** scheduler_not_before: the scheduler never runs events at or before this epoch second (set on
- * first start and on every settings or schedules save, P4-4). */
+ * first start and on every settings or schedules save). */
 export type MetaKey = 'legacy_import_at' | 'scheduler_not_before';
 
 export function getMeta(db: Db, key: MetaKey): string | undefined {

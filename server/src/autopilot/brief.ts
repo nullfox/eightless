@@ -1,4 +1,4 @@
-// P8-11: last night as structured data and a few plain sentences from fixed templates. It reports
+// Last night as structured data and a few plain sentences from fixed templates. It reports
 // what was measured and what Autopilot did; it never names a sleep stage or makes a health claim.
 import type {
   AutopilotDecisionRow,

@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { useTRPC } from '@/lib/trpc';
 import { formatTemperatureDelta, REASON_LABEL } from './format.ts';
 
-/** Control page: what Autopilot is doing to this side right now, and a one-tap pause (P8-9). */
+/** Control page: what Autopilot is doing to this side right now, and a one-tap pause. */
 export function AutopilotBadge({
   side,
   temperatureFormat,

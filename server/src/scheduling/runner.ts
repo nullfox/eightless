@@ -1,5 +1,5 @@
 // Runs planned events. Each tick asks the planner for recent events and settles each one in the
-// job_runs ledger: run, retried, skipped, superseded or missed (HANDOFF.md 7.3).
+// job_runs ledger: run, retried, skipped, superseded or missed.
 //
 // Delivery: state events (power, temperature) are recorded after they succeed and retried each
 // tick until their grace runs out. Everything else is claimed in the ledger before it runs, so it
@@ -68,7 +68,7 @@ export class SchedulerRunner {
     return this.state;
   }
 
-  /** Settings or schedules were saved: never run events at or before now (P4-4). */
+  /** Settings or schedules were saved: never run events at or before now. */
   markEdited(): void {
     setMeta(this.db, 'scheduler_not_before', String(this.now()));
   }

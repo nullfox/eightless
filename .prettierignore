@@ -1,4 +1,4 @@
-# Code the rebuild does not reformat (see HANDOFF.md section 1, "Surgical changes").
+# Copied or generated code that is not reformatted.
 shared/test/legacy/
 server/dist/
 server/public/

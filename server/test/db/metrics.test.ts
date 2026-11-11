@@ -1,4 +1,4 @@
-// P2-7 and the metrics part of P2-4, against the Prisma-created fixture database.
+// The metrics repositories, against the Prisma-created fixture database.
 import { eq } from 'drizzle-orm';
 import { describe, expect, test } from 'vitest';
 import {

@@ -23,7 +23,7 @@ const AXIS_STYLE = {
   fontFamily: 'var(--font-mono)',
 } as const;
 
-/** Sleep page: tonight's schedule baseline, the three offsets and the applied target (P8-9). */
+/** Sleep page: tonight's schedule baseline, the three offsets and the applied target. */
 export function AutopilotTimeline({
   side,
   timeZone,

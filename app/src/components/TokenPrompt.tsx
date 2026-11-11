@@ -14,7 +14,7 @@ import { Label } from '@/components/ui/label';
 import { writeApiToken } from '@/lib/apiToken';
 import { useUiStore } from '@/state/uiStore';
 
-/** Opens when the Pod rejects a change for lack of the API token (P7-4). */
+/** Opens when the Pod rejects a change for lack of the API token. */
 export function TokenPrompt() {
   const { tokenRequired, setTokenRequired } = useUiStore();
   const [token, setToken] = useState('');

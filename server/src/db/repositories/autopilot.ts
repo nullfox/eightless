@@ -111,7 +111,7 @@ export function listDecisions(
     .map((row) => AutopilotDecisionRowSchema.parse(row));
 }
 
-/** Retention: 180 days (HANDOFF.md section 12). */
+/** Retention: 180 days. */
 export function pruneDecisions(db: Db, before: number): void {
   db.delete(autopilotDecisions).where(lt(autopilotDecisions.decidedAt, before)).run();
 }

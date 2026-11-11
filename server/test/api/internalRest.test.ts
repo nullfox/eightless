@@ -1,5 +1,5 @@
-// Internal REST v1 contract tests: the exact requests Python and the shell scripts send today
-// (HANDOFF.md 2.2), and the fields they read from the responses.
+// Internal REST v1 contract tests: the exact requests Python and the shell scripts send today,
+// and the fields they read from the responses.
 import { describe, expect, test } from 'vitest';
 import { getApiTokenHash } from '../../src/db/repositories/settings.ts';
 import { addSystemSample } from '../../src/db/repositories/systemSamples.ts';
@@ -125,7 +125,7 @@ describe('Internal REST v1', () => {
     expect((await api.http(LOOPBACK).request('/api/health')).status).toBe(code);
   });
 
-  test('GET /api/internal/context (P6-1) returns every field, loopback only', async () => {
+  test('GET /api/internal/context returns every field, loopback only', async () => {
     const api = createTestApi();
     await api.monitor.pollOnce();
     const body: unknown = await (await api.http(LOOPBACK).request('/api/internal/context')).json();

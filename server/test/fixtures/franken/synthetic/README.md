@@ -5,5 +5,5 @@
 formats; quoting of `sensorLabel` and `settings` is a guess (the old code strips quotes from
 `settings`). `settings` is the legacy `cbor` encoding of `{ v: 1, gl: 400, gr: 400, lb: 50 }`.
 
-Replace with real captures from P0-5 (`../<hub-model>/`, recorded with FRANKEN_RECORD_FILE). Until
+Replace with real captures (`../<hub-model>/`, recorded with FRANKEN_RECORD_FILE). Until
 then no hardware model has real fixtures.

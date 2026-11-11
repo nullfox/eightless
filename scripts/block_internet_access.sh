@@ -16,7 +16,7 @@
 # With nft: table inet free_sleep, saved to /persistent/free-sleep-data/firewall.nft and loaded at boot by
 # free-sleep-firewall.service. Without nft: chains FREESLEEP_IN/FREESLEEP_OUT for IPv4 and IPv6, jumped to
 # first from INPUT and OUTPUT, saved to /etc/iptables/iptables.rules and ip6tables.rules as the old script
-# did. Which of these the Pod's boot actually loads is unverified (P0-2).
+# did. Which of these the Pod's boot actually loads is unverified.
 # Running this again replaces the rules instead of adding to them. unblock_internet_access.sh removes them.
 set -eu
 

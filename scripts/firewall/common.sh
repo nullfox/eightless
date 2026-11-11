@@ -12,7 +12,7 @@ CHAIN_OUT="FREESLEEP_OUT"
 FIREWALL_FILE="/persistent/free-sleep-data/firewall.nft"
 PENDING_FILE="/persistent/free-sleep-data/firewall.nft.pending"
 NFT_UNIT_FILE="/etc/systemd/system/free-sleep-firewall.service"
-# Saved iptables rules; the Pod's boot restores them (verify in P0-2).
+# Saved iptables rules; the Pod's boot restores them (unverified).
 IPTABLES_RULES_DIR="/etc/iptables"
 # Where unblock moves rules saved by the old block script, so boot stops restoring them.
 LEGACY_BACKUP_DIR="/persistent/free-sleep-data/firewall-legacy-backup"

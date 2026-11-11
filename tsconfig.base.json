@@ -18,7 +18,7 @@
     "erasableSyntaxOnly": true,
     "forceConsistentCasingInFileNames": true,
     "resolveJsonModule": true,
-    // tRPC and Drizzle ship types that fail without this (P0-1 findings).
+    // tRPC and Drizzle ship types that fail without this.
     "skipLibCheck": true
   }
 }

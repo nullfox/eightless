@@ -1,4 +1,4 @@
-// P2-3: our connection and a second writer configured like biometrics/db.py share one file
+// Our connection and a second writer configured like biometrics/db.py share one file
 // without SQLITE_BUSY.
 import { Worker } from 'node:worker_threads';
 import { sql } from 'drizzle-orm';
