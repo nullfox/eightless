@@ -1,12 +1,12 @@
 import { createRequire as createBundleRequire } from 'node:module'; const require = createBundleRequire(import.meta.url);
 var __defProp = Object.defineProperty;
 var __export = (target, all) => {
-  for (var name in all)
-    __defProp(target, name, { get: all[name], enumerable: true });
+  for (var name2 in all)
+    __defProp(target, name2, { get: all[name2], enumerable: true });
 };
 
 // src/main.ts
-import { existsSync as existsSync5 } from "node:fs";
+import { existsSync as existsSync6 } from "node:fs";
 import path7 from "node:path";
 
 // ../node_modules/@hono/node-server/dist/constants-BLSFu_RU.mjs
@@ -80,8 +80,8 @@ var GlobalHeaders = globalThis.Headers;
 var materializeHeaders = (rawHeaders, HeadersCtor = GlobalHeaders) => {
   const headers = new HeadersCtor();
   for (let i2 = 0; i2 < rawHeaders.length; i2 += 2) {
-    const name = rawHeaders[i2];
-    if (!name.startsWith(":")) headers.append(name, rawHeaders[i2 + 1]);
+    const name2 = rawHeaders[i2];
+    if (!name2.startsWith(":")) headers.append(name2, rawHeaders[i2 + 1]);
   }
   return headers;
 };
@@ -104,10 +104,10 @@ var RequestHeaders = class {
     }
     return this.#headers;
   }
-  #normalizedName(name) {
-    if (typeof name !== "string") return;
-    if (!validHeaderName.test(name)) throw new TypeError(`Invalid header name: ${name}`);
-    return name.toLowerCase();
+  #normalizedName(name2) {
+    if (typeof name2 !== "string") return;
+    if (!validHeaderName.test(name2)) throw new TypeError(`Invalid header name: ${name2}`);
+    return name2.toLowerCase();
   }
   #lookupHttp1(lowerName) {
     const headers = this.#incoming instanceof Http2ServerRequest ? void 0 : this.#incoming.headers;
@@ -135,34 +135,34 @@ var RequestHeaders = class {
     }
     return value;
   }
-  append(name, value) {
-    this.#native.append(name, value);
+  append(name2, value) {
+    this.#native.append(name2, value);
   }
-  delete(name) {
-    this.#native.delete(name);
+  delete(name2) {
+    this.#native.delete(name2);
   }
-  get(name) {
-    const lowerName = this.#normalizedName(name);
+  get(name2) {
+    const lowerName = this.#normalizedName(name2);
     if (lowerName && !this.#headers && !this.#invalidValue) {
       const http1Value = this.#lookupHttp1(lowerName);
       if (http1Value !== void 0) return http1Value;
       const value = this.#lookup(this.#lazyRawHeaders, lowerName);
       if (value !== void 0) return value;
     }
-    return this.#native.get(name);
+    return this.#native.get(name2);
   }
-  has(name) {
-    const lowerName = this.#normalizedName(name);
+  has(name2) {
+    const lowerName = this.#normalizedName(name2);
     if (lowerName && !this.#headers && !this.#invalidValue) {
       const http1Value = this.#lookupHttp1(lowerName);
       if (http1Value !== void 0) return http1Value !== null;
       const value = this.#lookup(this.#lazyRawHeaders, lowerName);
       if (value !== void 0) return value !== null;
     }
-    return this.#native.has(name);
+    return this.#native.has(name2);
   }
-  set(name, value) {
-    this.#native.set(name, value);
+  set(name2, value) {
+    this.#native.set(name2, value);
   }
   getSetCookie() {
     return this.#native.getSetCookie();
@@ -2564,12 +2564,12 @@ function merge(a2, b2) {
   });
   return clone(a2, def);
 }
-function partial(Class2, schema, mask, name = "partial") {
+function partial(Class2, schema, mask, name2 = "partial") {
   const currDef = schema._zod.def;
   const checks = currDef.checks;
   const hasChecks = checks && checks.length > 0;
   if (hasChecks) {
-    throw new Error(`.${name}() cannot be used on object schemas containing refinements`);
+    throw new Error(`.${name2}() cannot be used on object schemas containing refinements`);
   }
   const selected = mask ? new Set(maskedKeys(schema, mask)) : void 0;
   const newShape = {};
@@ -2672,14 +2672,14 @@ function codePointLength(str) {
   const units = str.length;
   if (!highSurrogate.test(str))
     return units;
-  let count = units;
+  let count2 = units;
   for (let i2 = 0; i2 < units - 1; i2++) {
     if ((str.charCodeAt(i2) & 64512) === 55296 && (str.charCodeAt(i2 + 1) & 64512) === 56320) {
-      count--;
+      count2--;
       i2++;
     }
   }
-  return count;
+  return count2;
 }
 function getLengthableOrigin(input2) {
   if (Array.isArray(input2))
@@ -2909,7 +2909,7 @@ function newError(Definition) {
   return new Definition();
 }
 // @__NO_SIDE_EFFECTS__
-function $constructor(name, initializer3, proto, params) {
+function $constructor(name2, initializer3, proto, params) {
   const zodProto = {};
   function Internals(def) {
     this.def = def;
@@ -2927,10 +2927,10 @@ function $constructor(name, initializer3, proto, params) {
       } finally {
         _zodDesc.value = void 0;
       }
-    } else if (inst._zod.traits.has(name)) {
+    } else if (inst._zod.traits.has(name2)) {
       return;
     }
-    inst._zod.traits.add(name);
+    inst._zod.traits.add(name2);
     initializer3(inst, def);
     if (initialized2) {
       const own2 = Object.getPrototypeOf(inst);
@@ -2956,7 +2956,7 @@ function $constructor(name, initializer3, proto, params) {
   const Parent = params?.Parent ?? Object;
   class Definition extends Parent {
   }
-  Object.defineProperty(Definition, "name", { value: name });
+  Object.defineProperty(Definition, "name", { value: name2 });
   function _(def) {
     const inst = params?.Parent ? newError(Definition) : this;
     init2(inst, def);
@@ -2977,10 +2977,10 @@ function $constructor(name, initializer3, proto, params) {
     value: (inst) => {
       if (params?.Parent && inst instanceof params.Parent)
         return true;
-      return inst?._zod?.traits?.has(name);
+      return inst?._zod?.traits?.has(name2);
     }
   });
-  Object.defineProperty(_, "name", { value: name });
+  Object.defineProperty(_, "name", { value: name2 });
   return _;
 }
 var $brand = /* @__PURE__ */ Symbol("zod_brand");
@@ -2990,8 +2990,8 @@ var $ZodAsyncError = class extends Error {
   }
 };
 var $ZodEncodeError = class extends Error {
-  constructor(name) {
-    super(`Encountered unidirectional transform during encode: ${name}`);
+  constructor(name2) {
+    super(`Encountered unidirectional transform during encode: ${name2}`);
     this.name = "ZodEncodeError";
   }
 };
@@ -3435,10 +3435,10 @@ function nanoidOfLength(length) {
 var duration = /^P(?:(\d+W)|(?!.*W)(?=\d|T\d)(\d+Y)?(\d+M)?(\d+D)?(T(?=\d)(\d+H)?(\d+M)?(\d+([.,]\d+)?S)?)?)$/;
 var extendedDuration = /^[-+]?P(?!$)(?:(?:[-+]?\d+Y)|(?:[-+]?\d+[.,]\d+Y$))?(?:(?:[-+]?\d+M)|(?:[-+]?\d+[.,]\d+M$))?(?:(?:[-+]?\d+W)|(?:[-+]?\d+[.,]\d+W$))?(?:(?:[-+]?\d+D)|(?:[-+]?\d+[.,]\d+D$))?(?:T(?=[\d+-])(?:(?:[-+]?\d+H)|(?:[-+]?\d+[.,]\d+H$))?(?:(?:[-+]?\d+M)|(?:[-+]?\d+[.,]\d+M$))?(?:[-+]?\d+(?:[.,]\d+)?S)?)??$/;
 var guid = /^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$/;
-var uuid = (version4) => {
-  if (!version4)
+var uuid = (version3) => {
+  if (!version3)
     return /^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/;
-  return new RegExp(`^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-${version4}[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`);
+  return new RegExp(`^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-${version3}[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`);
 };
 var uuid4 = /* @__PURE__ */ uuid(4);
 var uuid6 = /* @__PURE__ */ uuid(6);
@@ -4514,13 +4514,13 @@ var CC_SANITIZE = /[- ]/g;
 function isLuhnAlgo(digits) {
   let length = digits.length;
   let bit = 1;
-  let sum3 = 0;
+  let sum4 = 0;
   while (length) {
     const value = digits.charCodeAt(--length) - 48;
     bit ^= 1;
-    sum3 += bit ? [0, 2, 4, 6, 8, 1, 3, 5, 7, 9][value] : value;
+    sum4 += bit ? [0, 2, 4, 6, 8, 1, 3, 5, 7, 9][value] : value;
   }
-  return sum3 % 10 === 0;
+  return sum4 % 10 === 0;
 }
 function isValidCreditCard(input2) {
   if (!creditCard.test(input2))
@@ -7062,8 +7062,8 @@ function az_default() {
 }
 
 // ../node_modules/zod/v4/locales/be.js
-function getBelarusianPlural(count, one, few, many) {
-  const absCount = Math.abs(count);
+function getBelarusianPlural(count2, one, few, many) {
+  const absCount = Math.abs(count2);
   const lastDigit = absCount % 10;
   const lastTwoDigits = absCount % 100;
   if (lastTwoDigits >= 11 && lastTwoDigits <= 19) {
@@ -9710,8 +9710,8 @@ function hu_default() {
 }
 
 // ../node_modules/zod/v4/locales/hy.js
-function getArmenianPlural(count, one, many) {
-  return Math.abs(count) === 1 ? one : many;
+function getArmenianPlural(count2, one, many) {
+  return Math.abs(count2) === 1 ? one : many;
 }
 function withDefiniteArticle(word) {
   if (!word)
@@ -12449,8 +12449,8 @@ function ro_default() {
 }
 
 // ../node_modules/zod/v4/locales/ru.js
-function getRussianPlural(count, one, few, many) {
-  const absCount = Math.abs(count);
+function getRussianPlural(count2, one, few, many) {
+  const absCount = Math.abs(count2);
   const lastDigit = absCount % 10;
   const lastTwoDigits = absCount % 100;
   if (lastTwoDigits >= 11 && lastTwoDigits <= 19) {
@@ -14518,13 +14518,13 @@ ${code}
   return fn2;
 }
 function addConstant(ctx, value) {
-  for (const [name2, v2] of ctx.constants) {
+  for (const [name3, v2] of ctx.constants) {
     if (v2 === value)
-      return name2;
+      return name3;
   }
-  const name = `c${ctx.constantCounter++}`;
-  ctx.constants.set(name, value);
-  return name;
+  const name2 = `c${ctx.constantCounter++}`;
+  ctx.constants.set(name2, value);
+  return name2;
 }
 function addUserConstant(ctx, fn2) {
   ctx.definite = false;
@@ -20927,10 +20927,10 @@ function fromJSONSchema(schema, params) {
   } catch {
     throw new Error("fromJSONSchema input is not valid JSON (possibly cyclic); use $defs/$ref for recursive schemas");
   }
-  const version4 = detectVersion(normalized, params?.defaultTarget);
+  const version3 = detectVersion(normalized, params?.defaultTarget);
   const defs = normalized.$defs || normalized.definitions || {};
   const ctx = {
-    version: version4,
+    version: version3,
     defs,
     refs: /* @__PURE__ */ new Map(),
     processing: /* @__PURE__ */ new Set(),
@@ -21941,10 +21941,10 @@ var IANAZone = class _IANAZone extends Zone {
    * @param {string} name - Zone name
    * @return {IANAZone}
    */
-  static create(name) {
-    let zone = ianaZoneCache.get(name);
+  static create(name2) {
+    let zone = ianaZoneCache.get(name2);
     if (zone === void 0) {
-      ianaZoneCache.set(name, zone = new _IANAZone(name));
+      ianaZoneCache.set(name2, zone = new _IANAZone(name2));
     }
     return zone;
   }
@@ -21986,10 +21986,10 @@ var IANAZone = class _IANAZone extends Zone {
       return false;
     }
   }
-  constructor(name) {
+  constructor(name2) {
     super();
-    this.zoneName = name;
-    this.valid = _IANAZone.isValidZone(name);
+    this.zoneName = name2;
+    this.valid = _IANAZone.isValidZone(name2);
   }
   /**
    * The type of zone. `iana` for all instances of `IANAZone`.
@@ -22321,16 +22321,16 @@ var PolyRelFormatter = class {
       this.rtf = getCachedRTF(intl, opts);
     }
   }
-  format(count, unit) {
+  format(count2, unit) {
     if (this.rtf) {
-      return this.rtf.format(count, unit);
+      return this.rtf.format(count2, unit);
     } else {
-      return formatRelativeTime(unit, count, this.opts.numeric, this.opts.style !== "long");
+      return formatRelativeTime(unit, count2, this.opts.numeric, this.opts.style !== "long");
     }
   }
-  formatToParts(count, unit) {
+  formatToParts(count2, unit) {
     if (this.rtf) {
-      return this.rtf.formatToParts(count, unit);
+      return this.rtf.formatToParts(count2, unit);
     } else {
       return [];
     }
@@ -23401,7 +23401,7 @@ function monthForDateTime(dt, length) {
 function eraForDateTime(dt, length) {
   return eras(length)[dt.year < 0 ? 0 : 1];
 }
-function formatRelativeTime(unit, count, numeric2 = "always", narrow = false) {
+function formatRelativeTime(unit, count2, numeric2 = "always", narrow = false) {
   const units = {
     years: ["year", "yr."],
     quarters: ["quarter", "qtr."],
@@ -23415,7 +23415,7 @@ function formatRelativeTime(unit, count, numeric2 = "always", narrow = false) {
   const lastable = ["hours", "minutes", "seconds"].indexOf(unit) === -1;
   if (numeric2 === "auto" && lastable) {
     const isDay = unit === "days";
-    switch (count) {
+    switch (count2) {
       case 1:
         return isDay ? "tomorrow" : `next ${units[unit][0]}`;
       case -1:
@@ -23424,7 +23424,7 @@ function formatRelativeTime(unit, count, numeric2 = "always", narrow = false) {
         return isDay ? "today" : `this ${units[unit][0]}`;
     }
   }
-  const isInPast = Object.is(count, -0) || count < 0, fmtValue = Math.abs(count), singular = fmtValue === 1, lilUnits = units[unit], fmtUnit = narrow ? singular ? lilUnits[1] : lilUnits[2] || lilUnits[1] : singular ? units[unit][0] : unit;
+  const isInPast = Object.is(count2, -0) || count2 < 0, fmtValue = Math.abs(count2), singular = fmtValue === 1, lilUnits = units[unit], fmtUnit = narrow ? singular ? lilUnits[1] : lilUnits[2] || lilUnits[1] : singular ? units[unit][0] : unit;
   return isInPast ? `${fmtValue} ${fmtUnit} ago` : `in ${fmtValue} ${fmtUnit}`;
 }
 function stringifyTokens(splits, tokenToString) {
@@ -24088,13 +24088,13 @@ function clone$1(dur, alts, clear = false) {
   return new Duration(conf);
 }
 function durationToMillis(matrix, vals) {
-  let sum3 = vals.milliseconds ?? 0;
+  let sum4 = vals.milliseconds ?? 0;
   for (const unit of reverseUnits.slice(1)) {
     if (vals[unit]) {
-      sum3 += vals[unit] * matrix[unit]["milliseconds"];
+      sum4 += vals[unit] * matrix[unit]["milliseconds"];
     }
   }
-  return sum3;
+  return sum4;
 }
 function normalizeValues(matrix, vals) {
   const factor = durationToMillis(matrix, vals) < 0 ? -1 : 1;
@@ -24160,8 +24160,8 @@ var Duration = class _Duration {
    * @param {string} [opts.conversionAccuracy='casual'] - the conversion system to use
    * @return {Duration}
    */
-  static fromMillis(count, opts) {
-    return _Duration.fromObject({ milliseconds: count }, opts);
+  static fromMillis(count2, opts) {
+    return _Duration.fromObject({ milliseconds: count2 }, opts);
   }
   /**
    * Create a Duration from a JavaScript object with keys like 'years' and 'hours'.
@@ -26311,9 +26311,9 @@ function diffRelative(start, end, opts) {
     return format2(differ(opts.unit), opts.unit);
   }
   for (const unit of opts.units) {
-    const count = differ(unit);
-    if (Math.abs(count) >= 1) {
-      return format2(count, unit);
+    const count2 = differ(unit);
+    if (Math.abs(count2) >= 1) {
+      return format2(count2, unit);
     }
   }
   return format2(start > end ? -0 : 0, opts.units[opts.units.length - 1]);
@@ -28086,52 +28086,155 @@ function friendlyDateTime(dateTimeish) {
 
 // ../node_modules/drizzle-orm/entity.js
 var entityKind = /* @__PURE__ */ Symbol.for("drizzle:entityKind");
+var kindsByConstructor = /* @__PURE__ */ new WeakMap();
+function collectKinds(ctor) {
+  const kinds = /* @__PURE__ */ new Set();
+  for (let cls = ctor; cls; cls = Object.getPrototypeOf(cls)) if (entityKind in cls) kinds.add(cls[entityKind]);
+  kindsByConstructor.set(ctor, kinds);
+  return kinds;
+}
+var nativeHasInstance = Function.prototype[Symbol.hasInstance];
 function is(value, type) {
-  if (!value || typeof value !== "object") {
-    return false;
-  }
-  if (value instanceof type) {
-    return true;
-  }
-  if (!Object.prototype.hasOwnProperty.call(type, entityKind)) {
-    throw new Error(
-      `Class "${type.name ?? "<unknown>"}" doesn't look like a Drizzle entity. If this is incorrect and the class is provided by Drizzle, please report this as a bug.`
-    );
-  }
-  let cls = Object.getPrototypeOf(value).constructor;
-  if (cls) {
-    while (cls) {
-      if (entityKind in cls && cls[entityKind] === type[entityKind]) {
-        return true;
-      }
-      cls = Object.getPrototypeOf(cls);
-    }
-  }
-  return false;
+  if (nativeHasInstance.call(type, value)) return true;
+  if (value === null || typeof value !== "object") return false;
+  const ctor = Object.getPrototypeOf(value)?.constructor;
+  if (typeof ctor !== "function") return false;
+  return (kindsByConstructor.get(ctor) ?? collectKinds(ctor)).has(type[entityKind]);
+}
+function entityKindsOf(value) {
+  if (value === null || typeof value !== "object") return void 0;
+  const ctor = Object.getPrototypeOf(value)?.constructor;
+  if (typeof ctor !== "function") return void 0;
+  return kindsByConstructor.get(ctor) ?? collectKinds(ctor);
 }
 
-// ../node_modules/drizzle-orm/column.js
-var Column = class {
-  constructor(table, config3) {
-    this.table = table;
-    this.config = config3;
-    this.name = config3.name;
-    this.keyAsName = config3.keyAsName;
-    this.notNull = config3.notNull;
-    this.default = config3.default;
-    this.defaultFn = config3.defaultFn;
-    this.onUpdateFn = config3.onUpdateFn;
-    this.hasDefault = config3.hasDefault;
-    this.primary = config3.primaryKey;
-    this.isUnique = config3.isUnique;
-    this.uniqueName = config3.uniqueName;
-    this.uniqueType = config3.uniqueType;
-    this.dataType = config3.dataType;
-    this.columnType = config3.columnType;
-    this.generated = config3.generated;
-    this.generatedIdentity = config3.generatedIdentity;
+// ../node_modules/drizzle-orm/errors.js
+var DrizzleError = class extends Error {
+  static [entityKind] = "DrizzleError";
+  static [Symbol.hasInstance](value) {
+    return is(value, this);
   }
+  constructor({ message, cause }) {
+    super(message);
+    this.name = "DrizzleError";
+    this.cause = cause;
+  }
+};
+var DrizzleQueryError = class DrizzleQueryError2 extends Error {
+  query;
+  params;
+  cause;
+  static [entityKind] = "DrizzleQueryError";
+  static [Symbol.hasInstance](value) {
+    return is(value, this);
+  }
+  constructor(query, params, cause) {
+    super(params ? `Failed query: ${query}
+params: ${params}` : `Failed query: ${query}`);
+    this.query = query;
+    this.params = params;
+    this.cause = cause;
+    this.name = "DrizzleQueryError";
+    Error.captureStackTrace(this, DrizzleQueryError2);
+    if (cause) this.cause = cause;
+  }
+};
+var TransactionRollbackError = class extends DrizzleError {
+  static [entityKind] = "TransactionRollbackError";
+  constructor() {
+    super({ message: "Rollback" });
+    this.name = "TransactionRollbackError";
+  }
+};
+
+// ../node_modules/drizzle-orm/table.utils.js
+var TableName = /* @__PURE__ */ Symbol.for("drizzle:Name");
+var TableSchema = /* @__PURE__ */ Symbol.for("drizzle:Schema");
+var TableColumns = /* @__PURE__ */ Symbol.for("drizzle:Columns");
+var ExtraConfigColumns = /* @__PURE__ */ Symbol.for("drizzle:ExtraConfigColumns");
+var OriginalName = /* @__PURE__ */ Symbol.for("drizzle:OriginalName");
+var BaseName = /* @__PURE__ */ Symbol.for("drizzle:BaseName");
+var CacheKey = /* @__PURE__ */ Symbol.for("drizzle:CacheKey");
+var IsAlias = /* @__PURE__ */ Symbol.for("drizzle:IsAlias");
+var Qualifier = /* @__PURE__ */ Symbol.for("drizzle:Qualifier");
+var ExtraConfigBuilder = /* @__PURE__ */ Symbol.for("drizzle:ExtraConfigBuilder");
+
+// ../node_modules/drizzle-orm/table.js
+var IsDrizzleTable = /* @__PURE__ */ Symbol.for("drizzle:IsDrizzleTable");
+var Table = class {
+  static [entityKind] = "Table";
+  static [Symbol.hasInstance](value) {
+    return is(value, this);
+  }
+  /** @internal */
+  static Symbol = {
+    Name: TableName,
+    Schema: TableSchema,
+    OriginalName,
+    Columns: TableColumns,
+    ExtraConfigColumns,
+    BaseName,
+    IsAlias,
+    ExtraConfigBuilder,
+    CacheKey
+  };
+  /**
+  * @internal
+  * Can be changed if the table is aliased.
+  */
+  [TableName];
+  /**
+  * @internal
+  * Used to store the original name of the table, before any aliasing.
+  */
+  [OriginalName];
+  /** @internal */
+  [TableSchema];
+  /** @internal */
+  [TableColumns];
+  /** @internal */
+  [ExtraConfigColumns];
+  /**
+  *  @internal
+  * Used to store the table name before the transformation via the `tableCreator` functions.
+  */
+  [BaseName];
+  /**
+  * @internal
+  * Table's identity in the query cache's invalidation index - its actual name (`schema.name`, or `name`
+  * when unscoped), matching {@link getTableUniqueName} of non-aliased tables
+  */
+  [CacheKey];
+  /** @internal */
+  [IsAlias] = false;
+  /** @internal */
+  [IsDrizzleTable] = true;
+  /** @internal */
+  [ExtraConfigBuilder] = void 0;
+  constructor(name2, schema, baseName) {
+    this[TableName] = this[OriginalName] = name2;
+    this[TableSchema] = schema;
+    this[BaseName] = baseName;
+    this[CacheKey] = schema ? `${schema}.${name2}` : name2;
+  }
+};
+function getTableName(table) {
+  return table[TableName];
+}
+
+// ../node_modules/drizzle-orm/column-common.js
+var OriginalColumn = /* @__PURE__ */ Symbol.for("drizzle:OriginalColumn");
+
+// ../node_modules/drizzle-orm/column.js
+var noop = (v2) => v2;
+noop.isNoop = true;
+var Column = class {
   static [entityKind] = "Column";
+  static [Symbol.hasInstance](value) {
+    return is(value, this);
+  }
+  /** @internal */
+  codec;
   name;
   keyAsName;
   primary;
@@ -28148,27 +28251,1401 @@ var Column = class {
   enumValues = void 0;
   generated = void 0;
   generatedIdentity = void 0;
+  length;
+  isLengthExact;
+  isAlias;
+  /** @internal */
   config;
-  mapFromDriverValue(value) {
-    return value;
+  /** @internal */
+  table;
+  /** @internal */
+  onInit() {
   }
-  mapToDriverValue(value) {
-    return value;
+  constructor(table, config3) {
+    this.config = config3;
+    this.onInit();
+    this.table = table;
+    this.name = config3.name;
+    this.isAlias = false;
+    this.keyAsName = config3.keyAsName;
+    this.notNull = config3.notNull;
+    this.default = config3.default;
+    this.defaultFn = config3.defaultFn;
+    this.onUpdateFn = config3.onUpdateFn;
+    this.hasDefault = config3.hasDefault;
+    this.primary = config3.primaryKey;
+    this.isUnique = config3.isUnique;
+    this.uniqueName = config3.uniqueName;
+    this.uniqueType = config3.uniqueType;
+    this.dataType = config3.dataType;
+    this.columnType = config3.columnType;
+    this.generated = config3.generated;
+    this.generatedIdentity = config3.generatedIdentity;
+    this.length = config3["length"];
+    this.isLengthExact = config3["isLengthExact"];
   }
-  // ** @internal */
+  mapFromDriverValue = noop;
+  mapToDriverValue = noop;
+  /** @internal */
+  postBuild() {
+    return this;
+  }
+  /** @internal */
   shouldDisableInsert() {
     return this.config.generated !== void 0 && this.config.generated.type !== "byDefault";
   }
+  /** @internal */
+  [OriginalColumn]() {
+    return this;
+  }
 };
+
+// ../node_modules/drizzle-orm/sql/common-chunks.js
+var StringChunk = class {
+  value;
+  static [entityKind] = "StringChunk";
+  static [Symbol.hasInstance](value) {
+    return is(value, this);
+  }
+  constructor(value) {
+    this.value = value;
+  }
+};
+var commonStringChunks = {
+  ", ": new StringChunk(", "),
+  " ": new StringChunk(" "),
+  "(": new StringChunk("("),
+  ")": new StringChunk(")"),
+  "((": new StringChunk("(("),
+  "))": new StringChunk("))"),
+  "), (": new StringChunk("), ("),
+  ".": new StringChunk("."),
+  default: new StringChunk("default"),
+  null: new StringChunk("null"),
+  "1 = 0": new StringChunk("1 = 0"),
+  "1 = 1": new StringChunk("1 = 1"),
+  " = ": new StringChunk(" = "),
+  " <> ": new StringChunk(" <> "),
+  " > ": new StringChunk(" > "),
+  " >= ": new StringChunk(" >= "),
+  " < ": new StringChunk(" < "),
+  " <= ": new StringChunk(" <= "),
+  " in ": new StringChunk(" in "),
+  " not in ": new StringChunk(" not in "),
+  ") and (": new StringChunk(") and ("),
+  ") or (": new StringChunk(") or ("),
+  "not (": new StringChunk("not ("),
+  "with ": new StringChunk("with "),
+  "select ": new StringChunk("select "),
+  "(select ": new StringChunk("(select "),
+  "values ": new StringChunk("values "),
+  " from ": new StringChunk(" from "),
+  ".* from ": new StringChunk(".* from "),
+  " as ": new StringChunk(" as "),
+  ") as ": new StringChunk(") as "),
+  " inner join ": new StringChunk(" inner join "),
+  " cross join ": new StringChunk(" cross join "),
+  " on ": new StringChunk(" on "),
+  " where ": new StringChunk(" where "),
+  " order by ": new StringChunk(" order by "),
+  " asc": new StringChunk(" asc"),
+  " desc": new StringChunk(" desc"),
+  " limit ": new StringChunk(" limit "),
+  " limit 1": new StringChunk(" limit 1"),
+  " offset ": new StringChunk(" offset "),
+  "top(1) ": new StringChunk("top(1) "),
+  "exists (select * from ": new StringChunk("exists (select * from "),
+  "not exists (select * from ": new StringChunk("not exists (select * from "),
+  "select count(*) as ": new StringChunk("select count(*) as "),
+  "(select count(*) from ": new StringChunk("(select count(*) from "),
+  "min(": new StringChunk("min("),
+  "max(": new StringChunk("max("),
+  "count(": new StringChunk("count("),
+  "avg(": new StringChunk("avg("),
+  "first(": new StringChunk("first(")
+};
+
+// ../node_modules/drizzle-orm/view-common.js
+var ViewBaseConfig = /* @__PURE__ */ Symbol.for("drizzle:ViewBaseConfig");
+
+// ../node_modules/drizzle-orm/view.js
+var IsDrizzleView = /* @__PURE__ */ Symbol.for("drizzle:IsDrizzleView");
+var View = class {
+  static [entityKind] = "View";
+  static [Symbol.hasInstance](value) {
+    return is(value, this);
+  }
+  /** @internal */
+  [ViewBaseConfig];
+  /** @internal */
+  [IsDrizzleView] = true;
+  /** @internal */
+  get [TableName]() {
+    return this[ViewBaseConfig].name;
+  }
+  /** @internal */
+  get [TableSchema]() {
+    return this[ViewBaseConfig].schema;
+  }
+  /** @internal */
+  get [IsAlias]() {
+    return this[ViewBaseConfig].isAlias;
+  }
+  /** @internal */
+  get [OriginalName]() {
+    return this[ViewBaseConfig].originalName;
+  }
+  /** @internal */
+  get [TableColumns]() {
+    return this[ViewBaseConfig].selectedFields;
+  }
+  constructor({ name: name2, schema, selectedFields, query }) {
+    this[ViewBaseConfig] = {
+      name: name2,
+      originalName: name2,
+      schema,
+      selectedFields,
+      query,
+      isExisting: !query,
+      isAlias: false
+    };
+  }
+};
+
+// ../node_modules/drizzle-orm/subquery.js
+var Subquery = class {
+  static [entityKind] = "Subquery";
+  static [Symbol.hasInstance](value) {
+    return is(value, this);
+  }
+  /** @internal */
+  get [TableName]() {
+    return this._.alias;
+  }
+  /** @internal */
+  get [TableSchema]() {
+  }
+  /** @internal */
+  get [OriginalName]() {
+    return this._.alias;
+  }
+  /** @internal */
+  get [IsAlias]() {
+    return false;
+  }
+  /** @internal */
+  get [TableColumns]() {
+    return this._.selectedFields;
+  }
+  constructor(sql2, fields, alias, isWith = false) {
+    this._ = {
+      brand: "Subquery",
+      sql: sql2,
+      selectedFields: fields,
+      alias,
+      isWith
+    };
+  }
+};
+var WithSubquery = class extends Subquery {
+  static [entityKind] = "WithSubquery";
+};
+
+// ../node_modules/drizzle-orm/tracing.js
+var hasTelemetry = false;
+var tracer = { startActiveSpan(name2, fn2) {
+  return fn2();
+} };
+
+// ../node_modules/drizzle-orm/sql/sql.js
+var FakePrimitiveParam = class {
+  static [entityKind] = "FakePrimitiveParam";
+  static [Symbol.hasInstance](value) {
+    return is(value, this);
+  }
+};
+function isSQLWrapper(value) {
+  return value !== null && value !== void 0 && typeof value.getSQL === "function";
+}
+var SQL = class SQL2 {
+  queryChunks;
+  static [entityKind] = "SQL";
+  static [Symbol.hasInstance](value) {
+    return is(value, this);
+  }
+  /** @internal */
+  decoder = noopDecoder;
+  /** @internal */
+  shouldInlineParams = false;
+  constructor(queryChunks) {
+    this.queryChunks = queryChunks;
+  }
+  append(query) {
+    this.queryChunks.push(...query.queryChunks);
+    return this;
+  }
+  toQuery(config3) {
+    if (!hasTelemetry) return this.buildQueryFromSourceParams(this.queryChunks, config3);
+    return tracer.startActiveSpan("drizzle.buildSQL", (span) => {
+      const query = this.buildQueryFromSourceParams(this.queryChunks, config3);
+      span?.setAttributes({
+        "drizzle.query.text": query.sql,
+        "drizzle.query.params": JSON.stringify(query.params)
+      });
+      return query;
+    });
+  }
+  buildQueryFromSourceParams(chunks, _config) {
+    const out = { sql: "" };
+    const params = [];
+    const bounds = _config.tagged ? [] : void 0;
+    this.collectSQL(chunks, _config, _config.paramStartIndex || { value: 0 }, _config.inlineParams || this.shouldInlineParams, out, params, bounds);
+    const query = out.sql;
+    if (bounds === void 0) return {
+      sql: query,
+      params
+    };
+    const segments = new Array(bounds.length);
+    for (let i2 = 0; i2 < bounds.length; ++i2) segments[i2] = query.slice(bounds[i2], i2 + 1 < bounds.length ? bounds[i2 + 1] : query.length);
+    return {
+      sql: query,
+      params,
+      _sql: Object.assign(segments, { raw: segments })
+    };
+  }
+  collectSQL(chunks, config3, paramStartIndex, inlineParams, out, params, bounds) {
+    const { escapeName, escapeParam, codecs, invokeSource } = config3;
+    for (let i2 = 0; i2 < chunks.length; ++i2) {
+      if (bounds !== void 0) bounds.push(out.sql.length);
+      const chunk = chunks[i2];
+      const kind = chunkKindOf(chunk);
+      if (isChunk(chunk, kind, chunkKinds.string)) {
+        out.sql += chunk.value ?? "";
+        continue;
+      }
+      if (isChunk(chunk, kind, chunkKinds.sql)) {
+        this.collectSQL(chunk.queryChunks, config3, paramStartIndex, inlineParams || chunk.shouldInlineParams, out, params, void 0);
+        continue;
+      }
+      if (isChunk(chunk, kind, chunkKinds.name)) {
+        out.sql += escapeName(chunk.value);
+        continue;
+      }
+      if (chunk === void 0) continue;
+      if (isChunk(chunk, kind, chunkKinds.column)) {
+        const columnName = chunk.name;
+        if (invokeSource === "indexes") {
+          out.sql += escapeName(columnName);
+          continue;
+        }
+        const schemaName = invokeSource === "mssql-check" ? void 0 : chunk.table[Table.Symbol.Schema];
+        out.sql += chunk.isAlias ? escapeName(chunk.name) : chunk.table[IsAlias] || schemaName === void 0 ? escapeName(chunk.table[Table.Symbol.Name]) + "." + escapeName(columnName) : escapeName(schemaName) + "." + escapeName(chunk.table[Table.Symbol.Name]) + "." + escapeName(columnName);
+        continue;
+      }
+      if (isChunk(chunk, kind, chunkKinds.param)) {
+        const paramValue = chunk.value;
+        const valueKind = chunkKindOf(paramValue);
+        if (isChunk(paramValue, valueKind, chunkKinds.sql)) {
+          const nested = paramValue;
+          this.collectSQL(nested.queryChunks, config3, paramStartIndex, inlineParams || nested.shouldInlineParams, out, params, void 0);
+          continue;
+        }
+        const encoder2 = chunk.encoder;
+        const paramCodecs = codecs && chunkKindOf(encoder2) === chunkKinds.column ? codecs.codecsOf(encoder2) : void 0;
+        if (valueKind === chunkKinds.placeholder) {
+          const escaped = escapeParam(paramStartIndex.value++, chunk);
+          const normalize2 = paramCodecs?.normalizeParam;
+          const cast = paramCodecs?.castParam;
+          chunk.codec = normalize2 ? (value) => normalize2(value, encoder2.dimensions) : void 0;
+          out.sql += cast ? cast(escaped, encoder2, encoder2.dimensions) : escaped;
+          params.push(chunk);
+          continue;
+        }
+        this.collectBoundValue(paramValue, encoder2, paramCodecs, config3, paramStartIndex, inlineParams, out, params);
+        continue;
+      }
+      if (isChunk(chunk, kind, chunkKinds.placeholder)) {
+        out.sql += escapeParam(paramStartIndex.value++, chunk);
+        params.push(chunk);
+        continue;
+      }
+      if (isChunk(chunk, kind, chunkKinds.table)) {
+        const schemaName = chunk[Table.Symbol.Schema];
+        const tableName = chunk[Table.Symbol.Name];
+        if (invokeSource === "mssql-view-with-schemabinding") {
+          out.sql += (schemaName === void 0 ? escapeName("dbo") : escapeName(schemaName)) + "." + escapeName(tableName);
+          continue;
+        }
+        out.sql += schemaName === void 0 || chunk[IsAlias] ? escapeName(tableName) : escapeName(schemaName) + "." + escapeName(tableName);
+        continue;
+      }
+      if (isChunk(chunk, kind, chunkKinds.view)) {
+        const schemaName = chunk[ViewBaseConfig].schema;
+        const viewName = chunk[ViewBaseConfig].name;
+        out.sql += schemaName === void 0 || chunk[ViewBaseConfig].isAlias ? escapeName(viewName) : escapeName(schemaName) + "." + escapeName(viewName);
+        continue;
+      }
+      if (isChunk(chunk, kind, chunkKinds.aliased) && chunk.fieldAlias !== void 0) {
+        out.sql += (chunk.origin !== void 0 ? escapeName(chunk.origin) + "." : "") + escapeName(chunk.fieldAlias);
+        continue;
+      }
+      if (isChunk(chunk, kind, chunkKinds.valueRows)) {
+        const { cells, encoders } = chunk;
+        const width = encoders.length;
+        const paramCodecs = new Array(width);
+        for (let j = 0; j < width; ++j) {
+          const encoder2 = encoders[j];
+          paramCodecs[j] = codecs && chunkKindOf(encoder2) === chunkKinds.column ? codecs.codecsOf(encoder2) : void 0;
+        }
+        out.sql += "(";
+        for (let j = 0, column = 0; j < cells.length; ++j, ++column) {
+          if (column === width) {
+            column = 0;
+            out.sql += "), (";
+          } else if (column > 0) out.sql += ", ";
+          const cell = cells[j];
+          const cellKind = chunkKindOf(cell);
+          if (cellKind === chunkKinds.other) {
+            this.collectBoundValue(cell, encoders[column], paramCodecs[column], config3, paramStartIndex, inlineParams, out, params);
+            continue;
+          }
+          if (isChunk(cell, cellKind, chunkKinds.string)) {
+            out.sql += cell.value ?? "";
+            continue;
+          }
+          this.collectSQL([cellKind === chunkKinds.sql ? cell : new Param(cell, encoders[column])], config3, paramStartIndex, inlineParams, out, params, void 0);
+        }
+        out.sql += ")";
+        continue;
+      }
+      if (isChunk(chunk, kind, chunkKinds.subquery)) {
+        if (chunk._.isWith) {
+          out.sql += escapeName(chunk._.alias);
+          continue;
+        }
+        const nested = chunk._.sql;
+        out.sql += "(";
+        this.collectSQL(nested.queryChunks, config3, paramStartIndex, inlineParams || nested.shouldInlineParams, out, params, void 0);
+        out.sql += ") " + escapeName(chunk._.alias);
+        continue;
+      }
+      if (typeof chunk === "function" && "enumName" in chunk) {
+        if ("schema" in chunk && chunk.schema) {
+          out.sql += escapeName(chunk.schema) + "." + escapeName(chunk.enumName);
+          continue;
+        }
+        out.sql += escapeName(chunk.enumName);
+        continue;
+      }
+      if (isSQLWrapper(chunk)) {
+        const nested = chunk.getSQL();
+        const nestedInlineParams = inlineParams || nested.shouldInlineParams;
+        if (chunk.shouldOmitSQLParens?.()) {
+          this.collectSQL(nested.queryChunks, config3, paramStartIndex, nestedInlineParams, out, params, void 0);
+          continue;
+        }
+        out.sql += "(";
+        this.collectSQL(nested.queryChunks, config3, paramStartIndex, nestedInlineParams, out, params, void 0);
+        out.sql += ")";
+        continue;
+      }
+      if (Array.isArray(chunk)) {
+        out.sql += "(";
+        const element = [void 0];
+        for (let j = 0; j < chunk.length; ++j) {
+          if (j > 0) out.sql += ", ";
+          element[0] = chunk[j];
+          this.collectSQL(element, config3, paramStartIndex, inlineParams, out, params, void 0);
+        }
+        out.sql += ")";
+        continue;
+      }
+      if (inlineParams) {
+        out.sql += this.mapInlineParam(chunk, config3);
+        continue;
+      }
+      out.sql += escapeParam(paramStartIndex.value++, chunk);
+      params.push(chunk);
+    }
+  }
+  collectBoundValue(value, encoder2, paramCodecs, config3, paramStartIndex, inlineParams, out, params) {
+    let mappedValue = value;
+    if (value !== null) {
+      if (!encoder2.mapToDriverValue.isNoop) mappedValue = encoder2.mapToDriverValue(value);
+      if (chunkKindOf(mappedValue) === chunkKinds.sql) {
+        const nested = mappedValue;
+        this.collectSQL(nested.queryChunks, config3, paramStartIndex, inlineParams || nested.shouldInlineParams, out, params, void 0);
+        return;
+      }
+      const normalize2 = paramCodecs?.normalizeParam;
+      if (!inlineParams && normalize2) mappedValue = normalize2(mappedValue, encoder2.dimensions);
+    }
+    if (inlineParams) {
+      out.sql += this.mapInlineParam(mappedValue, config3);
+      return;
+    }
+    const { escapeParam } = config3;
+    const escaped = escapeParam(paramStartIndex.value++, mappedValue);
+    const cast = paramCodecs?.castParam;
+    out.sql += cast ? cast(escaped, encoder2, encoder2.dimensions) : escaped;
+    params.push(mappedValue);
+  }
+  mapInlineParam(chunk, { escapeString }) {
+    if (chunk === null) return "null";
+    if (typeof chunk === "number" || typeof chunk === "boolean" || typeof chunk === "bigint") return chunk.toString();
+    if (typeof chunk === "string") return escapeString(chunk);
+    if (typeof chunk === "object") {
+      const mappedValueAsString = chunk.toString();
+      if (mappedValueAsString === "[object Object]") return escapeString(JSON.stringify(chunk));
+      return escapeString(mappedValueAsString);
+    }
+    throw new Error("Unexpected param value: " + chunk);
+  }
+  getSQL() {
+    return this;
+  }
+  as(alias) {
+    if (alias === void 0) return this;
+    return new SQL2.Aliased(this, alias);
+  }
+  mapWith(decoder) {
+    this.decoder = typeof decoder === "function" ? { mapFromDriverValue: decoder } : decoder;
+    return this;
+  }
+  nullable() {
+    return this;
+  }
+  inlineParams() {
+    this.shouldInlineParams = true;
+    return this;
+  }
+  /**
+  * This method is used to conditionally include a part of the query.
+  *
+  * @param condition - Condition to check
+  * @returns itself if the condition is `true`, otherwise `undefined`
+  */
+  if(condition) {
+    return condition ? this : void 0;
+  }
+};
+var chunkKinds = {
+  other: 0,
+  string: 1,
+  sql: 2,
+  name: 3,
+  column: 4,
+  param: 5,
+  placeholder: 6,
+  table: 7,
+  view: 8,
+  aliased: 9,
+  subquery: 10,
+  valueRows: 11
+};
+var chunkKindByConstructor = /* @__PURE__ */ new WeakMap();
+var chunkKindKey = /* @__PURE__ */ Symbol("drizzle:chunkKind");
+function resolveChunkKind(ctor, kinds) {
+  const kind = kinds.has(StringChunk[entityKind]) ? chunkKinds.string : kinds.has(SQL[entityKind]) ? chunkKinds.sql : kinds.has(Name[entityKind]) ? chunkKinds.name : kinds.has(Column[entityKind]) ? chunkKinds.column : kinds.has(Param[entityKind]) ? chunkKinds.param : kinds.has(Placeholder[entityKind]) ? chunkKinds.placeholder : kinds.has(Table[entityKind]) ? chunkKinds.table : kinds.has(View[entityKind]) ? chunkKinds.view : kinds.has(SQL.Aliased[entityKind]) ? chunkKinds.aliased : kinds.has(Subquery[entityKind]) ? chunkKinds.subquery : kinds.has(ValueRows[entityKind]) ? chunkKinds.valueRows : chunkKinds.other;
+  chunkKindByConstructor.set(ctor, kind);
+  if (kind !== chunkKinds.other) Object.defineProperty(ctor.prototype, chunkKindKey, { value: kind });
+  return kind;
+}
+function chunkKindOf(chunk) {
+  if (chunk === null || typeof chunk !== "object") return chunkKinds.other;
+  const cached2 = chunk[chunkKindKey];
+  if (cached2 !== void 0) return cached2;
+  const ctor = Object.getPrototypeOf(chunk)?.constructor;
+  if (typeof ctor !== "function") return chunkKinds.other;
+  return chunkKindByConstructor.get(ctor) ?? resolveChunkKind(ctor, entityKindsOf(chunk));
+}
+function isChunk(_chunk, kind, expected) {
+  return kind === expected;
+}
+var Name = class {
+  value;
+  static [entityKind] = "Name";
+  static [Symbol.hasInstance](value) {
+    return is(value, this);
+  }
+  brand;
+  constructor(value) {
+    this.value = value;
+  }
+  getSQL() {
+    return new SQL([this]);
+  }
+};
+function isDriverValueEncoder(value) {
+  return typeof value === "object" && value !== null && "mapToDriverValue" in value && typeof value.mapToDriverValue === "function";
+}
+var noopDecoder = { mapFromDriverValue: (value) => value };
+noopDecoder.mapFromDriverValue.isNoop = true;
+var noopEncoder = { mapToDriverValue: (value) => value };
+noopEncoder.mapToDriverValue.isNoop = true;
+var noopMapper = {
+  ...noopDecoder,
+  ...noopEncoder
+};
+var Param = class {
+  value;
+  encoder;
+  codec;
+  static [entityKind] = "Param";
+  static [Symbol.hasInstance](value) {
+    return is(value, this);
+  }
+  brand;
+  /**
+  * @param value - Parameter value
+  * @param encoder - Encoder to convert the value to a driver parameter
+  */
+  constructor(value, encoder2 = noopEncoder, codec2) {
+    this.value = value;
+    this.encoder = encoder2;
+    this.codec = codec2;
+  }
+  getSQL() {
+    return new SQL([this]);
+  }
+};
+var ValueRows = class {
+  cells;
+  encoders;
+  static [entityKind] = "ValueRows";
+  static [Symbol.hasInstance](value) {
+    return is(value, this);
+  }
+  constructor(cells, encoders) {
+    this.cells = cells;
+    this.encoders = encoders;
+  }
+  getSQL() {
+    const { cells, encoders } = this;
+    const width = encoders.length;
+    const chunks = [];
+    for (let i2 = 0; i2 < cells.length; ++i2) {
+      const column = i2 % width;
+      chunks.push(column === 0 ? i2 === 0 ? commonStringChunks["("] : commonStringChunks["), ("] : commonStringChunks[", "]);
+      const cell = cells[i2];
+      const kind = chunkKindOf(cell);
+      chunks.push(kind === chunkKinds.sql || kind === chunkKinds.string ? cell : new Param(cell, encoders[column]));
+    }
+    chunks.push(commonStringChunks[")"]);
+    return new SQL(chunks);
+  }
+  shouldOmitSQLParens() {
+    return true;
+  }
+};
+function sql(strings, ...params) {
+  const queryChunks = [];
+  if (strings[0]) queryChunks.push(new StringChunk(strings[0]));
+  for (let paramIdx = 0; paramIdx < params.length; ++paramIdx) {
+    const param2 = params[paramIdx];
+    if (param2 !== void 0) queryChunks.push(param2);
+    const string4 = strings[paramIdx + 1];
+    if (string4) queryChunks.push(new StringChunk(string4));
+  }
+  return new SQL(queryChunks);
+}
+(function(_sql) {
+  function empty() {
+    return new SQL([]);
+  }
+  _sql.empty = empty;
+  function fromList(list) {
+    return new SQL(list);
+  }
+  _sql.fromList = fromList;
+  function raw2(str) {
+    return new SQL([new StringChunk(str)]);
+  }
+  _sql.raw = raw2;
+  function join10(chunks, separator) {
+    const { length } = chunks;
+    if (separator === void 0 || length === 0) return new SQL(chunks.slice());
+    const result = new Array(length * 2 - 1);
+    for (let i2 = 0, writeIdx = 0; i2 < length; ++i2) {
+      result[writeIdx++] = chunks[i2];
+      if (i2 < length - 1) result[writeIdx++] = separator;
+    }
+    return new SQL(result);
+  }
+  _sql.join = join10;
+  function identifier(value) {
+    return new Name(value);
+  }
+  _sql.identifier = identifier;
+  function placeholder2(name2) {
+    return new Placeholder(name2);
+  }
+  _sql.placeholder = placeholder2;
+  function param2(value, encoder2) {
+    return new Param(value, encoder2);
+  }
+  _sql.param = param2;
+  function comment2(input2) {
+    const encoded = sqlCommenter(input2);
+    if (!encoded.length) return void 0;
+    return sql.raw(encoded);
+  }
+  _sql.comment = comment2;
+})(sql || (sql = {}));
+function sqlCommenter(input2) {
+  const encoded = sqlCommenter.encodeInput(input2);
+  if (!encoded.length) return "";
+  return `/*${encoded}*/`;
+}
+(function(_sqlCommenter) {
+  function merge3(input1, input2) {
+    let encoded;
+    if (typeof input1 === "object" && typeof input2 === "object") encoded = encodeInput({
+      ...input1,
+      ...input2
+    });
+    else if (input1 && input2) encoded = [encodeInput(input1), encodeInput(input2)].filter((i2) => i2.length).join(",");
+    else if (input2) encoded = encodeInput(input2);
+    else if (input1) encoded = encodeInput(input1);
+    else return "";
+    if (!encoded.length) return "";
+    return `/*${encoded}*/`;
+  }
+  _sqlCommenter.merge = merge3;
+  function encodeInput(input2) {
+    if (typeof input2 === "string") {
+      if (!input2.length) return input2;
+      return sanitizeStringInput(input2);
+    }
+    const parts = [];
+    for (const [key, value] of Object.entries(input2)) {
+      if (value === null || value === void 0 || value === "") continue;
+      const encodedKey = sanitizeObjectElement(key);
+      const encodedValue = sanitizeObjectElement(String(value));
+      parts.push(`${encodedKey}='${encodedValue}'`);
+    }
+    if (!parts.length) return "";
+    return parts.sort().join(",");
+  }
+  _sqlCommenter.encodeInput = encodeInput;
+  function sanitizeObjectElement(key) {
+    return encodeURIComponent(key).replace(/'/g, `\\'`);
+  }
+  _sqlCommenter.sanitizeObjectElement = sanitizeObjectElement;
+  function sanitizeStringInput(input2) {
+    return input2.replace(/\/\*/g, "/ *").replace(/\*\//g, "* /");
+  }
+  _sqlCommenter.sanitizeStringInput = sanitizeStringInput;
+})(sqlCommenter || (sqlCommenter = {}));
+(function(_SQL) {
+  class Aliased {
+    sql;
+    fieldAlias;
+    static [entityKind] = "SQL.Aliased";
+    static [Symbol.hasInstance](value) {
+      return is(value, this);
+    }
+    /** @internal */
+    isSelectionField = false;
+    /** @internal */
+    origin;
+    constructor(sql2, fieldAlias) {
+      this.sql = sql2;
+      this.fieldAlias = fieldAlias;
+    }
+    getSQL() {
+      return this.sql;
+    }
+    /** @internal */
+    clone() {
+      return new Aliased(this.sql, this.fieldAlias);
+    }
+  }
+  _SQL.Aliased = Aliased;
+})(SQL || (SQL = {}));
+var Placeholder = class {
+  name;
+  static [entityKind] = "Placeholder";
+  static [Symbol.hasInstance](value) {
+    return is(value, this);
+  }
+  constructor(name2) {
+    this.name = name2;
+  }
+  /**
+  * @deprecated Field hidden to prevent bleeding into autocomplete
+  */
+  getSQL() {
+    return new SQL([this]);
+  }
+};
+function unqualifyColumns(query) {
+  const source = query.queryChunks;
+  let chunks;
+  for (let i2 = 0; i2 < source.length; ++i2) {
+    const chunk = source[i2];
+    if (is(chunk, Column)) (chunks ??= [...source])[i2] = sql.identifier(chunk.name);
+  }
+  if (!chunks) return query;
+  const copy = new SQL(chunks);
+  copy.decoder = query.decoder;
+  copy.shouldInlineParams = query.shouldInlineParams;
+  return copy;
+}
+function fillPlaceholders(params, values) {
+  const filled = new Array(params.length);
+  for (let i2 = 0; i2 < params.length; ++i2) {
+    const p3 = params[i2];
+    if (is(p3, Placeholder)) {
+      const { name: name2 } = p3;
+      if (!(name2 in values)) throw new Error(`No value for placeholder "${name2}" was provided`);
+      filled[i2] = values[name2];
+      continue;
+    }
+    if (is(p3, Param) && is(p3.value, Placeholder)) {
+      const { name: name2 } = p3.value;
+      if (!(name2 in values)) throw new Error(`No value for placeholder "${name2}" was provided`);
+      const value = values[name2];
+      if (value === null) {
+        filled[i2] = value;
+        continue;
+      }
+      const mapped = p3.encoder.mapToDriverValue.isNoop ? value : p3.encoder.mapToDriverValue(value);
+      filled[i2] = p3.codec ? p3.codec(mapped) : mapped;
+      continue;
+    }
+    filled[i2] = p3;
+  }
+  return filled;
+}
+function collectChunksUsedTables(chunks, out) {
+  for (let i2 = 0; i2 < chunks.length; ++i2) {
+    const chunk = chunks[i2];
+    switch (chunkKindOf(chunk)) {
+      case chunkKinds.table:
+        out.add(chunk[CacheKey]);
+        break;
+      case chunkKinds.sql:
+        collectChunksUsedTables(chunk.queryChunks, out);
+        break;
+      case chunkKinds.param: {
+        const value = chunk.value;
+        if (chunkKindOf(value) === chunkKinds.sql) collectChunksUsedTables(value.queryChunks, out);
+        break;
+      }
+      case chunkKinds.subquery:
+        collectChunksUsedTables(chunk._.sql.queryChunks, out);
+        break;
+      case chunkKinds.valueRows:
+        collectChunksUsedTables(chunk.cells, out);
+        break;
+      case chunkKinds.other:
+      case chunkKinds.aliased:
+        if (Array.isArray(chunk)) collectChunksUsedTables(chunk, out);
+        else if (isSQLWrapper(chunk)) collectChunksUsedTables(chunk.getSQL().queryChunks, out);
+    }
+  }
+}
+Column.prototype.getSQL = function() {
+  return new SQL([this]);
+};
+StringChunk.prototype.getSQL = function() {
+  return new SQL([this]);
+};
+Subquery.prototype.getSQL = function() {
+  return new SQL([this]);
+};
+function defineQualifier(prototype, build) {
+  Object.defineProperty(prototype, Qualifier, {
+    get() {
+      const value = build(this);
+      Object.defineProperty(this, Qualifier, {
+        value,
+        enumerable: false,
+        configurable: true,
+        writable: true
+      });
+      return value;
+    },
+    configurable: true
+  });
+}
+function qualifiedName(schema, name2) {
+  return new SQL(schema === void 0 ? [new Name(name2)] : [
+    new Name(schema),
+    commonStringChunks["."],
+    new Name(name2)
+  ]);
+}
+defineQualifier(Table.prototype, (table) => qualifiedName(table[TableSchema], table[TableName]));
+defineQualifier(View.prototype, (view) => qualifiedName(view[ViewBaseConfig].schema, view[ViewBaseConfig].name));
+defineQualifier(Subquery.prototype, (subquery) => new Name(subquery._.alias));
+
+// ../node_modules/drizzle-orm/utils.js
+function resolveNullableObjectPaths(columns2, joinsNotNullableMap) {
+  if (!joinsNotNullableMap) return void 0;
+  const tableOf = /* @__PURE__ */ new Map();
+  const order2 = [];
+  const seen = /* @__PURE__ */ new Set();
+  for (const { path: path8, field, fieldType } of columns2) {
+    if (path8.length < 2) continue;
+    const key = path8[0];
+    if (!seen.has(key)) {
+      seen.add(key);
+      order2.push(key);
+    }
+    if (fieldType !== "Column") continue;
+    const tableName = getTableName(field.table);
+    const current = tableOf.get(key);
+    if (current === void 0) tableOf.set(key, tableName);
+    else if (current !== false && current !== tableName) tableOf.set(key, false);
+  }
+  const result = [];
+  for (const key of order2) {
+    const table = tableOf.get(key);
+    if (typeof table === "string" && !joinsNotNullableMap[table]) result.push(key);
+  }
+  return result;
+}
+function nullablePathTargets(columns2, nullableObjectPaths) {
+  const targets = new Array(nullableObjectPaths.length);
+  for (let i2 = 0; i2 < nullableObjectPaths.length; ++i2) {
+    const key = nullableObjectPaths[i2];
+    const leaves = [];
+    for (let j = 0; j < columns2.length; ++j) {
+      const cp2 = columns2[j].path;
+      if (cp2.length > 1 && cp2[0] === key) leaves.push(j);
+    }
+    targets[i2] = {
+      key,
+      leaves
+    };
+  }
+  return targets;
+}
+var FnConstructor = Object.getPrototypeOf(() => null).constructor;
+function makeJitQueryMapperInner(columns2, nullableObjectPaths) {
+  const preFn = [];
+  const fn2 = [];
+  fn2.push(`const [ ${columns2.map((_, i2) => `c${i2}`).join(", ")} ] = rows[i];`);
+  const descendantIds = {};
+  const nullableKeys = new Set(nullableObjectPaths ?? []);
+  const decodes = new Array(columns2.length);
+  for (let idx = 0; idx < columns2.length; ++idx) {
+    const { field, fieldType, path: path8, codec: codec2, arrayDimensions } = columns2[idx];
+    let decoder;
+    let decoderStr;
+    let decoderFieldDestructure;
+    switch (fieldType) {
+      case "Column":
+        decoder = field;
+        decoderFieldDestructure = `field: decoder${idx}`;
+        break;
+      case "SQL":
+        decoder = field.decoder;
+        decoderFieldDestructure = `field: { decoder: decoder${idx} }`;
+        break;
+      case "Subquery":
+        decoder = field._.sql.decoder;
+        decoderFieldDestructure = `field: { _: { sql: { decoder: decoder${idx} } } }`;
+        break;
+      default:
+        decoder = field.sql.decoder;
+        decoderFieldDestructure = `field: { sql: { decoder: decoder${idx} } }`;
+    }
+    decoderStr = `decoder${idx}.mapFromDriverValue`;
+    if (decoder.mapFromDriverValue.isNoop) decoderStr = "";
+    if (decoderStr) preFn.push(`const { ${decoderFieldDestructure}${codec2 ? `, codec: codec${idx}` : ""} } = columns[${idx}];`);
+    else if (codec2) preFn.push(`const { codec: codec${idx} } = columns[${idx}];`);
+    const colStr = `c${idx}`;
+    let decodedValue = colStr;
+    if (codec2) decodedValue = `codec${idx}(${decodedValue}, ${arrayDimensions})`;
+    if (decoderStr) decodedValue = `${decoderStr}(${decodedValue})`;
+    decodes[idx] = colStr === decodedValue ? `${colStr}` : `${colStr} === null ? ${colStr} : ${decodedValue}`;
+    if (path8.length > 1) (descendantIds[path8[0]] ??= []).push(colStr);
+  }
+  fn2.push(`mapped[i] = {`);
+  let currentObjectPath = [];
+  for (let idx = 0; idx < columns2.length; ++idx) {
+    const { path: path8 } = columns2[idx];
+    const jsonPath2 = path8.map((e2) => JSON.stringify(e2));
+    const decodedValue = decodes[idx];
+    const objectPath = path8.slice(0, -1);
+    let commonLen = 0;
+    while (commonLen < currentObjectPath.length && commonLen < objectPath.length && currentObjectPath[commonLen] === objectPath[commonLen]) commonLen++;
+    for (let d3 = currentObjectPath.length - 1; d3 >= commonLen; --d3) fn2.push(`${"	".repeat(d3 + 1)}},`);
+    for (let d3 = commonLen; d3 < objectPath.length; ++d3) {
+      const nullable2 = d3 === 0 && nullableKeys.has(path8[0]);
+      fn2.push(`${"	".repeat(d3 + 1)}${jsonPath2[d3]}: ${nullable2 ? `${descendantIds[path8[0]].map((c2) => `${c2} === null`).join(" && ")} ? null : {` : "{"}`);
+    }
+    currentObjectPath = objectPath;
+    fn2.push(`${"	".repeat(path8.length)}${jsonPath2[path8.length - 1]}: ${decodedValue},`);
+  }
+  for (let d3 = currentObjectPath.length - 1; d3 >= 0; --d3) fn2.push(`${"	".repeat(d3 + 1)}},`);
+  fn2.push(`};`);
+  return `${preFn.length ? `${preFn.join("\n	")}
+	` : ""}for (let i = 0; i < length; ++i) {
+		${fn2.join("\n		")}
+	}`;
+}
+function makeJitQueryMapper(columns2, nullableObjectPaths) {
+  const internals = `	"use strict";
+	const { columns } = this;
+	const { length } = rows;
+	const mapped = new Array(length);
+	${makeJitQueryMapperInner(columns2, nullableObjectPaths)}
+	return mapped;
+	//# sourceURL=drizzle:jit-query-mapper`;
+  return Object.assign(new FnConstructor("rows", internals).bind({ columns: columns2 }), { body: `function jitQueryMapper (rows) {
+${internals}
+}` });
+}
+function jitCompatCheck(isEnabled3) {
+  if (!isEnabled3) return false;
+  try {
+    const res = new FnConstructor("input", '"use strict"; return input;')(true);
+    if (res !== true) {
+      console.warn("Unable to use jit mappers due to incompatibility: corrupted jit function output.\nFalling back to premade mappers.\nError details:");
+      console.error(`Expected to receive \`true\`, got: ${res}`);
+    }
+    return true;
+  } catch (e2) {
+    console.warn("Unable to use jit mappers due to incompatibility.\nFalling back to premade mappers.\nError details:");
+    console.error(e2);
+    return false;
+  }
+}
+function makeDefaultQueryMapper(columns2, nullableObjectPaths) {
+  const interpretedData = new Array(columns2.length);
+  for (let i2 = 0; i2 < columns2.length; ++i2) {
+    const { field, fieldType, codec: codec2, arrayDimensions } = columns2[i2];
+    let decoderSrc;
+    switch (fieldType) {
+      case "Column":
+        decoderSrc = field;
+        break;
+      case "SQL":
+        decoderSrc = field.decoder;
+        break;
+      case "Subquery":
+        decoderSrc = field._.sql.decoder;
+        break;
+      default:
+        decoderSrc = field.sql.decoder;
+    }
+    let decoder;
+    if (decoderSrc.mapFromDriverValue.isNoop) decoder = codec2 ? (v2) => codec2(v2, arrayDimensions) : void 0;
+    else decoder = codec2 ? (v2) => decoderSrc.mapFromDriverValue(codec2(v2, arrayDimensions)) : (v2) => decoderSrc.mapFromDriverValue(v2);
+    interpretedData[i2] = decoder;
+  }
+  const targets = nullableObjectPaths?.length ? nullablePathTargets(columns2, nullableObjectPaths) : void 0;
+  return ((rows) => {
+    const { length: rowLength } = rows;
+    const output3 = new Array(rowLength);
+    for (let j = 0; j < rowLength; ++j) {
+      const row = rows[j];
+      const result = {};
+      for (let i2 = 0; i2 < columns2.length; ++i2) {
+        const { path: path8 } = columns2[i2];
+        let node3 = result;
+        for (let p3 = 0; p3 < path8.length; ++p3) {
+          const pathChunk = path8[p3];
+          if (p3 < path8.length - 1) {
+            if (!(pathChunk in node3)) node3[pathChunk] = {};
+            node3 = node3[pathChunk];
+          } else {
+            const decoder = interpretedData[i2];
+            const rawValue = row[i2];
+            node3[pathChunk] = rawValue === null ? null : decoder ? decoder(rawValue) : rawValue;
+          }
+        }
+      }
+      if (targets) for (let i2 = 0; i2 < targets.length; ++i2) {
+        const { key, leaves } = targets[i2];
+        let allNull = true;
+        for (let j2 = 0; j2 < leaves.length; ++j2) if (row[leaves[j2]] !== null) {
+          allNull = false;
+          break;
+        }
+        if (allNull) result[key] = null;
+      }
+      output3[j] = result;
+    }
+    return output3;
+  });
+}
+function orderSelectedFields(fields, pathPrefix, codecs, result = []) {
+  const entries = Object.entries(fields);
+  for (let i2 = 0; i2 < entries.length; ++i2) {
+    const [name2, field] = entries[i2];
+    if (typeof name2 !== "string") return result;
+    const newPath = pathPrefix ? [...pathPrefix, name2] : [name2];
+    if (is(field, Column)) result.push({
+      path: newPath,
+      field,
+      fieldType: "Column",
+      codec: codecs?.get(field, "normalize"),
+      arrayDimensions: field.dimensions,
+      column: field
+    });
+    else if (is(field, SQL)) {
+      const col = getColumnFromDecoder(field);
+      result.push(col ? {
+        path: newPath,
+        field,
+        fieldType: "SQL",
+        codec: codecs?.get(col, "normalize"),
+        arrayDimensions: col.dimensions,
+        column: col
+      } : {
+        path: newPath,
+        field,
+        fieldType: "SQL"
+      });
+    } else if (is(field, SQL.Aliased)) {
+      const col = getColumnFromDecoder(field);
+      result.push(col ? {
+        path: newPath,
+        field,
+        fieldType: "SQL.Aliased",
+        codec: codecs?.get(col, "normalize"),
+        arrayDimensions: col.dimensions,
+        column: col
+      } : {
+        path: newPath,
+        field,
+        fieldType: "SQL.Aliased"
+      });
+    } else if (is(field, Subquery)) {
+      let column;
+      const entry = Object.values(field._.selectedFields)[0];
+      let fieldDecoder;
+      if (is(entry, Column)) {
+        column = entry;
+        fieldDecoder = entry;
+      } else if (is(entry, SQL)) {
+        column = getColumnFromDecoder(entry);
+        fieldDecoder = entry.decoder;
+      } else {
+        column = getColumnFromDecoder(entry);
+        fieldDecoder = entry.sql.decoder;
+      }
+      if (fieldDecoder) field._.sql.decoder = fieldDecoder;
+      result.push(column ? {
+        path: newPath,
+        field,
+        fieldType: "Subquery",
+        codec: codecs?.get(column, "normalize"),
+        arrayDimensions: column.dimensions,
+        column
+      } : {
+        path: newPath,
+        field,
+        fieldType: "Subquery"
+      });
+    } else if (is(field, Table)) orderSelectedFields(field[Table.Symbol.Columns], newPath, codecs, result);
+    else orderSelectedFields(field, newPath, codecs, result);
+  }
+  return result;
+}
+function getColumnFromDecoder(source) {
+  const { decoder } = source.getSQL();
+  return isChunk(decoder, chunkKindOf(decoder), chunkKinds.column) ? decoder : void 0;
+}
+function haveSameKeys(left, right) {
+  const leftKeys = Object.keys(left);
+  const rightKeys = Object.keys(right);
+  if (leftKeys.length !== rightKeys.length) return false;
+  for (const [index2, key] of leftKeys.entries()) if (key !== rightKeys[index2]) return false;
+  return true;
+}
+function mapUpdateSet(table, values) {
+  const entries = Object.entries(values).filter(([, value]) => value !== void 0);
+  if (entries.length === 0) throw new Error("No values to set");
+  const mapped = new Array(entries.length);
+  for (let i2 = 0; i2 < entries.length; ++i2) {
+    const [key, value] = entries[i2];
+    const kind = chunkKindOf(value);
+    if (isChunk(value, kind, chunkKinds.sql) || isChunk(value, kind, chunkKinds.column)) mapped[i2] = [key, value];
+    else mapped[i2] = [key, new Param(value, table[Table.Symbol.Columns][key])];
+  }
+  return Object.fromEntries(mapped);
+}
+function applyMixins(baseClass, extendedClasses) {
+  for (const extendedClass of extendedClasses) for (const name2 of Object.getOwnPropertyNames(extendedClass.prototype)) {
+    if (name2 === "constructor") continue;
+    Object.defineProperty(baseClass.prototype, name2, Object.getOwnPropertyDescriptor(extendedClass.prototype, name2) || /* @__PURE__ */ Object.create(null));
+  }
+}
+function getTableColumns(table) {
+  return table[Table.Symbol.Columns];
+}
+function getTableLikeName(table) {
+  const kind = chunkKindOf(table);
+  return isChunk(table, kind, chunkKinds.subquery) ? table._.alias : isChunk(table, kind, chunkKinds.view) ? table[ViewBaseConfig].name : isChunk(table, kind, chunkKinds.sql) ? void 0 : table[Table.Symbol.IsAlias] ? table[Table.Symbol.Name] : table[Table.Symbol.BaseName];
+}
+function getColumnNameAndConfig(a2, b2) {
+  return {
+    name: typeof a2 === "string" && a2.length > 0 ? a2 : "",
+    config: typeof a2 === "object" ? a2 : b2
+  };
+}
+var textDecoder2 = typeof TextDecoder === "undefined" ? null : new TextDecoder();
+function memoizeEscape(escape, limit = 4096) {
+  const cache = /* @__PURE__ */ new Map();
+  return (name2) => {
+    let escaped = cache.get(name2);
+    if (escaped === void 0) {
+      if (cache.size >= limit) cache.clear();
+      escaped = escape(name2);
+      cache.set(name2, escaped);
+    }
+    return escaped;
+  };
+}
+function assertUnreachable(_x) {
+  throw new Error("Didn't expect to get here");
+}
+
+// ../node_modules/drizzle-orm/alias.js
+var ColumnTableAliasProxyHandler = class {
+  table;
+  ignoreColumnAlias;
+  static [entityKind] = "ColumnTableAliasProxyHandler";
+  static [Symbol.hasInstance](value) {
+    return is(value, this);
+  }
+  constructor(table, ignoreColumnAlias) {
+    this.table = table;
+    this.ignoreColumnAlias = ignoreColumnAlias;
+  }
+  get(columnObj, prop) {
+    if (prop === "table") return this.table;
+    if (prop === "isAlias" && this.ignoreColumnAlias) return false;
+    if (prop === OriginalColumn && !this.ignoreColumnAlias) return () => columnObj;
+    return columnObj[prop];
+  }
+};
+var ViewSelectionAliasProxyHandler = class {
+  view;
+  selection;
+  ignoreColumnAlias;
+  static [entityKind] = "ViewSelectionAliasProxyHandler";
+  static [Symbol.hasInstance](value) {
+    return is(value, this);
+  }
+  constructor(view, selection, ignoreColumnAlias) {
+    this.view = view;
+    this.selection = selection;
+    this.ignoreColumnAlias = ignoreColumnAlias;
+  }
+  memo;
+  columnHandler;
+  get(selection, prop) {
+    const value = selection[prop];
+    if (typeof value !== "object" || value === null) return value;
+    const memo3 = this.memo ??= /* @__PURE__ */ new WeakMap();
+    let result = memo3.get(value);
+    if (result !== void 0) return result;
+    if (isChunk(value, chunkKindOf(value), chunkKinds.column)) result = new Proxy(value, this.columnHandler ??= new ColumnTableAliasProxyHandler(this.view, this.ignoreColumnAlias));
+    else if (isSQLWrapper(value)) result = value;
+    else result = new Proxy(value, this);
+    memo3.set(value, result);
+    return result;
+  }
+};
+var TableAliasProxyHandler = class {
+  alias;
+  replaceOriginalName;
+  ignoreColumnAlias;
+  static [entityKind] = "TableAliasProxyHandler";
+  static [Symbol.hasInstance](value) {
+    return is(value, this);
+  }
+  constructor(alias, replaceOriginalName, ignoreColumnAlias) {
+    this.alias = alias;
+    this.replaceOriginalName = replaceOriginalName;
+    this.ignoreColumnAlias = ignoreColumnAlias;
+  }
+  /** Alias as identifier, replaces `[Qualifier]` of tables */
+  qualifier;
+  /** Aliased columns by name, fast path for table columns */
+  proxiedColumns;
+  /** For other props, columns & qualifier are hot paths and defined in their own variables due to performance benefits */
+  memo;
+  columnHandler;
+  get(target, prop, receiver) {
+    if (prop === Qualifier) return this.qualifier ??= sql.identifier(this.alias);
+    if (prop === Table.Symbol.IsAlias) return true;
+    if (prop === Table.Symbol.Name) return this.alias;
+    if (this.replaceOriginalName && prop === Table.Symbol.OriginalName) return this.alias;
+    if (prop === Table.Symbol.Columns) {
+      const columns2 = target[Table.Symbol.Columns];
+      if (!columns2) return columns2;
+      return isChunk(target, chunkKindOf(target), chunkKinds.view) ? this.aliasSelection(columns2, receiver) : this.getProxiedColumns(columns2, receiver);
+    }
+    if (prop === ViewBaseConfig) {
+      const config3 = target[ViewBaseConfig];
+      const memo3 = this.memo ??= /* @__PURE__ */ new WeakMap();
+      let result = memo3.get(config3);
+      if (result === void 0) memo3.set(config3, result = {
+        ...config3,
+        name: this.alias,
+        isAlias: true,
+        selectedFields: this.aliasSelection(config3.selectedFields, receiver)
+      });
+      return result;
+    }
+    const value = target[prop];
+    if (isChunk(value, chunkKindOf(value), chunkKinds.column)) {
+      const columns2 = target[Table.Symbol.Columns];
+      if (typeof prop === "string" && columns2?.[prop] === value) return this.getProxiedColumns(columns2, receiver)[prop];
+      const memo3 = this.memo ??= /* @__PURE__ */ new WeakMap();
+      let result = memo3.get(value);
+      if (result === void 0) memo3.set(value, result = this.aliasColumn(value, receiver));
+      return result;
+    }
+    return value;
+  }
+  aliasColumn(column, receiver) {
+    return new Proxy(column, this.columnHandler ??= new ColumnTableAliasProxyHandler(receiver, this.ignoreColumnAlias));
+  }
+  aliasSelection(selection, receiver) {
+    const memo3 = this.memo ??= /* @__PURE__ */ new WeakMap();
+    let result = memo3.get(selection);
+    if (result === void 0) memo3.set(selection, result = new Proxy(selection, new ViewSelectionAliasProxyHandler(receiver, selection, this.ignoreColumnAlias)));
+    return result;
+  }
+  getProxiedColumns(columns2, receiver) {
+    if (this.proxiedColumns) return this.proxiedColumns;
+    const proxiedColumns = {};
+    for (const key of Object.keys(columns2)) proxiedColumns[key] = this.aliasColumn(columns2[key], receiver);
+    return this.proxiedColumns = proxiedColumns;
+  }
+};
+var SubquerySelectionAliasProxyHandler = class {
+  subquery;
+  alias;
+  static [entityKind] = "SubquerySelectionAliasProxyHandler";
+  static [Symbol.hasInstance](value) {
+    return is(value, this);
+  }
+  constructor(subquery, alias) {
+    this.subquery = subquery;
+    this.alias = alias;
+  }
+  memo;
+  columnHandler;
+  get(selection, prop) {
+    const value = selection[prop];
+    if (typeof value !== "object" || value === null) return value;
+    const memo3 = this.memo ??= /* @__PURE__ */ new WeakMap();
+    let result = memo3.get(value);
+    if (result !== void 0) return result;
+    const kind = chunkKindOf(value);
+    if (isChunk(value, kind, chunkKinds.column)) result = new Proxy(value, this.columnHandler ??= new ColumnTableAliasProxyHandler(this.subquery, true));
+    else if (isChunk(value, kind, chunkKinds.aliased)) {
+      result = value.clone();
+      result.isSelectionField = true;
+      result.origin = this.alias;
+    } else result = value;
+    memo3.set(value, result);
+    return result;
+  }
+};
+var SubqueryAliasProxyHandler = class {
+  alias;
+  static [entityKind] = "SubqueryAliasProxyHandler";
+  static [Symbol.hasInstance](value) {
+    return is(value, this);
+  }
+  constructor(alias) {
+    this.alias = alias;
+  }
+  /** Alias as identifier, replaces `[Qualifier]` of subqueries */
+  qualifier;
+  config;
+  selection;
+  get(target, prop, receiver) {
+    if (prop === Qualifier) return this.qualifier ??= sql.identifier(this.alias);
+    if (prop === Table.Symbol.IsAlias) return true;
+    if (prop === Table.Symbol.Name) return this.alias;
+    if (prop === Table.Symbol.OriginalName) return target._.alias;
+    if (prop === Table.Symbol.Schema) return;
+    if (prop === "_") return this.config ??= {
+      ...target._,
+      alias: this.alias,
+      isWith: true,
+      selectedFields: this.aliasSelection(target, receiver)
+    };
+    if (prop === Table.Symbol.Columns) return this.aliasSelection(target, receiver);
+    return target[prop];
+  }
+  aliasSelection(target, receiver) {
+    return this.selection ??= new Proxy(target._.selectedFields, new SubquerySelectionAliasProxyHandler(receiver, this.alias));
+  }
+};
+var ColumnAliasProxyHandler = class {
+  alias;
+  static [entityKind] = "ColumnAliasProxyHandler";
+  static [Symbol.hasInstance](value) {
+    return is(value, this);
+  }
+  constructor(alias) {
+    this.alias = alias;
+  }
+  get(target, prop) {
+    if (prop === "isAlias") return true;
+    if (prop === "name") return this.alias;
+    if (prop === "keyAsName") return false;
+    if (prop === OriginalColumn) return () => target;
+    return target[prop];
+  }
+};
+var RelationTableAliasProxyHandler = class {
+  alias;
+  static [entityKind] = "RelationTableAliasProxyHandler";
+  static [Symbol.hasInstance](value) {
+    return is(value, this);
+  }
+  constructor(alias) {
+    this.alias = alias;
+  }
+  get(target, prop) {
+    if (prop === "sourceTable") return aliasedTable(target.sourceTable, this.alias);
+    return target[prop];
+  }
+};
+function aliasedTable(table, tableAlias) {
+  return isChunk(table, chunkKindOf(table), chunkKinds.subquery) ? new Proxy(table, new SubqueryAliasProxyHandler(tableAlias)) : new Proxy(table, new TableAliasProxyHandler(tableAlias, false, false));
+}
+function aliasedTableSQL(table) {
+  const schema = table[Table.Symbol.Schema];
+  const name2 = sql.identifier(table[Table.Symbol.OriginalName]);
+  return schema ? sql`${sql.identifier(schema)}.${name2} ${table}` : sql`${name2} ${table}`;
+}
+function aliasedColumn(column, alias) {
+  return new Proxy(column, new ColumnAliasProxyHandler(alias));
+}
+Column.prototype.as = function(alias) {
+  return aliasedColumn(this, alias);
+};
+function getOriginalColumnFromAlias(column) {
+  return column[OriginalColumn]();
+}
 
 // ../node_modules/drizzle-orm/column-builder.js
 var ColumnBuilder = class {
   static [entityKind] = "ColumnBuilder";
+  static [Symbol.hasInstance](value) {
+    return is(value, this);
+  }
+  /** @internal */
   config;
-  constructor(name, dataType, columnType) {
+  constructor(name2, dataType, columnType) {
     this.config = {
-      name,
-      keyAsName: name === "",
+      name: name2,
+      keyAsName: name2 === "",
       notNull: false,
       default: void 0,
       hasDefault: false,
@@ -28182,1171 +29659,107 @@ var ColumnBuilder = class {
     };
   }
   /**
-   * Changes the data type of the column. Commonly used with `json` columns. Also, useful for branded types.
-   *
-   * @example
-   * ```ts
-   * const users = pgTable('users', {
-   * 	id: integer('id').$type<UserId>().primaryKey(),
-   * 	details: json('details').$type<UserDetails>().notNull(),
-   * });
-   * ```
-   */
+  * Changes the data type of the column. Commonly used with `json` columns. Also, useful for branded types.
+  *
+  * @example
+  * ```ts
+  * const users = pgTable('users', {
+  * 	id: integer('id').$type<UserId>().primaryKey(),
+  * 	details: json('details').$type<UserDetails>().notNull(),
+  * });
+  * ```
+  */
   $type() {
     return this;
   }
   /**
-   * Adds a `not null` clause to the column definition.
-   *
-   * Affects the `select` model of the table - columns *without* `not null` will be nullable on select.
-   */
+  * Adds a `not null` clause to the column definition.
+  *
+  * Affects the `select` model of the table - columns *without* `not null` will be nullable on select.
+  */
   notNull() {
     this.config.notNull = true;
     return this;
   }
   /**
-   * Adds a `default <value>` clause to the column definition.
-   *
-   * Affects the `insert` model of the table - columns *with* `default` are optional on insert.
-   *
-   * If you need to set a dynamic default value, use {@link $defaultFn} instead.
-   */
+  * Adds a `default <value>` clause to the column definition.
+  *
+  * Affects the `insert` model of the table - columns *with* `default` are optional on insert.
+  *
+  * If you need to set a dynamic default value, use {@link $defaultFn} instead.
+  */
   default(value) {
     this.config.default = value;
     this.config.hasDefault = true;
     return this;
   }
   /**
-   * Adds a dynamic default value to the column.
-   * The function will be called when the row is inserted, and the returned value will be used as the column value.
-   *
-   * **Note:** This value does not affect the `drizzle-kit` behavior, it is only used at runtime in `drizzle-orm`.
-   */
+  * Adds a dynamic default value to the column.
+  * The function will be called when the row is inserted, and the returned value will be used as the column value.
+  *
+  * **Note:** This value does not affect the `drizzle-kit` behavior, it is only used at runtime in `drizzle-orm`.
+  */
   $defaultFn(fn2) {
     this.config.defaultFn = fn2;
     this.config.hasDefault = true;
     return this;
   }
   /**
-   * Alias for {@link $defaultFn}.
-   */
-  $default = this.$defaultFn;
+  * Alias for {@link $defaultFn}.
+  */
+  $default(fn2) {
+    return this.$defaultFn(fn2);
+  }
   /**
-   * Adds a dynamic update value to the column.
-   * The function will be called when the row is updated, and the returned value will be used as the column value if none is provided.
-   * If no `default` (or `$defaultFn`) value is provided, the function will be called when the row is inserted as well, and the returned value will be used as the column value.
-   *
-   * **Note:** This value does not affect the `drizzle-kit` behavior, it is only used at runtime in `drizzle-orm`.
-   */
+  * Adds a dynamic update value to the column.
+  * The function will be called when the row is updated, and the returned value will be used as the column value if none is provided.
+  * If no `default` (or `$defaultFn`) value is provided, the function will be called when the row is inserted as well, and the returned value will be used as the column value.
+  *
+  * **Note:** This value does not affect the `drizzle-kit` behavior, it is only used at runtime in `drizzle-orm`.
+  */
   $onUpdateFn(fn2) {
     this.config.onUpdateFn = fn2;
     this.config.hasDefault = true;
     return this;
   }
   /**
-   * Alias for {@link $onUpdateFn}.
-   */
-  $onUpdate = this.$onUpdateFn;
+  * Alias for {@link $onUpdateFn}.
+  */
+  $onUpdate(fn2) {
+    return this.$onUpdateFn(fn2);
+  }
   /**
-   * Adds a `primary key` clause to the column definition. This implicitly makes the column `not null`.
-   *
-   * In SQLite, `integer primary key` implicitly makes the column auto-incrementing.
-   */
+  * Adds a `primary key` clause to the column definition. This implicitly makes the column `not null`.
+  *
+  * In SQLite, `integer primary key` implicitly makes the column auto-incrementing.
+  */
   primaryKey() {
     this.config.primaryKey = true;
     this.config.notNull = true;
     return this;
   }
   /** @internal Sets the name of the column to the key within the table definition if a name was not given. */
-  setName(name) {
+  setName(name2, casingFn) {
     if (this.config.name !== "") return;
-    this.config.name = name;
-  }
-};
-
-// ../node_modules/drizzle-orm/table.utils.js
-var TableName = /* @__PURE__ */ Symbol.for("drizzle:Name");
-
-// ../node_modules/drizzle-orm/pg-core/foreign-keys.js
-var ForeignKeyBuilder = class {
-  static [entityKind] = "PgForeignKeyBuilder";
-  /** @internal */
-  reference;
-  /** @internal */
-  _onUpdate = "no action";
-  /** @internal */
-  _onDelete = "no action";
-  constructor(config3, actions) {
-    this.reference = () => {
-      const { name, columns: columns2, foreignColumns } = config3();
-      return { name, columns: columns2, foreignTable: foreignColumns[0].table, foreignColumns };
-    };
-    if (actions) {
-      this._onUpdate = actions.onUpdate;
-      this._onDelete = actions.onDelete;
-    }
-  }
-  onUpdate(action) {
-    this._onUpdate = action === void 0 ? "no action" : action;
-    return this;
-  }
-  onDelete(action) {
-    this._onDelete = action === void 0 ? "no action" : action;
-    return this;
-  }
-  /** @internal */
-  build(table) {
-    return new ForeignKey(table, this);
-  }
-};
-var ForeignKey = class {
-  constructor(table, builder) {
-    this.table = table;
-    this.reference = builder.reference;
-    this.onUpdate = builder._onUpdate;
-    this.onDelete = builder._onDelete;
-  }
-  static [entityKind] = "PgForeignKey";
-  reference;
-  onUpdate;
-  onDelete;
-  getName() {
-    const { name, columns: columns2, foreignColumns } = this.reference();
-    const columnNames = columns2.map((column) => column.name);
-    const foreignColumnNames = foreignColumns.map((column) => column.name);
-    const chunks = [
-      this.table[TableName],
-      ...columnNames,
-      foreignColumns[0].table[TableName],
-      ...foreignColumnNames
-    ];
-    return name ?? `${chunks.join("_")}_fk`;
-  }
-};
-
-// ../node_modules/drizzle-orm/tracing-utils.js
-function iife(fn2, ...args) {
-  return fn2(...args);
-}
-
-// ../node_modules/drizzle-orm/pg-core/unique-constraint.js
-function uniqueKeyName(table, columns2) {
-  return `${table[TableName]}_${columns2.join("_")}_unique`;
-}
-var UniqueConstraintBuilder = class {
-  constructor(columns2, name) {
-    this.name = name;
-    this.columns = columns2;
-  }
-  static [entityKind] = "PgUniqueConstraintBuilder";
-  /** @internal */
-  columns;
-  /** @internal */
-  nullsNotDistinctConfig = false;
-  nullsNotDistinct() {
-    this.nullsNotDistinctConfig = true;
-    return this;
-  }
-  /** @internal */
-  build(table) {
-    return new UniqueConstraint(table, this.columns, this.nullsNotDistinctConfig, this.name);
-  }
-};
-var UniqueOnConstraintBuilder = class {
-  static [entityKind] = "PgUniqueOnConstraintBuilder";
-  /** @internal */
-  name;
-  constructor(name) {
-    this.name = name;
-  }
-  on(...columns2) {
-    return new UniqueConstraintBuilder(columns2, this.name);
-  }
-};
-var UniqueConstraint = class {
-  constructor(table, columns2, nullsNotDistinct, name) {
-    this.table = table;
-    this.columns = columns2;
-    this.name = name ?? uniqueKeyName(this.table, this.columns.map((column) => column.name));
-    this.nullsNotDistinct = nullsNotDistinct;
-  }
-  static [entityKind] = "PgUniqueConstraint";
-  columns;
-  name;
-  nullsNotDistinct = false;
-  getName() {
-    return this.name;
-  }
-};
-
-// ../node_modules/drizzle-orm/pg-core/utils/array.js
-function parsePgArrayValue(arrayString, startFrom, inQuotes) {
-  for (let i2 = startFrom; i2 < arrayString.length; i2++) {
-    const char = arrayString[i2];
-    if (char === "\\") {
-      i2++;
-      continue;
-    }
-    if (char === '"') {
-      return [arrayString.slice(startFrom, i2).replace(/\\/g, ""), i2 + 1];
-    }
-    if (inQuotes) {
-      continue;
-    }
-    if (char === "," || char === "}") {
-      return [arrayString.slice(startFrom, i2).replace(/\\/g, ""), i2];
-    }
-  }
-  return [arrayString.slice(startFrom).replace(/\\/g, ""), arrayString.length];
-}
-function parsePgNestedArray(arrayString, startFrom = 0) {
-  const result = [];
-  let i2 = startFrom;
-  let lastCharIsComma = false;
-  while (i2 < arrayString.length) {
-    const char = arrayString[i2];
-    if (char === ",") {
-      if (lastCharIsComma || i2 === startFrom) {
-        result.push("");
-      }
-      lastCharIsComma = true;
-      i2++;
-      continue;
-    }
-    lastCharIsComma = false;
-    if (char === "\\") {
-      i2 += 2;
-      continue;
-    }
-    if (char === '"') {
-      const [value2, startFrom2] = parsePgArrayValue(arrayString, i2 + 1, true);
-      result.push(value2);
-      i2 = startFrom2;
-      continue;
-    }
-    if (char === "}") {
-      return [result, i2 + 1];
-    }
-    if (char === "{") {
-      const [value2, startFrom2] = parsePgNestedArray(arrayString, i2 + 1);
-      result.push(value2);
-      i2 = startFrom2;
-      continue;
-    }
-    const [value, newStartFrom] = parsePgArrayValue(arrayString, i2, false);
-    result.push(value);
-    i2 = newStartFrom;
-  }
-  return [result, i2];
-}
-function parsePgArray(arrayString) {
-  const [result] = parsePgNestedArray(arrayString, 1);
-  return result;
-}
-function makePgArray(array2) {
-  return `{${array2.map((item) => {
-    if (Array.isArray(item)) {
-      return makePgArray(item);
-    }
-    if (typeof item === "string") {
-      return `"${item.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
-    }
-    return `${item}`;
-  }).join(",")}}`;
-}
-
-// ../node_modules/drizzle-orm/pg-core/columns/common.js
-var PgColumnBuilder = class extends ColumnBuilder {
-  foreignKeyConfigs = [];
-  static [entityKind] = "PgColumnBuilder";
-  array(size) {
-    return new PgArrayBuilder(this.config.name, this, size);
-  }
-  references(ref, actions = {}) {
-    this.foreignKeyConfigs.push({ ref, actions });
-    return this;
-  }
-  unique(name, config3) {
-    this.config.isUnique = true;
-    this.config.uniqueName = name;
-    this.config.uniqueType = config3?.nulls;
-    return this;
-  }
-  generatedAlwaysAs(as) {
-    this.config.generated = {
-      as,
-      type: "always",
-      mode: "stored"
-    };
-    return this;
-  }
-  /** @internal */
-  buildForeignKeys(column, table) {
-    return this.foreignKeyConfigs.map(({ ref, actions }) => {
-      return iife(
-        (ref2, actions2) => {
-          const builder = new ForeignKeyBuilder(() => {
-            const foreignColumn = ref2();
-            return { columns: [column], foreignColumns: [foreignColumn] };
-          });
-          if (actions2.onUpdate) {
-            builder.onUpdate(actions2.onUpdate);
-          }
-          if (actions2.onDelete) {
-            builder.onDelete(actions2.onDelete);
-          }
-          return builder.build(table);
-        },
-        ref,
-        actions
-      );
-    });
-  }
-  /** @internal */
-  buildExtraConfigColumn(table) {
-    return new ExtraConfigColumn(table, this.config);
-  }
-};
-var PgColumn = class extends Column {
-  constructor(table, config3) {
-    if (!config3.uniqueName) {
-      config3.uniqueName = uniqueKeyName(table, [config3.name]);
-    }
-    super(table, config3);
-    this.table = table;
-  }
-  static [entityKind] = "PgColumn";
-};
-var ExtraConfigColumn = class extends PgColumn {
-  static [entityKind] = "ExtraConfigColumn";
-  getSQLType() {
-    return this.getSQLType();
-  }
-  indexConfig = {
-    order: this.config.order ?? "asc",
-    nulls: this.config.nulls ?? "last",
-    opClass: this.config.opClass
-  };
-  defaultConfig = {
-    order: "asc",
-    nulls: "last",
-    opClass: void 0
-  };
-  asc() {
-    this.indexConfig.order = "asc";
-    return this;
-  }
-  desc() {
-    this.indexConfig.order = "desc";
-    return this;
-  }
-  nullsFirst() {
-    this.indexConfig.nulls = "first";
-    return this;
-  }
-  nullsLast() {
-    this.indexConfig.nulls = "last";
-    return this;
-  }
-  /**
-   * ### PostgreSQL documentation quote
-   *
-   * > An operator class with optional parameters can be specified for each column of an index.
-   * The operator class identifies the operators to be used by the index for that column.
-   * For example, a B-tree index on four-byte integers would use the int4_ops class;
-   * this operator class includes comparison functions for four-byte integers.
-   * In practice the default operator class for the column's data type is usually sufficient.
-   * The main point of having operator classes is that for some data types, there could be more than one meaningful ordering.
-   * For example, we might want to sort a complex-number data type either by absolute value or by real part.
-   * We could do this by defining two operator classes for the data type and then selecting the proper class when creating an index.
-   * More information about operator classes check:
-   *
-   * ### Useful links
-   * https://www.postgresql.org/docs/current/sql-createindex.html
-   *
-   * https://www.postgresql.org/docs/current/indexes-opclass.html
-   *
-   * https://www.postgresql.org/docs/current/xindex.html
-   *
-   * ### Additional types
-   * If you have the `pg_vector` extension installed in your database, you can use the
-   * `vector_l2_ops`, `vector_ip_ops`, `vector_cosine_ops`, `vector_l1_ops`, `bit_hamming_ops`, `bit_jaccard_ops`, `halfvec_l2_ops`, `sparsevec_l2_ops` options, which are predefined types.
-   *
-   * **You can always specify any string you want in the operator class, in case Drizzle doesn't have it natively in its types**
-   *
-   * @param opClass
-   * @returns
-   */
-  op(opClass) {
-    this.indexConfig.opClass = opClass;
-    return this;
-  }
-};
-var IndexedColumn = class {
-  static [entityKind] = "IndexedColumn";
-  constructor(name, keyAsName, type, indexConfig) {
-    this.name = name;
-    this.keyAsName = keyAsName;
-    this.type = type;
-    this.indexConfig = indexConfig;
-  }
-  name;
-  keyAsName;
-  type;
-  indexConfig;
-};
-var PgArrayBuilder = class extends PgColumnBuilder {
-  static [entityKind] = "PgArrayBuilder";
-  constructor(name, baseBuilder, size) {
-    super(name, "array", "PgArray");
-    this.config.baseBuilder = baseBuilder;
-    this.config.size = size;
-  }
-  /** @internal */
-  build(table) {
-    const baseColumn = this.config.baseBuilder.build(table);
-    return new PgArray(
-      table,
-      this.config,
-      baseColumn
-    );
-  }
-};
-var PgArray = class _PgArray extends PgColumn {
-  constructor(table, config3, baseColumn, range) {
-    super(table, config3);
-    this.baseColumn = baseColumn;
-    this.range = range;
-    this.size = config3.size;
-  }
-  size;
-  static [entityKind] = "PgArray";
-  getSQLType() {
-    return `${this.baseColumn.getSQLType()}[${typeof this.size === "number" ? this.size : ""}]`;
-  }
-  mapFromDriverValue(value) {
-    if (typeof value === "string") {
-      value = parsePgArray(value);
-    }
-    return value.map((v2) => this.baseColumn.mapFromDriverValue(v2));
-  }
-  mapToDriverValue(value, isNestedArray = false) {
-    const a2 = value.map(
-      (v2) => v2 === null ? null : is(this.baseColumn, _PgArray) ? this.baseColumn.mapToDriverValue(v2, true) : this.baseColumn.mapToDriverValue(v2)
-    );
-    if (isNestedArray) return a2;
-    return makePgArray(a2);
-  }
-};
-
-// ../node_modules/drizzle-orm/pg-core/columns/enum.js
-var PgEnumObjectColumnBuilder = class extends PgColumnBuilder {
-  static [entityKind] = "PgEnumObjectColumnBuilder";
-  constructor(name, enumInstance) {
-    super(name, "string", "PgEnumObjectColumn");
-    this.config.enum = enumInstance;
-  }
-  /** @internal */
-  build(table) {
-    return new PgEnumObjectColumn(
-      table,
-      this.config
-    );
-  }
-};
-var PgEnumObjectColumn = class extends PgColumn {
-  static [entityKind] = "PgEnumObjectColumn";
-  enum;
-  enumValues = this.config.enum.enumValues;
-  constructor(table, config3) {
-    super(table, config3);
-    this.enum = config3.enum;
-  }
-  getSQLType() {
-    return this.enum.enumName;
-  }
-};
-var isPgEnumSym = /* @__PURE__ */ Symbol.for("drizzle:isPgEnum");
-function isPgEnum(obj) {
-  return !!obj && typeof obj === "function" && isPgEnumSym in obj && obj[isPgEnumSym] === true;
-}
-var PgEnumColumnBuilder = class extends PgColumnBuilder {
-  static [entityKind] = "PgEnumColumnBuilder";
-  constructor(name, enumInstance) {
-    super(name, "string", "PgEnumColumn");
-    this.config.enum = enumInstance;
-  }
-  /** @internal */
-  build(table) {
-    return new PgEnumColumn(
-      table,
-      this.config
-    );
-  }
-};
-var PgEnumColumn = class extends PgColumn {
-  static [entityKind] = "PgEnumColumn";
-  enum = this.config.enum;
-  enumValues = this.config.enum.enumValues;
-  constructor(table, config3) {
-    super(table, config3);
-    this.enum = config3.enum;
-  }
-  getSQLType() {
-    return this.enum.enumName;
-  }
-};
-
-// ../node_modules/drizzle-orm/subquery.js
-var Subquery = class {
-  static [entityKind] = "Subquery";
-  constructor(sql2, fields, alias, isWith = false, usedTables = []) {
-    this._ = {
-      brand: "Subquery",
-      sql: sql2,
-      selectedFields: fields,
-      alias,
-      isWith,
-      usedTables
-    };
-  }
-  // getSQL(): SQL<unknown> {
-  // 	return new SQL([this]);
-  // }
-};
-var WithSubquery = class extends Subquery {
-  static [entityKind] = "WithSubquery";
-};
-
-// ../node_modules/drizzle-orm/version.js
-var version2 = "0.45.4";
-
-// ../node_modules/drizzle-orm/tracing.js
-var otel;
-var rawTracer;
-var tracer = {
-  startActiveSpan(name, fn2) {
-    if (!otel) {
-      return fn2();
-    }
-    if (!rawTracer) {
-      rawTracer = otel.trace.getTracer("drizzle-orm", version2);
-    }
-    return iife(
-      (otel2, rawTracer2) => rawTracer2.startActiveSpan(
-        name,
-        (span) => {
-          try {
-            return fn2(span);
-          } catch (e2) {
-            span.setStatus({
-              code: otel2.SpanStatusCode.ERROR,
-              message: e2 instanceof Error ? e2.message : "Unknown error"
-              // eslint-disable-line no-instanceof/no-instanceof
-            });
-            throw e2;
-          } finally {
-            span.end();
-          }
-        }
-      ),
-      otel,
-      rawTracer
-    );
-  }
-};
-
-// ../node_modules/drizzle-orm/view-common.js
-var ViewBaseConfig = /* @__PURE__ */ Symbol.for("drizzle:ViewBaseConfig");
-
-// ../node_modules/drizzle-orm/table.js
-var Schema = /* @__PURE__ */ Symbol.for("drizzle:Schema");
-var Columns = /* @__PURE__ */ Symbol.for("drizzle:Columns");
-var ExtraConfigColumns = /* @__PURE__ */ Symbol.for("drizzle:ExtraConfigColumns");
-var OriginalName = /* @__PURE__ */ Symbol.for("drizzle:OriginalName");
-var BaseName = /* @__PURE__ */ Symbol.for("drizzle:BaseName");
-var IsAlias = /* @__PURE__ */ Symbol.for("drizzle:IsAlias");
-var ExtraConfigBuilder = /* @__PURE__ */ Symbol.for("drizzle:ExtraConfigBuilder");
-var IsDrizzleTable = /* @__PURE__ */ Symbol.for("drizzle:IsDrizzleTable");
-var Table = class {
-  static [entityKind] = "Table";
-  /** @internal */
-  static Symbol = {
-    Name: TableName,
-    Schema,
-    OriginalName,
-    Columns,
-    ExtraConfigColumns,
-    BaseName,
-    IsAlias,
-    ExtraConfigBuilder
-  };
-  /**
-   * @internal
-   * Can be changed if the table is aliased.
-   */
-  [TableName];
-  /**
-   * @internal
-   * Used to store the original name of the table, before any aliasing.
-   */
-  [OriginalName];
-  /** @internal */
-  [Schema];
-  /** @internal */
-  [Columns];
-  /** @internal */
-  [ExtraConfigColumns];
-  /**
-   *  @internal
-   * Used to store the table name before the transformation via the `tableCreator` functions.
-   */
-  [BaseName];
-  /** @internal */
-  [IsAlias] = false;
-  /** @internal */
-  [IsDrizzleTable] = true;
-  /** @internal */
-  [ExtraConfigBuilder] = void 0;
-  constructor(name, schema, baseName) {
-    this[TableName] = this[OriginalName] = name;
-    this[Schema] = schema;
-    this[BaseName] = baseName;
-  }
-};
-function getTableName(table) {
-  return table[TableName];
-}
-function getTableUniqueName(table) {
-  return `${table[Schema] ?? "public"}.${table[TableName]}`;
-}
-
-// ../node_modules/drizzle-orm/sql/sql.js
-var FakePrimitiveParam = class {
-  static [entityKind] = "FakePrimitiveParam";
-};
-function isSQLWrapper(value) {
-  return value !== null && value !== void 0 && typeof value.getSQL === "function";
-}
-function mergeQueries(queries) {
-  const result = { sql: "", params: [] };
-  for (const query of queries) {
-    result.sql += query.sql;
-    result.params.push(...query.params);
-    if (query.typings?.length) {
-      if (!result.typings) {
-        result.typings = [];
-      }
-      result.typings.push(...query.typings);
-    }
-  }
-  return result;
-}
-var StringChunk = class {
-  static [entityKind] = "StringChunk";
-  value;
-  constructor(value) {
-    this.value = Array.isArray(value) ? value : [value];
-  }
-  getSQL() {
-    return new SQL([this]);
-  }
-};
-var SQL = class _SQL {
-  constructor(queryChunks) {
-    this.queryChunks = queryChunks;
-    for (const chunk of queryChunks) {
-      if (is(chunk, Table)) {
-        const schemaName = chunk[Table.Symbol.Schema];
-        this.usedTables.push(
-          schemaName === void 0 ? chunk[Table.Symbol.Name] : schemaName + "." + chunk[Table.Symbol.Name]
-        );
-      }
-    }
-  }
-  static [entityKind] = "SQL";
-  /** @internal */
-  decoder = noopDecoder;
-  shouldInlineParams = false;
-  /** @internal */
-  usedTables = [];
-  append(query) {
-    this.queryChunks.push(...query.queryChunks);
-    return this;
-  }
-  toQuery(config3) {
-    return tracer.startActiveSpan("drizzle.buildSQL", (span) => {
-      const query = this.buildQueryFromSourceParams(this.queryChunks, config3);
-      span?.setAttributes({
-        "drizzle.query.text": query.sql,
-        "drizzle.query.params": JSON.stringify(query.params)
-      });
-      return query;
-    });
-  }
-  buildQueryFromSourceParams(chunks, _config) {
-    const config3 = Object.assign({}, _config, {
-      inlineParams: _config.inlineParams || this.shouldInlineParams,
-      paramStartIndex: _config.paramStartIndex || { value: 0 }
-    });
-    const {
-      casing,
-      escapeName,
-      escapeParam,
-      prepareTyping,
-      inlineParams,
-      paramStartIndex
-    } = config3;
-    return mergeQueries(chunks.map((chunk) => {
-      if (is(chunk, StringChunk)) {
-        return { sql: chunk.value.join(""), params: [] };
-      }
-      if (is(chunk, Name)) {
-        return { sql: escapeName(chunk.value), params: [] };
-      }
-      if (chunk === void 0) {
-        return { sql: "", params: [] };
-      }
-      if (Array.isArray(chunk)) {
-        const result = [new StringChunk("(")];
-        for (const [i2, p3] of chunk.entries()) {
-          result.push(p3);
-          if (i2 < chunk.length - 1) {
-            result.push(new StringChunk(", "));
-          }
-        }
-        result.push(new StringChunk(")"));
-        return this.buildQueryFromSourceParams(result, config3);
-      }
-      if (is(chunk, _SQL)) {
-        return this.buildQueryFromSourceParams(chunk.queryChunks, {
-          ...config3,
-          inlineParams: inlineParams || chunk.shouldInlineParams
-        });
-      }
-      if (is(chunk, Table)) {
-        const schemaName = chunk[Table.Symbol.Schema];
-        const tableName = chunk[Table.Symbol.Name];
-        return {
-          sql: schemaName === void 0 || chunk[IsAlias] ? escapeName(tableName) : escapeName(schemaName) + "." + escapeName(tableName),
-          params: []
-        };
-      }
-      if (is(chunk, Column)) {
-        const columnName = casing.getColumnCasing(chunk);
-        if (_config.invokeSource === "indexes") {
-          return { sql: escapeName(columnName), params: [] };
-        }
-        const schemaName = chunk.table[Table.Symbol.Schema];
-        return {
-          sql: chunk.table[IsAlias] || schemaName === void 0 ? escapeName(chunk.table[Table.Symbol.Name]) + "." + escapeName(columnName) : escapeName(schemaName) + "." + escapeName(chunk.table[Table.Symbol.Name]) + "." + escapeName(columnName),
-          params: []
-        };
-      }
-      if (is(chunk, View)) {
-        const schemaName = chunk[ViewBaseConfig].schema;
-        const viewName = chunk[ViewBaseConfig].name;
-        return {
-          sql: schemaName === void 0 || chunk[ViewBaseConfig].isAlias ? escapeName(viewName) : escapeName(schemaName) + "." + escapeName(viewName),
-          params: []
-        };
-      }
-      if (is(chunk, Param)) {
-        if (is(chunk.value, Placeholder)) {
-          return { sql: escapeParam(paramStartIndex.value++, chunk), params: [chunk], typings: ["none"] };
-        }
-        const mappedValue = chunk.value === null ? null : chunk.encoder.mapToDriverValue(chunk.value);
-        if (is(mappedValue, _SQL)) {
-          return this.buildQueryFromSourceParams([mappedValue], config3);
-        }
-        if (inlineParams) {
-          return { sql: this.mapInlineParam(mappedValue, config3), params: [] };
-        }
-        let typings = ["none"];
-        if (prepareTyping) {
-          typings = [prepareTyping(chunk.encoder)];
-        }
-        return { sql: escapeParam(paramStartIndex.value++, mappedValue), params: [mappedValue], typings };
-      }
-      if (is(chunk, Placeholder)) {
-        return { sql: escapeParam(paramStartIndex.value++, chunk), params: [chunk], typings: ["none"] };
-      }
-      if (is(chunk, _SQL.Aliased) && chunk.fieldAlias !== void 0) {
-        return { sql: escapeName(chunk.fieldAlias), params: [] };
-      }
-      if (is(chunk, Subquery)) {
-        if (chunk._.isWith) {
-          return { sql: escapeName(chunk._.alias), params: [] };
-        }
-        return this.buildQueryFromSourceParams([
-          new StringChunk("("),
-          chunk._.sql,
-          new StringChunk(") "),
-          new Name(chunk._.alias)
-        ], config3);
-      }
-      if (isPgEnum(chunk)) {
-        if (chunk.schema) {
-          return { sql: escapeName(chunk.schema) + "." + escapeName(chunk.enumName), params: [] };
-        }
-        return { sql: escapeName(chunk.enumName), params: [] };
-      }
-      if (isSQLWrapper(chunk)) {
-        if (chunk.shouldOmitSQLParens?.()) {
-          return this.buildQueryFromSourceParams([chunk.getSQL()], config3);
-        }
-        return this.buildQueryFromSourceParams([
-          new StringChunk("("),
-          chunk.getSQL(),
-          new StringChunk(")")
-        ], config3);
-      }
-      if (inlineParams) {
-        return { sql: this.mapInlineParam(chunk, config3), params: [] };
-      }
-      return { sql: escapeParam(paramStartIndex.value++, chunk), params: [chunk], typings: ["none"] };
-    }));
-  }
-  mapInlineParam(chunk, { escapeString }) {
-    if (chunk === null) {
-      return "null";
-    }
-    if (typeof chunk === "number" || typeof chunk === "boolean") {
-      return chunk.toString();
-    }
-    if (typeof chunk === "string") {
-      return escapeString(chunk);
-    }
-    if (typeof chunk === "object") {
-      const mappedValueAsString = chunk.toString();
-      if (mappedValueAsString === "[object Object]") {
-        return escapeString(JSON.stringify(chunk));
-      }
-      return escapeString(mappedValueAsString);
-    }
-    throw new Error("Unexpected param value: " + chunk);
-  }
-  getSQL() {
-    return this;
-  }
-  as(alias) {
-    if (alias === void 0) {
-      return this;
-    }
-    return new _SQL.Aliased(this, alias);
-  }
-  mapWith(decoder) {
-    this.decoder = typeof decoder === "function" ? { mapFromDriverValue: decoder } : decoder;
-    return this;
-  }
-  inlineParams() {
-    this.shouldInlineParams = true;
-    return this;
-  }
-  /**
-   * This method is used to conditionally include a part of the query.
-   *
-   * @param condition - Condition to check
-   * @returns itself if the condition is `true`, otherwise `undefined`
-   */
-  if(condition) {
-    return condition ? this : void 0;
-  }
-};
-var Name = class {
-  constructor(value) {
-    this.value = value;
-  }
-  static [entityKind] = "Name";
-  brand;
-  getSQL() {
-    return new SQL([this]);
-  }
-};
-function isDriverValueEncoder(value) {
-  return typeof value === "object" && value !== null && "mapToDriverValue" in value && typeof value.mapToDriverValue === "function";
-}
-var noopDecoder = {
-  mapFromDriverValue: (value) => value
-};
-var noopEncoder = {
-  mapToDriverValue: (value) => value
-};
-var noopMapper = {
-  ...noopDecoder,
-  ...noopEncoder
-};
-var Param = class {
-  /**
-   * @param value - Parameter value
-   * @param encoder - Encoder to convert the value to a driver parameter
-   */
-  constructor(value, encoder = noopEncoder) {
-    this.value = value;
-    this.encoder = encoder;
-  }
-  static [entityKind] = "Param";
-  brand;
-  getSQL() {
-    return new SQL([this]);
-  }
-};
-function sql(strings, ...params) {
-  const queryChunks = [];
-  if (params.length > 0 || strings.length > 0 && strings[0] !== "") {
-    queryChunks.push(new StringChunk(strings[0]));
-  }
-  for (const [paramIndex, param2] of params.entries()) {
-    queryChunks.push(param2, new StringChunk(strings[paramIndex + 1]));
-  }
-  return new SQL(queryChunks);
-}
-((sql2) => {
-  function empty() {
-    return new SQL([]);
-  }
-  sql2.empty = empty;
-  function fromList(list) {
-    return new SQL(list);
-  }
-  sql2.fromList = fromList;
-  function raw2(str) {
-    return new SQL([new StringChunk(str)]);
-  }
-  sql2.raw = raw2;
-  function join9(chunks, separator) {
-    const result = [];
-    for (const [i2, chunk] of chunks.entries()) {
-      if (i2 > 0 && separator !== void 0) {
-        result.push(separator);
-      }
-      result.push(chunk);
-    }
-    return new SQL(result);
-  }
-  sql2.join = join9;
-  function identifier(value) {
-    return new Name(value);
-  }
-  sql2.identifier = identifier;
-  function placeholder2(name2) {
-    return new Placeholder(name2);
-  }
-  sql2.placeholder = placeholder2;
-  function param2(value, encoder) {
-    return new Param(value, encoder);
-  }
-  sql2.param = param2;
-})(sql || (sql = {}));
-((SQL2) => {
-  class Aliased {
-    constructor(sql2, fieldAlias) {
-      this.sql = sql2;
-      this.fieldAlias = fieldAlias;
-    }
-    static [entityKind] = "SQL.Aliased";
-    /** @internal */
-    isSelectionField = false;
-    getSQL() {
-      return this.sql;
-    }
-    /** @internal */
-    clone() {
-      return new Aliased(this.sql, this.fieldAlias);
-    }
-  }
-  SQL2.Aliased = Aliased;
-})(SQL || (SQL = {}));
-var Placeholder = class {
-  constructor(name2) {
-    this.name = name2;
-  }
-  static [entityKind] = "Placeholder";
-  getSQL() {
-    return new SQL([this]);
-  }
-};
-function fillPlaceholders(params, values) {
-  return params.map((p3) => {
-    if (is(p3, Placeholder)) {
-      if (!(p3.name in values)) {
-        throw new Error(`No value for placeholder "${p3.name}" was provided`);
-      }
-      return values[p3.name];
-    }
-    if (is(p3, Param) && is(p3.value, Placeholder)) {
-      if (!(p3.value.name in values)) {
-        throw new Error(`No value for placeholder "${p3.value.name}" was provided`);
-      }
-      return p3.encoder.mapToDriverValue(values[p3.value.name]);
-    }
-    return p3;
-  });
-}
-var IsDrizzleView = /* @__PURE__ */ Symbol.for("drizzle:IsDrizzleView");
-var View = class {
-  static [entityKind] = "View";
-  /** @internal */
-  [ViewBaseConfig];
-  /** @internal */
-  [IsDrizzleView] = true;
-  constructor({ name: name2, schema, selectedFields, query }) {
-    this[ViewBaseConfig] = {
-      name: name2,
-      originalName: name2,
-      schema,
-      selectedFields,
-      query,
-      isExisting: !query,
-      isAlias: false
-    };
-  }
-  getSQL() {
-    return new SQL([this]);
-  }
-};
-Column.prototype.getSQL = function() {
-  return new SQL([this]);
-};
-Table.prototype.getSQL = function() {
-  return new SQL([this]);
-};
-Subquery.prototype.getSQL = function() {
-  return new SQL([this]);
-};
-
-// ../node_modules/drizzle-orm/alias.js
-var ColumnAliasProxyHandler = class {
-  constructor(table) {
-    this.table = table;
-  }
-  static [entityKind] = "ColumnAliasProxyHandler";
-  get(columnObj, prop) {
-    if (prop === "table") {
-      return this.table;
-    }
-    return columnObj[prop];
-  }
-};
-var TableAliasProxyHandler = class {
-  constructor(alias, replaceOriginalName) {
-    this.alias = alias;
-    this.replaceOriginalName = replaceOriginalName;
-  }
-  static [entityKind] = "TableAliasProxyHandler";
-  get(target, prop) {
-    if (prop === Table.Symbol.IsAlias) {
-      return true;
-    }
-    if (prop === Table.Symbol.Name) {
-      return this.alias;
-    }
-    if (this.replaceOriginalName && prop === Table.Symbol.OriginalName) {
-      return this.alias;
-    }
-    if (prop === ViewBaseConfig) {
-      return {
-        ...target[ViewBaseConfig],
-        name: this.alias,
-        isAlias: true
-      };
-    }
-    if (prop === Table.Symbol.Columns) {
-      const columns2 = target[Table.Symbol.Columns];
-      if (!columns2) {
-        return columns2;
-      }
-      const proxiedColumns = {};
-      Object.keys(columns2).map((key) => {
-        proxiedColumns[key] = new Proxy(
-          columns2[key],
-          new ColumnAliasProxyHandler(new Proxy(target, this))
-        );
-      });
-      return proxiedColumns;
-    }
-    const value = target[prop];
-    if (is(value, Column)) {
-      return new Proxy(value, new ColumnAliasProxyHandler(new Proxy(target, this)));
-    }
-    return value;
-  }
-};
-var RelationTableAliasProxyHandler = class {
-  constructor(alias) {
-    this.alias = alias;
-  }
-  static [entityKind] = "RelationTableAliasProxyHandler";
-  get(target, prop) {
-    if (prop === "sourceTable") {
-      return aliasedTable(target.sourceTable, this.alias);
-    }
-    return target[prop];
-  }
-};
-function aliasedTable(table, tableAlias) {
-  return new Proxy(table, new TableAliasProxyHandler(tableAlias, false));
-}
-function aliasedTableColumn(column, tableAlias) {
-  return new Proxy(
-    column,
-    new ColumnAliasProxyHandler(new Proxy(column.table, new TableAliasProxyHandler(tableAlias, false)))
-  );
-}
-function mapColumnsInAliasedSQLToAlias(query, alias) {
-  return new SQL.Aliased(mapColumnsInSQLToAlias(query.sql, alias), query.fieldAlias);
-}
-function mapColumnsInSQLToAlias(query, alias) {
-  return sql.join(query.queryChunks.map((c2) => {
-    if (is(c2, Column)) {
-      return aliasedTableColumn(c2, alias);
-    }
-    if (is(c2, SQL)) {
-      return mapColumnsInSQLToAlias(c2, alias);
-    }
-    if (is(c2, SQL.Aliased)) {
-      return mapColumnsInAliasedSQLToAlias(c2, alias);
-    }
-    return c2;
-  }));
-}
-
-// ../node_modules/drizzle-orm/errors.js
-var DrizzleError = class extends Error {
-  static [entityKind] = "DrizzleError";
-  constructor({ message, cause }) {
-    super(message);
-    this.name = "DrizzleError";
-    this.cause = cause;
-  }
-};
-var DrizzleQueryError = class _DrizzleQueryError extends Error {
-  constructor(query, params, cause) {
-    super(`Failed query: ${query}
-params: ${params}`);
-    this.query = query;
-    this.params = params;
-    this.cause = cause;
-    Error.captureStackTrace(this, _DrizzleQueryError);
-    if (cause) this.cause = cause;
-  }
-};
-var TransactionRollbackError = class extends DrizzleError {
-  static [entityKind] = "TransactionRollbackError";
-  constructor() {
-    super({ message: "Rollback" });
+    this.config.name = casingFn(name2);
   }
 };
 
 // ../node_modules/drizzle-orm/logger.js
 var ConsoleLogWriter = class {
   static [entityKind] = "ConsoleLogWriter";
+  static [Symbol.hasInstance](value) {
+    return is(value, this);
+  }
   write(message) {
     console.log(message);
   }
 };
 var DefaultLogger = class {
   static [entityKind] = "DefaultLogger";
+  static [Symbol.hasInstance](value) {
+    return is(value, this);
+  }
   writer;
   constructor(config3) {
     this.writer = config3?.writer ?? new ConsoleLogWriter();
@@ -29365,6 +29778,9 @@ var DefaultLogger = class {
 };
 var NoopLogger = class {
   static [entityKind] = "NoopLogger";
+  static [Symbol.hasInstance](value) {
+    return is(value, this);
+  }
   logQuery() {
   }
 };
@@ -29372,311 +29788,100 @@ var NoopLogger = class {
 // ../node_modules/drizzle-orm/query-promise.js
 var QueryPromise = class {
   static [entityKind] = "QueryPromise";
+  static [Symbol.hasInstance](value) {
+    return is(value, this);
+  }
   [Symbol.toStringTag] = "QueryPromise";
   catch(onRejected) {
     return this.then(void 0, onRejected);
   }
   finally(onFinally) {
-    return this.then(
-      (value) => {
-        onFinally?.();
-        return value;
-      },
-      (reason) => {
-        onFinally?.();
-        throw reason;
-      }
-    );
+    return this.then((value) => {
+      onFinally?.();
+      return value;
+    }, (reason) => {
+      onFinally?.();
+      throw reason;
+    });
   }
   then(onFulfilled, onRejected) {
     return this.execute().then(onFulfilled, onRejected);
   }
 };
 
-// ../node_modules/drizzle-orm/utils.js
-function mapResultRow(columns2, row, joinsNotNullableMap) {
-  const nullifyMap = {};
-  const result = columns2.reduce(
-    (result2, { path: path8, field }, columnIndex) => {
-      let decoder;
-      if (is(field, Column)) {
-        decoder = field;
-      } else if (is(field, SQL)) {
-        decoder = field.decoder;
-      } else if (is(field, Subquery)) {
-        decoder = field._.sql.decoder;
-      } else {
-        decoder = field.sql.decoder;
-      }
-      let node3 = result2;
-      for (const [pathChunkIndex, pathChunk] of path8.entries()) {
-        if (pathChunkIndex < path8.length - 1) {
-          if (!(pathChunk in node3)) {
-            node3[pathChunk] = {};
-          }
-          node3 = node3[pathChunk];
-        } else {
-          const rawValue = row[columnIndex];
-          const value = node3[pathChunk] = rawValue === null ? null : decoder.mapFromDriverValue(rawValue);
-          if (joinsNotNullableMap && is(field, Column) && path8.length === 2) {
-            const objectName = path8[0];
-            if (!(objectName in nullifyMap)) {
-              nullifyMap[objectName] = value === null ? getTableName(field.table) : false;
-            } else if (typeof nullifyMap[objectName] === "string" && nullifyMap[objectName] !== getTableName(field.table)) {
-              nullifyMap[objectName] = false;
-            }
-          }
-        }
-      }
-      return result2;
-    },
-    {}
-  );
-  if (joinsNotNullableMap && Object.keys(nullifyMap).length > 0) {
-    for (const [objectName, tableName] of Object.entries(nullifyMap)) {
-      if (typeof tableName === "string" && !joinsNotNullableMap[tableName]) {
-        result[objectName] = null;
-      }
-    }
-  }
-  return result;
-}
-function orderSelectedFields(fields, pathPrefix) {
-  return Object.entries(fields).reduce((result, [name, field]) => {
-    if (typeof name !== "string") {
-      return result;
-    }
-    const newPath = pathPrefix ? [...pathPrefix, name] : [name];
-    if (is(field, Column) || is(field, SQL) || is(field, SQL.Aliased) || is(field, Subquery)) {
-      result.push({ path: newPath, field });
-    } else if (is(field, Table)) {
-      result.push(...orderSelectedFields(field[Table.Symbol.Columns], newPath));
-    } else {
-      result.push(...orderSelectedFields(field, newPath));
-    }
-    return result;
-  }, []);
-}
-function haveSameKeys(left, right) {
-  const leftKeys = Object.keys(left);
-  const rightKeys = Object.keys(right);
-  if (leftKeys.length !== rightKeys.length) {
-    return false;
-  }
-  for (const [index2, key] of leftKeys.entries()) {
-    if (key !== rightKeys[index2]) {
-      return false;
-    }
-  }
-  return true;
-}
-function mapUpdateSet(table, values) {
-  const entries = Object.entries(values).filter(([, value]) => value !== void 0).map(([key, value]) => {
-    if (is(value, SQL) || is(value, Column)) {
-      return [key, value];
-    } else {
-      return [key, new Param(value, table[Table.Symbol.Columns][key])];
-    }
-  });
-  if (entries.length === 0) {
-    throw new Error("No values to set");
-  }
-  return Object.fromEntries(entries);
-}
-function applyMixins(baseClass, extendedClasses) {
-  for (const extendedClass of extendedClasses) {
-    for (const name of Object.getOwnPropertyNames(extendedClass.prototype)) {
-      if (name === "constructor") continue;
-      Object.defineProperty(
-        baseClass.prototype,
-        name,
-        Object.getOwnPropertyDescriptor(extendedClass.prototype, name) || /* @__PURE__ */ Object.create(null)
-      );
-    }
-  }
-}
-function getTableColumns(table) {
-  return table[Table.Symbol.Columns];
-}
-function getTableLikeName(table) {
-  return is(table, Subquery) ? table._.alias : is(table, View) ? table[ViewBaseConfig].name : is(table, SQL) ? void 0 : table[Table.Symbol.IsAlias] ? table[Table.Symbol.Name] : table[Table.Symbol.BaseName];
-}
-function getColumnNameAndConfig(a2, b2) {
-  return {
-    name: typeof a2 === "string" && a2.length > 0 ? a2 : "",
-    config: typeof a2 === "object" ? a2 : b2
-  };
-}
-function isConfig(data) {
-  if (typeof data !== "object" || data === null) return false;
-  if (data.constructor.name !== "Object") return false;
-  if ("logger" in data) {
-    const type = typeof data["logger"];
-    if (type !== "boolean" && (type !== "object" || typeof data["logger"]["logQuery"] !== "function") && type !== "undefined") return false;
-    return true;
-  }
-  if ("schema" in data) {
-    const type = typeof data["schema"];
-    if (type !== "object" && type !== "undefined") return false;
-    return true;
-  }
-  if ("casing" in data) {
-    const type = typeof data["casing"];
-    if (type !== "string" && type !== "undefined") return false;
-    return true;
-  }
-  if ("mode" in data) {
-    if (data["mode"] !== "default" || data["mode"] !== "planetscale" || data["mode"] !== void 0) return false;
-    return true;
-  }
-  if ("connection" in data) {
-    const type = typeof data["connection"];
-    if (type !== "string" && type !== "object" && type !== "undefined") return false;
-    return true;
-  }
-  if ("client" in data) {
-    const type = typeof data["client"];
-    if (type !== "object" && type !== "function" && type !== "undefined") return false;
-    return true;
-  }
-  if (Object.keys(data).length === 0) return true;
-  return false;
-}
-var textDecoder2 = typeof TextDecoder === "undefined" ? null : new TextDecoder();
-
-// ../node_modules/drizzle-orm/pg-core/table.js
-var InlineForeignKeys = /* @__PURE__ */ Symbol.for("drizzle:PgInlineForeignKeys");
-var EnableRLS = /* @__PURE__ */ Symbol.for("drizzle:EnableRLS");
-var PgTable = class extends Table {
-  static [entityKind] = "PgTable";
-  /** @internal */
-  static Symbol = Object.assign({}, Table.Symbol, {
-    InlineForeignKeys,
-    EnableRLS
-  });
-  /**@internal */
-  [InlineForeignKeys] = [];
-  /** @internal */
-  [EnableRLS] = false;
-  /** @internal */
-  [Table.Symbol.ExtraConfigBuilder] = void 0;
-  /** @internal */
-  [Table.Symbol.ExtraConfigColumns] = {};
-};
-
-// ../node_modules/drizzle-orm/pg-core/primary-keys.js
-var PrimaryKeyBuilder = class {
-  static [entityKind] = "PgPrimaryKeyBuilder";
-  /** @internal */
-  columns;
-  /** @internal */
-  name;
-  constructor(columns2, name) {
-    this.columns = columns2;
-    this.name = name;
-  }
-  /** @internal */
-  build(table) {
-    return new PrimaryKey(table, this.columns, this.name);
-  }
-};
-var PrimaryKey = class {
-  constructor(table, columns2, name) {
-    this.table = table;
-    this.columns = columns2;
-    this.name = name;
-  }
-  static [entityKind] = "PgPrimaryKey";
-  columns;
-  name;
-  getName() {
-    return this.name ?? `${this.table[PgTable.Symbol.Name]}_${this.columns.map((column) => column.name).join("_")}_pk`;
-  }
-};
-
 // ../node_modules/drizzle-orm/sql/expressions/conditions.js
 function bindIfParam(value, column) {
-  if (isDriverValueEncoder(column) && !isSQLWrapper(value) && !is(value, Param) && !is(value, Placeholder) && !is(value, Column) && !is(value, Table) && !is(value, View)) {
-    return new Param(value, column);
+  if (isDriverValueEncoder(column) && !isSQLWrapper(value)) {
+    const kind = chunkKindOf(value);
+    if (kind !== chunkKinds.param && kind !== chunkKinds.placeholder && kind !== chunkKinds.column && kind !== chunkKinds.table && kind !== chunkKinds.view) return new Param(value, column);
   }
   return value;
 }
-var eq = (left, right) => {
-  return sql`${left} = ${bindIfParam(right, left)}`;
-};
-var ne = (left, right) => {
-  return sql`${left} <> ${bindIfParam(right, left)}`;
+var checkColumnWithValue = (column, op2, value) => new SQL([
+  column,
+  op2,
+  bindIfParam(value, column)
+]);
+var eq = (left, right) => checkColumnWithValue(left, commonStringChunks[" = "], right);
+var ne = (left, right) => checkColumnWithValue(left, commonStringChunks[" <> "], right);
+var joinConditions = (conditions, separatorWithParenChunk) => {
+  const chunks = new Array(conditions.length * 2 + 1), lastIdx = conditions.length - 1;
+  chunks[0] = commonStringChunks["(("];
+  for (let i2 = 0; i2 < lastIdx; i2++) {
+    chunks[i2 * 2 + 1] = conditions[i2];
+    chunks[i2 * 2 + 2] = separatorWithParenChunk;
+  }
+  chunks[lastIdx * 2 + 1] = conditions[lastIdx];
+  chunks[lastIdx * 2 + 2] = commonStringChunks["))"];
+  return new SQL(chunks);
 };
 function and(...unfilteredConditions) {
-  const conditions = unfilteredConditions.filter(
-    (c2) => c2 !== void 0
-  );
-  if (conditions.length === 0) {
-    return void 0;
-  }
-  if (conditions.length === 1) {
-    return new SQL(conditions);
-  }
-  return new SQL([
-    new StringChunk("("),
-    sql.join(conditions, new StringChunk(" and ")),
-    new StringChunk(")")
-  ]);
+  const conditions = unfilteredConditions.filter((c2) => c2 !== void 0);
+  if (conditions.length === 0) return;
+  if (conditions.length === 1) return new SQL(conditions);
+  return joinConditions(conditions, commonStringChunks[") and ("]);
 }
 function or(...unfilteredConditions) {
-  const conditions = unfilteredConditions.filter(
-    (c2) => c2 !== void 0
-  );
-  if (conditions.length === 0) {
-    return void 0;
-  }
-  if (conditions.length === 1) {
-    return new SQL(conditions);
-  }
-  return new SQL([
-    new StringChunk("("),
-    sql.join(conditions, new StringChunk(" or ")),
-    new StringChunk(")")
-  ]);
+  const conditions = unfilteredConditions.filter((c2) => c2 !== void 0);
+  if (conditions.length === 0) return;
+  if (conditions.length === 1) return new SQL(conditions);
+  return joinConditions(conditions, commonStringChunks[") or ("]);
 }
 function not(condition) {
-  return sql`not ${condition}`;
+  if (!condition) return void 0;
+  return is(condition, SQL) ? sql`not (${condition})` : sql`not ${condition}`;
 }
-var gt = (left, right) => {
-  return sql`${left} > ${bindIfParam(right, left)}`;
-};
-var gte = (left, right) => {
-  return sql`${left} >= ${bindIfParam(right, left)}`;
-};
-var lt = (left, right) => {
-  return sql`${left} < ${bindIfParam(right, left)}`;
-};
-var lte = (left, right) => {
-  return sql`${left} <= ${bindIfParam(right, left)}`;
-};
+var gt = (left, right) => checkColumnWithValue(left, commonStringChunks[" > "], right);
+var gte = (left, right) => checkColumnWithValue(left, commonStringChunks[" >= "], right);
+var lt = (left, right) => checkColumnWithValue(left, commonStringChunks[" < "], right);
+var lte = (left, right) => checkColumnWithValue(left, commonStringChunks[" <= "], right);
 function inArray(column, values) {
   if (Array.isArray(values)) {
-    if (values.length === 0) {
-      return sql`false`;
-    }
-    return sql`${column} in ${values.map((v2) => bindIfParam(v2, column))}`;
+    if (values.length === 0) return new SQL([commonStringChunks["1 = 0"]]);
+    return new SQL([
+      column,
+      commonStringChunks[" in "],
+      values.map((v2) => bindIfParam(v2, column))
+    ]);
   }
-  return sql`${column} in ${bindIfParam(values, column)}`;
+  return checkColumnWithValue(column, commonStringChunks[" in "], values);
 }
 function notInArray(column, values) {
   if (Array.isArray(values)) {
-    if (values.length === 0) {
-      return sql`true`;
-    }
-    return sql`${column} not in ${values.map((v2) => bindIfParam(v2, column))}`;
+    if (values.length === 0) return new SQL([commonStringChunks["1 = 1"]]);
+    return new SQL([
+      column,
+      commonStringChunks[" not in "],
+      values.map((v2) => bindIfParam(v2, column))
+    ]);
   }
-  return sql`${column} not in ${bindIfParam(values, column)}`;
+  return checkColumnWithValue(column, commonStringChunks[" not in "], values);
 }
 function isNull(value) {
-  return sql`${value} is null`;
+  return sql`(${value} is null)`;
 }
 function isNotNull(value) {
-  return sql`${value} is not null`;
+  return sql`(${value} is not null)`;
 }
 function exists(subquery) {
   return sql`exists ${subquery}`;
@@ -29685,16 +29890,10 @@ function notExists(subquery) {
   return sql`not exists ${subquery}`;
 }
 function between(column, min2, max2) {
-  return sql`${column} between ${bindIfParam(min2, column)} and ${bindIfParam(
-    max2,
-    column
-  )}`;
+  return sql`${column} between ${bindIfParam(min2, column)} and ${bindIfParam(max2, column)}`;
 }
 function notBetween(column, min2, max2) {
-  return sql`${column} not between ${bindIfParam(
-    min2,
-    column
-  )} and ${bindIfParam(max2, column)}`;
+  return sql`${column} not between ${bindIfParam(min2, column)} and ${bindIfParam(max2, column)}`;
 }
 function like(column, value) {
   return sql`${column} like ${value}`;
@@ -29708,6 +29907,33 @@ function ilike(column, value) {
 function notIlike(column, value) {
   return sql`${column} not ilike ${value}`;
 }
+function arrayContains(column, values) {
+  if (Array.isArray(values)) {
+    if (values.length === 0) throw new Error("arrayContains requires at least one value");
+    const par = bindIfParam(values, column);
+    const array2 = sql`${Array.isArray(par) ? new Param(par) : par}`;
+    return sql`${column} @> ${array2}`;
+  }
+  return sql`${column} @> ${bindIfParam(values, column)}`;
+}
+function arrayContained(column, values) {
+  if (Array.isArray(values)) {
+    if (values.length === 0) throw new Error("arrayContained requires at least one value");
+    const par = bindIfParam(values, column);
+    const array2 = sql`${Array.isArray(par) ? new Param(par) : par}`;
+    return sql`${column} <@ ${array2}`;
+  }
+  return sql`${column} <@ ${bindIfParam(values, column)}`;
+}
+function arrayOverlaps(column, values) {
+  if (Array.isArray(values)) {
+    if (values.length === 0) throw new Error("arrayOverlaps requires at least one value");
+    const par = bindIfParam(values, column);
+    const array2 = sql`${Array.isArray(par) ? new Param(par) : par}`;
+    return sql`${column} && ${array2}`;
+  }
+  return sql`${column} && ${bindIfParam(values, column)}`;
+}
 
 // ../node_modules/drizzle-orm/sql/expressions/select.js
 function asc(column) {
@@ -29719,264 +29945,1088 @@ function desc(column) {
 
 // ../node_modules/drizzle-orm/relations.js
 var Relation = class {
-  constructor(sourceTable, referencedTable, relationName) {
-    this.sourceTable = sourceTable;
-    this.referencedTable = referencedTable;
-    this.relationName = relationName;
-    this.referencedTableName = referencedTable[Table.Symbol.Name];
+  targetTableName;
+  static [entityKind] = "RelationV2";
+  static [Symbol.hasInstance](value) {
+    return is(value, this);
   }
-  static [entityKind] = "Relation";
-  referencedTableName;
   fieldName;
+  sourceColumns;
+  targetColumns;
+  alias;
+  where;
+  sourceTable;
+  targetTable;
+  through;
+  throughTable;
+  isFilterReversed;
+  constructor(targetTable, targetTableName) {
+    this.targetTableName = targetTableName;
+    this.targetTable = targetTable;
+  }
 };
-var Relations = class {
-  constructor(table, config3) {
+var One = class extends Relation {
+  static [entityKind] = "OneV2";
+  relationType = "one";
+  optional;
+  constructor(tables, targetTable, targetTableName, config3) {
+    super(targetTable, targetTableName);
+    this.alias = config3?.alias;
+    if (config3 && "where" in config3) {
+      if (config3.where === void 0) throw new Error(`Unexpected 'undefined' in filter value. Use 'EmptyFilter' if you want the filter field to be skipped.`);
+      this.where = config3.where;
+    } else this.where = EmptyFilter;
+    const from = config3?.from ? Array.isArray(config3.from) ? config3.from : [config3.from] : void 0;
+    const to2 = config3?.to ? Array.isArray(config3.to) ? config3.to : [config3.to] : void 0;
+    if (from) {
+      for (const { _: { through } } of from) if (through) this.throughTable ??= tables[through._.tableName];
+      this.sourceColumns = from;
+    }
+    if (to2) {
+      for (const { _: { through } } of to2) if (through) this.throughTable ??= tables[through._.tableName];
+      this.targetColumns = to2;
+    }
+    if (this.throughTable) this.through = {
+      source: from?.flatMap((c2) => c2._.through ?? []) ?? [],
+      target: to2?.flatMap((c2) => c2._.through ?? []) ?? []
+    };
+    this.optional = config3?.optional ?? true;
+  }
+};
+var Many = class extends Relation {
+  config;
+  static [entityKind] = "ManyV2";
+  relationType = "many";
+  constructor(tables, targetTable, targetTableName, config3) {
+    super(targetTable, targetTableName);
+    this.config = config3;
+    this.alias = config3?.alias;
+    if (config3 && "where" in config3) {
+      if (config3.where === void 0) throw new Error(`Unexpected 'undefined' in filter value. Use 'EmptyFilter' if you want the filter field to be skipped.`);
+      this.where = config3.where;
+    } else this.where = EmptyFilter;
+    const from = config3?.from ? Array.isArray(config3.from) ? config3.from : [config3.from] : void 0;
+    const to2 = config3?.to ? Array.isArray(config3.to) ? config3.to : [config3.to] : void 0;
+    if (from) {
+      for (const { _: { through } } of from) if (through) this.throughTable ??= tables[through._.tableName];
+      this.sourceColumns = from;
+    }
+    if (to2) {
+      for (const { _: { through } } of to2) if (through) this.throughTable ??= tables[through._.tableName];
+      this.targetColumns = to2;
+    }
+    if (this.throughTable) this.through = {
+      source: from?.flatMap((c2) => c2._.through ?? []) ?? [],
+      target: to2?.flatMap((c2) => c2._.through ?? []) ?? []
+    };
+  }
+};
+var AggregatedField = class {
+  static [entityKind] = "AggregatedField";
+  static [Symbol.hasInstance](value) {
+    return is(value, this);
+  }
+  table;
+  onTable(table) {
     this.table = table;
-    this.config = config3;
-  }
-  static [entityKind] = "Relations";
-};
-var One = class _One extends Relation {
-  constructor(sourceTable, referencedTable, config3, isNullable) {
-    super(sourceTable, referencedTable, config3?.relationName);
-    this.config = config3;
-    this.isNullable = isNullable;
-  }
-  static [entityKind] = "One";
-  withFieldName(fieldName) {
-    const relation = new _One(
-      this.sourceTable,
-      this.referencedTable,
-      this.config,
-      this.isNullable
-    );
-    relation.fieldName = fieldName;
-    return relation;
+    return this;
   }
 };
-var Many = class _Many extends Relation {
-  constructor(sourceTable, referencedTable, config3) {
-    super(sourceTable, referencedTable, config3?.relationName);
-    this.config = config3;
-  }
-  static [entityKind] = "Many";
-  withFieldName(fieldName) {
-    const relation = new _Many(
-      this.sourceTable,
-      this.referencedTable,
-      this.config
-    );
-    relation.fieldName = fieldName;
-    return relation;
-  }
-};
-function getOperators() {
-  return {
-    and,
-    between,
-    eq,
-    exists,
-    gt,
-    gte,
-    ilike,
-    inArray,
-    isNull,
-    isNotNull,
-    like,
-    lt,
-    lte,
-    ne,
-    not,
-    notBetween,
-    notExists,
-    notLike,
-    notIlike,
-    notInArray,
-    or,
-    sql
-  };
-}
-function getOrderByOperators() {
-  return {
-    sql,
-    asc,
-    desc
-  };
-}
-function extractTablesRelationalConfig(schema, configHelpers) {
-  if (Object.keys(schema).length === 1 && "default" in schema && !is(schema["default"], Table)) {
-    schema = schema["default"];
-  }
-  const tableNamesMap = {};
-  const relationsBuffer = {};
-  const tablesConfig = {};
-  for (const [key, value] of Object.entries(schema)) {
-    if (is(value, Table)) {
-      const dbName = getTableUniqueName(value);
-      const bufferedRelations = relationsBuffer[dbName];
-      tableNamesMap[dbName] = key;
-      tablesConfig[key] = {
-        tsName: key,
-        dbName: value[Table.Symbol.Name],
-        schema: value[Table.Symbol.Schema],
-        columns: value[Table.Symbol.Columns],
-        relations: bufferedRelations?.relations ?? {},
-        primaryKey: bufferedRelations?.primaryKey ?? []
-      };
-      for (const column of Object.values(
-        value[Table.Symbol.Columns]
-      )) {
-        if (column.primary) {
-          tablesConfig[key].primaryKey.push(column);
-        }
-      }
-      const extraConfig = value[Table.Symbol.ExtraConfigBuilder]?.(value[Table.Symbol.ExtraConfigColumns]);
-      if (extraConfig) {
-        for (const configEntry of Object.values(extraConfig)) {
-          if (is(configEntry, PrimaryKeyBuilder)) {
-            tablesConfig[key].primaryKey.push(...configEntry.columns);
-          }
-        }
-      }
-    } else if (is(value, Relations)) {
-      const dbName = getTableUniqueName(value.table);
-      const tableName = tableNamesMap[dbName];
-      const relations2 = value.config(
-        configHelpers(value.table)
-      );
-      let primaryKey2;
-      for (const [relationName, relation] of Object.entries(relations2)) {
-        if (tableName) {
-          const tableConfig = tablesConfig[tableName];
-          tableConfig.relations[relationName] = relation;
-          if (primaryKey2) {
-            tableConfig.primaryKey.push(...primaryKey2);
-          }
-        } else {
-          if (!(dbName in relationsBuffer)) {
-            relationsBuffer[dbName] = {
-              relations: {},
-              primaryKey: primaryKey2
-            };
-          }
-          relationsBuffer[dbName].relations[relationName] = relation;
-        }
-      }
+var Count = class extends AggregatedField {
+  static [entityKind] = "AggregatedFieldCount";
+  query;
+  getSQL() {
+    if (!this.query) {
+      if (!this.table) throw new Error("Table must be set before building aggregate field");
+      this.query = new SQL(getTableAsAliasSQL(this.table, [
+        commonStringChunks["select count(*) as "],
+        sql.identifier("r"),
+        commonStringChunks[" from "]
+      ])).mapWith(Number);
     }
+    return this.query;
   }
-  return { tables: tablesConfig, tableNamesMap };
+};
+var operators = {
+  and,
+  between,
+  eq,
+  exists,
+  gt,
+  gte,
+  ilike,
+  inArray,
+  arrayContains,
+  arrayContained,
+  arrayOverlaps,
+  isNull,
+  isNotNull,
+  like,
+  lt,
+  lte,
+  ne,
+  not,
+  notBetween,
+  notExists,
+  notLike,
+  notIlike,
+  notInArray,
+  or,
+  sql
+};
+var orderByOperators = {
+  sql,
+  asc,
+  desc
+};
+function relationalQueryUsedTablesInit(config3) {
+  return config3 !== true && config3.withCache ? /* @__PURE__ */ new Set() : void 0;
 }
-function createOne(sourceTable) {
-  return function one(table, config3) {
-    return new One(
-      sourceTable,
-      table,
-      config3,
-      config3?.fields.reduce((res, f2) => res && f2.notNull, true) ?? false
-    );
-  };
-}
-function createMany(sourceTable) {
-  return function many(referencedTable, config3) {
-    return new Many(sourceTable, referencedTable, config3);
-  };
-}
-function normalizeRelation(schema, tableNamesMap, relation) {
-  if (is(relation, One) && relation.config) {
-    return {
-      fields: relation.config.fields,
-      references: relation.config.references
-    };
-  }
-  const referencedTableTsName = tableNamesMap[getTableUniqueName(relation.referencedTable)];
-  if (!referencedTableTsName) {
-    throw new Error(
-      `Table "${relation.referencedTable[Table.Symbol.Name]}" not found in schema`
-    );
-  }
-  const referencedTableConfig = schema[referencedTableTsName];
-  if (!referencedTableConfig) {
-    throw new Error(`Table "${referencedTableTsName}" not found in schema`);
-  }
-  const sourceTable = relation.sourceTable;
-  const sourceTableTsName = tableNamesMap[getTableUniqueName(sourceTable)];
-  if (!sourceTableTsName) {
-    throw new Error(
-      `Table "${sourceTable[Table.Symbol.Name]}" not found in schema`
-    );
-  }
-  const reverseRelations = [];
-  for (const referencedTableRelation of Object.values(
-    referencedTableConfig.relations
-  )) {
-    if (relation.relationName && relation !== referencedTableRelation && referencedTableRelation.relationName === relation.relationName || !relation.relationName && referencedTableRelation.referencedTable === relation.sourceTable) {
-      reverseRelations.push(referencedTableRelation);
-    }
-  }
-  if (reverseRelations.length > 1) {
-    throw relation.relationName ? new Error(
-      `There are multiple relations with name "${relation.relationName}" in table "${referencedTableTsName}"`
-    ) : new Error(
-      `There are multiple relations between "${referencedTableTsName}" and "${relation.sourceTable[Table.Symbol.Name]}". Please specify relation name`
-    );
-  }
-  if (reverseRelations[0] && is(reverseRelations[0], One) && reverseRelations[0].config) {
-    return {
-      fields: reverseRelations[0].config.references,
-      references: reverseRelations[0].config.fields
-    };
-  }
-  throw new Error(
-    `There is not enough information to infer relation "${sourceTableTsName}.${relation.fieldName}"`
-  );
-}
-function createTableRelationsHelpers(sourceTable) {
+function relationalQueryCacheMetadata(config3, sql2, usedTables, source) {
+  if (config3 !== true && config3.withCache === false) return;
+  let collected;
   return {
-    one: createOne(sourceTable),
-    many: createMany(sourceTable)
+    type: "select",
+    tables: () => {
+      if (collected) return collected;
+      if (!usedTables) {
+        usedTables = /* @__PURE__ */ new Set();
+        source._getQuery(usedTables);
+      }
+      collectChunksUsedTables(sql2.queryChunks, usedTables);
+      return collected = [...usedTables];
+    }
   };
 }
-function mapRelationalRow(tablesConfig, tableConfig, row, buildQueryResultSelection, mapColumnValue = (value) => value) {
-  const result = {};
-  for (const [
-    selectionItemIndex,
-    selectionItem
-  ] of buildQueryResultSelection.entries()) {
-    if (selectionItem.isJson) {
-      const relation = tableConfig.relations[selectionItem.tsKey];
-      const rawSubRows = row[selectionItemIndex];
-      const subRows = typeof rawSubRows === "string" ? JSON.parse(rawSubRows) : rawSubRows;
-      result[selectionItem.tsKey] = is(relation, One) ? subRows && mapRelationalRow(
-        tablesConfig,
-        tablesConfig[selectionItem.relationTableTsKey],
-        subRows,
-        selectionItem.selection,
-        mapColumnValue
-      ) : subRows.map(
-        (subRow) => mapRelationalRow(
-          tablesConfig,
-          tablesConfig[selectionItem.relationTableTsKey],
-          subRow,
-          selectionItem.selection,
-          mapColumnValue
-        )
-      );
-    } else {
-      const value = mapColumnValue(row[selectionItemIndex]);
-      const field = selectionItem.field;
-      let decoder;
-      if (is(field, Column)) {
+function relationalQueryCacheConfig(config3) {
+  return config3 !== true && config3.withCache ? {
+    config: {},
+    enabled: true,
+    autoInvalidate: true
+  } : void 0;
+}
+function mapRelationalRow(rows, isOne, buildQueryResultSelection, parseJson = false, parseJsonIfString = false, useJsonMappers = true) {
+  const maxIdx = isOne ? 1 : rows.length;
+  const decoders = buildQueryResultSelection.map(({ field, fieldType, codec: codec2, arrayDimensions, subqueryDecoder }) => {
+    let decoder;
+    switch (fieldType) {
+      case "Column":
         decoder = field;
-      } else if (is(field, SQL)) {
+        break;
+      case "SQL":
         decoder = field.decoder;
-      } else {
+        break;
+      case "SQL.Aliased":
         decoder = field.sql.decoder;
+        break;
+      case "Subquery":
+        decoder = subqueryDecoder ?? noopDecoder;
+        break;
+      case "Nested":
+        decoder = noopDecoder;
+        break;
+      default:
+        decoder = field.getSQL().decoder;
+    }
+    if (useJsonMappers && field.mapFromJsonValue) return (v2) => field.mapFromJsonValue(v2);
+    return decoder.mapFromDriverValue.isNoop ? codec2 ? (value) => codec2(value, arrayDimensions) : void 0 : codec2 ? (value) => decoder.mapFromDriverValue(codec2(value, arrayDimensions)) : (value) => decoder.mapFromDriverValue(value);
+  });
+  for (let i2 = 0; i2 < maxIdx; ++i2) {
+    const row = isOne ? rows : rows[i2];
+    for (let selectionItemIdx = 0; selectionItemIdx < buildQueryResultSelection.length; ++selectionItemIdx) {
+      const selectionItem = buildQueryResultSelection[selectionItemIdx];
+      if (selectionItem.selection) {
+        if (row[selectionItem.key] === null) continue;
+        if (parseJson) {
+          row[selectionItem.key] = JSON.parse(row[selectionItem.key]);
+          if (row[selectionItem.key] === null) continue;
+        } else if (parseJsonIfString && typeof row[selectionItem.key] === "string") row[selectionItem.key] = JSON.parse(row[selectionItem.key]);
+        if (selectionItem.isArray) {
+          mapRelationalRow(row[selectionItem.key], false, selectionItem.selection, false, parseJsonIfString);
+          continue;
+        }
+        mapRelationalRow(row[selectionItem.key], true, selectionItem.selection, false, parseJsonIfString);
+        continue;
       }
-      result[selectionItem.tsKey] = value === null ? null : decoder.mapFromDriverValue(value);
+      if (row[selectionItem.key] === null) continue;
+      const decoder = decoders[selectionItemIdx];
+      if (!decoder) continue;
+      row[selectionItem.key] = decoder(row[selectionItem.key]);
     }
   }
-  return result;
+  return rows;
 }
+function mapRelationalRowFromArrays(rows, isOne, buildQueryResultSelection, parseJson = false, parseJsonIfString = false) {
+  const maxIdx = isOne ? 1 : rows.length;
+  const decoders = buildQueryResultSelection.map(({ field, fieldType, codec: codec2, arrayDimensions, subqueryDecoder }) => {
+    let decoder;
+    switch (fieldType) {
+      case "Column":
+        decoder = field;
+        break;
+      case "SQL":
+        decoder = field.decoder;
+        break;
+      case "SQL.Aliased":
+        decoder = field.sql.decoder;
+        break;
+      case "Subquery":
+        decoder = subqueryDecoder ?? noopDecoder;
+        break;
+      case "Nested":
+        decoder = noopDecoder;
+        break;
+      default:
+        decoder = field.getSQL().decoder;
+    }
+    return decoder.mapFromDriverValue.isNoop ? codec2 ? (value) => codec2(value, arrayDimensions) : void 0 : codec2 ? (value) => decoder.mapFromDriverValue(codec2(value, arrayDimensions)) : (value) => decoder.mapFromDriverValue(value);
+  });
+  const results = new Array(maxIdx);
+  for (let i2 = 0; i2 < maxIdx; ++i2) {
+    const row = isOne ? rows : rows[i2];
+    const result = {};
+    for (let selectionItemIdx = 0; selectionItemIdx < buildQueryResultSelection.length; ++selectionItemIdx) {
+      const selectionItem = buildQueryResultSelection[selectionItemIdx];
+      let value = row[selectionItemIdx];
+      if (selectionItem.selection) {
+        if (value === null) {
+          result[selectionItem.key] = null;
+          continue;
+        }
+        if (parseJson) {
+          value = JSON.parse(value);
+          if (value === null) {
+            result[selectionItem.key] = null;
+            continue;
+          }
+        } else if (parseJsonIfString && typeof value === "string") value = JSON.parse(value);
+        if (selectionItem.isArray) mapRelationalRow(value, false, selectionItem.selection, false, parseJsonIfString);
+        else mapRelationalRow(value, true, selectionItem.selection, false, parseJsonIfString);
+        result[selectionItem.key] = value;
+        continue;
+      }
+      if (value === null) {
+        result[selectionItem.key] = null;
+        continue;
+      }
+      const decoder = decoders[selectionItemIdx];
+      result[selectionItem.key] = decoder ? decoder(value) : value;
+    }
+    results[i2] = result;
+  }
+  return isOne ? results[0] : results;
+}
+function makeDefaultRqbMapper({ selection, isFirst, parseJson, parseJsonIfString, rootJsonMappers, arrayModeRoot }) {
+  return ((rows) => {
+    if (isFirst && !rows[0]) return rows[0];
+    return arrayModeRoot ? mapRelationalRowFromArrays(isFirst ? rows[0] : rows, isFirst, selection, parseJson, parseJsonIfString) : mapRelationalRow(isFirst ? rows[0] : rows, isFirst, selection, parseJson, parseJsonIfString, rootJsonMappers);
+  });
+}
+function makeJitRqbMapperInner(selection, rowExpr, selectionVar, parseJson, parseJsonIfString, useJsonMappers, preFn, counter, accessByIdx) {
+  const bodyStmts = [];
+  const literalEntries = [];
+  let hasWork = false;
+  const fieldVars = selection.map(() => `c${counter.n++}`);
+  const destructurePieces = selection.map((item, idx) => accessByIdx ? fieldVars[idx] : `${JSON.stringify(item.key)}: ${fieldVars[idx]}`);
+  bodyStmts.push(accessByIdx ? `let [ ${destructurePieces.join(", ")} ] = ${rowExpr};` : `let { ${destructurePieces.join(", ")} } = ${rowExpr};`);
+  for (const [idx, { field, fieldType, key, codec: codec2, isArray, selection: innerSelection, arrayDimensions, subqueryDecoder }] of selection.entries()) {
+    const sel = `${selectionVar}[${idx}]`;
+    const keyStr = JSON.stringify(key);
+    const slot = fieldVars[idx];
+    if (innerSelection) {
+      if (parseJson) {
+        bodyStmts.push(`if (${slot} !== null) ${slot} = JSON.parse(${slot});`);
+        hasWork = true;
+      } else if (parseJsonIfString) {
+        bodyStmts.push(`if (typeof ${slot} === 'string') ${slot} = JSON.parse(${slot});`);
+        hasWork = true;
+      }
+      const nestedSelVar = `s${counter.n++}`;
+      const savedPreFnLen = preFn.length;
+      preFn.push(`const { selection: ${nestedSelVar} } = ${sel};`);
+      if (isArray) {
+        const j = `j${counter.n++}`;
+        const inner = makeJitRqbMapperInner(innerSelection, `${slot}[${j}]`, nestedSelVar, false, parseJsonIfString, true, preFn, counter, false);
+        if (inner.hasWork) {
+          hasWork = true;
+          bodyStmts.push(`if (${slot} !== null) {`);
+          bodyStmts.push(`	for (let ${j} = 0; ${j} < ${slot}.length; ++${j}) {`);
+          for (const s3 of inner.bodyStmts) bodyStmts.push(`		${s3}`);
+          bodyStmts.push(`		${slot}[${j}] = ${inner.literal};`);
+          bodyStmts.push(`	}`);
+          bodyStmts.push(`}`);
+        } else preFn.splice(savedPreFnLen, 1);
+      } else {
+        const inner = makeJitRqbMapperInner(innerSelection, slot, nestedSelVar, false, parseJsonIfString, true, preFn, counter, false);
+        if (inner.hasWork) {
+          hasWork = true;
+          bodyStmts.push(`if (${slot} !== null) {`);
+          for (const s3 of inner.bodyStmts) bodyStmts.push(`	${s3}`);
+          bodyStmts.push(`	${slot} = ${inner.literal};`);
+          bodyStmts.push(`}`);
+        } else preFn.splice(savedPreFnLen, 1);
+      }
+      literalEntries.push(`${keyStr}: ${slot}`);
+      continue;
+    }
+    let decoderExpr = "";
+    let destructure = "";
+    let bypassCodecs = false;
+    switch (fieldType) {
+      case "Column":
+        if (useJsonMappers && field.mapFromJsonValue) {
+          bypassCodecs = true;
+          const id = counter.n++;
+          destructure = `field: dec${id}`;
+          decoderExpr = `dec${id}.mapFromJsonValue`;
+        } else if (!field.mapFromDriverValue.isNoop) {
+          const id = counter.n++;
+          destructure = `field: dec${id}`;
+          decoderExpr = `dec${id}.mapFromDriverValue`;
+        }
+        break;
+      case "SQL":
+        if (useJsonMappers && field.decoder.mapFromJsonValue) {
+          bypassCodecs = true;
+          const id = counter.n++;
+          destructure = `field: { decoder: dec${id} }`;
+          decoderExpr = `dec${id}.mapFromJsonValue`;
+        } else if (!field.decoder.mapFromDriverValue.isNoop) {
+          const id = counter.n++;
+          destructure = `field: { decoder: dec${id} }`;
+          decoderExpr = `dec${id}.mapFromDriverValue`;
+        }
+        break;
+      case "SQL.Aliased":
+        if (useJsonMappers && field.sql.decoder.mapFromJsonValue) {
+          bypassCodecs = true;
+          const id = counter.n++;
+          destructure = `field: { sql: { decoder: dec${id} } }`;
+          decoderExpr = `dec${id}.mapFromJsonValue`;
+        } else if (!field.sql.decoder.mapFromDriverValue.isNoop) {
+          const id = counter.n++;
+          destructure = `field: { sql: { decoder: dec${id} } }`;
+          decoderExpr = `dec${id}.mapFromDriverValue`;
+        }
+        break;
+      case "Subquery":
+        if (useJsonMappers && subqueryDecoder?.mapFromJsonValue) {
+          bypassCodecs = true;
+          const id = counter.n++;
+          destructure = `subqueryDecoder: dec${id}`;
+          decoderExpr = `dec${id}.mapFromJsonValue`;
+        } else if (subqueryDecoder && !subqueryDecoder.mapFromDriverValue.isNoop) {
+          const id = counter.n++;
+          destructure = `subqueryDecoder: dec${id}`;
+          decoderExpr = `dec${id}.mapFromDriverValue`;
+        }
+        break;
+      case "Nested":
+        break;
+      default: {
+        const sqlExpr = field.getSQL();
+        if (useJsonMappers && sqlExpr.decoder.mapFromJsonValue) {
+          bypassCodecs = true;
+          const id = counter.n++;
+          preFn.push(`const dec${id} = ${sel}.field.getSQL().decoder;`);
+          decoderExpr = `dec${id}.mapFromJsonValue`;
+        } else if (!sqlExpr.decoder.mapFromDriverValue.isNoop) {
+          const id = counter.n++;
+          preFn.push(`const dec${id} = ${sel}.field.getSQL().decoder;`);
+          decoderExpr = `dec${id}.mapFromDriverValue`;
+        }
+      }
+    }
+    let codecVar = "";
+    if (!bypassCodecs && codec2) codecVar = `codec${counter.n++}`;
+    if (destructure || codecVar) {
+      const parts = [];
+      if (destructure) parts.push(destructure);
+      if (codecVar) parts.push(`codec: ${codecVar}`);
+      preFn.push(`const { ${parts.join(", ")} } = ${sel};`);
+    }
+    if (decoderExpr || codecVar) {
+      hasWork = true;
+      let decoded = slot;
+      if (codecVar) decoded = `${codecVar}(${decoded}, ${arrayDimensions})`;
+      if (decoderExpr) decoded = `${decoderExpr}(${decoded})`;
+      literalEntries.push(`${keyStr}: ${slot} === null ? null : ${decoded}`);
+    } else literalEntries.push(`${keyStr}: ${slot}`);
+  }
+  return {
+    bodyStmts,
+    literal: `{ ${literalEntries.join(", ")} }`,
+    hasWork
+  };
+}
+function makeJitRqbMapper({ selection, isFirst, parseJson, parseJsonIfString, rootJsonMappers, arrayModeRoot }) {
+  const preFn = [];
+  const inner = makeJitRqbMapperInner(selection, "row", "selection", parseJson, parseJsonIfString, arrayModeRoot ? false : rootJsonMappers, preFn, { n: 0 }, !!arrayModeRoot);
+  const lines = [];
+  lines.push(`	"use strict";
+	const { selection } = this;`);
+  for (const p3 of preFn) lines.push(`	${p3}`);
+  if (arrayModeRoot) {
+    if (isFirst) {
+      lines.push(`	const row = rows[0];`);
+      lines.push(`	if (!row) return undefined;`);
+      for (const s3 of inner.bodyStmts) lines.push(`	${s3}`);
+      lines.push(`	return ${inner.literal};`);
+    } else {
+      lines.push(`	const { length } = rows;`);
+      lines.push(`	const mapped = new Array(length);`);
+      lines.push(`	for (let i = 0; i < length; ++i) {`);
+      lines.push(`		const row = rows[i];`);
+      for (const s3 of inner.bodyStmts) lines.push(`		${s3}`);
+      lines.push(`		mapped[i] = ${inner.literal};`);
+      lines.push(`	}`);
+      lines.push(`	return mapped;`);
+    }
+  } else if (!inner.hasWork) lines.push(isFirst ? `	return rows[0];` : `	return rows;`);
+  else if (isFirst) {
+    lines.push(`	const row = rows[0];`);
+    lines.push(`	if (!row) return undefined;`);
+    for (const s3 of inner.bodyStmts) lines.push(`	${s3}`);
+    lines.push(`	rows[0] = ${inner.literal};`);
+    lines.push(`	return rows[0];`);
+  } else {
+    lines.push(`	for (let i = 0; i < rows.length; ++i) {`);
+    lines.push(`		const row = rows[i];`);
+    for (const s3 of inner.bodyStmts) lines.push(`		${s3}`);
+    lines.push(`		rows[i] = ${inner.literal};`);
+    lines.push(`	}`);
+    lines.push(`	return rows;`);
+  }
+  lines.push("	//# sourceURL=drizzle:jit-relational-query-mapper");
+  const compiled = lines.join("\n");
+  return Object.assign(new FnConstructor("rows", compiled).bind({ selection }), { body: `function jitRqbMapper (rows) {
+${compiled}
+}` });
+}
+var RelationsBuilderTable = class {
+  static [entityKind] = "RelationsBuilderTable";
+  static [Symbol.hasInstance](value) {
+    return is(value, this);
+  }
+  _;
+  constructor(table, name2) {
+    this._ = {
+      name: name2,
+      table
+    };
+  }
+};
+var RelationsBuilderColumn = class {
+  static [entityKind] = "RelationsBuilderColumn";
+  static [Symbol.hasInstance](value) {
+    return is(value, this);
+  }
+  _;
+  constructor(column, tableName, key) {
+    this._ = {
+      tableName,
+      column,
+      key
+    };
+  }
+  through(column) {
+    return new RelationsBuilderJunctionColumn(this._.column, this._.tableName, this._.key, column);
+  }
+};
+var RelationsBuilderJunctionColumn = class {
+  static [entityKind] = "RelationsBuilderColumn";
+  static [Symbol.hasInstance](value) {
+    return is(value, this);
+  }
+  _;
+  constructor(column, tableName, key, through) {
+    this._ = {
+      tableName,
+      column,
+      through,
+      key
+    };
+  }
+};
+var RelationsHelperStatic = class {
+  static [entityKind] = "RelationsHelperStatic";
+  static [Symbol.hasInstance](value) {
+    return is(value, this);
+  }
+  constructor(tables) {
+    const one = {};
+    const many = {};
+    for (const [tableName, table] of Object.entries(tables)) {
+      one[tableName] = (config3) => {
+        return new One(tables, table, tableName, config3);
+      };
+      many[tableName] = (config3) => {
+        return new Many(tables, table, tableName, config3);
+      };
+    }
+    this.one = one;
+    this.many = many;
+  }
+  one;
+  many;
+  /** @internal - to be reworked */
+  aggs = { count() {
+    return new Count();
+  } };
+};
+function fieldSelectionToSQL(table, target) {
+  const field = table[TableColumns][target];
+  const kind = chunkKindOf(field);
+  if (isChunk(field, kind, chunkKinds.column)) return field;
+  return new SQL([
+    table,
+    commonStringChunks["."],
+    sql.identifier(isChunk(field, kind, chunkKinds.aliased) ? field.fieldAlias : target)
+  ]);
+}
+var ConditionsCollector = class {
+  chunks;
+  separator;
+  static [entityKind] = "ConditionsCollector";
+  static [Symbol.hasInstance](value) {
+    return is(value, this);
+  }
+  start;
+  count = 0;
+  mark = 0;
+  conditionStart = 0;
+  constructor(chunks, separator) {
+    this.chunks = chunks;
+    this.separator = separator;
+    this.start = chunks.length;
+    chunks.push(void 0);
+  }
+  /** Must be called before pushing a condition's chunks */
+  open() {
+    this.mark = this.chunks.length;
+    if (this.count) this.chunks.push(this.separator);
+    this.conditionStart = this.chunks.length;
+  }
+  /** Must be called after pushing a condition's chunks, drops the condition if nothing was pushed */
+  close() {
+    if (this.chunks.length === this.conditionStart) {
+      this.chunks.length = this.mark;
+      return;
+    }
+    ++this.count;
+  }
+  push(condition) {
+    if (condition === void 0) return;
+    if (this.count) this.chunks.push(this.separator);
+    this.chunks.push(condition);
+    ++this.count;
+  }
+  pushChunks(condition) {
+    if (!condition?.length) return;
+    if (this.count) this.chunks.push(this.separator);
+    for (let i2 = 0; i2 < condition.length; ++i2) this.chunks.push(condition[i2]);
+    ++this.count;
+  }
+  /** Returns whether any condition was collected, removes reserved chunk otherwise */
+  finish() {
+    if (!this.count) {
+      this.chunks.length = this.start;
+      return false;
+    }
+    if (this.count > 1) {
+      this.chunks[this.start] = commonStringChunks["(("];
+      this.chunks.push(commonStringChunks["))"]);
+    }
+    return true;
+  }
+};
+function relationsFieldFilterToSQL(column, filter, collectTo = []) {
+  if (filter === EmptyFilter) return void 0;
+  if (filter === void 0) throw new Error(`Unexpected 'undefined' in filter value. Use 'EmptyFilter' if you want the filter field to be skipped.`);
+  if (typeof filter !== "object" || is(filter, Placeholder)) {
+    collectTo.push(eq(column, filter));
+    return collectTo;
+  }
+  const entries = Object.entries(filter);
+  if (!entries.length) return void 0;
+  const conditions = new ConditionsCollector(collectTo, commonStringChunks[") and ("]);
+  for (const [target, value] of entries) {
+    if (value === EmptyFilter) continue;
+    if (value === void 0) throw new Error(`Unexpected 'undefined' in filter value. Use 'EmptyFilter' if you want the filter field to be skipped.`);
+    switch (target) {
+      case "NOT": {
+        conditions.open();
+        const notStart = collectTo.length;
+        collectTo.push(commonStringChunks["not ("]);
+        relationsFieldFilterToSQL(column, value, collectTo);
+        if (collectTo.length === notStart + 1) collectTo.length = notStart;
+        else collectTo.push(commonStringChunks[")"]);
+        conditions.close();
+        continue;
+      }
+      case "OR":
+      case "AND": {
+        const subFilters = value;
+        if (!subFilters.length) throw new Error(`Unexpected empty array in filters' '${target}' section. Omit field or use 'EmptyFilter' if you want filter to be skipped.`);
+        conditions.open();
+        const subConditions = new ConditionsCollector(collectTo, target === "OR" ? commonStringChunks[") or ("] : commonStringChunks[") and ("]);
+        for (const subFilter of subFilters) {
+          subConditions.open();
+          relationsFieldFilterToSQL(column, subFilter, collectTo);
+          subConditions.close();
+        }
+        subConditions.finish();
+        conditions.close();
+        continue;
+      }
+      case "isNotNull":
+      case "isNull":
+        if (!value) continue;
+        conditions.push(operators[target](column));
+        continue;
+      case "in":
+        conditions.push(operators.inArray(column, value));
+        continue;
+      case "notIn":
+        conditions.push(operators.notInArray(column, value));
+        continue;
+      default:
+        conditions.push(operators[target](column, value));
+        continue;
+    }
+  }
+  return conditions.finish() ? collectTo : void 0;
+}
+function relationsFilterToSQL(table, filter, tableRelations = {}, tablesRelations = {}, withSubqueries, depth = 0, collectTo = []) {
+  if (filter === EmptyFilter) return {
+    sql: void 0,
+    hasRelationFilters: false
+  };
+  if (filter === void 0) throw new Error(`Unexpected 'undefined' in filter value. Use 'EmptyFilter' if you want the filter field to be skipped.`);
+  const entries = Object.entries(filter);
+  if (!entries.length) return {
+    sql: void 0,
+    hasRelationFilters: false
+  };
+  const conditions = new ConditionsCollector(collectTo, commonStringChunks[") and ("]);
+  let hasRelationFilters = false;
+  const buildNested = (subFilter) => {
+    if (relationsFilterToSQL(table, subFilter, tableRelations, tablesRelations, withSubqueries, depth, collectTo).hasRelationFilters) hasRelationFilters = true;
+  };
+  for (const [target, value] of entries) {
+    if (value === EmptyFilter) continue;
+    if (value === void 0) throw new Error(`Unexpected 'undefined' in filter value. Use 'EmptyFilter' if you want the filter field to be skipped.`);
+    switch (target) {
+      case "RAW": {
+        const processed = typeof value === "function" ? value(table, operators) : value.getSQL();
+        if (processed === EmptyFilter) continue;
+        conditions.push(processed);
+        hasRelationFilters = true;
+        continue;
+      }
+      case "OR":
+      case "AND": {
+        const subFilters = value;
+        if (!subFilters.length) throw new Error(`Unexpected empty array in filters' '${target}' section. Omit field or use 'EmptyFilter' if you want filter to be skipped.`);
+        conditions.open();
+        const subConditions = new ConditionsCollector(collectTo, target === "OR" ? commonStringChunks[") or ("] : commonStringChunks[") and ("]);
+        for (const subFilter of subFilters) {
+          subConditions.open();
+          buildNested(subFilter);
+          subConditions.close();
+        }
+        subConditions.finish();
+        conditions.close();
+        continue;
+      }
+      case "NOT": {
+        conditions.open();
+        const notStart = collectTo.length;
+        collectTo.push(commonStringChunks["not ("]);
+        buildNested(value);
+        if (collectTo.length === notStart + 1) collectTo.length = notStart;
+        else collectTo.push(commonStringChunks[")"]);
+        conditions.close();
+        continue;
+      }
+      default: {
+        if (Object.prototype.hasOwnProperty.call(table[TableColumns], target) && table[TableColumns][target]) {
+          conditions.open();
+          relationsFieldFilterToSQL(fieldSelectionToSQL(table, target), value, collectTo);
+          conditions.close();
+          continue;
+        }
+        const relation = Object.prototype.hasOwnProperty.call(tableRelations, target) ? tableRelations[target] : void 0;
+        if (!relation) throw new DrizzleError({ message: `Unknown relational filter field: "${target}"` });
+        if (withSubqueries) {
+          collectSubqueryAndUsedTables(withSubqueries, relation.targetTable);
+          collectSubqueryAndUsedTables(withSubqueries, relation.throughTable);
+        }
+        const targetTable = aliasedTable(relation.targetTable, `f${depth}`);
+        const throughTable = relation.throughTable ? aliasedTable(relation.throughTable, `ft${depth}`) : void 0;
+        const targetConfig = tablesRelations[relation.targetTableName];
+        const isExistsOnly = typeof value === "boolean";
+        conditions.open();
+        const conditionStart = collectTo.length;
+        collectTo.push(value ? commonStringChunks["exists (select * from "] : commonStringChunks["not exists (select * from "]);
+        getTableAsAliasSQL(targetTable, collectTo);
+        if (throughTable) {
+          collectTo.push(commonStringChunks[" inner join "]);
+          getTableAsAliasSQL(throughTable, collectTo);
+          collectTo.push(commonStringChunks[" on "]);
+        }
+        const { filter: relationFilter } = relationToSQL(relation, table, targetTable, throughTable, [], collectTo);
+        collectTo.push(commonStringChunks[" where "]);
+        const where = new ConditionsCollector(collectTo, commonStringChunks[") and ("]);
+        where.pushChunks(relationFilter);
+        if (!isExistsOnly) {
+          where.open();
+          const subfilter = relationsFilterToSQL(targetTable, value, targetConfig.relations, tablesRelations, withSubqueries, depth + 1, collectTo);
+          where.close();
+          if (!subfilter.sql) {
+            collectTo.length = conditionStart;
+            conditions.close();
+            continue;
+          }
+        }
+        where.finish();
+        collectTo.push(commonStringChunks[")"]);
+        conditions.close();
+        hasRelationFilters = true;
+      }
+    }
+  }
+  return {
+    sql: conditions.finish() ? collectTo : void 0,
+    hasRelationFilters
+  };
+}
+var relationsOrderAggregates = /* @__PURE__ */ new Set([
+  "min",
+  "max",
+  "count",
+  "avg",
+  "first"
+]);
+function parseRelationsOrderValue(value, path8) {
+  if (typeof value !== "string") throw new DrizzleError({ message: `Invalid order "${path8}": expected a string, got ${value === null ? "null" : typeof value}` });
+  const parts = value.split("(");
+  const direction = parts[0];
+  if (direction !== "asc" && direction !== "desc") throw new DrizzleError({ message: `Invalid order "${path8}": unknown direction "${direction}" in "${value}", expected "asc" or "desc"` });
+  if (parts.length === 1) return { direction };
+  if (parts.length > 2 || !parts[1].endsWith(")")) throw new DrizzleError({ message: `Invalid order "${path8}": malformed value "${value}", expected "${direction}" or "${direction}(<aggregate>)"` });
+  const aggregate = parts[1].slice(0, -1);
+  if (!relationsOrderAggregates.has(aggregate)) throw new DrizzleError({ message: `Invalid order "${path8}": unknown aggregate "${aggregate}" in "${value}", expected one of: ${[...relationsOrderAggregates].join(", ")}` });
+  return {
+    direction,
+    aggregate
+  };
+}
+function relationsOrderEntriesToSQL(table, orders, tableRelations, tablesRelations, withSubqueries, singleRowLimit, source, collectTo, start = collectTo.length) {
+  for (const [target, value] of Object.entries(orders)) {
+    if (!value) continue;
+    const path8 = source ? `${source.path}.${target}` : target;
+    if (Object.prototype.hasOwnProperty.call(table[TableColumns], target) && table[TableColumns][target]) {
+      const { direction, aggregate } = parseRelationsOrderValue(value, path8);
+      if (!!aggregate !== !!source?.isAggregated) throw new DrizzleError({ message: `Invalid order "${path8}": expected ${source?.isAggregated ? '"asc(<aggregate>)" or "desc(<aggregate>)", with aggregate being one of: min, max, count, avg, first' : '"asc" or "desc"'}, got "${value}"` });
+      const column = fieldSelectionToSQL(table, target);
+      if (collectTo.length > start) collectTo.push(commonStringChunks[", "]);
+      if (!source) {
+        collectTo.push(column, direction === "asc" ? commonStringChunks[" asc"] : commonStringChunks[" desc"]);
+        continue;
+      }
+      const isSingleRowLimited = !aggregate || aggregate === "first";
+      collectTo.push(commonStringChunks["(select "]);
+      if (isSingleRowLimited) {
+        if (singleRowLimit === "top") collectTo.push(commonStringChunks["top(1) "]);
+        collectTo.push(column);
+      } else collectTo.push(commonStringChunks[`${aggregate}(`], column, commonStringChunks[")"]);
+      collectTo.push(commonStringChunks[" from "]);
+      for (let i2 = 0; i2 < source.from.length; ++i2) collectTo.push(source.from[i2]);
+      const whereStart = collectTo.length;
+      collectTo.push(commonStringChunks[" where "]);
+      const where = new ConditionsCollector(collectTo, commonStringChunks[") and ("]);
+      for (let i2 = 0; i2 < source.filters.length; ++i2) where.pushChunks(source.filters[i2]);
+      if (!where.finish()) collectTo.length = whereStart;
+      if (isSingleRowLimited && singleRowLimit === "limit") collectTo.push(commonStringChunks[" limit 1"]);
+      collectTo.push(commonStringChunks[")"], direction === "asc" ? commonStringChunks[" asc"] : commonStringChunks[" desc"]);
+      continue;
+    }
+    const relation = Object.prototype.hasOwnProperty.call(tableRelations, target) ? tableRelations[target] : void 0;
+    if (!relation) throw new DrizzleError({ message: `Unknown relational order field: "${path8}"` });
+    const count2 = relation.relationType === "many" && typeof value === "string" ? parseRelationsOrderValue(value, path8) : void 0;
+    const countDirection = count2?.aggregate === "count" ? count2.direction : void 0;
+    if (typeof value !== "object" && !countDirection) throw new DrizzleError({ message: `Invalid order "${path8}": expected an object with fields of relation to order by${relation.relationType === "many" ? ', "asc(count)" or "desc(count)"' : ""}, got "${value}"` });
+    if (withSubqueries) {
+      collectSubqueryAndUsedTables(withSubqueries, relation.targetTable);
+      collectSubqueryAndUsedTables(withSubqueries, relation.throughTable);
+    }
+    const depth = source?.depth ?? 0;
+    const targetTable = aliasedTable(relation.targetTable, `o${depth}`);
+    const throughTable = relation.throughTable ? aliasedTable(relation.throughTable, `ot${depth}`) : void 0;
+    const from = source ? [...source.from, commonStringChunks[" cross join "]] : [];
+    getTableAsAliasSQL(targetTable, from);
+    if (throughTable) {
+      from.push(commonStringChunks[" inner join "]);
+      getTableAsAliasSQL(throughTable, from);
+      from.push(commonStringChunks[" on "]);
+    }
+    const { filter } = relationToSQL(relation, table, targetTable, throughTable, [], from);
+    const filters = source ? [...source.filters, filter] : [filter];
+    if (typeof value !== "object") {
+      if (collectTo.length > start) collectTo.push(commonStringChunks[", "]);
+      collectTo.push(commonStringChunks["(select count(*) from "]);
+      for (let i2 = 0; i2 < from.length; ++i2) collectTo.push(from[i2]);
+      const whereStart = collectTo.length;
+      collectTo.push(commonStringChunks[" where "]);
+      const where = new ConditionsCollector(collectTo, commonStringChunks[") and ("]);
+      for (let i2 = 0; i2 < filters.length; ++i2) where.pushChunks(filters[i2]);
+      if (!where.finish()) collectTo.length = whereStart;
+      collectTo.push(commonStringChunks[")"], countDirection === "asc" ? commonStringChunks[" asc"] : commonStringChunks[" desc"]);
+      continue;
+    }
+    relationsOrderEntriesToSQL(targetTable, value, tablesRelations[relation.targetTableName]?.relations ?? {}, tablesRelations, withSubqueries, singleRowLimit, {
+      from,
+      filters,
+      isAggregated: !!source?.isAggregated || relation.relationType === "many",
+      depth: depth + 1,
+      path: path8
+    }, collectTo, start);
+  }
+  return collectTo;
+}
+function relationsOrderToSQL(table, orders, tableRelations = {}, tablesRelations = {}, withSubqueries, singleRowLimit = "limit", collectTo = []) {
+  const start = collectTo.length;
+  if (typeof orders === "function") {
+    const data = orders(table, orderByOperators);
+    if (!data) return void 0;
+    const kind = chunkKindOf(data);
+    if (isChunk(data, kind, chunkKinds.sql)) collectTo.push(data);
+    else if (Array.isArray(data)) for (let i2 = 0; i2 < data.length; ++i2) {
+      if (i2) collectTo.push(commonStringChunks[", "]);
+      const item = data[i2];
+      collectTo.push(item);
+      if (chunkKindOf(item) !== chunkKinds.sql) collectTo.push(commonStringChunks[" asc"]);
+    }
+    else if (isChunk(data, kind, chunkKinds.column)) collectTo.push(data, commonStringChunks[" asc"]);
+    return collectTo.length > start ? collectTo : void 0;
+  }
+  relationsOrderEntriesToSQL(table, orders, tableRelations, tablesRelations, withSubqueries, singleRowLimit, void 0, collectTo, start);
+  return collectTo.length > start ? collectTo : void 0;
+}
+function relationExtrasToSQL(table, extras, codecs, inJson, collectTo = []) {
+  const start = collectTo.length;
+  const selection = [];
+  for (const [key, field] of Object.entries(extras)) {
+    const extra = typeof field === "function" ? field(table, { sql: operators.sql }) : field;
+    if (!extra) continue;
+    const subq = extra.getSQL();
+    const column = codecs ? getColumnFromDecoder(subq) : void 0;
+    const query = column && (!inJson || !column.jsonSelectIdentifier) ? new SQL([
+      codecs.apply(column, inJson ? "castInJson" : "cast", new SQL([
+        commonStringChunks["("],
+        subq,
+        commonStringChunks[")"]
+      ])),
+      commonStringChunks[" as "],
+      sql.identifier(key)
+    ]) : new SQL([
+      commonStringChunks["("],
+      subq,
+      commonStringChunks[") as "],
+      sql.identifier(key)
+    ]);
+    query.decoder = subq.decoder;
+    if (collectTo.length > start) collectTo.push(commonStringChunks[", "]);
+    collectTo.push(query);
+    selection.push(column && (!inJson || !column.mapFromJsonValue) ? {
+      key,
+      field: query,
+      fieldType: "SQL",
+      codec: codecs.get(column, inJson ? "normalizeInJson" : "normalize"),
+      arrayDimensions: column.dimensions
+    } : {
+      key,
+      field: query,
+      fieldType: "SQL"
+    });
+  }
+  return {
+    sql: collectTo.length > start ? collectTo : void 0,
+    selection
+  };
+}
+function relationFieldIdentifier({ _: { column, key } }) {
+  const kind = chunkKindOf(column);
+  return sql.identifier(isChunk(column, kind, chunkKinds.column) ? column.name : isChunk(column, kind, chunkKinds.aliased) ? column.fieldAlias : key);
+}
+function collectRelationFieldsEquality(conditions, collectTo, leftTable, leftField, rightTable, rightField) {
+  conditions.open();
+  collectTo.push(leftTable, commonStringChunks["."], relationFieldIdentifier(leftField), commonStringChunks[" = "], rightTable, commonStringChunks["."], relationFieldIdentifier(rightField));
+  conditions.close();
+}
+function relationToSQL(relation, sourceTable, targetTable, throughTable, filterTo = [], joinConditionTo = []) {
+  const whereTable = relation.isFilterReversed ? sourceTable : targetTable;
+  const sourceRef = sourceTable[Qualifier];
+  const targetRef = targetTable[Qualifier];
+  const throughRef = throughTable?.[Qualifier];
+  const filter = new ConditionsCollector(filterTo, commonStringChunks[") and ("]);
+  if (relation.through) {
+    const { sourceColumns: sourceColumns2, targetColumns: targetColumns2, through: { source, target } } = relation;
+    filter.open();
+    relationsFilterToSQL(whereTable, relation.where, {}, {}, void 0, 0, filterTo);
+    filter.close();
+    for (let i2 = 0; i2 < sourceColumns2.length; ++i2) collectRelationFieldsEquality(filter, filterTo, sourceRef, sourceColumns2[i2], throughRef, source[i2]);
+    filter.finish();
+    const joinCondition = new ConditionsCollector(joinConditionTo, commonStringChunks[") and ("]);
+    for (let i2 = 0; i2 < targetColumns2.length; ++i2) collectRelationFieldsEquality(joinCondition, joinConditionTo, throughRef, target[i2], targetRef, targetColumns2[i2]);
+    joinCondition.finish();
+    return {
+      filter: filterTo,
+      joinCondition: joinConditionTo
+    };
+  }
+  const { sourceColumns, targetColumns } = relation;
+  for (let i2 = 0; i2 < sourceColumns.length; ++i2) collectRelationFieldsEquality(filter, filterTo, sourceRef, sourceColumns[i2], targetRef, targetColumns[i2]);
+  filter.open();
+  relationsFilterToSQL(whereTable, relation.where, {}, {}, void 0, 0, filterTo);
+  filter.close();
+  filter.finish();
+  return { filter: filterTo };
+}
+function relationalQueryWhereToSQL(table, params, tableRelations, tablesRelations, withSubqueries, relationWhere, collectTo = []) {
+  const conditions = new ConditionsCollector(collectTo, commonStringChunks[") and ("]);
+  let hasRelationFilters = false;
+  if (params && "where" in params) {
+    conditions.open();
+    hasRelationFilters = relationsFilterToSQL(table, params.where, tableRelations, tablesRelations, withSubqueries, 0, collectTo).hasRelationFilters;
+    conditions.close();
+  }
+  conditions.pushChunks(relationWhere);
+  return {
+    sql: conditions.finish() ? collectTo : void 0,
+    hasRelationFilters
+  };
+}
+function collectRqbFieldSelection(collectTo, tableRef, name2, key, codecs, decoderColumn, inJson) {
+  if (decoderColumn) collectTo.push(codecs.apply(decoderColumn, inJson ? "castInJson" : "cast", new SQL([
+    tableRef,
+    commonStringChunks["."],
+    sql.identifier(name2)
+  ])));
+  else collectTo.push(tableRef, commonStringChunks["."], sql.identifier(name2));
+  collectTo.push(commonStringChunks[" as "], sql.identifier(key));
+}
+function buildRqbColumn(tableRef, field, key, inJson, selection, tableTsName, codecs, collectTo) {
+  let decoderColumn;
+  let subqueryDecoder;
+  let fieldType;
+  const kind = chunkKindOf(field);
+  if (isChunk(field, kind, chunkKinds.column)) {
+    decoderColumn = field;
+    fieldType = "Column";
+    const { jsonSelectIdentifier, dimensions } = field;
+    const cast = inJson && jsonSelectIdentifier ? void 0 : codecs.codecsOf(field)[inJson ? "castInJson" : "cast"];
+    if (cast || inJson && jsonSelectIdentifier) {
+      const name2 = new SQL([
+        tableRef,
+        commonStringChunks["."],
+        sql.identifier(field.name)
+      ]);
+      const casted = cast ? cast(name2, dimensions) : jsonSelectIdentifier.call(field, name2, sql, dimensions);
+      collectTo.push(casted, commonStringChunks[" as "], sql.identifier(key));
+    } else collectTo.push(tableRef, commonStringChunks["."], sql.identifier(field.name), commonStringChunks[" as "], sql.identifier(key));
+  } else if (isChunk(field, kind, chunkKinds.sql)) {
+    decoderColumn = getColumnFromDecoder(field);
+    fieldType = "SQL";
+    collectRqbFieldSelection(collectTo, tableRef, key, key, codecs, decoderColumn, inJson);
+  } else if (isChunk(field, kind, chunkKinds.aliased)) {
+    decoderColumn = getColumnFromDecoder(field);
+    fieldType = "SQL.Aliased";
+    collectRqbFieldSelection(collectTo, tableRef, field.fieldAlias, key, codecs, decoderColumn, inJson);
+  } else if (isChunk(field, kind, chunkKinds.subquery)) {
+    const innerField = Object.values(field._.selectedFields)[0];
+    const innerKind = chunkKindOf(innerField);
+    if (isChunk(innerField, innerKind, chunkKinds.column)) {
+      decoderColumn = innerField;
+      subqueryDecoder = innerField;
+    } else if (isChunk(innerField, innerKind, chunkKinds.aliased)) {
+      decoderColumn = getColumnFromDecoder(innerField);
+      subqueryDecoder = innerField.sql.decoder;
+    } else if (isChunk(innerField, innerKind, chunkKinds.sql)) {
+      decoderColumn = getColumnFromDecoder(innerField);
+      subqueryDecoder = innerField.decoder;
+    }
+    fieldType = "Subquery";
+    collectRqbFieldSelection(collectTo, tableRef, field._.alias, key, codecs, decoderColumn, inJson);
+  } else if (isSQLWrapper(field)) {
+    decoderColumn = getColumnFromDecoder(field);
+    fieldType = "SQLWrapper";
+    collectRqbFieldSelection(collectTo, tableRef, key, key, codecs, decoderColumn, inJson);
+  } else throw new DrizzleError({ message: field === void 0 ? `Unknown column: "${tableTsName}"."${key}"` : `Views and subqueries with nested selections are not supported by the relational query builder` });
+  selection.push(decoderColumn ? {
+    key,
+    field,
+    fieldType,
+    subqueryDecoder,
+    codec: !inJson || !decoderColumn.mapFromJsonValue ? codecs.get(decoderColumn, inJson ? "normalizeInJson" : "normalize") : void 0,
+    arrayDimensions: decoderColumn.dimensions
+  } : {
+    key,
+    field,
+    fieldType,
+    subqueryDecoder
+  });
+}
+function buildRqbColumns(tableRef, columns2, selection, inJson, tableTsName, codecs, collectTo, columnsConfig) {
+  const start = collectTo.length;
+  if (!columnsConfig) {
+    for (const k of Object.keys(columns2)) {
+      if (collectTo.length > start) collectTo.push(commonStringChunks[", "]);
+      buildRqbColumn(tableRef, columns2[k], k, inJson, selection, tableTsName, codecs, collectTo);
+    }
+    return true;
+  }
+  let colSelectionMode;
+  for (const k of Object.keys(columnsConfig)) {
+    const v2 = columnsConfig[k];
+    if (v2 === void 0) continue;
+    colSelectionMode = colSelectionMode || v2;
+    if (v2) {
+      if (collectTo.length > start) collectTo.push(commonStringChunks[", "]);
+      buildRqbColumn(tableRef, columns2[k], k, inJson, selection, tableTsName, codecs, collectTo);
+    }
+  }
+  if (colSelectionMode === false) for (const k of Object.keys(columns2)) {
+    if (columnsConfig[k] === false) continue;
+    if (collectTo.length > start) collectTo.push(commonStringChunks[", "]);
+    buildRqbColumn(tableRef, columns2[k], k, inJson, selection, tableTsName, codecs, collectTo);
+  }
+  return collectTo.length > start;
+}
+function collectSubqueryAndUsedTables(collector, entity) {
+  const kind = chunkKindOf(entity);
+  if (collector.usedTables !== void 0 && isChunk(entity, kind, chunkKinds.table)) {
+    collector.usedTables.add(entity[CacheKey]);
+    return;
+  }
+  if (!isChunk(entity, kind, chunkKinds.subquery)) return;
+  const name2 = entity._.alias;
+  const existing = collector.subqueries.get(name2);
+  if (existing && existing._.sql !== entity._.sql) throw new DrizzleError({ message: `Different subqueries with the same alias "${name2}" are used in a single relational query - make sure every subquery in schema has a unique alias` });
+  collector.subqueries.set(name2, entity);
+}
+function getTableAsAliasSQL(table, collectTo = []) {
+  if (!table[IsAlias]) {
+    collectTo.push(table);
+    return collectTo;
+  }
+  const schema = table[TableSchema];
+  if (schema) collectTo.push(sql.identifier(schema), commonStringChunks["."]);
+  collectTo.push(sql.identifier(table[OriginalName]), commonStringChunks[" as "], table[Qualifier]);
+  return collectTo;
+}
+var EmptyFilter = /* @__PURE__ */ Symbol.for("drizzle:EmptyFilter");
 
 // ../node_modules/drizzle-orm/sql/functions/aggregate.js
 function avg(expression) {
@@ -30104,56 +31154,12 @@ function decide(input2) {
   };
 }
 
-// src/db/schema.ts
-var schema_exports = {};
-__export(schema_exports, {
-  JOB_RUN_STATUSES: () => JOB_RUN_STATUSES,
-  autopilotConfig: () => autopilotConfig,
-  autopilotDecisions: () => autopilotDecisions,
-  featureFlags: () => featureFlags,
-  jobRuns: () => jobRuns,
-  kvMeta: () => kvMeta,
-  movement: () => movement,
-  presenceEvents: () => presenceEvents,
-  scheduleDays: () => scheduleDays,
-  scheduleTemperatureSteps: () => scheduleTemperatureSteps,
-  serviceHealth: () => serviceHealth,
-  settings: () => settings,
-  sideSettings: () => sideSettings,
-  sleepRecords: () => sleepRecords,
-  systemSamples: () => systemSamples,
-  vitals: () => vitals
-});
-
-// ../node_modules/drizzle-orm/sqlite-core/checks.js
-var CheckBuilder = class {
-  constructor(name, value) {
-    this.name = name;
-    this.value = value;
-  }
-  static [entityKind] = "SQLiteCheckBuilder";
-  brand;
-  build(table) {
-    return new Check(table, this);
-  }
-};
-var Check = class {
-  constructor(table, builder) {
-    this.table = table;
-    this.name = builder.name;
-    this.value = builder.value;
-  }
-  static [entityKind] = "SQLiteCheck";
-  name;
-  value;
-};
-function check2(name, value) {
-  return new CheckBuilder(name, value);
-}
-
 // ../node_modules/drizzle-orm/sqlite-core/foreign-keys.js
-var ForeignKeyBuilder2 = class {
+var ForeignKeyBuilder = class {
   static [entityKind] = "SQLiteForeignKeyBuilder";
+  static [Symbol.hasInstance](value) {
+    return is(value, this);
+  }
   /** @internal */
   reference;
   /** @internal */
@@ -30162,8 +31168,13 @@ var ForeignKeyBuilder2 = class {
   _onDelete;
   constructor(config3, actions) {
     this.reference = () => {
-      const { name, columns: columns2, foreignColumns } = config3();
-      return { name, columns: columns2, foreignTable: foreignColumns[0].table, foreignColumns };
+      const { name: name2, columns: columns2, foreignColumns } = config3();
+      return {
+        name: name2,
+        columns: columns2,
+        foreignTable: foreignColumns[0].table,
+        foreignColumns
+      };
     };
     if (actions) {
       this._onUpdate = actions.onUpdate;
@@ -30180,22 +31191,26 @@ var ForeignKeyBuilder2 = class {
   }
   /** @internal */
   build(table) {
-    return new ForeignKey2(table, this);
+    return new ForeignKey(table, this);
   }
 };
-var ForeignKey2 = class {
+var ForeignKey = class {
+  table;
+  static [entityKind] = "SQLiteForeignKey";
+  static [Symbol.hasInstance](value) {
+    return is(value, this);
+  }
+  reference;
+  onUpdate;
+  onDelete;
   constructor(table, builder) {
     this.table = table;
     this.reference = builder.reference;
     this.onUpdate = builder._onUpdate;
     this.onDelete = builder._onDelete;
   }
-  static [entityKind] = "SQLiteForeignKey";
-  reference;
-  onUpdate;
-  onDelete;
   getName() {
-    const { name, columns: columns2, foreignColumns } = this.reference();
+    const { name: name2, columns: columns2, foreignColumns } = this.reference();
     const columnNames = columns2.map((column) => column.name);
     const foreignColumnNames = foreignColumns.map((column) => column.name);
     const chunks = [
@@ -30204,77 +31219,41 @@ var ForeignKey2 = class {
       foreignColumns[0].table[TableName],
       ...foreignColumnNames
     ];
-    return name ?? `${chunks.join("_")}_fk`;
+    return name2 ?? `${chunks.join("_")}_fk`;
+  }
+  isNameExplicit() {
+    return !!this.reference().name;
   }
 };
 function foreignKey(config3) {
   function mappedConfig() {
     if (typeof config3 === "function") {
-      const { name, columns: columns2, foreignColumns } = config3();
+      const { name: name2, columns: columns2, foreignColumns } = config3();
       return {
-        name,
+        name: name2,
         columns: columns2,
         foreignColumns
       };
     }
     return config3;
   }
-  return new ForeignKeyBuilder2(mappedConfig);
+  return new ForeignKeyBuilder(mappedConfig);
 }
-
-// ../node_modules/drizzle-orm/sqlite-core/unique-constraint.js
-function uniqueKeyName2(table, columns2) {
-  return `${table[TableName]}_${columns2.join("_")}_unique`;
-}
-var UniqueConstraintBuilder2 = class {
-  constructor(columns2, name) {
-    this.name = name;
-    this.columns = columns2;
-  }
-  static [entityKind] = "SQLiteUniqueConstraintBuilder";
-  /** @internal */
-  columns;
-  /** @internal */
-  build(table) {
-    return new UniqueConstraint2(table, this.columns, this.name);
-  }
-};
-var UniqueOnConstraintBuilder2 = class {
-  static [entityKind] = "SQLiteUniqueOnConstraintBuilder";
-  /** @internal */
-  name;
-  constructor(name) {
-    this.name = name;
-  }
-  on(...columns2) {
-    return new UniqueConstraintBuilder2(columns2, this.name);
-  }
-};
-var UniqueConstraint2 = class {
-  constructor(table, columns2, name) {
-    this.table = table;
-    this.columns = columns2;
-    this.name = name ?? uniqueKeyName2(this.table, this.columns.map((column) => column.name));
-  }
-  static [entityKind] = "SQLiteUniqueConstraint";
-  columns;
-  name;
-  getName() {
-    return this.name;
-  }
-};
 
 // ../node_modules/drizzle-orm/sqlite-core/columns/common.js
 var SQLiteColumnBuilder = class extends ColumnBuilder {
   static [entityKind] = "SQLiteColumnBuilder";
   foreignKeyConfigs = [];
   references(ref, actions = {}) {
-    this.foreignKeyConfigs.push({ ref, actions });
+    this.foreignKeyConfigs.push({
+      ref,
+      actions
+    });
     return this;
   }
-  unique(name) {
+  unique(name2) {
     this.config.isUnique = true;
-    this.config.uniqueName = name;
+    this.config.uniqueName = name2;
     return this;
   }
   generatedAlwaysAs(as, config3) {
@@ -30289,37 +31268,402 @@ var SQLiteColumnBuilder = class extends ColumnBuilder {
   buildForeignKeys(column, table) {
     return this.foreignKeyConfigs.map(({ ref, actions }) => {
       return ((ref2, actions2) => {
-        const builder = new ForeignKeyBuilder2(() => {
+        const builder = new ForeignKeyBuilder(() => {
           const foreignColumn = ref2();
-          return { columns: [column], foreignColumns: [foreignColumn] };
+          return {
+            columns: [column],
+            foreignColumns: [foreignColumn]
+          };
         });
-        if (actions2.onUpdate) {
-          builder.onUpdate(actions2.onUpdate);
-        }
-        if (actions2.onDelete) {
-          builder.onDelete(actions2.onDelete);
-        }
+        if (actions2.onUpdate) builder.onUpdate(actions2.onUpdate);
+        if (actions2.onDelete) builder.onDelete(actions2.onDelete);
         return builder.build(table);
       })(ref, actions);
     });
   }
 };
 var SQLiteColumn = class extends Column {
+  static [entityKind] = "SQLiteColumn";
+  /** @internal */
+  table;
   constructor(table, config3) {
-    if (!config3.uniqueName) {
-      config3.uniqueName = uniqueKeyName2(table, [config3.name]);
-    }
     super(table, config3);
     this.table = table;
   }
-  static [entityKind] = "SQLiteColumn";
 };
+
+// ../node_modules/drizzle-orm/codecs.js
+var noopCodecs = {};
+var noCodecs = {
+  cast: void 0,
+  castInJson: void 0,
+  castParam: void 0,
+  normalize: void 0,
+  normalizeInJson: void 0,
+  normalizeParam: void 0
+};
+var arrayToItemTypeCodecNameMap = {
+  cast: "cast",
+  castArray: "cast",
+  castInJson: "castInJson",
+  castArrayInJson: "castInJson",
+  castParam: "castParam",
+  castArrayParam: "castParam",
+  normalize: "normalize",
+  normalizeArray: "normalize",
+  normalizeInJson: "normalizeInJson",
+  normalizeArrayInJson: "normalizeInJson",
+  normalizeParam: "normalizeParam",
+  normalizeParamArray: "normalizeParam"
+};
+var CodecsCollection = class {
+  resolveTypes;
+  codecs;
+  static [entityKind] = "CodecsCollection";
+  static [Symbol.hasInstance](value) {
+    return is(value, this);
+  }
+  constructor(resolveTypes, codecs = noopCodecs) {
+    this.resolveTypes = resolveTypes;
+    this.codecs = codecs;
+  }
+  itemCodecsCache = /* @__PURE__ */ new Map();
+  arrayCodecsCache = /* @__PURE__ */ new Map();
+  /** @internal */
+  codecsOf(column, override) {
+    const sqlType = override ?? column.codec;
+    if (!sqlType) return noCodecs;
+    const isArray = !!column.dimensions;
+    const cache = isArray ? this.arrayCodecsCache : this.itemCodecsCache;
+    let resolved = cache.get(sqlType);
+    if (resolved === void 0) {
+      const codec2 = this.codecs[sqlType];
+      resolved = codec2 ? isArray ? {
+        cast: codec2.castArray,
+        castInJson: codec2.castArrayInJson,
+        castParam: codec2.castArrayParam,
+        normalize: codec2.normalizeArray,
+        normalizeInJson: codec2.normalizeArrayInJson,
+        normalizeParam: codec2.normalizeParamArray
+      } : {
+        cast: codec2.cast,
+        castInJson: codec2.castInJson,
+        castParam: codec2.castParam,
+        normalize: codec2.normalize,
+        normalizeInJson: codec2.normalizeInJson,
+        normalizeParam: codec2.normalizeParam
+      } : noCodecs;
+      cache.set(sqlType, resolved);
+    }
+    return resolved;
+  }
+  get(column, type, override) {
+    return this.codecsOf(column, override)[arrayToItemTypeCodecNameMap[type]];
+  }
+  apply(column, type, value, override) {
+    const codecType = arrayToItemTypeCodecNameMap[type];
+    const codec2 = this.codecsOf(column, override)[codecType];
+    if (!codec2) return value;
+    if (codecType === "castParam") return codec2(value, column, column.dimensions);
+    return codec2(value, column.dimensions);
+  }
+};
+function refineCodecs(source, extension = {}) {
+  const keys = (/* @__PURE__ */ new Set([...Object.keys(source), ...Object.keys(extension)])).values();
+  const result = {};
+  for (const k of keys) {
+    if (!(k in extension)) {
+      result[k] = source[k] ? { ...source[k] } : void 0;
+      continue;
+    }
+    if (!(k in source) || extension[k] === void 0) {
+      result[k] = extension[k] ? { ...extension[k] } : void 0;
+      continue;
+    }
+    const innerKeys = (/* @__PURE__ */ new Set([...Object.keys(extension[k]), ...Object.keys(source[k] ?? {})])).values();
+    result[k] = {};
+    for (const ik of innerKeys) result[k][ik] = ik in extension[k] ? extension[k][ik] : source[k]?.[ik];
+  }
+  return result;
+}
+
+// ../node_modules/drizzle-orm/sqlite-core/codecs.js
+var SQLITE_ALIAS_TO_TYPE_MAP = {
+  int: "integer",
+  int2: "integer",
+  int8: "integer",
+  tinyint: "integer",
+  smallint: "integer",
+  mediumint: "integer",
+  bool: "integer:boolean",
+  boolean: "integer:boolean",
+  float: "real",
+  double: "real",
+  "double precision": "real",
+  decimal: "numeric",
+  character: "text",
+  varchar: "text",
+  "varying character": "text",
+  nchar: "text",
+  "native character": "text",
+  nvarchar: "text",
+  clob: "text",
+  json: "text:json"
+};
+function resolveSQLiteTypeAlias(type) {
+  return SQLITE_ALIAS_TO_TYPE_MAP[type] ?? type;
+}
+var castToText = (name2) => sql`cast(${name2} as text)`;
+var castToHex = (name2) => sql`hex(${name2})`;
+var uint8ArrayFromHex = (value) => {
+  const bytes = new Uint8Array(value.length >> 1);
+  for (let i2 = 0; i2 < bytes.length; ++i2) bytes[i2] = Number.parseInt(value.substring(i2 * 2, i2 * 2 + 2), 16);
+  return bytes;
+};
+var bufferFromHex = typeof Buffer === "undefined" ? uint8ArrayFromHex : (value) => Buffer.from(value, "hex");
+var bufferFromBytes = (value) => Buffer.from(value.buffer, value.byteOffset, value.byteLength);
+var utf8Encoder = typeof Buffer === "undefined" ? new TextEncoder() : void 0;
+var bytesFromUtf8 = utf8Encoder ? (value) => utf8Encoder.encode(value) : (value) => Buffer.from(value);
+var dateFromStoredSeconds = (value) => typeof value === "string" ? new Date(value.replaceAll('"', "")) : /* @__PURE__ */ new Date(value * 1e3);
+var dateFromStoredMilliseconds = (value) => typeof value === "string" ? new Date(value.replaceAll('"', "")) : new Date(value);
+var booleanFromInteger = (value) => value === 1;
+var genericSQLiteCodecs = {
+  "integer:boolean": { normalizeInJson: booleanFromInteger },
+  "integer:timestamp": { normalizeInJson: dateFromStoredSeconds },
+  "integer:timestamp_ms": { normalizeInJson: dateFromStoredMilliseconds },
+  "text:json": { normalizeInJson: JSON.parse },
+  blob: {
+    castInJson: castToHex,
+    normalizeInJson: bufferFromHex
+  },
+  "blob:json": {
+    castInJson: castToText,
+    normalizeInJson: JSON.parse
+  },
+  "blob:bigint": {
+    castInJson: castToText,
+    normalizeInJson: BigInt
+  },
+  numeric: {
+    castInJson: castToText,
+    normalizeInJson: String
+  },
+  "numeric:number": {
+    castInJson: castToText,
+    normalizeInJson: Number
+  },
+  "numeric:bigint": {
+    castInJson: castToText,
+    normalizeInJson: BigInt
+  }
+};
+var unionsTypeTable = {
+  integer: {
+    integer: "integer",
+    "integer:boolean": "integer",
+    "integer:timestamp": "integer",
+    "integer:timestamp_ms": "integer",
+    real: "integer",
+    text: "integer",
+    "text:json": "integer",
+    blob: "integer",
+    "blob:json": "integer",
+    "blob:bigint": "integer",
+    numeric: "integer",
+    "numeric:number": "integer",
+    "numeric:bigint": "integer"
+  },
+  "integer:boolean": {
+    integer: "integer:boolean",
+    "integer:boolean": "integer:boolean",
+    "integer:timestamp": "integer:boolean",
+    "integer:timestamp_ms": "integer:boolean",
+    real: "integer:boolean",
+    text: "integer:boolean",
+    "text:json": "integer:boolean",
+    blob: "integer:boolean",
+    "blob:json": "integer:boolean",
+    "blob:bigint": "integer:boolean",
+    numeric: "integer:boolean",
+    "numeric:number": "integer:boolean",
+    "numeric:bigint": "integer:boolean"
+  },
+  "integer:timestamp": {
+    integer: "integer:timestamp",
+    "integer:boolean": "integer:timestamp",
+    "integer:timestamp": "integer:timestamp",
+    "integer:timestamp_ms": "integer:timestamp",
+    real: "integer:timestamp",
+    text: "integer:timestamp",
+    "text:json": "integer:timestamp",
+    blob: "integer:timestamp",
+    "blob:json": "integer:timestamp",
+    "blob:bigint": "integer:timestamp",
+    numeric: "integer:timestamp",
+    "numeric:number": "integer:timestamp",
+    "numeric:bigint": "integer:timestamp"
+  },
+  "integer:timestamp_ms": {
+    integer: "integer:timestamp_ms",
+    "integer:boolean": "integer:timestamp_ms",
+    "integer:timestamp": "integer:timestamp_ms",
+    "integer:timestamp_ms": "integer:timestamp_ms",
+    real: "integer:timestamp_ms",
+    text: "integer:timestamp_ms",
+    "text:json": "integer:timestamp_ms",
+    blob: "integer:timestamp_ms",
+    "blob:json": "integer:timestamp_ms",
+    "blob:bigint": "integer:timestamp_ms",
+    numeric: "integer:timestamp_ms",
+    "numeric:number": "integer:timestamp_ms",
+    "numeric:bigint": "integer:timestamp_ms"
+  },
+  real: {
+    integer: "real",
+    "integer:boolean": "real",
+    "integer:timestamp": "real",
+    "integer:timestamp_ms": "real",
+    real: "real",
+    text: "real",
+    "text:json": "real",
+    blob: "real",
+    "blob:json": "real",
+    "blob:bigint": "real",
+    numeric: "real",
+    "numeric:number": "real",
+    "numeric:bigint": "real"
+  },
+  text: {
+    integer: "text",
+    "integer:boolean": "text",
+    "integer:timestamp": "text",
+    "integer:timestamp_ms": "text",
+    real: "text",
+    text: "text",
+    "text:json": "text",
+    blob: "text",
+    "blob:json": "text",
+    "blob:bigint": "text",
+    numeric: "numeric",
+    "numeric:number": "text",
+    "numeric:bigint": "text"
+  },
+  "text:json": {
+    integer: "text:json",
+    "integer:boolean": "text:json",
+    "integer:timestamp": "text:json",
+    "integer:timestamp_ms": "text:json",
+    real: "text:json",
+    text: "text:json",
+    "text:json": "text:json",
+    blob: "text:json",
+    "blob:json": "blob:json",
+    "blob:bigint": "text:json",
+    numeric: "text:json",
+    "numeric:number": "text:json",
+    "numeric:bigint": "text:json"
+  },
+  blob: {
+    integer: "blob",
+    "integer:boolean": "blob",
+    "integer:timestamp": "blob",
+    "integer:timestamp_ms": "blob",
+    real: "blob",
+    text: "blob",
+    "text:json": "blob",
+    blob: "blob",
+    "blob:json": "blob",
+    "blob:bigint": "blob",
+    numeric: "blob",
+    "numeric:number": "blob",
+    "numeric:bigint": "blob"
+  },
+  "blob:json": {
+    integer: "blob:json",
+    "integer:boolean": "blob:json",
+    "integer:timestamp": "blob:json",
+    "integer:timestamp_ms": "blob:json",
+    real: "blob:json",
+    text: "blob:json",
+    "text:json": "blob:json",
+    blob: "blob:json",
+    "blob:json": "blob:json",
+    "blob:bigint": "blob:json",
+    numeric: "blob:json",
+    "numeric:number": "blob:json",
+    "numeric:bigint": "blob:json"
+  },
+  "blob:bigint": {
+    integer: "blob:bigint",
+    "integer:boolean": "blob:bigint",
+    "integer:timestamp": "blob:bigint",
+    "integer:timestamp_ms": "blob:bigint",
+    real: "blob:bigint",
+    text: "blob:bigint",
+    "text:json": "blob:bigint",
+    blob: "blob:bigint",
+    "blob:json": "blob:bigint",
+    "blob:bigint": "blob:bigint",
+    numeric: "blob:bigint",
+    "numeric:number": "blob:bigint",
+    "numeric:bigint": "blob:bigint"
+  },
+  numeric: {
+    integer: "numeric",
+    "integer:boolean": "numeric",
+    "integer:timestamp": "numeric",
+    "integer:timestamp_ms": "numeric",
+    real: "numeric",
+    text: "numeric",
+    "text:json": "numeric",
+    blob: "numeric",
+    "blob:json": "numeric",
+    "blob:bigint": "numeric",
+    numeric: "numeric",
+    "numeric:number": "numeric",
+    "numeric:bigint": "numeric"
+  },
+  "numeric:number": {
+    integer: "numeric:number",
+    "integer:boolean": "numeric:number",
+    "integer:timestamp": "numeric:number",
+    "integer:timestamp_ms": "numeric:number",
+    real: "numeric:number",
+    text: "numeric:number",
+    "text:json": "numeric:number",
+    blob: "numeric:number",
+    "blob:json": "numeric:number",
+    "blob:bigint": "numeric:number",
+    numeric: "numeric:number",
+    "numeric:number": "numeric:number",
+    "numeric:bigint": "numeric:number"
+  },
+  "numeric:bigint": {
+    integer: "numeric:bigint",
+    "integer:boolean": "numeric:bigint",
+    "integer:timestamp": "numeric:bigint",
+    "integer:timestamp_ms": "numeric:bigint",
+    real: "numeric:bigint",
+    text: "numeric:bigint",
+    "text:json": "numeric:bigint",
+    blob: "numeric:bigint",
+    "blob:json": "numeric:bigint",
+    "blob:bigint": "numeric:bigint",
+    numeric: "numeric:bigint",
+    "numeric:number": "numeric:bigint",
+    "numeric:bigint": "numeric:bigint"
+  }
+};
+function resolveUnionType(left, right) {
+  return unionsTypeTable[left]?.[right];
+}
+var refineSqliteCodecs = (extension) => refineCodecs(genericSQLiteCodecs, extension);
 
 // ../node_modules/drizzle-orm/sqlite-core/columns/blob.js
 var SQLiteBigIntBuilder = class extends SQLiteColumnBuilder {
   static [entityKind] = "SQLiteBigIntBuilder";
-  constructor(name) {
-    super(name, "bigint", "SQLiteBigInt");
+  constructor(name2) {
+    super(name2, "bigint int64", "SQLiteBigInt");
   }
   /** @internal */
   build(table) {
@@ -30328,53 +31672,40 @@ var SQLiteBigIntBuilder = class extends SQLiteColumnBuilder {
 };
 var SQLiteBigInt = class extends SQLiteColumn {
   static [entityKind] = "SQLiteBigInt";
+  /** @internal */
+  codec = "blob:bigint";
   getSQLType() {
     return "blob";
   }
-  mapFromDriverValue(value) {
-    if (typeof Buffer !== "undefined" && Buffer.from) {
-      const buf = Buffer.isBuffer(value) ? value : value instanceof ArrayBuffer ? Buffer.from(value) : value.buffer ? Buffer.from(value.buffer, value.byteOffset, value.byteLength) : Buffer.from(value);
-      return BigInt(buf.toString("utf8"));
-    }
-    return BigInt(textDecoder2.decode(value));
-  }
-  mapToDriverValue(value) {
-    return Buffer.from(value.toString());
-  }
+  mapToDriverValue = (value) => {
+    return bytesFromUtf8(value.toString());
+  };
 };
 var SQLiteBlobJsonBuilder = class extends SQLiteColumnBuilder {
   static [entityKind] = "SQLiteBlobJsonBuilder";
-  constructor(name) {
-    super(name, "json", "SQLiteBlobJson");
+  constructor(name2) {
+    super(name2, "object json", "SQLiteBlobJson");
   }
   /** @internal */
   build(table) {
-    return new SQLiteBlobJson(
-      table,
-      this.config
-    );
+    return new SQLiteBlobJson(table, this.config);
   }
 };
 var SQLiteBlobJson = class extends SQLiteColumn {
   static [entityKind] = "SQLiteBlobJson";
+  /** @internal */
+  codec = "blob:json";
   getSQLType() {
     return "blob";
   }
-  mapFromDriverValue(value) {
-    if (typeof Buffer !== "undefined" && Buffer.from) {
-      const buf = Buffer.isBuffer(value) ? value : value instanceof ArrayBuffer ? Buffer.from(value) : value.buffer ? Buffer.from(value.buffer, value.byteOffset, value.byteLength) : Buffer.from(value);
-      return JSON.parse(buf.toString("utf8"));
-    }
-    return JSON.parse(textDecoder2.decode(value));
-  }
-  mapToDriverValue(value) {
-    return Buffer.from(JSON.stringify(value));
-  }
+  mapToDriverValue = (value) => {
+    return bytesFromUtf8(JSON.stringify(value));
+  };
 };
 var SQLiteBlobBufferBuilder = class extends SQLiteColumnBuilder {
   static [entityKind] = "SQLiteBlobBufferBuilder";
-  constructor(name) {
-    super(name, "buffer", "SQLiteBlobBuffer");
+  constructor(name2) {
+    super(name2, "object buffer", "SQLiteBlobBuffer");
   }
   /** @internal */
   build(table) {
@@ -30383,86 +31714,69 @@ var SQLiteBlobBufferBuilder = class extends SQLiteColumnBuilder {
 };
 var SQLiteBlobBuffer = class extends SQLiteColumn {
   static [entityKind] = "SQLiteBlobBuffer";
-  mapFromDriverValue(value) {
-    if (Buffer.isBuffer(value)) {
-      return value;
-    }
-    return Buffer.from(value);
-  }
+  /** @internal */
+  codec = "blob";
   getSQLType() {
     return "blob";
   }
 };
 function blob(a2, b2) {
-  const { name, config: config3 } = getColumnNameAndConfig(a2, b2);
-  if (config3?.mode === "json") {
-    return new SQLiteBlobJsonBuilder(name);
-  }
-  if (config3?.mode === "bigint") {
-    return new SQLiteBigIntBuilder(name);
-  }
-  return new SQLiteBlobBufferBuilder(name);
+  const { name: name2, config: config3 } = getColumnNameAndConfig(a2, b2);
+  if (config3?.mode === "bigint") return new SQLiteBigIntBuilder(name2);
+  if (config3?.mode === "buffer") return new SQLiteBlobBufferBuilder(name2);
+  return new SQLiteBlobJsonBuilder(name2);
 }
 
 // ../node_modules/drizzle-orm/sqlite-core/columns/custom.js
 var SQLiteCustomColumnBuilder = class extends SQLiteColumnBuilder {
   static [entityKind] = "SQLiteCustomColumnBuilder";
-  constructor(name, fieldConfig, customTypeParams) {
-    super(name, "custom", "SQLiteCustomColumn");
+  constructor(name2, fieldConfig, customTypeParams) {
+    super(name2, "custom", "SQLiteCustomColumn");
     this.config.fieldConfig = fieldConfig;
     this.config.customTypeParams = customTypeParams;
   }
   /** @internal */
   build(table) {
-    return new SQLiteCustomColumn(
-      table,
-      this.config
-    );
+    return new SQLiteCustomColumn(table, this.config);
   }
 };
 var SQLiteCustomColumn = class extends SQLiteColumn {
   static [entityKind] = "SQLiteCustomColumn";
+  /** @internal */
+  codec;
   sqlName;
-  mapTo;
-  mapFrom;
+  mapFromJsonValue;
+  jsonSelectIdentifier;
   constructor(table, config3) {
     super(table, config3);
     this.sqlName = config3.customTypeParams.dataType(config3.fieldConfig);
-    this.mapTo = config3.customTypeParams.toDriver;
-    this.mapFrom = config3.customTypeParams.fromDriver;
+    this.mapToDriverValue = config3.customTypeParams.toDriver ?? this.mapToDriverValue;
+    this.mapFromDriverValue = config3.customTypeParams.fromDriver ?? this.mapFromDriverValue;
+    this.mapFromJsonValue = config3.customTypeParams.fromJson;
+    this.jsonSelectIdentifier = config3.customTypeParams.forJsonSelect;
+    const cfgCodec = typeof config3.customTypeParams.codec === "string" || typeof config3.customTypeParams.codec === "undefined" ? config3.customTypeParams.codec : config3.customTypeParams.codec(config3.fieldConfig);
+    this.codec = typeof cfgCodec === "string" ? resolveSQLiteTypeAlias(cfgCodec) : void 0;
   }
   getSQLType() {
     return this.sqlName;
   }
-  mapFromDriverValue(value) {
-    return typeof this.mapFrom === "function" ? this.mapFrom(value) : value;
-  }
-  mapToDriverValue(value) {
-    return typeof this.mapTo === "function" ? this.mapTo(value) : value;
-  }
 };
 function customType(customTypeParams) {
   return (a2, b2) => {
-    const { name, config: config3 } = getColumnNameAndConfig(a2, b2);
-    return new SQLiteCustomColumnBuilder(
-      name,
-      config3,
-      customTypeParams
-    );
+    const { name: name2, config: config3 } = getColumnNameAndConfig(a2, b2);
+    return new SQLiteCustomColumnBuilder(name2, config3, customTypeParams);
   };
 }
 
 // ../node_modules/drizzle-orm/sqlite-core/columns/integer.js
 var SQLiteBaseIntegerBuilder = class extends SQLiteColumnBuilder {
   static [entityKind] = "SQLiteBaseIntegerBuilder";
-  constructor(name, dataType, columnType) {
-    super(name, dataType, columnType);
+  constructor(name2, dataType, columnType) {
+    super(name2, dataType, columnType);
     this.config.autoIncrement = false;
   }
   primaryKey(config3) {
-    if (config3?.autoIncrement) {
-      this.config.autoIncrement = true;
-    }
+    if (config3?.autoIncrement) this.config.autoIncrement = true;
     this.config.hasDefault = true;
     return super.primaryKey();
   }
@@ -30476,134 +31790,107 @@ var SQLiteBaseInteger = class extends SQLiteColumn {
 };
 var SQLiteIntegerBuilder = class extends SQLiteBaseIntegerBuilder {
   static [entityKind] = "SQLiteIntegerBuilder";
-  constructor(name) {
-    super(name, "number", "SQLiteInteger");
+  constructor(name2) {
+    super(name2, "number int53", "SQLiteInteger");
   }
   build(table) {
-    return new SQLiteInteger(
-      table,
-      this.config
-    );
+    return new SQLiteInteger(table, this.config);
   }
 };
 var SQLiteInteger = class extends SQLiteBaseInteger {
   static [entityKind] = "SQLiteInteger";
+  /** @internal */
+  codec = "integer";
 };
 var SQLiteTimestampBuilder = class extends SQLiteBaseIntegerBuilder {
   static [entityKind] = "SQLiteTimestampBuilder";
-  constructor(name, mode) {
-    super(name, "date", "SQLiteTimestamp");
+  constructor(name2, mode) {
+    super(name2, "object date", "SQLiteTimestamp");
     this.config.mode = mode;
   }
   /**
-   * @deprecated Use `default()` with your own expression instead.
-   *
-   * Adds `DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer))` to the column, which is the current epoch timestamp in milliseconds.
-   */
+  * @deprecated Use `default()` with your own expression instead.
+  *
+  * Adds `DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer))` to the column, which is the current epoch timestamp in milliseconds.
+  */
   defaultNow() {
     return this.default(sql`(cast((julianday('now') - 2440587.5)*86400000 as integer))`);
   }
   build(table) {
-    return new SQLiteTimestamp(
-      table,
-      this.config
-    );
+    return new SQLiteTimestamp(table, this.config);
   }
 };
 var SQLiteTimestamp = class extends SQLiteBaseInteger {
   static [entityKind] = "SQLiteTimestamp";
+  /** @internal */
+  codec = `integer:${this.config.mode}`;
   mode = this.config.mode;
-  mapFromDriverValue(value) {
-    if (this.config.mode === "timestamp") {
-      return new Date(value * 1e3);
-    }
-    return new Date(value);
-  }
-  mapToDriverValue(value) {
+  mapToDriverValue = (value) => {
+    if (typeof value === "number") return value;
     const unix = value.getTime();
-    if (this.config.mode === "timestamp") {
-      return Math.floor(unix / 1e3);
-    }
+    if (this.config.mode === "timestamp") return Math.floor(unix / 1e3);
     return unix;
-  }
+  };
 };
 var SQLiteBooleanBuilder = class extends SQLiteBaseIntegerBuilder {
   static [entityKind] = "SQLiteBooleanBuilder";
-  constructor(name, mode) {
-    super(name, "boolean", "SQLiteBoolean");
+  constructor(name2, mode) {
+    super(name2, "boolean", "SQLiteBoolean");
     this.config.mode = mode;
   }
   build(table) {
-    return new SQLiteBoolean(
-      table,
-      this.config
-    );
+    return new SQLiteBoolean(table, this.config);
   }
 };
 var SQLiteBoolean = class extends SQLiteBaseInteger {
   static [entityKind] = "SQLiteBoolean";
+  /** @internal */
+  codec = "integer:boolean";
   mode = this.config.mode;
-  mapFromDriverValue(value) {
-    return Number(value) === 1;
-  }
-  mapToDriverValue(value) {
+  mapToDriverValue = (value) => {
     return value ? 1 : 0;
-  }
+  };
 };
 function integer2(a2, b2) {
-  const { name, config: config3 } = getColumnNameAndConfig(a2, b2);
-  if (config3?.mode === "timestamp" || config3?.mode === "timestamp_ms") {
-    return new SQLiteTimestampBuilder(name, config3.mode);
-  }
-  if (config3?.mode === "boolean") {
-    return new SQLiteBooleanBuilder(name, config3.mode);
-  }
-  return new SQLiteIntegerBuilder(name);
+  const { name: name2, config: config3 } = getColumnNameAndConfig(a2, b2);
+  if (config3?.mode === "timestamp" || config3?.mode === "timestamp_ms") return new SQLiteTimestampBuilder(name2, config3.mode);
+  if (config3?.mode === "boolean") return new SQLiteBooleanBuilder(name2, config3.mode);
+  return new SQLiteIntegerBuilder(name2);
 }
 
 // ../node_modules/drizzle-orm/sqlite-core/columns/numeric.js
 var SQLiteNumericBuilder = class extends SQLiteColumnBuilder {
   static [entityKind] = "SQLiteNumericBuilder";
-  constructor(name) {
-    super(name, "string", "SQLiteNumeric");
+  constructor(name2) {
+    super(name2, "string numeric", "SQLiteNumeric");
   }
   /** @internal */
   build(table) {
-    return new SQLiteNumeric(
-      table,
-      this.config
-    );
+    return new SQLiteNumeric(table, this.config);
   }
 };
 var SQLiteNumeric = class extends SQLiteColumn {
   static [entityKind] = "SQLiteNumeric";
-  mapFromDriverValue(value) {
-    if (typeof value === "string") return value;
-    return String(value);
-  }
+  /** @internal */
+  codec = "numeric";
   getSQLType() {
     return "numeric";
   }
 };
 var SQLiteNumericNumberBuilder = class extends SQLiteColumnBuilder {
   static [entityKind] = "SQLiteNumericNumberBuilder";
-  constructor(name) {
-    super(name, "number", "SQLiteNumericNumber");
+  constructor(name2) {
+    super(name2, "number", "SQLiteNumericNumber");
   }
   /** @internal */
   build(table) {
-    return new SQLiteNumericNumber(
-      table,
-      this.config
-    );
+    return new SQLiteNumericNumber(table, this.config);
   }
 };
 var SQLiteNumericNumber = class extends SQLiteColumn {
   static [entityKind] = "SQLiteNumericNumber";
-  mapFromDriverValue(value) {
-    if (typeof value === "number") return value;
-    return Number(value);
-  }
+  /** @internal */
+  codec = "numeric:number";
   mapToDriverValue = String;
   getSQLType() {
     return "numeric";
@@ -30611,36 +31898,34 @@ var SQLiteNumericNumber = class extends SQLiteColumn {
 };
 var SQLiteNumericBigIntBuilder = class extends SQLiteColumnBuilder {
   static [entityKind] = "SQLiteNumericBigIntBuilder";
-  constructor(name) {
-    super(name, "bigint", "SQLiteNumericBigInt");
+  constructor(name2) {
+    super(name2, "bigint int64", "SQLiteNumericBigInt");
   }
   /** @internal */
   build(table) {
-    return new SQLiteNumericBigInt(
-      table,
-      this.config
-    );
+    return new SQLiteNumericBigInt(table, this.config);
   }
 };
 var SQLiteNumericBigInt = class extends SQLiteColumn {
   static [entityKind] = "SQLiteNumericBigInt";
-  mapFromDriverValue = BigInt;
+  /** @internal */
+  codec = "numeric:bigint";
   mapToDriverValue = String;
   getSQLType() {
     return "numeric";
   }
 };
 function numeric(a2, b2) {
-  const { name, config: config3 } = getColumnNameAndConfig(a2, b2);
+  const { name: name2, config: config3 } = getColumnNameAndConfig(a2, b2);
   const mode = config3?.mode;
-  return mode === "number" ? new SQLiteNumericNumberBuilder(name) : mode === "bigint" ? new SQLiteNumericBigIntBuilder(name) : new SQLiteNumericBuilder(name);
+  return mode === "number" ? new SQLiteNumericNumberBuilder(name2) : mode === "bigint" ? new SQLiteNumericBigIntBuilder(name2) : new SQLiteNumericBuilder(name2);
 }
 
 // ../node_modules/drizzle-orm/sqlite-core/columns/real.js
 var SQLiteRealBuilder = class extends SQLiteColumnBuilder {
   static [entityKind] = "SQLiteRealBuilder";
-  constructor(name) {
-    super(name, "number", "SQLiteReal");
+  constructor(name2) {
+    super(name2, "number double", "SQLiteReal");
   }
   /** @internal */
   build(table) {
@@ -30649,34 +31934,34 @@ var SQLiteRealBuilder = class extends SQLiteColumnBuilder {
 };
 var SQLiteReal = class extends SQLiteColumn {
   static [entityKind] = "SQLiteReal";
+  /** @internal */
+  codec = "real";
   getSQLType() {
     return "real";
   }
 };
-function real(name) {
-  return new SQLiteRealBuilder(name ?? "");
+function real(name2) {
+  return new SQLiteRealBuilder(name2 ?? "");
 }
 
 // ../node_modules/drizzle-orm/sqlite-core/columns/text.js
 var SQLiteTextBuilder = class extends SQLiteColumnBuilder {
   static [entityKind] = "SQLiteTextBuilder";
-  constructor(name, config3) {
-    super(name, "string", "SQLiteText");
+  constructor(name2, config3) {
+    super(name2, config3.enum?.length ? "string enum" : "string", "SQLiteText");
     this.config.enumValues = config3.enum;
     this.config.length = config3.length;
   }
   /** @internal */
   build(table) {
-    return new SQLiteText(
-      table,
-      this.config
-    );
+    return new SQLiteText(table, this.config);
   }
 };
 var SQLiteText = class extends SQLiteColumn {
   static [entityKind] = "SQLiteText";
+  /** @internal */
+  codec = "text";
   enumValues = this.config.enumValues;
-  length = this.config.length;
   constructor(table, config3) {
     super(table, config3);
   }
@@ -30686,104 +31971,30 @@ var SQLiteText = class extends SQLiteColumn {
 };
 var SQLiteTextJsonBuilder = class extends SQLiteColumnBuilder {
   static [entityKind] = "SQLiteTextJsonBuilder";
-  constructor(name) {
-    super(name, "json", "SQLiteTextJson");
+  constructor(name2) {
+    super(name2, "object json", "SQLiteTextJson");
   }
   /** @internal */
   build(table) {
-    return new SQLiteTextJson(
-      table,
-      this.config
-    );
+    return new SQLiteTextJson(table, this.config);
   }
 };
 var SQLiteTextJson = class extends SQLiteColumn {
   static [entityKind] = "SQLiteTextJson";
+  /** @internal */
+  codec = "text:json";
   getSQLType() {
     return "text";
   }
-  mapFromDriverValue(value) {
-    return JSON.parse(value);
-  }
-  mapToDriverValue(value) {
+  mapToDriverValue = (value) => {
     return JSON.stringify(value);
-  }
+  };
 };
 function text(a2, b2 = {}) {
-  const { name, config: config3 } = getColumnNameAndConfig(a2, b2);
-  if (config3.mode === "json") {
-    return new SQLiteTextJsonBuilder(name);
-  }
-  return new SQLiteTextBuilder(name, config3);
+  const { name: name2, config: config3 } = getColumnNameAndConfig(a2, b2);
+  if (config3.mode === "json") return new SQLiteTextJsonBuilder(name2);
+  return new SQLiteTextBuilder(name2, config3);
 }
-
-// ../node_modules/drizzle-orm/selection-proxy.js
-var SelectionProxyHandler = class _SelectionProxyHandler {
-  static [entityKind] = "SelectionProxyHandler";
-  config;
-  constructor(config3) {
-    this.config = { ...config3 };
-  }
-  get(subquery, prop) {
-    if (prop === "_") {
-      return {
-        ...subquery["_"],
-        selectedFields: new Proxy(
-          subquery._.selectedFields,
-          this
-        )
-      };
-    }
-    if (prop === ViewBaseConfig) {
-      return {
-        ...subquery[ViewBaseConfig],
-        selectedFields: new Proxy(
-          subquery[ViewBaseConfig].selectedFields,
-          this
-        )
-      };
-    }
-    if (typeof prop === "symbol") {
-      return subquery[prop];
-    }
-    const columns2 = is(subquery, Subquery) ? subquery._.selectedFields : is(subquery, View) ? subquery[ViewBaseConfig].selectedFields : subquery;
-    const value = columns2[prop];
-    if (is(value, SQL.Aliased)) {
-      if (this.config.sqlAliasedBehavior === "sql" && !value.isSelectionField) {
-        return value.sql;
-      }
-      const newValue = value.clone();
-      newValue.isSelectionField = true;
-      return newValue;
-    }
-    if (is(value, SQL)) {
-      if (this.config.sqlBehavior === "sql") {
-        return value;
-      }
-      throw new Error(
-        `You tried to reference "${prop}" field from a subquery, which is a raw SQL field, but it doesn't have an alias declared. Please add an alias to the field using ".as('alias')" method.`
-      );
-    }
-    if (is(value, Column)) {
-      if (this.config.alias) {
-        return new Proxy(
-          value,
-          new ColumnAliasProxyHandler(
-            new Proxy(
-              value.table,
-              new TableAliasProxyHandler(this.config.alias, this.config.replaceOriginalName ?? false)
-            )
-          )
-        );
-      }
-      return value;
-    }
-    if (typeof value !== "object" || value === null) {
-      return value;
-    }
-    return new Proxy(value, new _SelectionProxyHandler(this.config));
-  }
-};
 
 // ../node_modules/drizzle-orm/sqlite-core/columns/all.js
 function getSQLiteColumnBuilders() {
@@ -30797,71 +32008,125 @@ function getSQLiteColumnBuilders() {
   };
 }
 
+// ../node_modules/drizzle-orm/casing.js
+function toSnakeCase(input2) {
+  return (input2.replace(/['\u2019]/g, "").match(/[\d\p{Ll}\p{Lo}]+|[\p{Lu}]+(?![\p{Ll}\p{Lo}])|[\p{Lu}][\d\p{Ll}\p{Lo}]+/gu) ?? []).map((word) => word.toLowerCase()).join("_");
+}
+function toCamelCase(input2) {
+  return (input2.replace(/['\u2019]/g, "").match(/[\d\p{Ll}\p{Lo}]+|[\p{Lu}]+(?![\p{Ll}\p{Lo}])|[\p{Lu}][\d\p{Ll}\p{Lo}]+/gu) ?? []).reduce((acc, word, i2) => {
+    return acc + (i2 === 0 ? word.toLowerCase() : `${word[0].toUpperCase()}${word.slice(1)}`);
+  }, "");
+}
+function getCasingFn(casing) {
+  if (casing === "snake_case") return toSnakeCase;
+  if (casing === "camelCase") return toCamelCase;
+  return (name2) => name2;
+}
+
 // ../node_modules/drizzle-orm/sqlite-core/table.js
-var InlineForeignKeys2 = /* @__PURE__ */ Symbol.for("drizzle:SQLiteInlineForeignKeys");
+var InlineForeignKeys = /* @__PURE__ */ Symbol.for("drizzle:SQLiteInlineForeignKeys");
 var SQLiteTable = class extends Table {
   static [entityKind] = "SQLiteTable";
   /** @internal */
-  static Symbol = Object.assign({}, Table.Symbol, {
-    InlineForeignKeys: InlineForeignKeys2
-  });
+  static Symbol = Object.assign({}, Table.Symbol, { InlineForeignKeys });
   /** @internal */
   [Table.Symbol.Columns];
   /** @internal */
-  [InlineForeignKeys2] = [];
+  [InlineForeignKeys] = [];
   /** @internal */
   [Table.Symbol.ExtraConfigBuilder] = void 0;
 };
-function sqliteTableBase(name, columns2, extraConfig, schema, baseName = name) {
-  const rawTable = new SQLiteTable(name, schema, baseName);
+function sqliteTableBase(name2, columns2, extraConfig, schema, casing, baseName = name2) {
+  const casingFn = getCasingFn(casing);
+  const rawTable = new SQLiteTable(name2, schema, baseName);
   const parsedColumns = typeof columns2 === "function" ? columns2(getSQLiteColumnBuilders()) : columns2;
-  const builtColumns = Object.fromEntries(
-    Object.entries(parsedColumns).map(([name2, colBuilderBase]) => {
-      const colBuilder = colBuilderBase;
-      colBuilder.setName(name2);
-      const column = colBuilder.build(rawTable);
-      rawTable[InlineForeignKeys2].push(...colBuilder.buildForeignKeys(column, rawTable));
-      return [name2, column];
-    })
-  );
+  const builtColumns = Object.fromEntries(Object.entries(parsedColumns).map(([name3, colBuilderBase]) => {
+    const colBuilder = colBuilderBase;
+    colBuilder.setName(name3, casingFn);
+    const column = colBuilder.build(rawTable).postBuild();
+    rawTable[InlineForeignKeys].push(...colBuilder.buildForeignKeys(column, rawTable));
+    return [name3, column];
+  }));
   const table = Object.assign(rawTable, builtColumns);
   table[Table.Symbol.Columns] = builtColumns;
   table[Table.Symbol.ExtraConfigColumns] = builtColumns;
-  if (extraConfig) {
-    table[SQLiteTable.Symbol.ExtraConfigBuilder] = extraConfig;
-  }
+  if (extraConfig) table[SQLiteTable.Symbol.ExtraConfigBuilder] = extraConfig;
   return table;
 }
-var sqliteTable = (name, columns2, extraConfig) => {
-  return sqliteTableBase(name, columns2, extraConfig);
+function sqliteTableWithCasing(casing) {
+  return (name2, columns2, extraConfig) => sqliteTableBase(name2, columns2, extraConfig, void 0, casing);
+}
+var sqliteTable = sqliteTableWithCasing(void 0);
+
+// ../node_modules/drizzle-orm/sqlite-core/checks.js
+var CheckBuilder = class {
+  name;
+  value;
+  static [entityKind] = "SQLiteCheckBuilder";
+  static [Symbol.hasInstance](value) {
+    return is(value, this);
+  }
+  brand;
+  constructor(name2, value) {
+    this.name = name2;
+    this.value = value;
+  }
+  build(table) {
+    return new Check(table, this);
+  }
 };
+var Check = class {
+  table;
+  static [entityKind] = "SQLiteCheck";
+  static [Symbol.hasInstance](value) {
+    return is(value, this);
+  }
+  name;
+  value;
+  constructor(table, builder) {
+    this.table = table;
+    this.name = builder.name;
+    this.value = builder.value;
+  }
+};
+function check2(name2, value) {
+  return new CheckBuilder(name2, value);
+}
 
 // ../node_modules/drizzle-orm/sqlite-core/indexes.js
 var IndexBuilderOn = class {
-  constructor(name, unique) {
-    this.name = name;
+  name;
+  unique;
+  static [entityKind] = "SQLiteIndexBuilderOn";
+  static [Symbol.hasInstance](value) {
+    return is(value, this);
+  }
+  constructor(name2, unique) {
+    this.name = name2;
     this.unique = unique;
   }
-  static [entityKind] = "SQLiteIndexBuilderOn";
   on(...columns2) {
     return new IndexBuilder(this.name, columns2, this.unique);
   }
 };
 var IndexBuilder = class {
   static [entityKind] = "SQLiteIndexBuilder";
+  static [Symbol.hasInstance](value) {
+    return is(value, this);
+  }
   /** @internal */
   config;
-  constructor(name, columns2, unique) {
+  constructor(name2, columns2, unique) {
     this.config = {
-      name,
+      name: name2,
       columns: columns2,
       unique,
       where: void 0
     };
   }
   /**
-   * Condition for partial index.
-   */
+  * Condition for partial index.
+  */
   where(condition) {
     this.config.where = condition;
     return this;
@@ -30873,249 +32138,98 @@ var IndexBuilder = class {
 };
 var Index = class {
   static [entityKind] = "SQLiteIndex";
+  static [Symbol.hasInstance](value) {
+    return is(value, this);
+  }
   config;
+  isNameExplicit;
   constructor(config3, table) {
-    this.config = { ...config3, table };
+    this.config = {
+      ...config3,
+      table
+    };
+    this.isNameExplicit = !!config3.name;
   }
 };
-function index(name) {
-  return new IndexBuilderOn(name, false);
+function index(name2) {
+  return new IndexBuilderOn(name2, false);
 }
-function uniqueIndex(name) {
-  return new IndexBuilderOn(name, true);
+function uniqueIndex(name2) {
+  return new IndexBuilderOn(name2, true);
 }
 
 // ../node_modules/drizzle-orm/sqlite-core/primary-keys.js
 function primaryKey(...config3) {
-  if (config3[0].columns) {
-    return new PrimaryKeyBuilder2(config3[0].columns, config3[0].name);
-  }
-  return new PrimaryKeyBuilder2(config3);
+  if (config3[0].columns) return new PrimaryKeyBuilder(config3[0].columns, config3[0].name);
+  return new PrimaryKeyBuilder(config3);
 }
-var PrimaryKeyBuilder2 = class {
+var PrimaryKeyBuilder = class {
   static [entityKind] = "SQLitePrimaryKeyBuilder";
+  static [Symbol.hasInstance](value) {
+    return is(value, this);
+  }
   /** @internal */
   columns;
   /** @internal */
   name;
-  constructor(columns2, name) {
+  constructor(columns2, name2) {
     this.columns = columns2;
-    this.name = name;
+    this.name = name2;
   }
   /** @internal */
   build(table) {
-    return new PrimaryKey2(table, this.columns, this.name);
+    return new PrimaryKey(table, this.columns, this.name);
   }
 };
-var PrimaryKey2 = class {
-  constructor(table, columns2, name) {
-    this.table = table;
-    this.columns = columns2;
-    this.name = name;
-  }
+var PrimaryKey = class {
+  table;
   static [entityKind] = "SQLitePrimaryKey";
+  static [Symbol.hasInstance](value) {
+    return is(value, this);
+  }
   columns;
   name;
+  isNameExplicit;
+  constructor(table, columns2, name2) {
+    this.table = table;
+    this.columns = columns2;
+    this.name = name2;
+    this.isNameExplicit = !!name2;
+  }
   getName() {
     return this.name ?? `${this.table[SQLiteTable.Symbol.Name]}_${this.columns.map((column) => column.name).join("_")}_pk`;
   }
 };
 
-// ../node_modules/drizzle-orm/sqlite-core/utils.js
-function extractUsedTable(table) {
-  if (is(table, SQLiteTable)) {
-    return [`${table[Table.Symbol.BaseName]}`];
-  }
-  if (is(table, Subquery)) {
-    return table._.usedTables ?? [];
-  }
-  if (is(table, SQL)) {
-    return table.usedTables ?? [];
-  }
-  return [];
-}
-
-// ../node_modules/drizzle-orm/sqlite-core/query-builders/delete.js
-var SQLiteDeleteBase = class extends QueryPromise {
-  constructor(table, session, dialect, withList) {
-    super();
-    this.table = table;
-    this.session = session;
-    this.dialect = dialect;
-    this.config = { table, withList };
-  }
-  static [entityKind] = "SQLiteDelete";
-  /** @internal */
-  config;
-  /**
-   * Adds a `where` clause to the query.
-   *
-   * Calling this method will delete only those rows that fulfill a specified condition.
-   *
-   * See docs: {@link https://orm.drizzle.team/docs/delete}
-   *
-   * @param where the `where` clause.
-   *
-   * @example
-   * You can use conditional operators and `sql function` to filter the rows to be deleted.
-   *
-   * ```ts
-   * // Delete all cars with green color
-   * db.delete(cars).where(eq(cars.color, 'green'));
-   * // or
-   * db.delete(cars).where(sql`${cars.color} = 'green'`)
-   * ```
-   *
-   * You can logically combine conditional operators with `and()` and `or()` operators:
-   *
-   * ```ts
-   * // Delete all BMW cars with a green color
-   * db.delete(cars).where(and(eq(cars.color, 'green'), eq(cars.brand, 'BMW')));
-   *
-   * // Delete all cars with the green or blue color
-   * db.delete(cars).where(or(eq(cars.color, 'green'), eq(cars.color, 'blue')));
-   * ```
-   */
-  where(where) {
-    this.config.where = where;
-    return this;
-  }
-  orderBy(...columns2) {
-    if (typeof columns2[0] === "function") {
-      const orderBy = columns2[0](
-        new Proxy(
-          this.config.table[Table.Symbol.Columns],
-          new SelectionProxyHandler({ sqlAliasedBehavior: "alias", sqlBehavior: "sql" })
-        )
-      );
-      const orderByArray = Array.isArray(orderBy) ? orderBy : [orderBy];
-      this.config.orderBy = orderByArray;
-    } else {
-      const orderByArray = columns2;
-      this.config.orderBy = orderByArray;
-    }
-    return this;
-  }
-  limit(limit) {
-    this.config.limit = limit;
-    return this;
-  }
-  returning(fields = this.table[SQLiteTable.Symbol.Columns]) {
-    this.config.returning = orderSelectedFields(fields);
-    return this;
-  }
-  /** @internal */
-  getSQL() {
-    return this.dialect.buildDeleteQuery(this.config);
-  }
-  toSQL() {
-    const { typings: _typings, ...rest } = this.dialect.sqlToQuery(this.getSQL());
-    return rest;
-  }
-  /** @internal */
-  _prepare(isOneTimeQuery = true) {
-    return this.session[isOneTimeQuery ? "prepareOneTimeQuery" : "prepareQuery"](
-      this.dialect.sqlToQuery(this.getSQL()),
-      this.config.returning,
-      this.config.returning ? "all" : "run",
-      true,
-      void 0,
-      {
-        type: "delete",
-        tables: extractUsedTable(this.config.table)
-      }
-    );
-  }
-  prepare() {
-    return this._prepare(false);
-  }
-  run = (placeholderValues) => {
-    return this._prepare().run(placeholderValues);
-  };
-  all = (placeholderValues) => {
-    return this._prepare().all(placeholderValues);
-  };
-  get = (placeholderValues) => {
-    return this._prepare().get(placeholderValues);
-  };
-  values = (placeholderValues) => {
-    return this._prepare().values(placeholderValues);
-  };
-  async execute(placeholderValues) {
-    return this._prepare().execute(placeholderValues);
-  }
-  $dynamic() {
-    return this;
-  }
-};
-
-// ../node_modules/drizzle-orm/casing.js
-function toSnakeCase(input2) {
-  const words = input2.replace(/['\u2019]/g, "").match(/[\da-z]+|[A-Z]+(?![a-z])|[A-Z][\da-z]+/g) ?? [];
-  return words.map((word) => word.toLowerCase()).join("_");
-}
-function toCamelCase(input2) {
-  const words = input2.replace(/['\u2019]/g, "").match(/[\da-z]+|[A-Z]+(?![a-z])|[A-Z][\da-z]+/g) ?? [];
-  return words.reduce((acc, word, i2) => {
-    const formattedWord = i2 === 0 ? word.toLowerCase() : `${word[0].toUpperCase()}${word.slice(1)}`;
-    return acc + formattedWord;
-  }, "");
-}
-function noopCase(input2) {
-  return input2;
-}
-var CasingCache = class {
-  static [entityKind] = "CasingCache";
-  /** @internal */
-  cache = {};
-  cachedTables = {};
-  convert;
-  constructor(casing) {
-    this.convert = casing === "snake_case" ? toSnakeCase : casing === "camelCase" ? toCamelCase : noopCase;
-  }
-  getColumnCasing(column) {
-    if (!column.keyAsName) return column.name;
-    const schema = column.table[Table.Symbol.Schema] ?? "public";
-    const tableName = column.table[Table.Symbol.OriginalName];
-    const key = `${schema}.${tableName}.${column.name}`;
-    if (!this.cache[key]) {
-      this.cacheTable(column.table);
-    }
-    return this.cache[key];
-  }
-  cacheTable(table) {
-    const schema = table[Table.Symbol.Schema] ?? "public";
-    const tableName = table[Table.Symbol.OriginalName];
-    const tableKey = `${schema}.${tableName}`;
-    if (!this.cachedTables[tableKey]) {
-      for (const column of Object.values(table[Table.Symbol.Columns])) {
-        const columnKey = `${tableKey}.${column.name}`;
-        this.cache[columnKey] = this.convert(column.name);
-      }
-      this.cachedTables[tableKey] = true;
-    }
-  }
-  clearCache() {
-    this.cache = {};
-    this.cachedTables = {};
-  }
-};
-
-// ../node_modules/drizzle-orm/sqlite-core/view-base.js
-var SQLiteViewBase = class extends View {
-  static [entityKind] = "SQLiteViewBase";
-};
-
 // ../node_modules/drizzle-orm/sqlite-core/dialect.js
+var escapeSQLiteName = memoizeEscape((name2) => `"${name2.replace(/"/g, '""')}"`);
+var rqbChunks = {
+  json: new StringChunk("json"),
+  object: new StringChunk("_object("),
+  groupArray: new StringChunk("_group_array(json_object("),
+  groupArrayClose: new StringChunk("))"),
+  relationFrom: new StringChunk(' as "r" from ('),
+  relationClose: new StringChunk(') as "t") as ')
+};
 var SQLiteDialect = class {
   static [entityKind] = "SQLiteDialect";
-  /** @internal */
-  casing;
-  constructor(config3) {
-    this.casing = new CasingCache(config3?.casing);
+  static [Symbol.hasInstance](value) {
+    return is(value, this);
   }
-  escapeName(name) {
-    return `"${name.replace(/"/g, '""')}"`;
+  codecs;
+  mapperGenerators;
+  constructor(config3) {
+    this.codecs = new CodecsCollection(resolveSQLiteTypeAlias, config3?.codecs);
+    this.mapperGenerators = config3?.useJitMappers ? {
+      rows: makeJitQueryMapper,
+      relationalRows: makeJitRqbMapper
+    } : {
+      rows: makeDefaultQueryMapper,
+      relationalRows: makeDefaultRqbMapper
+    };
+  }
+  escapeName(name2) {
+    return escapeSQLiteName(name2);
   }
   escapeParam(_num) {
     return "?";
@@ -31125,26 +32239,23 @@ var SQLiteDialect = class {
   }
   buildWithCTE(queries) {
     if (!queries?.length) return void 0;
-    const withSqlChunks = [sql`with `];
-    for (const [i2, w] of queries.entries()) {
-      withSqlChunks.push(sql`${sql.identifier(w._.alias)} as (${w._.sql})`);
-      if (i2 < queries.length - 1) {
-        withSqlChunks.push(sql`, `);
-      }
+    const queriesLen = queries.length;
+    const withSqlChunks = new Array(queriesLen + 1);
+    let writeIdx = 0;
+    withSqlChunks[writeIdx++] = commonStringChunks["with "];
+    for (let i2 = 0; i2 < queriesLen; ++i2) {
+      const w = queries[i2];
+      withSqlChunks[writeIdx++] = i2 < queriesLen - 1 ? sql`${sql.identifier(w._.alias)} as (${w._.sql}), ` : sql`${sql.identifier(w._.alias)} as (${w._.sql}) `;
     }
-    withSqlChunks.push(sql` `);
-    return sql.join(withSqlChunks);
+    return new SQL(withSqlChunks);
   }
-  buildDeleteQuery({
-    table,
-    where,
-    returning,
-    withList,
-    limit,
-    orderBy
-  }) {
+  buildDeleteQuery({ table, where, returning, withList, limit, orderBy, useSelectionCastCodecs }) {
     const withSql = this.buildWithCTE(withList);
-    const returningSql = returning ? sql` returning ${this.buildSelection(returning, { isSingleTable: true })}` : void 0;
+    const returningSql = returning ? sql` returning ${this.buildSelection(returning, {
+      isSingleTable: true,
+      ignoreCastCodecs: !useSelectionCastCodecs,
+      table
+    })}` : void 0;
     const whereSql = where ? sql` where ${where}` : void 0;
     const orderBySql = this.buildOrderBy(orderBy);
     const limitSql = this.buildLimit(limit);
@@ -31152,653 +32263,503 @@ var SQLiteDialect = class {
   }
   buildUpdateSet(table, set2) {
     const tableColumns = table[Table.Symbol.Columns];
-    const columnNames = Object.keys(tableColumns).filter(
-      (colName) => set2[colName] !== void 0 || tableColumns[colName]?.onUpdateFn !== void 0
-    );
-    const setSize2 = columnNames.length;
-    return sql.join(
-      columnNames.flatMap((colName, i2) => {
-        const col = tableColumns[colName];
-        const onUpdateFnResult = col.onUpdateFn?.();
-        const value = set2[colName] ?? (is(onUpdateFnResult, SQL) ? onUpdateFnResult : sql.param(onUpdateFnResult, col));
-        const res = sql`${sql.identifier(this.casing.getColumnCasing(col))} = ${value}`;
-        if (i2 < setSize2 - 1) {
-          return [res, sql.raw(", ")];
-        }
-        return [res];
-      })
-    );
+    const columnNames = Object.keys(tableColumns).filter((colName) => set2[colName] !== void 0 || tableColumns[colName]?.onUpdateFn !== void 0);
+    const setLength = columnNames.length;
+    const setArr = new Array(setLength);
+    for (let i2 = 0; i2 < columnNames.length; ++i2) {
+      const colName = columnNames[i2];
+      const col = tableColumns[colName];
+      let value;
+      if (set2[colName] !== void 0) value = set2[colName];
+      else {
+        const updateRes = col.onUpdateFn?.();
+        value = is(updateRes, SQL) ? updateRes : sql.param(updateRes, col);
+      }
+      setArr[i2] = i2 < setLength - 1 ? sql`${sql.identifier(col.name)} = ${value}, ` : sql`${sql.identifier(col.name)} = ${value}`;
+    }
+    return new SQL(setArr);
   }
-  buildUpdateQuery({
-    table,
-    set: set2,
-    where,
-    returning,
-    withList,
-    joins,
-    from,
-    limit,
-    orderBy
-  }) {
+  buildUpdateQuery({ table, set: set2, where, returning, withList, joins, from, limit, orderBy, useSelectionCastCodecs }) {
     const withSql = this.buildWithCTE(withList);
     const setSql = this.buildUpdateSet(table, set2);
-    const fromSql = from && sql.join([sql.raw(" from "), this.buildFromTable(from)]);
+    const fromSql = from && new SQL([commonStringChunks[" from "], this.buildFromTable(from)]);
     const joinsSql = this.buildJoins(joins);
-    const returningSql = returning ? sql` returning ${this.buildSelection(returning, { isSingleTable: true })}` : void 0;
+    const returningSql = returning ? sql` returning ${this.buildSelection(returning, {
+      isSingleTable: true,
+      ignoreCastCodecs: !useSelectionCastCodecs,
+      table
+    })}` : void 0;
     const whereSql = where ? sql` where ${where}` : void 0;
     const orderBySql = this.buildOrderBy(orderBy);
     const limitSql = this.buildLimit(limit);
     return sql`${withSql}update ${table} set ${setSql}${fromSql}${joinsSql}${whereSql}${returningSql}${orderBySql}${limitSql}`;
   }
   /**
-   * Builds selection SQL with provided fields/expressions
-   *
-   * Examples:
-   *
-   * `select <selection> from`
-   *
-   * `insert ... returning <selection>`
-   *
-   * If `isSingleTable` is true, then columns won't be prefixed with table name
-   */
-  buildSelection(fields, { isSingleTable = false } = {}) {
-    const columnsLen = fields.length;
-    const chunks = fields.flatMap(({ field }, i2) => {
-      const chunk = [];
-      if (is(field, SQL.Aliased) && field.isSelectionField) {
-        chunk.push(sql.identifier(field.fieldAlias));
-      } else if (is(field, SQL.Aliased) || is(field, SQL)) {
-        const query = is(field, SQL.Aliased) ? field.sql : field;
-        if (isSingleTable) {
-          chunk.push(
-            new SQL(
-              query.queryChunks.map((c2) => {
+  * Builds selection SQL with provided fields/expressions
+  *
+  * Examples:
+  *
+  * `select <selection> from`
+  *
+  * `insert ... returning <selection>`
+  *
+  * If `isSingleTable` is true, then columns won't be prefixed with table name
+  */
+  buildSelection(fields, { isSingleTable = false, ignoreCastCodecs = false, table } = {}) {
+    const { length: columnsLen } = fields;
+    const chunks = [];
+    const tableKind = chunkKindOf(table);
+    const tableName = table ? isChunk(table, tableKind, chunkKinds.sql) || isChunk(table, tableKind, chunkKinds.subquery) ? void 0 : table[Table.Symbol.IsAlias] || table[Table.Symbol.Schema] === void 0 ? table[Table.Symbol.Name] : `${table[Table.Symbol.Schema]}.${table[Table.Symbol.Name]}` : void 0;
+    for (let i2 = 0; i2 < columnsLen; ++i2) {
+      const { field, codecOverride, column, fieldType } = fields[i2];
+      const override = codecOverride;
+      switch (fieldType) {
+        case "Column": {
+          let name2;
+          if (isSingleTable) name2 = field.isAlias ? sql.identifier(getOriginalColumnFromAlias(field).name) : sql.identifier(field.name);
+          else name2 = field.isAlias ? getOriginalColumnFromAlias(field) : field;
+          const casted = ignoreCastCodecs ? name2 : this.codecs.apply(field, "cast", name2, override);
+          chunks.push(field.isAlias ? sql`${casted} as ${field}` : casted);
+          break;
+        }
+        case "SQL.Aliased":
+          if (field.isSelectionField) {
+            const query = !isSingleTable && field.origin !== void 0 ? sql`${sql.identifier(field.origin)}.${sql.identifier(field.fieldAlias)}` : sql.identifier(field.fieldAlias);
+            if (column && !ignoreCastCodecs) chunks.push(this.codecs.apply(column, "cast", query, override));
+            else chunks.push(query);
+          } else {
+            if (isSingleTable && tableName !== void 0) {
+              const { queryChunks } = field.sql;
+              const newChunks = new Array(queryChunks.length);
+              let abort = false;
+              for (let i3 = 0; i3 < queryChunks.length; ++i3) {
+                const c2 = queryChunks[i3];
                 if (is(c2, Column)) {
-                  return sql.identifier(this.casing.getColumnCasing(c2));
+                  const { table: table2 } = c2;
+                  if ((table2[Table.Symbol.IsAlias] || table2[Table.Symbol.Schema] === void 0 ? table2[Table.Symbol.Name] : `${table2[Table.Symbol.Schema]}.${table2[Table.Symbol.Name]}`) !== tableName) {
+                    abort = true;
+                    break;
+                  }
+                  newChunks[i3] = sql.identifier(c2.name);
+                } else newChunks[i3] = c2;
+              }
+              if (abort) chunks.push(column && !ignoreCastCodecs ? this.codecs.apply(column, "cast", field.sql, override) : field.sql);
+              else {
+                const newSql = new SQL(newChunks);
+                if (field.sql.shouldInlineParams) newSql.inlineParams();
+                chunks.push(column && !ignoreCastCodecs ? this.codecs.apply(column, "cast", newSql, override) : newSql);
+              }
+            } else chunks.push(column && !ignoreCastCodecs ? this.codecs.apply(column, "cast", field.sql, override) : field.sql);
+            chunks.push(sql` as ${sql.identifier(field.fieldAlias)}`);
+          }
+          break;
+        case "SQL":
+          if (isSingleTable && tableName !== void 0) {
+            const { queryChunks } = field;
+            const newChunks = new Array(queryChunks.length);
+            let abort = false;
+            for (let i3 = 0; i3 < queryChunks.length; ++i3) {
+              const c2 = queryChunks[i3];
+              if (is(c2, Column)) {
+                const { table: table2 } = c2;
+                if ((table2[Table.Symbol.IsAlias] || table2[Table.Symbol.Schema] === void 0 ? table2[Table.Symbol.Name] : `${table2[Table.Symbol.Schema]}.${table2[Table.Symbol.Name]}`) !== tableName) {
+                  abort = true;
+                  break;
                 }
-                return c2;
-              })
-            )
-          );
-        } else {
-          chunk.push(query);
-        }
-        if (is(field, SQL.Aliased)) {
-          chunk.push(sql` as ${sql.identifier(field.fieldAlias)}`);
-        }
-      } else if (is(field, Column)) {
-        const tableName = field.table[Table.Symbol.Name];
-        if (field.columnType === "SQLiteNumericBigInt") {
-          if (isSingleTable) {
-            chunk.push(
-              sql`cast(${sql.identifier(this.casing.getColumnCasing(field))} as text)`
-            );
-          } else {
-            chunk.push(
-              sql`cast(${sql.identifier(tableName)}.${sql.identifier(this.casing.getColumnCasing(field))} as text)`
-            );
-          }
-        } else {
-          if (isSingleTable) {
-            chunk.push(sql.identifier(this.casing.getColumnCasing(field)));
-          } else {
-            chunk.push(
-              sql`${sql.identifier(tableName)}.${sql.identifier(this.casing.getColumnCasing(field))}`
-            );
-          }
-        }
-      } else if (is(field, Subquery)) {
-        const entries = Object.entries(field._.selectedFields);
-        if (entries.length === 1) {
-          const entry = entries[0][1];
-          const fieldDecoder = is(entry, SQL) ? entry.decoder : is(entry, Column) ? { mapFromDriverValue: (v2) => entry.mapFromDriverValue(v2) } : entry.sql.decoder;
-          if (fieldDecoder) field._.sql.decoder = fieldDecoder;
-        }
-        chunk.push(field);
+                newChunks[i3] = sql.identifier(c2.name);
+              } else newChunks[i3] = c2;
+            }
+            if (abort) chunks.push(column && !ignoreCastCodecs ? this.codecs.apply(column, "cast", field, override) : field);
+            else {
+              const newSql = new SQL(newChunks);
+              if (field.shouldInlineParams) newSql.inlineParams();
+              chunks.push(column && !ignoreCastCodecs ? this.codecs.apply(column, "cast", newSql, override) : newSql);
+            }
+          } else chunks.push(column && !ignoreCastCodecs ? this.codecs.apply(column, "cast", field, override) : field);
+          break;
+        case "Subquery":
+          if (!field._.isWith) {
+            const inner = sql`(${field._.sql})`;
+            chunks.push(sql`${column && !ignoreCastCodecs ? this.codecs.apply(column, "cast", inner, override) : inner} ${sql.identifier(field._.alias)}`);
+          } else chunks.push(column && !ignoreCastCodecs ? this.codecs.apply(column, "cast", field, override) : field);
       }
-      if (i2 < columnsLen - 1) {
-        chunk.push(sql`, `);
-      }
-      return chunk;
-    });
-    return sql.join(chunks);
+      if (i2 < columnsLen - 1) chunks.push(commonStringChunks[", "]);
+    }
+    return new SQL(chunks);
   }
   buildJoins(joins) {
-    if (!joins || joins.length === 0) {
-      return void 0;
-    }
+    if (!joins || joins.length === 0) return;
     const joinsArray = [];
-    if (joins) {
-      for (const [index2, joinMeta] of joins.entries()) {
-        if (index2 === 0) {
-          joinsArray.push(sql` `);
-        }
-        const table = joinMeta.table;
-        const onSql = joinMeta.on ? sql` on ${joinMeta.on}` : void 0;
-        if (is(table, SQLiteTable)) {
-          const tableName = table[SQLiteTable.Symbol.Name];
-          const tableSchema = table[SQLiteTable.Symbol.Schema];
-          const origTableName = table[SQLiteTable.Symbol.OriginalName];
-          const alias = tableName === origTableName ? void 0 : joinMeta.alias;
-          joinsArray.push(
-            sql`${sql.raw(joinMeta.joinType)} join ${tableSchema ? sql`${sql.identifier(tableSchema)}.` : void 0}${sql.identifier(
-              origTableName
-            )}${alias && sql` ${sql.identifier(alias)}`}${onSql}`
-          );
-        } else {
-          joinsArray.push(
-            sql`${sql.raw(joinMeta.joinType)} join ${table}${onSql}`
-          );
-        }
-        if (index2 < joins.length - 1) {
-          joinsArray.push(sql` `);
-        }
-      }
+    if (joins) for (const [index2, joinMeta] of joins.entries()) {
+      if (index2 === 0) joinsArray.push(commonStringChunks[" "]);
+      const table = joinMeta.table;
+      const onSql = joinMeta.on ? sql` on ${joinMeta.on}` : void 0;
+      if (is(table, SQLiteTable)) joinsArray.push(sql`${new StringChunk(joinMeta.joinType)} join ${table[Table.Symbol.IsAlias] ? aliasedTableSQL(table) : table}${onSql}`);
+      else joinsArray.push(sql`${new StringChunk(joinMeta.joinType)} join ${table}${onSql}`);
+      if (index2 < joins.length - 1) joinsArray.push(commonStringChunks[" "]);
     }
-    return sql.join(joinsArray);
+    return new SQL(joinsArray);
   }
   buildLimit(limit) {
-    return typeof limit === "object" || typeof limit === "number" && limit >= 0 ? sql` limit ${limit}` : void 0;
+    return typeof limit === "object" || typeof limit === "number" ? sql` limit ${limit}` : void 0;
   }
   buildOrderBy(orderBy) {
     const orderByList = [];
-    if (orderBy) {
-      for (const [index2, orderByValue] of orderBy.entries()) {
-        orderByList.push(orderByValue);
-        if (index2 < orderBy.length - 1) {
-          orderByList.push(sql`, `);
-        }
-      }
+    if (orderBy) for (const [index2, orderByValue] of orderBy.entries()) {
+      orderByList.push(orderByValue);
+      if (index2 < orderBy.length - 1) orderByList.push(commonStringChunks[", "]);
     }
     return orderByList.length > 0 ? sql` order by ${sql.join(orderByList)}` : void 0;
   }
   buildFromTable(table) {
-    if (is(table, Table) && table[Table.Symbol.IsAlias]) {
-      return sql`${sql`${sql.identifier(table[Table.Symbol.Schema] ?? "")}.`.if(table[Table.Symbol.Schema])}${sql.identifier(
-        table[Table.Symbol.OriginalName]
-      )} ${sql.identifier(table[Table.Symbol.Name])}`;
+    if (is(table, Table) && table[Table.Symbol.IsAlias]) return aliasedTableSQL(table);
+    if (is(table, View) && table[ViewBaseConfig].isAlias) {
+      let fullName = sql`${sql.identifier(table[ViewBaseConfig].originalName)}`;
+      if (table[ViewBaseConfig].schema) fullName = sql`${sql.identifier(table[ViewBaseConfig].schema)}.${fullName}`;
+      return sql`${fullName} ${sql.identifier(table[ViewBaseConfig].name)}`;
     }
     return table;
   }
-  buildSelectQuery({
-    withList,
-    fields,
-    fieldsFlat,
-    where,
-    having,
-    table,
-    joins,
-    orderBy,
-    groupBy,
-    limit,
-    offset: offset2,
-    distinct,
-    setOperators
-  }) {
-    const fieldsList = fieldsFlat ?? orderSelectedFields(fields);
-    for (const f2 of fieldsList) {
-      if (is(f2.field, Column) && getTableName(f2.field.table) !== (is(table, Subquery) ? table._.alias : is(table, SQLiteViewBase) ? table[ViewBaseConfig].name : is(table, SQL) ? void 0 : getTableName(table)) && !((table2) => joins?.some(
-        ({ alias }) => alias === (table2[Table.Symbol.IsAlias] ? getTableName(table2) : table2[Table.Symbol.BaseName])
-      ))(f2.field.table)) {
-        const tableName = getTableName(f2.field.table);
-        throw new Error(
-          `Your "${f2.path.join(
-            "->"
-          )}" field references a column "${tableName}"."${f2.field.name}", but the table "${tableName}" is not part of the query! Did you forget to join it?`
-        );
-      }
+  buildSelectQuery({ withList, fields, fieldsFlat, where, having, table, joins, orderBy, groupBy, limit, offset: offset2, distinct, setOperators, useSelectionCastCodecs }) {
+    const fieldsList = fieldsFlat ?? orderSelectedFields(fields, void 0, this.codecs);
+    const tableKind = chunkKindOf(table);
+    const ownTableName = isChunk(table, tableKind, chunkKinds.subquery) ? table._.alias : isChunk(table, tableKind, chunkKinds.view) ? table[ViewBaseConfig].name : isChunk(table, tableKind, chunkKinds.sql) ? void 0 : getTableName(table);
+    for (const f2 of fieldsList) if (is(f2.field, Column) && getTableName(f2.field.table) !== ownTableName && !((table2) => joins?.some(({ alias }) => alias === (table2[Table.Symbol.IsAlias] ? getTableName(table2) : table2[Table.Symbol.BaseName])))(f2.field.table)) {
+      const tableName = getTableName(f2.field.table);
+      throw new Error(`Your "${f2.path.join("->")}" field references a column "${tableName}"."${f2.field.name}", but the table "${tableName}" is not part of the query! Did you forget to join it?`);
     }
     const isSingleTable = !joins || joins.length === 0;
     const withSql = this.buildWithCTE(withList);
     const distinctSql = distinct ? sql` distinct` : void 0;
-    const selection = this.buildSelection(fieldsList, { isSingleTable });
+    const selection = this.buildSelection(fieldsList, {
+      isSingleTable,
+      table,
+      ignoreCastCodecs: !useSelectionCastCodecs || setOperators.length > 0
+    });
     const tableSql = this.buildFromTable(table);
     const joinsSql = this.buildJoins(joins);
     const whereSql = where ? sql` where ${where}` : void 0;
     const havingSql = having ? sql` having ${having}` : void 0;
     const groupByList = [];
-    if (groupBy) {
-      for (const [index2, groupByValue] of groupBy.entries()) {
-        groupByList.push(groupByValue);
-        if (index2 < groupBy.length - 1) {
-          groupByList.push(sql`, `);
-        }
-      }
+    if (groupBy) for (const [index2, groupByValue] of groupBy.entries()) {
+      groupByList.push(groupByValue);
+      if (index2 < groupBy.length - 1) groupByList.push(commonStringChunks[", "]);
     }
     const groupBySql = groupByList.length > 0 ? sql` group by ${sql.join(groupByList)}` : void 0;
     const orderBySql = this.buildOrderBy(orderBy);
     const limitSql = this.buildLimit(limit);
     const offsetSql = offset2 ? sql` offset ${offset2}` : void 0;
     const finalQuery = sql`${withSql}select${distinctSql} ${selection} from ${tableSql}${joinsSql}${whereSql}${groupBySql}${havingSql}${orderBySql}${limitSql}${offsetSql}`;
-    if (setOperators.length > 0) {
-      return this.buildSetOperations(finalQuery, setOperators);
-    }
+    if (setOperators.length > 0) return this.buildSetOperations(finalQuery, fieldsList, useSelectionCastCodecs, setOperators);
     return finalQuery;
   }
-  buildSetOperations(leftSelect, setOperators) {
-    const [setOperator, ...rest] = setOperators;
-    if (!setOperator) {
-      throw new Error("Cannot pass undefined values to any set operator");
+  buildSetOperations(leftSelect, outputSelection, useSelectionCastCodecs, setOperators) {
+    for (let i2 = 0; i2 < setOperators.length; ++i2) {
+      const setOperator = setOperators[i2];
+      leftSelect = this.buildSetOperationQuery({
+        leftSelect,
+        setOperator
+      });
+      const rightSelection = orderSelectedFields(setOperator.rightSelect.getSelectedFields());
+      for (let j = 0; j < outputSelection.length; ++j) {
+        const l4 = outputSelection[j];
+        const lPath = l4.path.join(".");
+        const r2 = rightSelection.find((e2) => e2.path.join(".") === lPath);
+        const lc = l4.codecOverride ?? l4.column?.codec;
+        const rc2 = r2.codecOverride ?? r2.column?.codec;
+        l4.codecOverride = lc && rc2 ? resolveUnionType(lc, rc2) : lc;
+      }
     }
-    if (rest.length === 0) {
-      return this.buildSetOperationQuery({ leftSelect, setOperator });
+    for (let i2 = 0; i2 < outputSelection.length; ++i2) {
+      const out = outputSelection[i2];
+      out.codec = out.codecOverride ? this.codecs.get(out.column, "normalize", out.codecOverride) : out.codec;
     }
-    return this.buildSetOperations(
-      this.buildSetOperationQuery({ leftSelect, setOperator }),
-      rest
-    );
+    return !useSelectionCastCodecs ? leftSelect : sql`select ${this.buildSelection(outputSelection.map((field) => {
+      if (field.fieldType === "SQL.Aliased") {
+        const ref = field.field.clone();
+        ref.isSelectionField = true;
+        return {
+          ...field,
+          field: ref,
+          fieldType: "SQL.Aliased"
+        };
+      }
+      if (field.fieldType === "Column" && field.field.isAlias) {
+        const ref = new SQL.Aliased(sql`${sql.identifier(field.field.name)}`, field.field.name);
+        ref.isSelectionField = true;
+        return {
+          ...field,
+          field: ref,
+          fieldType: "SQL.Aliased"
+        };
+      }
+      if (field.fieldType === "Subquery") {
+        const ref = new SQL.Aliased(sql`${field.field.getSQL()}`, field.field._.alias);
+        ref.isSelectionField = true;
+        return {
+          ...field,
+          field: ref,
+          fieldType: "SQL.Aliased"
+        };
+      }
+      return field;
+    }), {
+      isSingleTable: true,
+      ignoreCastCodecs: !useSelectionCastCodecs
+    })} from (${leftSelect}) ${sql.identifier("drizzle_union")}`;
   }
-  buildSetOperationQuery({
-    leftSelect,
-    setOperator: { type, isAll, rightSelect, limit, orderBy, offset: offset2 }
-  }) {
+  buildSetOperationQuery({ leftSelect, setOperator: { type, isAll, rightSelect, limit, orderBy, offset: offset2 } }) {
     const leftChunk = sql`${leftSelect.getSQL()} `;
     const rightChunk = sql`${rightSelect.getSQL()}`;
     let orderBySql;
     if (orderBy && orderBy.length > 0) {
       const orderByValues = [];
-      for (const singleOrderBy of orderBy) {
-        if (is(singleOrderBy, SQLiteColumn)) {
-          orderByValues.push(sql.identifier(singleOrderBy.name));
-        } else if (is(singleOrderBy, SQL)) {
-          for (let i2 = 0; i2 < singleOrderBy.queryChunks.length; i2++) {
-            const chunk = singleOrderBy.queryChunks[i2];
-            if (is(chunk, SQLiteColumn)) {
-              singleOrderBy.queryChunks[i2] = sql.identifier(
-                this.casing.getColumnCasing(chunk)
-              );
-            }
-          }
-          orderByValues.push(sql`${singleOrderBy}`);
-        } else {
-          orderByValues.push(sql`${singleOrderBy}`);
-        }
-      }
-      orderBySql = sql` order by ${sql.join(orderByValues, sql`, `)}`;
+      for (const singleOrderBy of orderBy) if (is(singleOrderBy, SQLiteColumn)) orderByValues.push(sql.identifier(singleOrderBy.name));
+      else if (is(singleOrderBy, SQL)) orderByValues.push(sql`${unqualifyColumns(singleOrderBy)}`);
+      else orderByValues.push(sql`${singleOrderBy}`);
+      orderBySql = sql` order by ${sql.join(orderByValues, commonStringChunks[", "])}`;
     }
     const limitSql = typeof limit === "object" || typeof limit === "number" && limit >= 0 ? sql` limit ${limit}` : void 0;
-    const operatorChunk = sql.raw(`${type} ${isAll ? "all " : ""}`);
+    const operatorChunk = new StringChunk(`${type} ${isAll ? "all " : ""}`);
     const offsetSql = offset2 ? sql` offset ${offset2}` : void 0;
     return sql`${leftChunk}${operatorChunk}${rightChunk}${orderBySql}${limitSql}${offsetSql}`;
   }
-  buildInsertQuery({
-    table,
-    values: valuesOrSelect,
-    onConflict,
-    returning,
-    withList,
-    select
-  }) {
-    const valuesSqlList = [];
+  buildInsertQuery({ table, values: valuesOrSelect, onConflict, returning, withList, select, columnList, useSelectionCastCodecs }) {
     const columns2 = table[Table.Symbol.Columns];
-    const colEntries = Object.entries(columns2).filter(
-      ([_, col]) => !col.shouldDisableInsert()
-    );
-    const insertOrder = colEntries.map(([, column]) => sql.identifier(this.casing.getColumnCasing(column)));
-    if (select) {
-      const select2 = valuesOrSelect;
-      if (is(select2, SQL)) {
-        valuesSqlList.push(select2);
-      } else {
-        valuesSqlList.push(select2.getSQL());
-      }
-    } else {
+    const colEntries = columnList ? columnList.map((name2) => [name2, columns2[name2]]) : Object.entries(columns2);
+    const colEntriesFiltered = select && !is(valuesOrSelect, SQL) ? Object.keys(valuesOrSelect.getSelectedFields()).map((key) => [key, columns2[key]]) : colEntries.filter(([_, col]) => !col.shouldDisableInsert());
+    const insertOrderArr = new Array(colEntriesFiltered.length * 2 + 1);
+    let writeIdx = 0;
+    insertOrderArr[writeIdx++] = commonStringChunks["("];
+    for (let i2 = 0; i2 < colEntriesFiltered.length; ++i2) {
+      const [, { name: name2 }] = colEntriesFiltered[i2];
+      insertOrderArr[writeIdx++] = sql.identifier(name2);
+      if (i2 < colEntriesFiltered.length - 1) insertOrderArr[writeIdx++] = commonStringChunks[", "];
+    }
+    insertOrderArr[writeIdx++] = commonStringChunks[")"];
+    const insertOrder = new SQL(insertOrderArr);
+    let valuesSqlList;
+    if (select) valuesSqlList = [valuesOrSelect.getSQL()];
+    else {
       const values = valuesOrSelect;
-      valuesSqlList.push(sql.raw("values "));
-      for (const [valueIndex, value] of values.entries()) {
-        const valueList = [];
-        for (const [fieldName, col] of colEntries) {
+      const cells = new Array(values.length * colEntriesFiltered.length);
+      let writeIdx2 = 0;
+      for (let valueIndex = 0; valueIndex < values.length; ++valueIndex) {
+        const value = values[valueIndex];
+        for (let i2 = 0; i2 < colEntriesFiltered.length; ++i2) {
+          const [fieldName, col] = colEntriesFiltered[i2];
           const colValue = value[fieldName];
-          if (colValue === void 0 || is(colValue, Param) && colValue.value === void 0) {
-            let defaultValue;
-            if (col.default !== null && col.default !== void 0) {
-              defaultValue = is(col.default, SQL) ? col.default : sql.param(col.default, col);
-            } else if (col.defaultFn !== void 0) {
-              const defaultFnResult = col.defaultFn();
-              defaultValue = is(defaultFnResult, SQL) ? defaultFnResult : sql.param(defaultFnResult, col);
-            } else if (!col.default && col.onUpdateFn !== void 0) {
-              const onUpdateFnResult = col.onUpdateFn();
-              defaultValue = is(onUpdateFnResult, SQL) ? onUpdateFnResult : sql.param(onUpdateFnResult, col);
-            } else {
-              defaultValue = sql`null`;
-            }
-            valueList.push(defaultValue);
-          } else {
-            valueList.push(colValue);
-          }
-        }
-        valuesSqlList.push(valueList);
-        if (valueIndex < values.length - 1) {
-          valuesSqlList.push(sql`, `);
+          if (colValue === void 0) {
+            if (col.defaultFn !== void 0) cells[writeIdx2++] = col.defaultFn();
+            else if (col.default !== null && col.default !== void 0) cells[writeIdx2++] = col.default;
+            else if (col.onUpdateFn !== void 0) cells[writeIdx2++] = col.onUpdateFn();
+            else cells[writeIdx2++] = commonStringChunks["null"];
+          } else cells[writeIdx2++] = colValue;
         }
       }
+      valuesSqlList = [commonStringChunks["values "], new ValueRows(cells, colEntriesFiltered.map(([, col]) => col))];
     }
     const withSql = this.buildWithCTE(withList);
-    const valuesSql = sql.join(valuesSqlList);
-    const returningSql = returning ? sql` returning ${this.buildSelection(returning, { isSingleTable: true })}` : void 0;
+    const valuesSql = new SQL(valuesSqlList);
+    const returningSql = returning ? sql` returning ${this.buildSelection(returning, {
+      isSingleTable: true,
+      ignoreCastCodecs: !useSelectionCastCodecs,
+      table
+    })}` : void 0;
     const onConflictSql = onConflict?.length ? sql.join(onConflict) : void 0;
     return sql`${withSql}insert into ${table} ${insertOrder} ${valuesSql}${onConflictSql}${returningSql}`;
   }
   sqlToQuery(sql2, invokeSource) {
     return sql2.toQuery({
-      casing: this.casing,
       escapeName: this.escapeName,
       escapeParam: this.escapeParam,
       escapeString: this.escapeString,
+      codecs: this.codecs,
       invokeSource
     });
   }
-  buildRelationalQuery({
-    fullSchema,
-    schema,
-    tableNamesMap,
-    table,
-    tableConfig,
-    queryConfig: config3,
-    tableAlias,
-    nestedQueryRelation,
-    joinOn
-  }) {
-    let selection = [];
-    let limit, offset2, orderBy = [], where;
-    const joins = [];
-    if (config3 === true) {
-      const selectionEntries = Object.entries(tableConfig.columns);
-      selection = selectionEntries.map(([key, value]) => ({
-        dbKey: value.name,
-        tsKey: key,
-        field: aliasedTableColumn(value, tableAlias),
-        relationTableTsKey: void 0,
-        isJson: false,
-        selection: []
-      }));
-    } else {
-      const aliasedColumns = Object.fromEntries(
-        Object.entries(tableConfig.columns).map(([key, value]) => [
-          key,
-          aliasedTableColumn(value, tableAlias)
-        ])
-      );
-      if (config3.where) {
-        const whereSql = typeof config3.where === "function" ? config3.where(aliasedColumns, getOperators()) : config3.where;
-        where = whereSql && mapColumnsInSQLToAlias(whereSql, tableAlias);
-      }
-      const fieldsSelection = [];
-      let selectedColumns = [];
-      if (config3.columns) {
-        let isIncludeMode = false;
-        for (const [field, value] of Object.entries(config3.columns)) {
-          if (value === void 0) {
-            continue;
-          }
-          if (field in tableConfig.columns) {
-            if (!isIncludeMode && value === true) {
-              isIncludeMode = true;
-            }
-            selectedColumns.push(field);
-          }
-        }
-        if (selectedColumns.length > 0) {
-          selectedColumns = isIncludeMode ? selectedColumns.filter((c2) => config3.columns?.[c2] === true) : Object.keys(tableConfig.columns).filter(
-            (key) => !selectedColumns.includes(key)
-          );
-        }
-      } else {
-        selectedColumns = Object.keys(tableConfig.columns);
-      }
-      for (const field of selectedColumns) {
-        const column = tableConfig.columns[field];
-        fieldsSelection.push({ tsKey: field, value: column });
-      }
-      let selectedRelations = [];
-      if (config3.with) {
-        selectedRelations = Object.entries(config3.with).filter(
-          (entry) => !!entry[1]
-        ).map(([tsKey, queryConfig]) => ({
-          tsKey,
-          queryConfig,
-          relation: tableConfig.relations[tsKey]
-        }));
-      }
-      let extras;
-      if (config3.extras) {
-        extras = typeof config3.extras === "function" ? config3.extras(aliasedColumns, { sql }) : config3.extras;
-        for (const [tsKey, value] of Object.entries(extras)) {
-          fieldsSelection.push({
-            tsKey,
-            value: mapColumnsInAliasedSQLToAlias(value, tableAlias)
-          });
-        }
-      }
-      for (const { tsKey, value } of fieldsSelection) {
-        selection.push({
-          dbKey: is(value, SQL.Aliased) ? value.fieldAlias : tableConfig.columns[tsKey].name,
-          tsKey,
-          field: is(value, Column) ? aliasedTableColumn(value, tableAlias) : value,
-          relationTableTsKey: void 0,
-          isJson: false,
-          selection: []
-        });
-      }
-      let orderByOrig = typeof config3.orderBy === "function" ? config3.orderBy(aliasedColumns, getOrderByOperators()) : config3.orderBy ?? [];
-      if (!Array.isArray(orderByOrig)) {
-        orderByOrig = [orderByOrig];
-      }
-      orderBy = orderByOrig.map((orderByValue) => {
-        if (is(orderByValue, Column)) {
-          return aliasedTableColumn(orderByValue, tableAlias);
-        }
-        return mapColumnsInSQLToAlias(orderByValue, tableAlias);
-      });
-      limit = config3.limit;
-      offset2 = config3.offset;
-      for (const {
-        tsKey: selectedRelationTsKey,
-        queryConfig: selectedRelationConfigValue,
-        relation
-      } of selectedRelations) {
-        const normalizedRelation = normalizeRelation(
-          schema,
-          tableNamesMap,
-          relation
-        );
-        const relationTableName = getTableUniqueName(relation.referencedTable);
-        const relationTableTsName = tableNamesMap[relationTableName];
-        const relationTableAlias = `${tableAlias}_${selectedRelationTsKey}`;
-        const joinOn2 = and(
-          ...normalizedRelation.fields.map(
-            (field2, i2) => eq(
-              aliasedTableColumn(
-                normalizedRelation.references[i2],
-                relationTableAlias
-              ),
-              aliasedTableColumn(field2, tableAlias)
-            )
-          )
-        );
-        const builtRelation = this.buildRelationalQuery({
-          fullSchema,
-          schema,
-          tableNamesMap,
-          table: fullSchema[relationTableTsName],
-          tableConfig: schema[relationTableTsName],
-          queryConfig: is(relation, One) ? selectedRelationConfigValue === true ? { limit: 1 } : { ...selectedRelationConfigValue, limit: 1 } : selectedRelationConfigValue,
-          tableAlias: relationTableAlias,
-          joinOn: joinOn2,
-          nestedQueryRelation: relation
-        });
-        const field = sql`(${builtRelation.sql})`.as(selectedRelationTsKey);
-        selection.push({
-          dbKey: selectedRelationTsKey,
-          tsKey: selectedRelationTsKey,
-          field,
-          relationTableTsKey: relationTableTsName,
-          isJson: true,
-          selection: builtRelation.selection
-        });
-      }
-    }
-    if (selection.length === 0) {
-      throw new DrizzleError({
-        message: `No fields selected for table "${tableConfig.tsName}" ("${tableAlias}"). You need to have at least one item in "columns", "with" or "extras". If you need to select all columns, omit the "columns" key or set it to undefined.`
-      });
-    }
-    let result;
-    where = and(joinOn, where);
-    if (nestedQueryRelation) {
-      let field = sql`json_array(${sql.join(
-        selection.map(
-          ({ field: field2 }) => is(field2, SQLiteColumn) ? sql.identifier(this.casing.getColumnCasing(field2)) : is(field2, SQL.Aliased) ? field2.sql : field2
-        ),
-        sql`, `
-      )})`;
-      if (is(nestedQueryRelation, Many)) {
-        field = sql`coalesce(json_group_array(${field}), json_array())`;
-      }
-      const nestedSelection = [
-        {
-          dbKey: "data",
-          tsKey: "data",
-          field: field.as("data"),
-          isJson: true,
-          relationTableTsKey: tableConfig.tsName,
-          selection
-        }
-      ];
-      const needsSubquery = limit !== void 0 || offset2 !== void 0 || orderBy.length > 0;
-      if (needsSubquery) {
-        result = this.buildSelectQuery({
-          table: aliasedTable(table, tableAlias),
-          fields: {},
-          fieldsFlat: [
-            {
-              path: [],
-              field: sql.raw("*")
-            }
-          ],
-          where,
-          limit,
-          offset: offset2,
-          orderBy,
-          setOperators: []
-        });
-        where = void 0;
-        limit = void 0;
-        offset2 = void 0;
-        orderBy = void 0;
-      } else {
-        result = aliasedTable(table, tableAlias);
-      }
-      result = this.buildSelectQuery({
-        table: is(result, SQLiteTable) ? result : new Subquery(result, {}, tableAlias),
-        fields: {},
-        fieldsFlat: nestedSelection.map(({ field: field2 }) => ({
-          path: [],
-          field: is(field2, Column) ? aliasedTableColumn(field2, tableAlias) : field2
-        })),
-        joins,
-        where,
-        limit,
-        offset: offset2,
-        orderBy,
-        setOperators: []
-      });
-    } else {
-      result = this.buildSelectQuery({
-        table: aliasedTable(table, tableAlias),
-        fields: {},
-        fieldsFlat: selection.map(({ field }) => ({
-          path: [],
-          field: is(field, Column) ? aliasedTableColumn(field, tableAlias) : field
-        })),
-        joins,
-        where,
-        limit,
-        offset: offset2,
-        orderBy,
-        setOperators: []
-      });
-    }
+  buildRelationalQuery(config3) {
+    const chunks = [];
+    const selection = this.collectRelationalQuery(config3, chunks);
     return {
-      tableTsKey: tableConfig.tsName,
-      sql: result,
+      sql: new SQL(chunks),
       selection
     };
   }
-};
-var SQLiteSyncDialect = class extends SQLiteDialect {
-  static [entityKind] = "SQLiteSyncDialect";
-  migrate(migrations, session, config3) {
-    const migrationsTable = config3 === void 0 ? "__drizzle_migrations" : typeof config3 === "string" ? "__drizzle_migrations" : config3.migrationsTable ?? "__drizzle_migrations";
-    const migrationTableCreate = sql`
-			CREATE TABLE IF NOT EXISTS ${sql.identifier(migrationsTable)} (
-				id SERIAL PRIMARY KEY,
-				hash text NOT NULL,
-				created_at numeric
-			)
-		`;
-    session.run(migrationTableCreate);
-    const dbMigrations = session.values(
-      sql`SELECT id, hash, created_at FROM ${sql.identifier(migrationsTable)} ORDER BY created_at DESC LIMIT 1`
-    );
-    const lastDbMigration = dbMigrations[0] ?? void 0;
-    session.run(sql`BEGIN`);
-    try {
-      for (const migration of migrations) {
-        if (!lastDbMigration || Number(lastDbMigration[2]) < migration.folderMillis) {
-          for (const stmt of migration.sql) {
-            session.run(sql.raw(stmt));
-          }
-          session.run(
-            sql`INSERT INTO ${sql.identifier(
-              migrationsTable
-            )} ("hash", "created_at") VALUES(${migration.hash}, ${migration.folderMillis})`
-          );
-        }
-      }
-      session.run(sql`COMMIT`);
-    } catch (e2) {
-      session.run(sql`ROLLBACK`);
-      throw e2;
+  collectRelationalQuery({ schema, table, tableConfig, queryConfig: config3, relationWhere, mode, nested, errorPath, depth, through, jsonb, withSubqueries, usedTables }, collectTo) {
+    const selection = [];
+    const isSingle = mode === "first";
+    const params = config3 === true ? void 0 : config3;
+    const currentPath = errorPath ?? "";
+    const currentDepth = depth ?? 0;
+    const collector = withSubqueries ?? {
+      subqueries: /* @__PURE__ */ new Map(),
+      usedTables
+    };
+    if (!currentDepth) {
+      collectSubqueryAndUsedTables(collector, table);
+      table = aliasedTable(table, `d${currentDepth}`);
     }
-  }
-};
-var SQLiteAsyncDialect = class extends SQLiteDialect {
-  static [entityKind] = "SQLiteAsyncDialect";
-  async migrate(migrations, session, config3) {
-    const migrationsTable = config3 === void 0 ? "__drizzle_migrations" : typeof config3 === "string" ? "__drizzle_migrations" : config3.migrationsTable ?? "__drizzle_migrations";
-    const migrationTableCreate = sql`
-			CREATE TABLE IF NOT EXISTS ${sql.identifier(migrationsTable)} (
-				id SERIAL PRIMARY KEY,
-				hash text NOT NULL,
-				created_at numeric
-			)
-		`;
-    await session.run(migrationTableCreate);
-    const dbMigrations = await session.values(
-      sql`SELECT id, hash, created_at FROM ${sql.identifier(migrationsTable)} ORDER BY created_at DESC LIMIT 1`
-    );
-    const lastDbMigration = dbMigrations[0] ?? void 0;
-    await session.transaction(async (tx) => {
-      for (const migration of migrations) {
-        if (!lastDbMigration || Number(lastDbMigration[2]) < migration.folderMillis) {
-          for (const stmt of migration.sql) {
-            await tx.run(sql.raw(stmt));
-          }
-          await tx.run(
-            sql`INSERT INTO ${sql.identifier(
-              migrationsTable
-            )} ("hash", "created_at") VALUES(${migration.hash}, ${migration.folderMillis})`
-          );
-        }
+    const tableRef = table[Qualifier];
+    const limit = isSingle ? 1 : params?.limit;
+    const offset2 = params?.offset;
+    const { sql: where } = relationalQueryWhereToSQL(table, params, tableConfig.relations, schema, collector, relationWhere);
+    const order2 = params?.orderBy ? relationsOrderToSQL(table, params.orderBy, tableConfig.relations, schema, collector) : void 0;
+    const withParam = params ? params.with : void 0;
+    const withKeys = [];
+    if (withParam) {
+      for (const key of Object.keys(withParam)) if (withParam[key]) withKeys.push(key);
+    }
+    const withIdx = currentDepth ? -1 : collectTo.length;
+    if (!currentDepth) collectTo.push(void 0);
+    collectTo.push(commonStringChunks["select "]);
+    let selected = buildRqbColumns(tableRef, tableConfig.table[TableColumns], selection, !!nested, tableConfig.name, this.codecs, collectTo, params?.columns) ? 1 : 0;
+    if (params?.extras) {
+      const mark = collectTo.length;
+      if (selected) collectTo.push(commonStringChunks[", "]);
+      const extras = relationExtrasToSQL(table, params.extras, this.codecs, !!nested, collectTo);
+      selection.push(...extras.selection);
+      if (extras.sql) ++selected;
+      else collectTo.length = mark;
+    }
+    if (!selected && !withKeys.length) throw new DrizzleError({ message: `No fields selected for table "${tableConfig.name}"${currentPath ? ` ("${currentPath}")` : ""}` });
+    for (const k of withKeys) {
+      const join10 = withParam[k];
+      const relation = tableConfig.relations[k];
+      if (!relation) throw new DrizzleError({ message: `Unknown relation "${tableConfig.name}" -> "${k}"` });
+      const isSingle2 = relation.relationType === "one";
+      collectSubqueryAndUsedTables(collector, relation.targetTable);
+      collectSubqueryAndUsedTables(collector, relation.throughTable);
+      const targetTable = aliasedTable(relation.targetTable, `d${currentDepth + 1}`);
+      const throughTable = relation.throughTable ? aliasedTable(relation.throughTable, `tr${currentDepth}`) : void 0;
+      const { filter, joinCondition } = relationToSQL(relation, table, targetTable, throughTable);
+      if (selected++) collectTo.push(commonStringChunks[", "]);
+      const jsonIdx = collectTo.length;
+      collectTo.push(void 0, rqbChunks.relationFrom);
+      const innerSelection = this.collectRelationalQuery({
+        table: targetTable,
+        mode: isSingle2 ? "first" : "many",
+        schema,
+        queryConfig: join10,
+        tableConfig: schema[relation.targetTableName],
+        relationWhere: filter,
+        nested: true,
+        errorPath: `${currentPath.length ? `${currentPath}.` : ""}${k}`,
+        depth: currentDepth + 1,
+        withSubqueries: collector,
+        through: throughTable ? {
+          table: throughTable,
+          condition: joinCondition
+        } : void 0,
+        jsonb
+      }, collectTo);
+      collectTo.push(rqbChunks.relationClose, sql.identifier(k));
+      const jsonChunks = [
+        commonStringChunks["(select "],
+        nested ? jsonb : rqbChunks.json,
+        isSingle2 ? rqbChunks.object : rqbChunks.groupArray
+      ];
+      for (let i2 = 0; i2 < innerSelection.length; ++i2) {
+        const s3 = innerSelection[i2];
+        if (i2) jsonChunks.push(commonStringChunks[", "]);
+        jsonChunks.push(new StringChunk(this.escapeString(s3.key)), commonStringChunks[", "]);
+        if (s3.selection) jsonChunks.push(jsonb, commonStringChunks["("], sql.identifier(s3.key), commonStringChunks[")"]);
+        else jsonChunks.push(sql.identifier(s3.key));
       }
-    });
+      jsonChunks.push(isSingle2 ? commonStringChunks[")"] : rqbChunks.groupArrayClose);
+      collectTo[jsonIdx] = new SQL(jsonChunks);
+      selection.push({
+        field: targetTable,
+        fieldType: "Nested",
+        key: k,
+        selection: innerSelection,
+        isArray: !isSingle2,
+        isOptional: (relation.optional ?? false) || join10 !== true && !!join10.where
+      });
+    }
+    collectTo.push(commonStringChunks[" from "]);
+    getTableAsAliasSQL(table, collectTo);
+    if (through) {
+      collectTo.push(commonStringChunks[" inner join "]);
+      getTableAsAliasSQL(through.table, collectTo);
+      collectTo.push(commonStringChunks[" on "], ...through.condition);
+    }
+    if (where) collectTo.push(commonStringChunks[" where "], ...where);
+    if (order2) collectTo.push(commonStringChunks[" order by "], ...order2);
+    if (limit !== void 0) collectTo.push(commonStringChunks[" limit "], limit);
+    if (offset2 !== void 0) collectTo.push(commonStringChunks[" offset "], offset2);
+    if (withIdx !== -1) collectTo[withIdx] = this.buildWithCTE([...collector.subqueries.values()]);
+    return selection;
   }
 };
+
+// ../node_modules/drizzle-orm/sqlite-core/view-base.js
+var SQLiteViewBase = class extends View {
+  static [entityKind] = "SQLiteViewBase";
+};
+
+// ../node_modules/drizzle-orm/selection-proxy.js
+var SelectionProxyHandler = class SelectionProxyHandler2 {
+  static [entityKind] = "SelectionProxyHandler";
+  static [Symbol.hasInstance](value) {
+    return is(value, this);
+  }
+  config;
+  constructor(config3) {
+    this.config = { ...config3 };
+  }
+  get(subquery, prop, receiver) {
+    if (prop === "_") return {
+      ...subquery["_"],
+      selectedFields: new Proxy(subquery._.selectedFields, this)
+    };
+    if (prop === ViewBaseConfig) return {
+      ...subquery[ViewBaseConfig],
+      selectedFields: new Proxy(subquery[ViewBaseConfig].selectedFields, this)
+    };
+    if (typeof prop === "symbol") return subquery[prop];
+    const sourceKind = chunkKindOf(subquery);
+    const value = (isChunk(subquery, sourceKind, chunkKinds.subquery) ? subquery._.selectedFields : isChunk(subquery, sourceKind, chunkKinds.view) ? subquery[ViewBaseConfig].selectedFields : subquery)[prop];
+    if (value === void 0 && prop === "getSQL") {
+      const target = subquery[prop];
+      if (typeof target !== "function") return target;
+      return target.bind(receiver ?? subquery);
+    }
+    const valueKind = chunkKindOf(value);
+    if (isChunk(value, valueKind, chunkKinds.aliased)) {
+      if (this.config.sqlAliasedBehavior === "sql" && !value.isSelectionField) return value.sql;
+      const newValue = value.clone();
+      newValue.isSelectionField = true;
+      newValue.origin = this.config.alias;
+      return newValue;
+    }
+    if (isChunk(value, valueKind, chunkKinds.sql)) {
+      if (this.config.sqlBehavior === "sql") return value;
+      throw new Error(`You tried to reference "${prop}" field from a subquery, which is a raw SQL field, but it doesn't have an alias declared. Please add an alias to the field using ".as('alias')" method.`);
+    }
+    if (isChunk(value, valueKind, chunkKinds.column)) {
+      if (this.config.alias) return new Proxy(value, new ColumnTableAliasProxyHandler(new Proxy(value.table, new TableAliasProxyHandler(this.config.alias, this.config.replaceOriginalName ?? false, true)), true));
+      return value;
+    }
+    if (typeof value !== "object" || value === null) return value;
+    return new Proxy(value, new SelectionProxyHandler2(this.config));
+  }
+};
+
+// ../node_modules/drizzle-orm/used-tables.js
+function usedTablesOf(source) {
+  if (is(source, Table)) return [source[CacheKey]];
+  const out = /* @__PURE__ */ new Set();
+  collectChunksUsedTables(source.queryChunks, out);
+  return [...out];
+}
 
 // ../node_modules/drizzle-orm/query-builders/query-builder.js
 var TypedQueryBuilder = class {
   static [entityKind] = "TypedQueryBuilder";
+  static [Symbol.hasInstance](value) {
+    return is(value, this);
+  }
   /** @internal */
   getSelectedFields() {
     return this._.selectedFields;
@@ -31807,13 +32768,18 @@ var TypedQueryBuilder = class {
 
 // ../node_modules/drizzle-orm/sqlite-core/query-builders/select.js
 var SQLiteSelectBuilder = class {
+  builder;
   static [entityKind] = "SQLiteSelectBuilder";
+  static [Symbol.hasInstance](value) {
+    return is(value, this);
+  }
   fields;
   session;
   dialect;
   withList;
   distinct;
-  constructor(config3) {
+  constructor(config3, builder = SQLiteSelectBase) {
+    this.builder = builder;
     this.fields = config3.fields;
     this.session = config3.session;
     this.dialect = config3.dialect;
@@ -31823,31 +32789,23 @@ var SQLiteSelectBuilder = class {
   from(source) {
     const isPartialSelect = !!this.fields;
     let fields;
-    if (this.fields) {
-      fields = this.fields;
-    } else if (is(source, Subquery)) {
-      fields = Object.fromEntries(
-        Object.keys(source._.selectedFields).map((key) => [key, source[key]])
-      );
-    } else if (is(source, SQLiteViewBase)) {
-      fields = source[ViewBaseConfig].selectedFields;
-    } else if (is(source, SQL)) {
-      fields = {};
-    } else {
-      fields = getTableColumns(source);
-    }
-    return new SQLiteSelectBase({
+    if (this.fields) fields = this.fields;
+    else if (is(source, Subquery)) fields = Object.fromEntries(Object.keys(source._.selectedFields).map((key) => [key, source[key]]));
+    else if (is(source, SQLiteViewBase)) fields = source[ViewBaseConfig].selectedFields;
+    else if (is(source, SQL)) fields = {};
+    else fields = getTableColumns(source);
+    return new this.builder({
       table: source,
       fields,
       isPartialSelect,
       session: this.session,
       dialect: this.dialect,
-      withList: this.withList,
+      withList: this.withList ?? [],
       distinct: this.distinct
     });
   }
 };
-var SQLiteSelectQueryBuilderBase = class extends TypedQueryBuilder {
+var SQLiteSelectBase = class extends TypedQueryBuilder {
   static [entityKind] = "SQLiteSelectQueryBuilder";
   _;
   /** @internal */
@@ -31858,7 +32816,6 @@ var SQLiteSelectQueryBuilderBase = class extends TypedQueryBuilder {
   session;
   dialect;
   cacheConfig = void 0;
-  usedTables = /* @__PURE__ */ new Set();
   constructor({ table, fields, isPartialSelect, session, dialect, withList, distinct }) {
     super();
     this.config = {
@@ -31877,327 +32834,313 @@ var SQLiteSelectQueryBuilderBase = class extends TypedQueryBuilder {
     };
     this.tableName = getTableLikeName(table);
     this.joinsNotNullableMap = typeof this.tableName === "string" ? { [this.tableName]: true } : {};
-    for (const item of extractUsedTable(table)) this.usedTables.add(item);
   }
-  /** @internal */
-  getUsedTables() {
-    return [...this.usedTables];
+  /**
+  * @internal
+  * Collects every table query's SQL references - `from`, joins, CTEs, set operators, raw SQL & subqueries of fields, filters, etc.
+  * @param sql - query's already built SQL, to avoid rebuilding it
+  */
+  getUsedTables(sql2 = this.getSQL()) {
+    return usedTablesOf(sql2);
   }
   createJoin(joinType) {
     return (table, on) => {
       const baseTableName = this.tableName;
       const tableName = getTableLikeName(table);
-      for (const item of extractUsedTable(table)) this.usedTables.add(item);
-      if (typeof tableName === "string" && this.config.joins?.some((join9) => join9.alias === tableName)) {
-        throw new Error(`Alias "${tableName}" is already used in this query`);
-      }
+      if (typeof tableName === "string" && this.config.joins?.some((join10) => join10.alias === tableName)) throw new Error(`Alias "${tableName}" is already used in this query`);
+      this.config.fieldsFlat = void 0;
+      this.config.mapper = void 0;
       if (!this.isPartialSelect) {
-        if (Object.keys(this.joinsNotNullableMap).length === 1 && typeof baseTableName === "string") {
-          this.config.fields = {
-            [baseTableName]: this.config.fields
-          };
-        }
+        if (Object.keys(this.joinsNotNullableMap).length === 1 && typeof baseTableName === "string") this.config.fields = { [baseTableName]: this.config.fields };
         if (typeof tableName === "string" && !is(table, SQL)) {
           const selection = is(table, Subquery) ? table._.selectedFields : is(table, View) ? table[ViewBaseConfig].selectedFields : table[Table.Symbol.Columns];
           this.config.fields[tableName] = selection;
         }
       }
-      if (typeof on === "function") {
-        on = on(
-          new Proxy(
-            this.config.fields,
-            new SelectionProxyHandler({ sqlAliasedBehavior: "sql", sqlBehavior: "sql" })
-          )
-        );
-      }
-      if (!this.config.joins) {
-        this.config.joins = [];
-      }
-      this.config.joins.push({ on, table, joinType, alias: tableName });
-      if (typeof tableName === "string") {
-        switch (joinType) {
-          case "left": {
-            this.joinsNotNullableMap[tableName] = false;
-            break;
-          }
-          case "right": {
-            this.joinsNotNullableMap = Object.fromEntries(
-              Object.entries(this.joinsNotNullableMap).map(([key]) => [key, false])
-            );
-            this.joinsNotNullableMap[tableName] = true;
-            break;
-          }
-          case "cross":
-          case "inner": {
-            this.joinsNotNullableMap[tableName] = true;
-            break;
-          }
-          case "full": {
-            this.joinsNotNullableMap = Object.fromEntries(
-              Object.entries(this.joinsNotNullableMap).map(([key]) => [key, false])
-            );
-            this.joinsNotNullableMap[tableName] = false;
-            break;
-          }
-        }
+      if (typeof on === "function") on = on(new Proxy(this.config.fields, new SelectionProxyHandler({
+        sqlAliasedBehavior: "sql",
+        sqlBehavior: "sql"
+      })));
+      if (!this.config.joins) this.config.joins = [];
+      this.config.joins.push({
+        on,
+        table,
+        joinType,
+        alias: tableName
+      });
+      if (typeof tableName === "string") switch (joinType) {
+        case "left":
+          this.joinsNotNullableMap[tableName] = false;
+          break;
+        case "right":
+          this.joinsNotNullableMap = Object.fromEntries(Object.entries(this.joinsNotNullableMap).map(([key]) => [key, false]));
+          this.joinsNotNullableMap[tableName] = true;
+          break;
+        case "cross":
+        case "inner":
+          this.joinsNotNullableMap[tableName] = true;
+          break;
+        case "full":
+          this.joinsNotNullableMap = Object.fromEntries(Object.entries(this.joinsNotNullableMap).map(([key]) => [key, false]));
+          this.joinsNotNullableMap[tableName] = false;
       }
       return this;
     };
   }
   /**
-   * Executes a `left join` operation by adding another table to the current query.
-   *
-   * Calling this method associates each row of the table with the corresponding row from the joined table, if a match is found. If no matching row exists, it sets all columns of the joined table to null.
-   *
-   * See docs: {@link https://orm.drizzle.team/docs/joins#left-join}
-   *
-   * @param table the table to join.
-   * @param on the `on` clause.
-   *
-   * @example
-   *
-   * ```ts
-   * // Select all users and their pets
-   * const usersWithPets: { user: User; pets: Pet | null; }[] = await db.select()
-   *   .from(users)
-   *   .leftJoin(pets, eq(users.id, pets.ownerId))
-   *
-   * // Select userId and petId
-   * const usersIdsAndPetIds: { userId: number; petId: number | null; }[] = await db.select({
-   *   userId: users.id,
-   *   petId: pets.id,
-   * })
-   *   .from(users)
-   *   .leftJoin(pets, eq(users.id, pets.ownerId))
-   * ```
-   */
+  * Executes a `left join` operation by adding another table to the current query.
+  *
+  * Calling this method associates each row of the table with the corresponding row from the joined table, if a match is found. If no matching row exists, it sets all columns of the joined table to null.
+  *
+  * See docs: {@link https://orm.drizzle.team/docs/joins#left-join}
+  *
+  * @param table the table to join.
+  * @param on the `on` clause.
+  *
+  * @example
+  *
+  * ```ts
+  * // Select all users and their pets
+  * const usersWithPets: { user: User; pets: Pet | null; }[] = await db.select()
+  *   .from(users)
+  *   .leftJoin(pets, eq(users.id, pets.ownerId))
+  *
+  * // Select userId and petId
+  * const usersIdsAndPetIds: { userId: number; petId: number | null; }[] = await db.select({
+  *   userId: users.id,
+  *   petId: pets.id,
+  * })
+  *   .from(users)
+  *   .leftJoin(pets, eq(users.id, pets.ownerId))
+  * ```
+  */
   leftJoin = this.createJoin("left");
   /**
-   * Executes a `right join` operation by adding another table to the current query.
-   *
-   * Calling this method associates each row of the joined table with the corresponding row from the main table, if a match is found. If no matching row exists, it sets all columns of the main table to null.
-   *
-   * See docs: {@link https://orm.drizzle.team/docs/joins#right-join}
-   *
-   * @param table the table to join.
-   * @param on the `on` clause.
-   *
-   * @example
-   *
-   * ```ts
-   * // Select all users and their pets
-   * const usersWithPets: { user: User | null; pets: Pet; }[] = await db.select()
-   *   .from(users)
-   *   .rightJoin(pets, eq(users.id, pets.ownerId))
-   *
-   * // Select userId and petId
-   * const usersIdsAndPetIds: { userId: number | null; petId: number; }[] = await db.select({
-   *   userId: users.id,
-   *   petId: pets.id,
-   * })
-   *   .from(users)
-   *   .rightJoin(pets, eq(users.id, pets.ownerId))
-   * ```
-   */
+  * Executes a `right join` operation by adding another table to the current query.
+  *
+  * Calling this method associates each row of the joined table with the corresponding row from the main table, if a match is found. If no matching row exists, it sets all columns of the main table to null.
+  *
+  * See docs: {@link https://orm.drizzle.team/docs/joins#right-join}
+  *
+  * @param table the table to join.
+  * @param on the `on` clause.
+  *
+  * @example
+  *
+  * ```ts
+  * // Select all users and their pets
+  * const usersWithPets: { user: User | null; pets: Pet; }[] = await db.select()
+  *   .from(users)
+  *   .rightJoin(pets, eq(users.id, pets.ownerId))
+  *
+  * // Select userId and petId
+  * const usersIdsAndPetIds: { userId: number | null; petId: number; }[] = await db.select({
+  *   userId: users.id,
+  *   petId: pets.id,
+  * })
+  *   .from(users)
+  *   .rightJoin(pets, eq(users.id, pets.ownerId))
+  * ```
+  */
   rightJoin = this.createJoin("right");
   /**
-   * Executes an `inner join` operation, creating a new table by combining rows from two tables that have matching values.
-   *
-   * Calling this method retrieves rows that have corresponding entries in both joined tables. Rows without matching entries in either table are excluded, resulting in a table that includes only matching pairs.
-   *
-   * See docs: {@link https://orm.drizzle.team/docs/joins#inner-join}
-   *
-   * @param table the table to join.
-   * @param on the `on` clause.
-   *
-   * @example
-   *
-   * ```ts
-   * // Select all users and their pets
-   * const usersWithPets: { user: User; pets: Pet; }[] = await db.select()
-   *   .from(users)
-   *   .innerJoin(pets, eq(users.id, pets.ownerId))
-   *
-   * // Select userId and petId
-   * const usersIdsAndPetIds: { userId: number; petId: number; }[] = await db.select({
-   *   userId: users.id,
-   *   petId: pets.id,
-   * })
-   *   .from(users)
-   *   .innerJoin(pets, eq(users.id, pets.ownerId))
-   * ```
-   */
+  * Executes an `inner join` operation, creating a new table by combining rows from two tables that have matching values.
+  *
+  * Calling this method retrieves rows that have corresponding entries in both joined tables. Rows without matching entries in either table are excluded, resulting in a table that includes only matching pairs.
+  *
+  * See docs: {@link https://orm.drizzle.team/docs/joins#inner-join}
+  *
+  * @param table the table to join.
+  * @param on the `on` clause.
+  *
+  * @example
+  *
+  * ```ts
+  * // Select all users and their pets
+  * const usersWithPets: { user: User; pets: Pet; }[] = await db.select()
+  *   .from(users)
+  *   .innerJoin(pets, eq(users.id, pets.ownerId))
+  *
+  * // Select userId and petId
+  * const usersIdsAndPetIds: { userId: number; petId: number; }[] = await db.select({
+  *   userId: users.id,
+  *   petId: pets.id,
+  * })
+  *   .from(users)
+  *   .innerJoin(pets, eq(users.id, pets.ownerId))
+  * ```
+  */
   innerJoin = this.createJoin("inner");
   /**
-   * Executes a `full join` operation by combining rows from two tables into a new table.
-   *
-   * Calling this method retrieves all rows from both main and joined tables, merging rows with matching values and filling in `null` for non-matching columns.
-   *
-   * See docs: {@link https://orm.drizzle.team/docs/joins#full-join}
-   *
-   * @param table the table to join.
-   * @param on the `on` clause.
-   *
-   * @example
-   *
-   * ```ts
-   * // Select all users and their pets
-   * const usersWithPets: { user: User | null; pets: Pet | null; }[] = await db.select()
-   *   .from(users)
-   *   .fullJoin(pets, eq(users.id, pets.ownerId))
-   *
-   * // Select userId and petId
-   * const usersIdsAndPetIds: { userId: number | null; petId: number | null; }[] = await db.select({
-   *   userId: users.id,
-   *   petId: pets.id,
-   * })
-   *   .from(users)
-   *   .fullJoin(pets, eq(users.id, pets.ownerId))
-   * ```
-   */
+  * Executes a `full join` operation by combining rows from two tables into a new table.
+  *
+  * Calling this method retrieves all rows from both main and joined tables, merging rows with matching values and filling in `null` for non-matching columns.
+  *
+  * See docs: {@link https://orm.drizzle.team/docs/joins#full-join}
+  *
+  * @param table the table to join.
+  * @param on the `on` clause.
+  *
+  * @example
+  *
+  * ```ts
+  * // Select all users and their pets
+  * const usersWithPets: { user: User | null; pets: Pet | null; }[] = await db.select()
+  *   .from(users)
+  *   .fullJoin(pets, eq(users.id, pets.ownerId))
+  *
+  * // Select userId and petId
+  * const usersIdsAndPetIds: { userId: number | null; petId: number | null; }[] = await db.select({
+  *   userId: users.id,
+  *   petId: pets.id,
+  * })
+  *   .from(users)
+  *   .fullJoin(pets, eq(users.id, pets.ownerId))
+  * ```
+  */
   fullJoin = this.createJoin("full");
   /**
-   * Executes a `cross join` operation by combining rows from two tables into a new table.
-   *
-   * Calling this method retrieves all rows from both main and joined tables, merging all rows from each table.
-   *
-   * See docs: {@link https://orm.drizzle.team/docs/joins#cross-join}
-   *
-   * @param table the table to join.
-   *
-   * @example
-   *
-   * ```ts
-   * // Select all users, each user with every pet
-   * const usersWithPets: { user: User; pets: Pet; }[] = await db.select()
-   *   .from(users)
-   *   .crossJoin(pets)
-   *
-   * // Select userId and petId
-   * const usersIdsAndPetIds: { userId: number; petId: number; }[] = await db.select({
-   *   userId: users.id,
-   *   petId: pets.id,
-   * })
-   *   .from(users)
-   *   .crossJoin(pets)
-   * ```
-   */
+  * Executes a `cross join` operation by combining rows from two tables into a new table.
+  *
+  * Calling this method retrieves all rows from both main and joined tables, merging all rows from each table.
+  *
+  * See docs: {@link https://orm.drizzle.team/docs/joins#cross-join}
+  *
+  * @param table the table to join.
+  *
+  * @example
+  *
+  * ```ts
+  * // Select all users, each user with every pet
+  * const usersWithPets: { user: User; pets: Pet; }[] = await db.select()
+  *   .from(users)
+  *   .crossJoin(pets)
+  *
+  * // Select userId and petId
+  * const usersIdsAndPetIds: { userId: number; petId: number; }[] = await db.select({
+  *   userId: users.id,
+  *   petId: pets.id,
+  * })
+  *   .from(users)
+  *   .crossJoin(pets)
+  * ```
+  */
   crossJoin = this.createJoin("cross");
   createSetOperator(type, isAll) {
     return (rightSelection) => {
       const rightSelect = typeof rightSelection === "function" ? rightSelection(getSQLiteSetOperators()) : rightSelection;
-      if (!haveSameKeys(this.getSelectedFields(), rightSelect.getSelectedFields())) {
-        throw new Error(
-          "Set operator error (union / intersect / except): selected fields are not the same or are in a different order"
-        );
-      }
-      this.config.setOperators.push({ type, isAll, rightSelect });
+      if (!haveSameKeys(this.getSelectedFields(), rightSelect.getSelectedFields())) throw new Error("Set operator error (union / intersect / except): selected fields are not the same or are in a different order");
+      this.config.setOperators.push({
+        type,
+        isAll,
+        rightSelect
+      });
       return this;
     };
   }
   /**
-   * Adds `union` set operator to the query.
-   *
-   * Calling this method will combine the result sets of the `select` statements and remove any duplicate rows that appear across them.
-   *
-   * See docs: {@link https://orm.drizzle.team/docs/set-operations#union}
-   *
-   * @example
-   *
-   * ```ts
-   * // Select all unique names from customers and users tables
-   * await db.select({ name: users.name })
-   *   .from(users)
-   *   .union(
-   *     db.select({ name: customers.name }).from(customers)
-   *   );
-   * // or
-   * import { union } from 'drizzle-orm/sqlite-core'
-   *
-   * await union(
-   *   db.select({ name: users.name }).from(users),
-   *   db.select({ name: customers.name }).from(customers)
-   * );
-   * ```
-   */
+  * Adds `union` set operator to the query.
+  *
+  * Calling this method will combine the result sets of the `select` statements and remove any duplicate rows that appear across them.
+  *
+  * See docs: {@link https://orm.drizzle.team/docs/set-operations#union}
+  *
+  * @example
+  *
+  * ```ts
+  * // Select all unique names from customers and users tables
+  * await db.select({ name: users.name })
+  *   .from(users)
+  *   .union(
+  *     db.select({ name: customers.name }).from(customers)
+  *   );
+  * // or
+  * import { union } from 'drizzle-orm/sqlite-core'
+  *
+  * await union(
+  *   db.select({ name: users.name }).from(users),
+  *   db.select({ name: customers.name }).from(customers)
+  * );
+  * ```
+  */
   union = this.createSetOperator("union", false);
   /**
-   * Adds `union all` set operator to the query.
-   *
-   * Calling this method will combine the result-set of the `select` statements and keep all duplicate rows that appear across them.
-   *
-   * See docs: {@link https://orm.drizzle.team/docs/set-operations#union-all}
-   *
-   * @example
-   *
-   * ```ts
-   * // Select all transaction ids from both online and in-store sales
-   * await db.select({ transaction: onlineSales.transactionId })
-   *   .from(onlineSales)
-   *   .unionAll(
-   *     db.select({ transaction: inStoreSales.transactionId }).from(inStoreSales)
-   *   );
-   * // or
-   * import { unionAll } from 'drizzle-orm/sqlite-core'
-   *
-   * await unionAll(
-   *   db.select({ transaction: onlineSales.transactionId }).from(onlineSales),
-   *   db.select({ transaction: inStoreSales.transactionId }).from(inStoreSales)
-   * );
-   * ```
-   */
+  * Adds `union all` set operator to the query.
+  *
+  * Calling this method will combine the result-set of the `select` statements and keep all duplicate rows that appear across them.
+  *
+  * See docs: {@link https://orm.drizzle.team/docs/set-operations#union-all}
+  *
+  * @example
+  *
+  * ```ts
+  * // Select all transaction ids from both online and in-store sales
+  * await db.select({ transaction: onlineSales.transactionId })
+  *   .from(onlineSales)
+  *   .unionAll(
+  *     db.select({ transaction: inStoreSales.transactionId }).from(inStoreSales)
+  *   );
+  * // or
+  * import { unionAll } from 'drizzle-orm/sqlite-core'
+  *
+  * await unionAll(
+  *   db.select({ transaction: onlineSales.transactionId }).from(onlineSales),
+  *   db.select({ transaction: inStoreSales.transactionId }).from(inStoreSales)
+  * );
+  * ```
+  */
   unionAll = this.createSetOperator("union", true);
   /**
-   * Adds `intersect` set operator to the query.
-   *
-   * Calling this method will retain only the rows that are present in both result sets and eliminate duplicates.
-   *
-   * See docs: {@link https://orm.drizzle.team/docs/set-operations#intersect}
-   *
-   * @example
-   *
-   * ```ts
-   * // Select course names that are offered in both departments A and B
-   * await db.select({ courseName: depA.courseName })
-   *   .from(depA)
-   *   .intersect(
-   *     db.select({ courseName: depB.courseName }).from(depB)
-   *   );
-   * // or
-   * import { intersect } from 'drizzle-orm/sqlite-core'
-   *
-   * await intersect(
-   *   db.select({ courseName: depA.courseName }).from(depA),
-   *   db.select({ courseName: depB.courseName }).from(depB)
-   * );
-   * ```
-   */
+  * Adds `intersect` set operator to the query.
+  *
+  * Calling this method will retain only the rows that are present in both result sets and eliminate duplicates.
+  *
+  * See docs: {@link https://orm.drizzle.team/docs/set-operations#intersect}
+  *
+  * @example
+  *
+  * ```ts
+  * // Select course names that are offered in both departments A and B
+  * await db.select({ courseName: depA.courseName })
+  *   .from(depA)
+  *   .intersect(
+  *     db.select({ courseName: depB.courseName }).from(depB)
+  *   );
+  * // or
+  * import { intersect } from 'drizzle-orm/sqlite-core'
+  *
+  * await intersect(
+  *   db.select({ courseName: depA.courseName }).from(depA),
+  *   db.select({ courseName: depB.courseName }).from(depB)
+  * );
+  * ```
+  */
   intersect = this.createSetOperator("intersect", false);
   /**
-   * Adds `except` set operator to the query.
-   *
-   * Calling this method will retrieve all unique rows from the left query, except for the rows that are present in the result set of the right query.
-   *
-   * See docs: {@link https://orm.drizzle.team/docs/set-operations#except}
-   *
-   * @example
-   *
-   * ```ts
-   * // Select all courses offered in department A but not in department B
-   * await db.select({ courseName: depA.courseName })
-   *   .from(depA)
-   *   .except(
-   *     db.select({ courseName: depB.courseName }).from(depB)
-   *   );
-   * // or
-   * import { except } from 'drizzle-orm/sqlite-core'
-   *
-   * await except(
-   *   db.select({ courseName: depA.courseName }).from(depA),
-   *   db.select({ courseName: depB.courseName }).from(depB)
-   * );
-   * ```
-   */
+  * Adds `except` set operator to the query.
+  *
+  * Calling this method will retrieve all unique rows from the left query, except for the rows that are present in the result set of the right query.
+  *
+  * See docs: {@link https://orm.drizzle.team/docs/set-operations#except}
+  *
+  * @example
+  *
+  * ```ts
+  * // Select all courses offered in department A but not in department B
+  * await db.select({ courseName: depA.courseName })
+  *   .from(depA)
+  *   .except(
+  *     db.select({ courseName: depB.courseName }).from(depB)
+  *   );
+  * // or
+  * import { except } from 'drizzle-orm/sqlite-core'
+  *
+  * await except(
+  *   db.select({ courseName: depA.courseName }).from(depA),
+  *   db.select({ courseName: depB.courseName }).from(depB)
+  * );
+  * ```
+  */
   except = this.createSetOperator("except", false);
   /** @internal */
   addSetOperators(setOperators) {
@@ -32205,243 +33148,181 @@ var SQLiteSelectQueryBuilderBase = class extends TypedQueryBuilder {
     return this;
   }
   /**
-   * Adds a `where` clause to the query.
-   *
-   * Calling this method will select only those rows that fulfill a specified condition.
-   *
-   * See docs: {@link https://orm.drizzle.team/docs/select#filtering}
-   *
-   * @param where the `where` clause.
-   *
-   * @example
-   * You can use conditional operators and `sql function` to filter the rows to be selected.
-   *
-   * ```ts
-   * // Select all cars with green color
-   * await db.select().from(cars).where(eq(cars.color, 'green'));
-   * // or
-   * await db.select().from(cars).where(sql`${cars.color} = 'green'`)
-   * ```
-   *
-   * You can logically combine conditional operators with `and()` and `or()` operators:
-   *
-   * ```ts
-   * // Select all BMW cars with a green color
-   * await db.select().from(cars).where(and(eq(cars.color, 'green'), eq(cars.brand, 'BMW')));
-   *
-   * // Select all cars with the green or blue color
-   * await db.select().from(cars).where(or(eq(cars.color, 'green'), eq(cars.color, 'blue')));
-   * ```
-   */
+  * Adds a `where` clause to the query.
+  *
+  * Calling this method will select only those rows that fulfill a specified condition.
+  *
+  * See docs: {@link https://orm.drizzle.team/docs/select#filtering}
+  *
+  * @param where the `where` clause.
+  *
+  * @example
+  * You can use conditional operators and `sql function` to filter the rows to be selected.
+  *
+  * ```ts
+  * // Select all cars with green color
+  * await db.select().from(cars).where(eq(cars.color, 'green'));
+  * // or
+  * await db.select().from(cars).where(sql`${cars.color} = 'green'`)
+  * ```
+  *
+  * You can logically combine conditional operators with `and()` and `or()` operators:
+  *
+  * ```ts
+  * // Select all BMW cars with a green color
+  * await db.select().from(cars).where(and(eq(cars.color, 'green'), eq(cars.brand, 'BMW')));
+  *
+  * // Select all cars with the green or blue color
+  * await db.select().from(cars).where(or(eq(cars.color, 'green'), eq(cars.color, 'blue')));
+  * ```
+  */
   where(where) {
-    if (typeof where === "function") {
-      where = where(
-        new Proxy(
-          this.config.fields,
-          new SelectionProxyHandler({ sqlAliasedBehavior: "sql", sqlBehavior: "sql" })
-        )
-      );
-    }
+    if (typeof where === "function") where = where(new Proxy(this.config.fields, new SelectionProxyHandler({
+      sqlAliasedBehavior: "sql",
+      sqlBehavior: "sql"
+    })));
     this.config.where = where;
     return this;
   }
   /**
-   * Adds a `having` clause to the query.
-   *
-   * Calling this method will select only those rows that fulfill a specified condition. It is typically used with aggregate functions to filter the aggregated data based on a specified condition.
-   *
-   * See docs: {@link https://orm.drizzle.team/docs/select#aggregations}
-   *
-   * @param having the `having` clause.
-   *
-   * @example
-   *
-   * ```ts
-   * // Select all brands with more than one car
-   * await db.select({
-   * 	brand: cars.brand,
-   * 	count: sql<number>`cast(count(${cars.id}) as int)`,
-   * })
-   *   .from(cars)
-   *   .groupBy(cars.brand)
-   *   .having(({ count }) => gt(count, 1));
-   * ```
-   */
+  * Adds a `having` clause to the query.
+  *
+  * Calling this method will select only those rows that fulfill a specified condition. It is typically used with aggregate functions to filter the aggregated data based on a specified condition.
+  *
+  * See docs: {@link https://orm.drizzle.team/docs/select#aggregations}
+  *
+  * @param having the `having` clause.
+  *
+  * @example
+  *
+  * ```ts
+  * // Select all brands with more than one car
+  * await db.select({
+  * 	brand: cars.brand,
+  * 	count: sql<number>`cast(count(${cars.id}) as int)`,
+  * })
+  *   .from(cars)
+  *   .groupBy(cars.brand)
+  *   .having(({ count }) => gt(count, 1));
+  * ```
+  */
   having(having) {
-    if (typeof having === "function") {
-      having = having(
-        new Proxy(
-          this.config.fields,
-          new SelectionProxyHandler({ sqlAliasedBehavior: "sql", sqlBehavior: "sql" })
-        )
-      );
-    }
+    if (typeof having === "function") having = having(new Proxy(this.config.fields, new SelectionProxyHandler({
+      sqlAliasedBehavior: "sql",
+      sqlBehavior: "sql"
+    })));
     this.config.having = having;
     return this;
   }
   groupBy(...columns2) {
     if (typeof columns2[0] === "function") {
-      const groupBy = columns2[0](
-        new Proxy(
-          this.config.fields,
-          new SelectionProxyHandler({ sqlAliasedBehavior: "alias", sqlBehavior: "sql" })
-        )
-      );
+      const groupBy = columns2[0](new Proxy(this.config.fields, new SelectionProxyHandler({
+        sqlAliasedBehavior: "alias",
+        sqlBehavior: "sql"
+      })));
       this.config.groupBy = Array.isArray(groupBy) ? groupBy : [groupBy];
-    } else {
-      this.config.groupBy = columns2;
-    }
+    } else this.config.groupBy = columns2;
     return this;
   }
   orderBy(...columns2) {
     if (typeof columns2[0] === "function") {
-      const orderBy = columns2[0](
-        new Proxy(
-          this.config.fields,
-          new SelectionProxyHandler({ sqlAliasedBehavior: "alias", sqlBehavior: "sql" })
-        )
-      );
+      const orderBy = columns2[0](new Proxy(this.config.fields, new SelectionProxyHandler({
+        sqlAliasedBehavior: "alias",
+        sqlBehavior: "sql"
+      })));
       const orderByArray = Array.isArray(orderBy) ? orderBy : [orderBy];
-      if (this.config.setOperators.length > 0) {
-        this.config.setOperators.at(-1).orderBy = orderByArray;
-      } else {
-        this.config.orderBy = orderByArray;
-      }
+      if (this.config.setOperators.length > 0) this.config.setOperators.at(-1).orderBy = orderByArray;
+      else this.config.orderBy = orderByArray;
     } else {
       const orderByArray = columns2;
-      if (this.config.setOperators.length > 0) {
-        this.config.setOperators.at(-1).orderBy = orderByArray;
-      } else {
-        this.config.orderBy = orderByArray;
-      }
+      if (this.config.setOperators.length > 0) this.config.setOperators.at(-1).orderBy = orderByArray;
+      else this.config.orderBy = orderByArray;
     }
     return this;
   }
   /**
-   * Adds a `limit` clause to the query.
-   *
-   * Calling this method will set the maximum number of rows that will be returned by this query.
-   *
-   * See docs: {@link https://orm.drizzle.team/docs/select#limit--offset}
-   *
-   * @param limit the `limit` clause.
-   *
-   * @example
-   *
-   * ```ts
-   * // Get the first 10 people from this query.
-   * await db.select().from(people).limit(10);
-   * ```
-   */
+  * Adds a `limit` clause to the query.
+  *
+  * Calling this method will set the maximum number of rows that will be returned by this query.
+  *
+  * See docs: {@link https://orm.drizzle.team/docs/select#limit--offset}
+  *
+  * @param limit the `limit` clause.
+  *
+  * @example
+  *
+  * ```ts
+  * // Get the first 10 people from this query.
+  * await db.select().from(people).limit(10);
+  * ```
+  */
   limit(limit) {
-    if (this.config.setOperators.length > 0) {
-      this.config.setOperators.at(-1).limit = limit;
-    } else {
-      this.config.limit = limit;
-    }
+    if (this.config.setOperators.length > 0) this.config.setOperators.at(-1).limit = limit;
+    else this.config.limit = limit;
     return this;
   }
   /**
-   * Adds an `offset` clause to the query.
-   *
-   * Calling this method will skip a number of rows when returning results from this query.
-   *
-   * See docs: {@link https://orm.drizzle.team/docs/select#limit--offset}
-   *
-   * @param offset the `offset` clause.
-   *
-   * @example
-   *
-   * ```ts
-   * // Get the 10th-20th people from this query.
-   * await db.select().from(people).offset(10).limit(10);
-   * ```
-   */
+  * Adds an `offset` clause to the query.
+  *
+  * Calling this method will skip a number of rows when returning results from this query.
+  *
+  * See docs: {@link https://orm.drizzle.team/docs/select#limit--offset}
+  *
+  * @param offset the `offset` clause.
+  *
+  * @example
+  *
+  * ```ts
+  * // Get the 10th-20th people from this query.
+  * await db.select().from(people).offset(10).limit(10);
+  * ```
+  */
   offset(offset2) {
-    if (this.config.setOperators.length > 0) {
-      this.config.setOperators.at(-1).offset = offset2;
-    } else {
-      this.config.offset = offset2;
-    }
+    if (this.config.setOperators.length > 0) this.config.setOperators.at(-1).offset = offset2;
+    else this.config.offset = offset2;
     return this;
   }
-  /** @internal */
-  getSQL() {
-    return this.dialect.buildSelectQuery(this.config);
+  $withCache(config3) {
+    this.cacheConfig = config3 === void 0 ? {
+      config: {},
+      enabled: true,
+      autoInvalidate: true
+    } : config3 === false ? { enabled: false } : {
+      enabled: true,
+      autoInvalidate: true,
+      ...config3
+    };
+    return this;
   }
-  toSQL() {
-    const { typings: _typings, ...rest } = this.dialect.sqlToQuery(this.getSQL());
-    return rest;
+  getSQL(withCastCodecs = false) {
+    this.config.fieldsFlat ??= orderSelectedFields(this.config.fields, void 0, this.dialect.codecs);
+    return this.dialect.buildSelectQuery(withCastCodecs ? {
+      ...this.config,
+      useSelectionCastCodecs: true
+    } : this.config);
+  }
+  toSQL(withCastCodecs = true) {
+    return this.dialect.sqlToQuery(this.getSQL(withCastCodecs));
   }
   as(alias) {
-    const usedTables = [];
-    usedTables.push(...extractUsedTable(this.config.table));
-    if (this.config.joins) {
-      for (const it2 of this.config.joins) usedTables.push(...extractUsedTable(it2.table));
-    }
-    return new Proxy(
-      new Subquery(this.getSQL(), this.config.fields, alias, false, [...new Set(usedTables)]),
-      new SelectionProxyHandler({ alias, sqlAliasedBehavior: "alias", sqlBehavior: "error" })
-    );
+    return new Proxy(new Subquery(this.getSQL(), this.config.fields, alias), new SelectionProxyHandler({
+      alias,
+      sqlAliasedBehavior: "alias",
+      sqlBehavior: "error"
+    }));
   }
   /** @internal */
   getSelectedFields() {
-    return new Proxy(
-      this.config.fields,
-      new SelectionProxyHandler({ alias: this.tableName, sqlAliasedBehavior: "alias", sqlBehavior: "error" })
-    );
+    return new Proxy(this.config.fields, new SelectionProxyHandler({
+      alias: this.tableName,
+      sqlAliasedBehavior: "alias",
+      sqlBehavior: "error"
+    }));
   }
   $dynamic() {
     return this;
   }
 };
-var SQLiteSelectBase = class extends SQLiteSelectQueryBuilderBase {
-  static [entityKind] = "SQLiteSelect";
-  /** @internal */
-  _prepare(isOneTimeQuery = true) {
-    if (!this.session) {
-      throw new Error("Cannot execute a query on a query builder. Please use a database instance instead.");
-    }
-    const fieldsList = orderSelectedFields(this.config.fields);
-    const query = this.session[isOneTimeQuery ? "prepareOneTimeQuery" : "prepareQuery"](
-      this.dialect.sqlToQuery(this.getSQL()),
-      fieldsList,
-      "all",
-      true,
-      void 0,
-      {
-        type: "select",
-        tables: [...this.usedTables]
-      },
-      this.cacheConfig
-    );
-    query.joinsNotNullableMap = this.joinsNotNullableMap;
-    return query;
-  }
-  $withCache(config3) {
-    this.cacheConfig = config3 === void 0 ? { config: {}, enable: true, autoInvalidate: true } : config3 === false ? { enable: false } : { enable: true, autoInvalidate: true, ...config3 };
-    return this;
-  }
-  prepare() {
-    return this._prepare(false);
-  }
-  run = (placeholderValues) => {
-    return this._prepare().run(placeholderValues);
-  };
-  all = (placeholderValues) => {
-    return this._prepare().all(placeholderValues);
-  };
-  get = (placeholderValues) => {
-    return this._prepare().get(placeholderValues);
-  };
-  values = (placeholderValues) => {
-    return this._prepare().values(placeholderValues);
-  };
-  async execute() {
-    return this.all();
-  }
-};
-applyMixins(SQLiteSelectBase, [QueryPromise]);
 function createSetOperator(type, isAll) {
   return (leftSelect, rightSelect, ...restSelects) => {
     const setOperators = [rightSelect, ...restSelects].map((select) => ({
@@ -32449,13 +33330,7 @@ function createSetOperator(type, isAll) {
       isAll,
       rightSelect: select
     }));
-    for (const setOperator of setOperators) {
-      if (!haveSameKeys(leftSelect.getSelectedFields(), setOperator.rightSelect.getSelectedFields())) {
-        throw new Error(
-          "Set operator error (union / intersect / except): selected fields are not the same or are in a different order"
-        );
-      }
-    }
+    for (const setOperator of setOperators) if (!haveSameKeys(leftSelect.getSelectedFields(), setOperator.rightSelect.getSelectedFields())) throw new Error("Set operator error (union / intersect / except): selected fields are not the same or are in a different order");
     return leftSelect.addSetOperators(setOperators);
   };
 }
@@ -32473,6 +33348,9 @@ var except = createSetOperator("except", false);
 // ../node_modules/drizzle-orm/sqlite-core/query-builders/query-builder.js
 var QueryBuilder = class {
   static [entityKind] = "SQLiteQueryBuilder";
+  static [Symbol.hasInstance](value) {
+    return is(value, this);
+  }
   dialect;
   dialectConfig;
   constructor(dialect) {
@@ -32482,18 +33360,13 @@ var QueryBuilder = class {
   $with = (alias, selection) => {
     const queryBuilder = this;
     const as = (qb) => {
-      if (typeof qb === "function") {
-        qb = qb(queryBuilder);
-      }
-      return new Proxy(
-        new WithSubquery(
-          qb.getSQL(),
-          selection ?? ("getSelectedFields" in qb ? qb.getSelectedFields() ?? {} : {}),
-          alias,
-          true
-        ),
-        new SelectionProxyHandler({ alias, sqlAliasedBehavior: "alias", sqlBehavior: "error" })
-      );
+      if (typeof qb === "function") qb = qb(queryBuilder);
+      const sql2 = qb.getSQL();
+      return new Proxy(new WithSubquery(sql2, selection ?? ("getSelectedFields" in qb ? qb.getSelectedFields() ?? {} : {}), alias, true), new SelectionProxyHandler({
+        alias,
+        sqlAliasedBehavior: "alias",
+        sqlBehavior: "error"
+      }));
     };
     return { as };
   };
@@ -32516,10 +33389,17 @@ var QueryBuilder = class {
         distinct: true
       });
     }
-    return { select, selectDistinct };
+    return {
+      select,
+      selectDistinct
+    };
   }
   select(fields) {
-    return new SQLiteSelectBuilder({ fields: fields ?? void 0, session: void 0, dialect: this.getDialect() });
+    return new SQLiteSelectBuilder({
+      fields: fields ?? void 0,
+      session: void 0,
+      dialect: this.getDialect()
+    });
   }
   selectDistinct(fields) {
     return new SQLiteSelectBuilder({
@@ -32529,167 +33409,472 @@ var QueryBuilder = class {
       distinct: true
     });
   }
-  // Lazy load dialect to avoid circular dependency
   getDialect() {
-    if (!this.dialect) {
-      this.dialect = new SQLiteSyncDialect(this.dialectConfig);
-    }
+    if (!this.dialect) this.dialect = new SQLiteDialect(this.dialectConfig);
     return this.dialect;
   }
 };
 
-// ../node_modules/drizzle-orm/sqlite-core/query-builders/insert.js
-var SQLiteInsertBuilder = class {
+// ../node_modules/drizzle-orm/sqlite-core/session.js
+var SQLitePreparedQuery = class {
+  query;
+  mode;
+  static [entityKind] = "SQLiteBasePreparedQuery";
+  static [Symbol.hasInstance](value) {
+    return is(value, this);
+  }
+  /** @internal */
+  mapper;
+  /** @internal */
+  executeMethod;
+  constructor(executeMethod, query, mapper, mode) {
+    this.query = query;
+    this.mode = mode;
+    this.mapper = mapper;
+    this.executeMethod = executeMethod;
+  }
+  getQuery() {
+    return this.query;
+  }
+};
+var SQLiteSession = class {
+  dialect;
+  static [entityKind] = "SQLiteSession";
+  static [Symbol.hasInstance](value) {
+    return is(value, this);
+  }
+  constructor(dialect) {
+    this.dialect = dialect;
+  }
+};
+
+// ../node_modules/drizzle-orm/sqlite-core/query-builders/count.js
+var SQLiteCountBuilder = class SQLiteCountBuilder2 extends SQL {
+  countConfig;
+  static [entityKind] = "SQLiteCountBuilder";
+  dialect;
+  session;
+  static buildCount(source, filters, parens) {
+    const where = sql` where ${filters}`.if(filters);
+    const query = sql`select count(*) from ${source}${where}`;
+    return parens ? sql`(${query})` : query;
+  }
+  constructor(countConfig) {
+    super(SQLiteCountBuilder2.buildCount(countConfig.source, countConfig.filters, true).queryChunks);
+    this.countConfig = countConfig;
+    this.dialect = countConfig.dialect;
+    this.session = countConfig.session;
+    this.mapWith((e2) => {
+      if (typeof e2 === "number") return e2;
+      return Number(e2 ?? 0);
+    });
+  }
+  executableSql;
+  build() {
+    if (!this.executableSql) {
+      const { source, filters } = this.countConfig;
+      this.executableSql = SQLiteCountBuilder2.buildCount(source, filters);
+    }
+    return this.dialect.sqlToQuery(this.executableSql);
+  }
+};
+
+// ../node_modules/drizzle-orm/sqlite-core/async/count.js
+var SQLiteAsyncCountBuilder = class extends SQLiteCountBuilder {
+  static [entityKind] = "SQLiteAsyncCountBuilder";
+  constructor(countConfig) {
+    super(countConfig);
+  }
+  /** @internal */
+  executeRaw(placeholderValues) {
+    return this.session.prepareQuery(this.build(), "arrays", false, "all", (rows) => {
+      const v2 = rows[0]?.[0];
+      if (typeof v2 === "number") return v2;
+      return v2 ? Number(v2) : 0;
+    }).execute(placeholderValues);
+  }
+  async execute(placeholderValues) {
+    return await this.executeRaw(placeholderValues);
+  }
+};
+applyMixins(SQLiteAsyncCountBuilder, [QueryPromise]);
+var SQLiteSyncCountBuilder = class extends SQLiteAsyncCountBuilder {
+  static [entityKind] = "SQLiteSyncCountBuilder";
+  sync(placeholderValues) {
+    return this.executeRaw(placeholderValues).sync();
+  }
+};
+
+// ../node_modules/drizzle-orm/sqlite-core/query-builders/query.js
+var RelationalQueryBuilder = class {
+  mode;
+  schema;
+  table;
+  tableConfig;
+  dialect;
+  session;
+  forbidJsonb;
+  builder;
+  static [entityKind] = "SQLiteRelationalQueryBuilderV2";
+  static [Symbol.hasInstance](value) {
+    return is(value, this);
+  }
+  constructor(mode, schema, table, tableConfig, dialect, session, forbidJsonb, builder = SQLiteRelationalQuery) {
+    this.mode = mode;
+    this.schema = schema;
+    this.table = table;
+    this.tableConfig = tableConfig;
+    this.dialect = dialect;
+    this.session = session;
+    this.forbidJsonb = forbidJsonb;
+    this.builder = builder;
+  }
+  findMany(config3) {
+    return new this.builder(this.mode, this.schema, this.table, this.tableConfig, this.dialect, this.session, config3 ?? true, "many", this.forbidJsonb);
+  }
+  findFirst(config3) {
+    return new this.builder(this.mode, this.schema, this.table, this.tableConfig, this.dialect, this.session, config3 ?? true, "first", this.forbidJsonb);
+  }
+};
+var SQLiteRelationalQuery = class {
+  schema;
+  tableConfig;
+  dialect;
+  session;
+  config;
+  forbidJsonb;
+  static [entityKind] = "SQLiteRelationalQueryV2";
+  static [Symbol.hasInstance](value) {
+    return is(value, this);
+  }
+  /** @internal */
+  mapper;
+  /** @internal */
+  mode;
+  /** @internal */
+  table;
+  /** @internal */
+  resultKind;
+  constructor(resultKind, schema, table, tableConfig, dialect, session, config3, mode, forbidJsonb) {
+    this.schema = schema;
+    this.tableConfig = tableConfig;
+    this.dialect = dialect;
+    this.session = session;
+    this.config = config3;
+    this.forbidJsonb = forbidJsonb;
+    this.resultKind = resultKind;
+    this.mode = mode;
+    this.table = table;
+  }
+  getSQL() {
+    return this._getQuery().sql;
+  }
+  /** @internal */
+  _getQuery(usedTables) {
+    const jsonb = this.forbidJsonb ? sql`json` : sql`jsonb`;
+    return this.dialect.buildRelationalQuery({
+      schema: this.schema,
+      table: this.table,
+      tableConfig: this.tableConfig,
+      queryConfig: this.config,
+      mode: this.mode,
+      jsonb,
+      usedTables
+    });
+  }
+  _toSQL() {
+    const usedTables = relationalQueryUsedTablesInit(this.config);
+    const query = this._getQuery(usedTables);
+    return {
+      query,
+      builtQuery: this.dialect.sqlToQuery(query.sql),
+      usedTables
+    };
+  }
+  toSQL() {
+    return this._toSQL().builtQuery;
+  }
+};
+
+// ../node_modules/drizzle-orm/sqlite-core/async/query.js
+var SQLiteAsyncRelationalQuery = class extends SQLiteRelationalQuery {
+  static [entityKind] = "SQLiteAsyncRelationalQueryV2";
+  /** @internal */
+  _prepare(prepare = false) {
+    const { query, builtQuery, usedTables } = this._toSQL();
+    const mapper = this.mapper ??= this.dialect.mapperGenerators.relationalRows({
+      isFirst: this.mode === "first",
+      parseJson: true,
+      parseJsonIfString: false,
+      rootJsonMappers: false,
+      selection: query.selection,
+      arrayModeRoot: true
+    });
+    return this.session.prepareQuery(builtQuery, "arrays", prepare, "all", mapper, relationalQueryCacheMetadata(this.config, query.sql, usedTables, this), relationalQueryCacheConfig(this.config));
+  }
+  prepare() {
+    return this._prepare(true);
+  }
+  async execute(placeholderValues) {
+    return this._prepare().execute(placeholderValues);
+  }
+};
+var SQLiteSyncRelationalQuery = class extends SQLiteAsyncRelationalQuery {
+  static [entityKind] = "SQLiteSyncRelationalQueryV2";
+  sync(placeholderValues) {
+    return this._prepare().execute(placeholderValues).sync();
+  }
+};
+applyMixins(SQLiteAsyncRelationalQuery, [QueryPromise]);
+
+// ../node_modules/drizzle-orm/sqlite-core/query-builders/delete.js
+var SQLiteDeleteBase = class {
+  table;
+  session;
+  dialect;
+  static [entityKind] = "SQLiteDelete";
+  static [Symbol.hasInstance](value) {
+    return is(value, this);
+  }
+  /** @internal */
+  config;
   constructor(table, session, dialect, withList) {
     this.table = table;
     this.session = session;
     this.dialect = dialect;
-    this.withList = withList;
+    this.config = {
+      table,
+      withList
+    };
   }
+  /**
+  * Adds a `where` clause to the query.
+  *
+  * Calling this method will delete only those rows that fulfill a specified condition.
+  *
+  * See docs: {@link https://orm.drizzle.team/docs/delete}
+  *
+  * @param where the `where` clause.
+  *
+  * @example
+  * You can use conditional operators and `sql function` to filter the rows to be deleted.
+  *
+  * ```ts
+  * // Delete all cars with green color
+  * db.delete(cars).where(eq(cars.color, 'green'));
+  * // or
+  * db.delete(cars).where(sql`${cars.color} = 'green'`)
+  * ```
+  *
+  * You can logically combine conditional operators with `and()` and `or()` operators:
+  *
+  * ```ts
+  * // Delete all BMW cars with a green color
+  * db.delete(cars).where(and(eq(cars.color, 'green'), eq(cars.brand, 'BMW')));
+  *
+  * // Delete all cars with the green or blue color
+  * db.delete(cars).where(or(eq(cars.color, 'green'), eq(cars.color, 'blue')));
+  * ```
+  */
+  where(where) {
+    this.config.where = where;
+    return this;
+  }
+  orderBy(...columns2) {
+    if (typeof columns2[0] === "function") {
+      const orderBy = columns2[0](new Proxy(this.config.table[Table.Symbol.Columns], new SelectionProxyHandler({
+        sqlAliasedBehavior: "alias",
+        sqlBehavior: "sql"
+      })));
+      const orderByArray = Array.isArray(orderBy) ? orderBy : [orderBy];
+      this.config.orderBy = orderByArray;
+    } else {
+      const orderByArray = columns2;
+      this.config.orderBy = orderByArray;
+    }
+    return this;
+  }
+  limit(limit) {
+    this.config.limit = limit;
+    return this;
+  }
+  returning(fields = this.table[SQLiteTable.Symbol.Columns]) {
+    this.config.returning = orderSelectedFields(fields, void 0, this.dialect.codecs);
+    return this;
+  }
+  getSQL(withCastCodecs = false) {
+    return this.dialect.buildDeleteQuery(withCastCodecs ? {
+      ...this.config,
+      useSelectionCastCodecs: true
+    } : this.config);
+  }
+  toSQL(withCastCodecs = true) {
+    return this.dialect.sqlToQuery(this.getSQL(withCastCodecs));
+  }
+  $dynamic() {
+    return this;
+  }
+};
+
+// ../node_modules/drizzle-orm/sqlite-core/async/delete.js
+var SQLiteAsyncDeleteBase = class extends SQLiteDeleteBase {
+  static [entityKind] = "SQLiteAsyncDelete";
+  /** @internal */
+  _prepare(prepare = false) {
+    return this.session.prepareQuery(this.dialect.sqlToQuery(this.getSQL(true)), "arrays", prepare, this.config.returning ? "all" : "run", this.config.returning ? this.dialect.mapperGenerators.rows(this.config.returning, void 0) : void 0, {
+      type: "delete",
+      tables: () => usedTablesOf(this.config.table)
+    });
+  }
+  prepare() {
+    return this._prepare(true);
+  }
+  run = (placeholderValues) => {
+    return this._prepare().run(placeholderValues);
+  };
+  all = (placeholderValues) => {
+    return this._prepare().all(placeholderValues);
+  };
+  get = (placeholderValues) => {
+    return this._prepare().get(placeholderValues);
+  };
+  values = (placeholderValues) => {
+    return this._prepare().values(placeholderValues);
+  };
+  async execute(placeholderValues) {
+    return this._prepare().execute(placeholderValues);
+  }
+};
+applyMixins(SQLiteAsyncDeleteBase, [QueryPromise]);
+
+// ../node_modules/drizzle-orm/sqlite-core/query-builders/insert.js
+var SQLiteInsertBuilder = class {
+  table;
+  session;
+  dialect;
+  withList;
+  columnList;
+  builder;
   static [entityKind] = "SQLiteInsertBuilder";
+  static [Symbol.hasInstance](value) {
+    return is(value, this);
+  }
+  constructor(table, session, dialect, withList, columnList, builder = SQLiteInsertBase) {
+    this.table = table;
+    this.session = session;
+    this.dialect = dialect;
+    this.withList = withList;
+    this.columnList = columnList;
+    this.builder = builder;
+  }
   values(values) {
     values = Array.isArray(values) ? values : [values];
-    if (values.length === 0) {
-      throw new Error("values() must be called with at least one value");
-    }
-    const mappedValues = values.map((entry) => {
-      const result = {};
-      const cols = this.table[Table.Symbol.Columns];
-      for (const colKey of Object.keys(entry)) {
-        const colValue = entry[colKey];
-        result[colKey] = is(colValue, SQL) ? colValue : new Param(colValue, cols[colKey]);
-      }
-      return result;
-    });
-    return new SQLiteInsertBase(this.table, mappedValues, this.session, this.dialect, this.withList);
+    if (values.length === 0) throw new Error("values() must be called with at least one value");
+    return new this.builder(this.table, values, this.session, this.dialect, this.withList, false, this.columnList);
   }
   select(selectQuery) {
     const select = typeof selectQuery === "function" ? selectQuery(new QueryBuilder()) : selectQuery;
-    if (!is(select, SQL) && !haveSameKeys(this.table[Columns], select._.selectedFields)) {
-      throw new Error(
-        "Insert select error: selected fields are not the same or are in a different order compared to the table definition"
-      );
+    if (!is(select, SQL)) {
+      const insertCols = Object.keys(this.table[Table.Symbol.Columns]);
+      const selected = Object.keys(select._.selectedFields);
+      for (const col of selected) if (!insertCols.includes(col)) throw new Error(`Insert select error: column "${col}" does not exist in table "${this.table[Table.Symbol.Name]}"`);
     }
-    return new SQLiteInsertBase(this.table, select, this.session, this.dialect, this.withList, true);
+    return new this.builder(this.table, select, this.session, this.dialect, this.withList, true, this.columnList);
   }
 };
-var SQLiteInsertBase = class extends QueryPromise {
-  constructor(table, values, session, dialect, withList, select) {
-    super();
-    this.session = session;
-    this.dialect = dialect;
-    this.config = { table, values, withList, select };
-  }
+var SQLiteInsertBase = class {
+  session;
+  dialect;
   static [entityKind] = "SQLiteInsert";
+  static [Symbol.hasInstance](value) {
+    return is(value, this);
+  }
   /** @internal */
   config;
+  constructor(table, values, session, dialect, withList, select, columnList) {
+    this.session = session;
+    this.dialect = dialect;
+    this.config = {
+      table,
+      values,
+      withList,
+      select,
+      columnList
+    };
+  }
   returning(fields = this.config.table[SQLiteTable.Symbol.Columns]) {
-    this.config.returning = orderSelectedFields(fields);
+    this.config.returning = orderSelectedFields(fields, void 0, this.dialect.codecs);
     return this;
   }
   /**
-   * Adds an `on conflict do nothing` clause to the query.
-   *
-   * Calling this method simply avoids inserting a row as its alternative action.
-   *
-   * See docs: {@link https://orm.drizzle.team/docs/insert#on-conflict-do-nothing}
-   *
-   * @param config The `target` and `where` clauses.
-   *
-   * @example
-   * ```ts
-   * // Insert one row and cancel the insert if there's a conflict
-   * await db.insert(cars)
-   *   .values({ id: 1, brand: 'BMW' })
-   *   .onConflictDoNothing();
-   *
-   * // Explicitly specify conflict target
-   * await db.insert(cars)
-   *   .values({ id: 1, brand: 'BMW' })
-   *   .onConflictDoNothing({ target: cars.id });
-   * ```
-   */
+  * Adds an `on conflict do nothing` clause to the query.
+  *
+  * Calling this method simply avoids inserting a row as its alternative action.
+  *
+  * See docs: {@link https://orm.drizzle.team/docs/insert#on-conflict-do-nothing}
+  *
+  * @param config The `target` and `where` clauses.
+  *
+  * @example
+  * ```ts
+  * // Insert one row and cancel the insert if there's a conflict
+  * await db.insert(cars)
+  *   .values({ id: 1, brand: 'BMW' })
+  *   .onConflictDoNothing();
+  *
+  * // Explicitly specify conflict target
+  * await db.insert(cars)
+  *   .values({ id: 1, brand: 'BMW' })
+  *   .onConflictDoNothing({ target: cars.id });
+  * ```
+  */
   onConflictDoNothing(config3 = {}) {
     if (!this.config.onConflict) this.config.onConflict = [];
-    if (config3.target === void 0) {
-      this.config.onConflict.push(sql` on conflict do nothing`);
-    } else {
+    if (config3.target === void 0) this.config.onConflict.push(sql` on conflict do nothing`);
+    else {
       const targetSql = Array.isArray(config3.target) ? sql`${config3.target}` : sql`${[config3.target]}`;
       const whereSql = config3.where ? sql` where ${config3.where}` : sql``;
       this.config.onConflict.push(sql` on conflict ${targetSql} do nothing${whereSql}`);
     }
     return this;
   }
-  /**
-   * Adds an `on conflict do update` clause to the query.
-   *
-   * Calling this method will update the existing row that conflicts with the row proposed for insertion as its alternative action.
-   *
-   * See docs: {@link https://orm.drizzle.team/docs/insert#upserts-and-conflicts}
-   *
-   * @param config The `target`, `set` and `where` clauses.
-   *
-   * @example
-   * ```ts
-   * // Update the row if there's a conflict
-   * await db.insert(cars)
-   *   .values({ id: 1, brand: 'BMW' })
-   *   .onConflictDoUpdate({
-   *     target: cars.id,
-   *     set: { brand: 'Porsche' }
-   *   });
-   *
-   * // Upsert with 'where' clause
-   * await db.insert(cars)
-   *   .values({ id: 1, brand: 'BMW' })
-   *   .onConflictDoUpdate({
-   *     target: cars.id,
-   *     set: { brand: 'newBMW' },
-   *     where: sql`${cars.createdAt} > '2023-01-01'::date`,
-   *   });
-   * ```
-   */
   onConflictDoUpdate(config3) {
-    if (config3.where && (config3.targetWhere || config3.setWhere)) {
-      throw new Error(
-        'You cannot use both "where" and "targetWhere"/"setWhere" at the same time - "where" is deprecated, use "targetWhere" or "setWhere" instead.'
-      );
-    }
+    if (config3.where && (config3.targetWhere || config3.setWhere)) throw new Error('You cannot use both "where" and "targetWhere"/"setWhere" at the same time - "where" is deprecated, use "targetWhere" or "setWhere" instead.');
     if (!this.config.onConflict) this.config.onConflict = [];
     const whereSql = config3.where ? sql` where ${config3.where}` : void 0;
     const targetWhereSql = config3.targetWhere ? sql` where ${config3.targetWhere}` : void 0;
     const setWhereSql = config3.setWhere ? sql` where ${config3.setWhere}` : void 0;
     const targetSql = Array.isArray(config3.target) ? sql`${config3.target}` : sql`${[config3.target]}`;
     const setSql = this.dialect.buildUpdateSet(this.config.table, mapUpdateSet(this.config.table, config3.set));
-    this.config.onConflict.push(
-      sql` on conflict ${targetSql}${targetWhereSql} do update set ${setSql}${whereSql}${setWhereSql}`
-    );
+    this.config.onConflict.push(sql` on conflict ${targetSql}${targetWhereSql} do update set ${setSql}${whereSql}${setWhereSql}`);
     return this;
   }
-  /** @internal */
-  getSQL() {
-    return this.dialect.buildInsertQuery(this.config);
+  getSQL(withCastCodecs = false) {
+    return this.dialect.buildInsertQuery(withCastCodecs ? {
+      ...this.config,
+      useSelectionCastCodecs: true
+    } : this.config);
   }
-  toSQL() {
-    const { typings: _typings, ...rest } = this.dialect.sqlToQuery(this.getSQL());
-    return rest;
+  toSQL(withCastCodecs = true) {
+    return this.dialect.sqlToQuery(this.getSQL(withCastCodecs));
   }
+  $dynamic() {
+    return this;
+  }
+};
+
+// ../node_modules/drizzle-orm/sqlite-core/async/insert.js
+var SQLiteAsyncInsertBase = class extends SQLiteInsertBase {
+  static [entityKind] = "SQLiteAsyncInsert";
   /** @internal */
-  _prepare(isOneTimeQuery = true) {
-    return this.session[isOneTimeQuery ? "prepareOneTimeQuery" : "prepareQuery"](
-      this.dialect.sqlToQuery(this.getSQL()),
-      this.config.returning,
-      this.config.returning ? "all" : "run",
-      true,
-      void 0,
-      {
-        type: "insert",
-        tables: extractUsedTable(this.config.table)
-      }
-    );
+  _prepare(prepare = false) {
+    return this.session.prepareQuery(this.dialect.sqlToQuery(this.getSQL(true)), "arrays", prepare, this.config.returning ? "all" : "run", this.config.returning ? this.dialect.mapperGenerators.rows(this.config.returning, void 0) : void 0, {
+      type: "insert",
+      tables: () => usedTablesOf(this.config.table)
+    });
   }
   prepare() {
-    return this._prepare(false);
+    return this._prepare(true);
   }
   run = (placeholderValues) => {
     return this._prepare().run(placeholderValues);
@@ -32704,118 +33889,199 @@ var SQLiteInsertBase = class extends QueryPromise {
     return this._prepare().values(placeholderValues);
   };
   async execute() {
-    return this.config.returning ? this.all() : this.run();
+    return this._prepare().execute();
   }
-  $dynamic() {
-    return this;
+};
+applyMixins(SQLiteAsyncInsertBase, [QueryPromise]);
+
+// ../node_modules/drizzle-orm/sqlite-core/query-builders/raw.js
+var SQLiteRaw = class {
+  prepared;
+  sql;
+  query;
+  static [entityKind] = "SQLiteRaw";
+  static [Symbol.hasInstance](value) {
+    return is(value, this);
+  }
+  constructor(prepared, sql2, query) {
+    this.prepared = prepared;
+    this.sql = sql2;
+    this.query = query;
+  }
+  getSQL() {
+    return this.sql;
+  }
+  getQuery() {
+    return this.query;
+  }
+  /** @internal */
+  _prepare() {
+    return this.prepared;
   }
 };
 
+// ../node_modules/drizzle-orm/sqlite-core/async/raw.js
+var SQLiteAsyncRaw = class extends SQLiteRaw {
+  static [entityKind] = "SQLiteAsyncRaw";
+  constructor(prepared, sql2, query) {
+    super(prepared, sql2, query);
+  }
+  execute(placeholderValues) {
+    return this.prepared.execute(placeholderValues);
+  }
+};
+applyMixins(SQLiteAsyncRaw, [QueryPromise]);
+
+// ../node_modules/drizzle-orm/sqlite-core/async/select.js
+var SQLiteAsyncSelectBase = class extends SQLiteSelectBase {
+  static [entityKind] = "SQLiteAsyncSelect";
+  /** @internal */
+  _prepare(prepare = false) {
+    const sequel = this.getSQL(true);
+    const query = this.dialect.sqlToQuery(sequel);
+    const fieldsList = this.config.fieldsFlat;
+    const mapper = this.config.mapper ??= this.dialect.mapperGenerators.rows(fieldsList, resolveNullableObjectPaths(fieldsList, this.joinsNotNullableMap));
+    return this.session.prepareQuery(query, "arrays", prepare, "all", mapper, {
+      type: "select",
+      tables: () => this.getUsedTables(sequel)
+    }, this.cacheConfig);
+  }
+  prepare() {
+    return this._prepare(true);
+  }
+  run = (placeholderValues) => {
+    return this._prepare().run(placeholderValues);
+  };
+  all = (placeholderValues) => {
+    return this._prepare().all(placeholderValues);
+  };
+  get = (placeholderValues) => {
+    return this._prepare().get(placeholderValues);
+  };
+  values = (placeholderValues) => {
+    return this._prepare().values(placeholderValues);
+  };
+  async execute() {
+    return this._prepare().execute();
+  }
+};
+applyMixins(SQLiteAsyncSelectBase, [QueryPromise]);
+
 // ../node_modules/drizzle-orm/sqlite-core/query-builders/update.js
 var SQLiteUpdateBuilder = class {
-  constructor(table, session, dialect, withList) {
+  table;
+  session;
+  dialect;
+  withList;
+  builder;
+  static [entityKind] = "SQLiteUpdateBuilder";
+  static [Symbol.hasInstance](value) {
+    return is(value, this);
+  }
+  constructor(table, session, dialect, withList, builder = SQLiteUpdateBase) {
     this.table = table;
     this.session = session;
     this.dialect = dialect;
     this.withList = withList;
+    this.builder = builder;
   }
-  static [entityKind] = "SQLiteUpdateBuilder";
   set(values) {
-    return new SQLiteUpdateBase(
-      this.table,
-      mapUpdateSet(this.table, values),
-      this.session,
-      this.dialect,
-      this.withList
-    );
+    return new this.builder(this.table, mapUpdateSet(this.table, values), this.session, this.dialect, this.withList);
   }
 };
-var SQLiteUpdateBase = class extends QueryPromise {
-  constructor(table, set2, session, dialect, withList) {
-    super();
-    this.session = session;
-    this.dialect = dialect;
-    this.config = { set: set2, table, withList, joins: [] };
-  }
+var SQLiteUpdateBase = class {
+  session;
+  dialect;
   static [entityKind] = "SQLiteUpdate";
+  static [Symbol.hasInstance](value) {
+    return is(value, this);
+  }
   /** @internal */
   config;
+  constructor(table, set2, session, dialect, withList) {
+    this.session = session;
+    this.dialect = dialect;
+    this.config = {
+      set: set2,
+      table,
+      withList,
+      joins: []
+    };
+  }
   from(source) {
     this.config.from = source;
     return this;
   }
   createJoin(joinType) {
-    return (table, on) => {
+    return ((table, on) => {
       const tableName = getTableLikeName(table);
-      if (typeof tableName === "string" && this.config.joins.some((join9) => join9.alias === tableName)) {
-        throw new Error(`Alias "${tableName}" is already used in this query`);
-      }
+      if (typeof tableName === "string" && this.config.joins.some((join10) => join10.alias === tableName)) throw new Error(`Alias "${tableName}" is already used in this query`);
       if (typeof on === "function") {
         const from = this.config.from ? is(table, SQLiteTable) ? table[Table.Symbol.Columns] : is(table, Subquery) ? table._.selectedFields : is(table, SQLiteViewBase) ? table[ViewBaseConfig].selectedFields : void 0 : void 0;
-        on = on(
-          new Proxy(
-            this.config.table[Table.Symbol.Columns],
-            new SelectionProxyHandler({ sqlAliasedBehavior: "sql", sqlBehavior: "sql" })
-          ),
-          from && new Proxy(
-            from,
-            new SelectionProxyHandler({ sqlAliasedBehavior: "sql", sqlBehavior: "sql" })
-          )
-        );
+        on = on(new Proxy(this.config.table[Table.Symbol.Columns], new SelectionProxyHandler({
+          sqlAliasedBehavior: "sql",
+          sqlBehavior: "sql"
+        })), from && new Proxy(from, new SelectionProxyHandler({
+          sqlAliasedBehavior: "sql",
+          sqlBehavior: "sql"
+        })));
       }
-      this.config.joins.push({ on, table, joinType, alias: tableName });
+      this.config.joins.push({
+        on,
+        table,
+        joinType,
+        alias: tableName
+      });
       return this;
-    };
+    });
   }
   leftJoin = this.createJoin("left");
   rightJoin = this.createJoin("right");
   innerJoin = this.createJoin("inner");
   fullJoin = this.createJoin("full");
   /**
-   * Adds a 'where' clause to the query.
-   *
-   * Calling this method will update only those rows that fulfill a specified condition.
-   *
-   * See docs: {@link https://orm.drizzle.team/docs/update}
-   *
-   * @param where the 'where' clause.
-   *
-   * @example
-   * You can use conditional operators and `sql function` to filter the rows to be updated.
-   *
-   * ```ts
-   * // Update all cars with green color
-   * db.update(cars).set({ color: 'red' })
-   *   .where(eq(cars.color, 'green'));
-   * // or
-   * db.update(cars).set({ color: 'red' })
-   *   .where(sql`${cars.color} = 'green'`)
-   * ```
-   *
-   * You can logically combine conditional operators with `and()` and `or()` operators:
-   *
-   * ```ts
-   * // Update all BMW cars with a green color
-   * db.update(cars).set({ color: 'red' })
-   *   .where(and(eq(cars.color, 'green'), eq(cars.brand, 'BMW')));
-   *
-   * // Update all cars with the green or blue color
-   * db.update(cars).set({ color: 'red' })
-   *   .where(or(eq(cars.color, 'green'), eq(cars.color, 'blue')));
-   * ```
-   */
+  * Adds a 'where' clause to the query.
+  *
+  * Calling this method will update only those rows that fulfill a specified condition.
+  *
+  * See docs: {@link https://orm.drizzle.team/docs/update}
+  *
+  * @param where the 'where' clause.
+  *
+  * @example
+  * You can use conditional operators and `sql function` to filter the rows to be updated.
+  *
+  * ```ts
+  * // Update all cars with green color
+  * db.update(cars).set({ color: 'red' })
+  *   .where(eq(cars.color, 'green'));
+  * // or
+  * db.update(cars).set({ color: 'red' })
+  *   .where(sql`${cars.color} = 'green'`)
+  * ```
+  *
+  * You can logically combine conditional operators with `and()` and `or()` operators:
+  *
+  * ```ts
+  * // Update all BMW cars with a green color
+  * db.update(cars).set({ color: 'red' })
+  *   .where(and(eq(cars.color, 'green'), eq(cars.brand, 'BMW')));
+  *
+  * // Update all cars with the green or blue color
+  * db.update(cars).set({ color: 'red' })
+  *   .where(or(eq(cars.color, 'green'), eq(cars.color, 'blue')));
+  * ```
+  */
   where(where) {
     this.config.where = where;
     return this;
   }
   orderBy(...columns2) {
     if (typeof columns2[0] === "function") {
-      const orderBy = columns2[0](
-        new Proxy(
-          this.config.table[Table.Symbol.Columns],
-          new SelectionProxyHandler({ sqlAliasedBehavior: "alias", sqlBehavior: "sql" })
-        )
-      );
+      const orderBy = columns2[0](new Proxy(this.config.table[Table.Symbol.Columns], new SelectionProxyHandler({
+        sqlAliasedBehavior: "alias",
+        sqlBehavior: "sql"
+      })));
       const orderByArray = Array.isArray(orderBy) ? orderBy : [orderBy];
       this.config.orderBy = orderByArray;
     } else {
@@ -32829,33 +34095,35 @@ var SQLiteUpdateBase = class extends QueryPromise {
     return this;
   }
   returning(fields = this.config.table[SQLiteTable.Symbol.Columns]) {
-    this.config.returning = orderSelectedFields(fields);
+    this.config.returning = orderSelectedFields(fields, void 0, this.dialect.codecs);
     return this;
   }
-  /** @internal */
-  getSQL() {
-    return this.dialect.buildUpdateQuery(this.config);
+  getSQL(withCastCodecs = false) {
+    return this.dialect.buildUpdateQuery(withCastCodecs ? {
+      ...this.config,
+      useSelectionCastCodecs: true
+    } : this.config);
   }
-  toSQL() {
-    const { typings: _typings, ...rest } = this.dialect.sqlToQuery(this.getSQL());
-    return rest;
+  toSQL(withCastCodecs = true) {
+    return this.dialect.sqlToQuery(this.getSQL(withCastCodecs));
   }
+  $dynamic() {
+    return this;
+  }
+};
+
+// ../node_modules/drizzle-orm/sqlite-core/async/update.js
+var SQLiteAsyncUpdateBase = class extends SQLiteUpdateBase {
+  static [entityKind] = "SQLiteAsyncUpdate";
   /** @internal */
-  _prepare(isOneTimeQuery = true) {
-    return this.session[isOneTimeQuery ? "prepareOneTimeQuery" : "prepareQuery"](
-      this.dialect.sqlToQuery(this.getSQL()),
-      this.config.returning,
-      this.config.returning ? "all" : "run",
-      true,
-      void 0,
-      {
-        type: "insert",
-        tables: extractUsedTable(this.config.table)
-      }
-    );
+  _prepare(prepare = false) {
+    return this.session.prepareQuery(this.dialect.sqlToQuery(this.getSQL(true)), "arrays", prepare, this.config.returning ? "all" : "run", this.config.returning ? this.dialect.mapperGenerators.rows(this.config.returning, void 0) : void 0, {
+      type: "update",
+      tables: () => usedTablesOf(this.config.table)
+    });
   }
   prepare() {
-    return this._prepare(false);
+    return this._prepare(true);
   }
   run = (placeholderValues) => {
     return this._prepare().run(placeholderValues);
@@ -32872,335 +34140,112 @@ var SQLiteUpdateBase = class extends QueryPromise {
   async execute() {
     return this.config.returning ? this.all() : this.run();
   }
-  $dynamic() {
-    return this;
-  }
 };
+applyMixins(SQLiteAsyncUpdateBase, [QueryPromise]);
 
-// ../node_modules/drizzle-orm/sqlite-core/query-builders/count.js
-var SQLiteCountBuilder = class _SQLiteCountBuilder extends SQL {
-  constructor(params) {
-    super(_SQLiteCountBuilder.buildEmbeddedCount(params.source, params.filters).queryChunks);
-    this.params = params;
-    this.session = params.session;
-    this.sql = _SQLiteCountBuilder.buildCount(
-      params.source,
-      params.filters
-    );
-  }
-  sql;
-  static [entityKind] = "SQLiteCountBuilderAsync";
-  [Symbol.toStringTag] = "SQLiteCountBuilderAsync";
+// ../node_modules/drizzle-orm/sqlite-core/async/db.js
+var SQLiteAsyncDatabase = class {
+  resultKind;
+  dialect;
   session;
-  static buildEmbeddedCount(source, filters) {
-    return sql`(select count(*) from ${source}${sql.raw(" where ").if(filters)}${filters})`;
+  forbidJsonb;
+  static [entityKind] = "BaseSQLiteDatabase";
+  static [Symbol.hasInstance](value) {
+    return is(value, this);
   }
-  static buildCount(source, filters) {
-    return sql`select count(*) from ${source}${sql.raw(" where ").if(filters)}${filters}`;
-  }
-  then(onfulfilled, onrejected) {
-    return Promise.resolve(this.session.count(this.sql)).then(
-      onfulfilled,
-      onrejected
-    );
-  }
-  catch(onRejected) {
-    return this.then(void 0, onRejected);
-  }
-  finally(onFinally) {
-    return this.then(
-      (value) => {
-        onFinally?.();
-        return value;
-      },
-      (reason) => {
-        onFinally?.();
-        throw reason;
-      }
-    );
-  }
-};
-
-// ../node_modules/drizzle-orm/sqlite-core/query-builders/query.js
-var RelationalQueryBuilder = class {
-  constructor(mode, fullSchema, schema, tableNamesMap, table, tableConfig, dialect, session) {
-    this.mode = mode;
-    this.fullSchema = fullSchema;
-    this.schema = schema;
-    this.tableNamesMap = tableNamesMap;
-    this.table = table;
-    this.tableConfig = tableConfig;
-    this.dialect = dialect;
-    this.session = session;
-  }
-  static [entityKind] = "SQLiteAsyncRelationalQueryBuilder";
-  findMany(config3) {
-    return this.mode === "sync" ? new SQLiteSyncRelationalQuery(
-      this.fullSchema,
-      this.schema,
-      this.tableNamesMap,
-      this.table,
-      this.tableConfig,
-      this.dialect,
-      this.session,
-      config3 ? config3 : {},
-      "many"
-    ) : new SQLiteRelationalQuery(
-      this.fullSchema,
-      this.schema,
-      this.tableNamesMap,
-      this.table,
-      this.tableConfig,
-      this.dialect,
-      this.session,
-      config3 ? config3 : {},
-      "many"
-    );
-  }
-  findFirst(config3) {
-    return this.mode === "sync" ? new SQLiteSyncRelationalQuery(
-      this.fullSchema,
-      this.schema,
-      this.tableNamesMap,
-      this.table,
-      this.tableConfig,
-      this.dialect,
-      this.session,
-      config3 ? { ...config3, limit: 1 } : { limit: 1 },
-      "first"
-    ) : new SQLiteRelationalQuery(
-      this.fullSchema,
-      this.schema,
-      this.tableNamesMap,
-      this.table,
-      this.tableConfig,
-      this.dialect,
-      this.session,
-      config3 ? { ...config3, limit: 1 } : { limit: 1 },
-      "first"
-    );
-  }
-};
-var SQLiteRelationalQuery = class extends QueryPromise {
-  constructor(fullSchema, schema, tableNamesMap, table, tableConfig, dialect, session, config3, mode) {
-    super();
-    this.fullSchema = fullSchema;
-    this.schema = schema;
-    this.tableNamesMap = tableNamesMap;
-    this.table = table;
-    this.tableConfig = tableConfig;
-    this.dialect = dialect;
-    this.session = session;
-    this.config = config3;
-    this.mode = mode;
-  }
-  static [entityKind] = "SQLiteAsyncRelationalQuery";
-  /** @internal */
-  mode;
-  /** @internal */
-  getSQL() {
-    return this.dialect.buildRelationalQuery({
-      fullSchema: this.fullSchema,
-      schema: this.schema,
-      tableNamesMap: this.tableNamesMap,
-      table: this.table,
-      tableConfig: this.tableConfig,
-      queryConfig: this.config,
-      tableAlias: this.tableConfig.tsName
-    }).sql;
-  }
-  /** @internal */
-  _prepare(isOneTimeQuery = false) {
-    const { query, builtQuery } = this._toSQL();
-    return this.session[isOneTimeQuery ? "prepareOneTimeQuery" : "prepareQuery"](
-      builtQuery,
-      void 0,
-      this.mode === "first" ? "get" : "all",
-      true,
-      (rawRows, mapColumnValue) => {
-        const rows = rawRows.map(
-          (row) => mapRelationalRow(this.schema, this.tableConfig, row, query.selection, mapColumnValue)
-        );
-        if (this.mode === "first") {
-          return rows[0];
-        }
-        return rows;
-      }
-    );
-  }
-  prepare() {
-    return this._prepare(false);
-  }
-  _toSQL() {
-    const query = this.dialect.buildRelationalQuery({
-      fullSchema: this.fullSchema,
-      schema: this.schema,
-      tableNamesMap: this.tableNamesMap,
-      table: this.table,
-      tableConfig: this.tableConfig,
-      queryConfig: this.config,
-      tableAlias: this.tableConfig.tsName
-    });
-    const builtQuery = this.dialect.sqlToQuery(query.sql);
-    return { query, builtQuery };
-  }
-  toSQL() {
-    return this._toSQL().builtQuery;
-  }
-  /** @internal */
-  executeRaw() {
-    if (this.mode === "first") {
-      return this._prepare(false).get();
-    }
-    return this._prepare(false).all();
-  }
-  async execute() {
-    return this.executeRaw();
-  }
-};
-var SQLiteSyncRelationalQuery = class extends SQLiteRelationalQuery {
-  static [entityKind] = "SQLiteSyncRelationalQuery";
-  sync() {
-    return this.executeRaw();
-  }
-};
-
-// ../node_modules/drizzle-orm/sqlite-core/query-builders/raw.js
-var SQLiteRaw = class extends QueryPromise {
-  constructor(execute, getSQL, action, dialect, mapBatchResult) {
-    super();
-    this.execute = execute;
-    this.getSQL = getSQL;
-    this.dialect = dialect;
-    this.mapBatchResult = mapBatchResult;
-    this.config = { action };
-  }
-  static [entityKind] = "SQLiteRaw";
-  /** @internal */
-  config;
-  getQuery() {
-    return { ...this.dialect.sqlToQuery(this.getSQL()), method: this.config.action };
-  }
-  mapResult(result, isFromBatch) {
-    return isFromBatch ? this.mapBatchResult(result) : result;
-  }
-  _prepare() {
-    return this;
-  }
-  /** @internal */
-  isResponseInArrayMode() {
-    return false;
-  }
-};
-
-// ../node_modules/drizzle-orm/sqlite-core/db.js
-var BaseSQLiteDatabase = class {
-  constructor(resultKind, dialect, session, schema) {
+  query;
+  constructor(resultKind, dialect, session, relations, forbidJsonb) {
     this.resultKind = resultKind;
     this.dialect = dialect;
     this.session = session;
-    this._ = schema ? {
-      schema: schema.schema,
-      fullSchema: schema.fullSchema,
-      tableNamesMap: schema.tableNamesMap
-    } : {
-      schema: void 0,
-      fullSchema: {},
-      tableNamesMap: {}
+    this.forbidJsonb = forbidJsonb;
+    this._ = {
+      relations,
+      session,
+      resultKind
     };
     this.query = {};
-    const query = this.query;
-    if (this._.schema) {
-      for (const [tableName, columns2] of Object.entries(this._.schema)) {
-        query[tableName] = new RelationalQueryBuilder(
-          resultKind,
-          schema.fullSchema,
-          this._.schema,
-          this._.tableNamesMap,
-          schema.fullSchema[tableName],
-          columns2,
-          dialect,
-          session
-        );
-      }
-    }
+    for (const [tableName, relation] of Object.entries(relations)) this.query[tableName] = new RelationalQueryBuilder(resultKind, relations, relations[relation.name].table, relation, dialect, session, forbidJsonb, resultKind === "sync" ? SQLiteSyncRelationalQuery : SQLiteAsyncRelationalQuery);
     this.$cache = { invalidate: async (_params) => {
     } };
   }
-  static [entityKind] = "BaseSQLiteDatabase";
-  query;
   /**
-   * Creates a subquery that defines a temporary named result set as a CTE.
-   *
-   * It is useful for breaking down complex queries into simpler parts and for reusing the result set in subsequent parts of the query.
-   *
-   * See docs: {@link https://orm.drizzle.team/docs/select#with-clause}
-   *
-   * @param alias The alias for the subquery.
-   *
-   * Failure to provide an alias will result in a DrizzleTypeError, preventing the subquery from being referenced in other queries.
-   *
-   * @example
-   *
-   * ```ts
-   * // Create a subquery with alias 'sq' and use it in the select query
-   * const sq = db.$with('sq').as(db.select().from(users).where(eq(users.id, 42)));
-   *
-   * const result = await db.with(sq).select().from(sq);
-   * ```
-   *
-   * To select arbitrary SQL values as fields in a CTE and reference them in other CTEs or in the main query, you need to add aliases to them:
-   *
-   * ```ts
-   * // Select an arbitrary SQL value as a field in a CTE and reference it in the main query
-   * const sq = db.$with('sq').as(db.select({
-   *   name: sql<string>`upper(${users.name})`.as('name'),
-   * })
-   * .from(users));
-   *
-   * const result = await db.with(sq).select({ name: sq.name }).from(sq);
-   * ```
-   */
+  * Creates a subquery that defines a temporary named result set as a CTE.
+  *
+  * It is useful for breaking down complex queries into simpler parts and for reusing the result set in subsequent parts of the query.
+  *
+  * See docs: {@link https://orm.drizzle.team/docs/select#with-clause}
+  *
+  * @param alias The alias for the subquery.
+  *
+  * Failure to provide an alias will result in a DrizzleTypeError, preventing the subquery from being referenced in other queries.
+  *
+  * @example
+  *
+  * ```ts
+  * // Create a subquery with alias 'sq' and use it in the select query
+  * const sq = db.$with('sq').as(db.select().from(users).where(eq(users.id, 42)));
+  *
+  * const result = await db.with(sq).select().from(sq);
+  * ```
+  *
+  * To select arbitrary SQL values as fields in a CTE and reference them in other CTEs or in the main query, you need to add aliases to them:
+  *
+  * ```ts
+  * // Select an arbitrary SQL value as a field in a CTE and reference it in the main query
+  * const sq = db.$with('sq').as(db.select({
+  *   name: sql<string>`upper(${users.name})`.as('name'),
+  * })
+  * .from(users));
+  *
+  * const result = await db.with(sq).select({ name: sq.name }).from(sq);
+  * ```
+  */
   $with = (alias, selection) => {
     const self2 = this;
     const as = (qb) => {
-      if (typeof qb === "function") {
-        qb = qb(new QueryBuilder(self2.dialect));
-      }
-      return new Proxy(
-        new WithSubquery(
-          qb.getSQL(),
-          selection ?? ("getSelectedFields" in qb ? qb.getSelectedFields() ?? {} : {}),
-          alias,
-          true
-        ),
-        new SelectionProxyHandler({ alias, sqlAliasedBehavior: "alias", sqlBehavior: "error" })
-      );
+      if (typeof qb === "function") qb = qb(new QueryBuilder(self2.dialect));
+      const sql2 = qb.getSQL();
+      return new Proxy(new WithSubquery(sql2, selection ?? ("getSelectedFields" in qb ? qb.getSelectedFields() ?? {} : {}), alias, true), new SelectionProxyHandler({
+        alias,
+        sqlAliasedBehavior: "alias",
+        sqlBehavior: "error"
+      }));
     };
     return { as };
   };
   $count(source, filters) {
-    return new SQLiteCountBuilder({ source, filters, session: this.session });
+    return this.resultKind === "async" ? new SQLiteAsyncCountBuilder({
+      source,
+      filters,
+      session: this.session,
+      dialect: this.dialect
+    }) : new SQLiteSyncCountBuilder({
+      source,
+      filters,
+      session: this.session,
+      dialect: this.dialect
+    });
   }
   /**
-   * Incorporates a previously defined CTE (using `$with`) into the main query.
-   *
-   * This method allows the main query to reference a temporary named result set.
-   *
-   * See docs: {@link https://orm.drizzle.team/docs/select#with-clause}
-   *
-   * @param queries The CTEs to incorporate into the main query.
-   *
-   * @example
-   *
-   * ```ts
-   * // Define a subquery 'sq' as a CTE using $with
-   * const sq = db.$with('sq').as(db.select().from(users).where(eq(users.id, 42)));
-   *
-   * // Incorporate the CTE 'sq' into the main query and select from it
-   * const result = await db.with(sq).select().from(sq);
-   * ```
-   */
+  * Incorporates a previously defined CTE (using `$with`) into the main query.
+  *
+  * This method allows the main query to reference a temporary named result set.
+  *
+  * See docs: {@link https://orm.drizzle.team/docs/select#with-clause}
+  *
+  * @param queries The CTEs to incorporate into the main query.
+  *
+  * @example
+  *
+  * ```ts
+  * // Define a subquery 'sq' as a CTE using $with
+  * const sq = db.$with('sq').as(db.select().from(users).where(eq(users.id, 42)));
+  *
+  * // Incorporate the CTE 'sq' into the main query and select from it
+  * const result = await db.with(sq).select().from(sq);
+  * ```
+  */
   with(...queries) {
     const self2 = this;
     function select(fields) {
@@ -33209,7 +34254,7 @@ var BaseSQLiteDatabase = class {
         session: self2.session,
         dialect: self2.dialect,
         withList: queries
-      });
+      }, SQLiteAsyncSelectBase);
     }
     function selectDistinct(fields) {
       return new SQLiteSelectBuilder({
@@ -33218,21 +34263,31 @@ var BaseSQLiteDatabase = class {
         dialect: self2.dialect,
         withList: queries,
         distinct: true
-      });
+      }, SQLiteAsyncSelectBase);
     }
     function update(table) {
-      return new SQLiteUpdateBuilder(table, self2.session, self2.dialect, queries);
+      return new SQLiteUpdateBuilder(table, self2.session, self2.dialect, queries, SQLiteAsyncUpdateBase);
     }
-    function insert(into) {
-      return new SQLiteInsertBuilder(into, self2.session, self2.dialect, queries);
+    function insert(into, ...columns2) {
+      return new SQLiteInsertBuilder(into, self2.session, self2.dialect, queries, columns2.length ? columns2 : void 0, SQLiteAsyncInsertBase);
     }
     function delete_(from) {
-      return new SQLiteDeleteBase(from, self2.session, self2.dialect, queries);
+      return new SQLiteAsyncDeleteBase(from, self2.session, self2.dialect, queries);
     }
-    return { select, selectDistinct, update, insert, delete: delete_ };
+    return {
+      select,
+      selectDistinct,
+      update,
+      insert,
+      delete: delete_
+    };
   }
   select(fields) {
-    return new SQLiteSelectBuilder({ fields: fields ?? void 0, session: this.session, dialect: this.dialect });
+    return new SQLiteSelectBuilder({
+      fields: fields ?? void 0,
+      session: this.session,
+      dialect: this.dialect
+    }, SQLiteAsyncSelectBase);
   }
   selectDistinct(fields) {
     return new SQLiteSelectBuilder({
@@ -33240,144 +34295,96 @@ var BaseSQLiteDatabase = class {
       session: this.session,
       dialect: this.dialect,
       distinct: true
-    });
+    }, SQLiteAsyncSelectBase);
   }
   /**
-   * Creates an update query.
-   *
-   * Calling this method without `.where()` clause will update all rows in a table. The `.where()` clause specifies which rows should be updated.
-   *
-   * Use `.set()` method to specify which values to update.
-   *
-   * See docs: {@link https://orm.drizzle.team/docs/update}
-   *
-   * @param table The table to update.
-   *
-   * @example
-   *
-   * ```ts
-   * // Update all rows in the 'cars' table
-   * await db.update(cars).set({ color: 'red' });
-   *
-   * // Update rows with filters and conditions
-   * await db.update(cars).set({ color: 'red' }).where(eq(cars.brand, 'BMW'));
-   *
-   * // Update with returning clause
-   * const updatedCar: Car[] = await db.update(cars)
-   *   .set({ color: 'red' })
-   *   .where(eq(cars.id, 1))
-   *   .returning();
-   * ```
-   */
+  * Creates an update query.
+  *
+  * Calling this method without `.where()` clause will update all rows in a table. The `.where()` clause specifies which rows should be updated.
+  *
+  * Use `.set()` method to specify which values to update.
+  *
+  * See docs: {@link https://orm.drizzle.team/docs/update}
+  *
+  * @param table The table to update.
+  *
+  * @example
+  *
+  * ```ts
+  * // Update all rows in the 'cars' table
+  * await db.update(cars).set({ color: 'red' });
+  *
+  * // Update rows with filters and conditions
+  * await db.update(cars).set({ color: 'red' }).where(eq(cars.brand, 'BMW'));
+  *
+  * // Update with returning clause
+  * const updatedCar: Car[] = await db.update(cars)
+  *   .set({ color: 'red' })
+  *   .where(eq(cars.id, 1))
+  *   .returning();
+  * ```
+  */
   update(table) {
-    return new SQLiteUpdateBuilder(table, this.session, this.dialect);
+    return new SQLiteUpdateBuilder(table, this.session, this.dialect, void 0, SQLiteAsyncUpdateBase);
   }
   $cache;
-  /**
-   * Creates an insert query.
-   *
-   * Calling this method will create new rows in a table. Use `.values()` method to specify which values to insert.
-   *
-   * See docs: {@link https://orm.drizzle.team/docs/insert}
-   *
-   * @param table The table to insert into.
-   *
-   * @example
-   *
-   * ```ts
-   * // Insert one row
-   * await db.insert(cars).values({ brand: 'BMW' });
-   *
-   * // Insert multiple rows
-   * await db.insert(cars).values([{ brand: 'BMW' }, { brand: 'Porsche' }]);
-   *
-   * // Insert with returning clause
-   * const insertedCar: Car[] = await db.insert(cars)
-   *   .values({ brand: 'BMW' })
-   *   .returning();
-   * ```
-   */
-  insert(into) {
-    return new SQLiteInsertBuilder(into, this.session, this.dialect);
+  insert(into, ...columns2) {
+    return new SQLiteInsertBuilder(into, this.session, this.dialect, void 0, columns2.length ? columns2 : void 0, SQLiteAsyncInsertBase);
   }
   /**
-   * Creates a delete query.
-   *
-   * Calling this method without `.where()` clause will delete all rows in a table. The `.where()` clause specifies which rows should be deleted.
-   *
-   * See docs: {@link https://orm.drizzle.team/docs/delete}
-   *
-   * @param table The table to delete from.
-   *
-   * @example
-   *
-   * ```ts
-   * // Delete all rows in the 'cars' table
-   * await db.delete(cars);
-   *
-   * // Delete rows with filters and conditions
-   * await db.delete(cars).where(eq(cars.color, 'green'));
-   *
-   * // Delete with returning clause
-   * const deletedCar: Car[] = await db.delete(cars)
-   *   .where(eq(cars.id, 1))
-   *   .returning();
-   * ```
-   */
+  * Creates a delete query.
+  *
+  * Calling this method without `.where()` clause will delete all rows in a table. The `.where()` clause specifies which rows should be deleted.
+  *
+  * See docs: {@link https://orm.drizzle.team/docs/delete}
+  *
+  * @param table The table to delete from.
+  *
+  * @example
+  *
+  * ```ts
+  * // Delete all rows in the 'cars' table
+  * await db.delete(cars);
+  *
+  * // Delete rows with filters and conditions
+  * await db.delete(cars).where(eq(cars.color, 'green'));
+  *
+  * // Delete with returning clause
+  * const deletedCar: Car[] = await db.delete(cars)
+  *   .where(eq(cars.id, 1))
+  *   .returning();
+  * ```
+  */
   delete(from) {
-    return new SQLiteDeleteBase(from, this.session, this.dialect);
+    return new SQLiteAsyncDeleteBase(from, this.session, this.dialect);
   }
   run(query) {
     const sequel = typeof query === "string" ? sql.raw(query) : query.getSQL();
-    if (this.resultKind === "async") {
-      return new SQLiteRaw(
-        async () => this.session.run(sequel),
-        () => sequel,
-        "run",
-        this.dialect,
-        this.session.extractRawRunValueFromBatchResult.bind(this.session)
-      );
-    }
+    const builtQuery = this.dialect.sqlToQuery(sequel);
+    const prepared = this.session.prepareQuery(builtQuery, "raw", false, "run");
+    if (this.resultKind === "async") return new SQLiteAsyncRaw(prepared, sequel, builtQuery);
     return this.session.run(sequel);
   }
-  all(query) {
+  all(query, mode) {
     const sequel = typeof query === "string" ? sql.raw(query) : query.getSQL();
-    if (this.resultKind === "async") {
-      return new SQLiteRaw(
-        async () => this.session.all(sequel),
-        () => sequel,
-        "all",
-        this.dialect,
-        this.session.extractRawAllValueFromBatchResult.bind(this.session)
-      );
-    }
-    return this.session.all(sequel);
+    const builtQuery = this.dialect.sqlToQuery(sequel);
+    const prepared = this.session.prepareQuery(builtQuery, mode ?? "objects", false, "all");
+    if (this.resultKind === "async") return new SQLiteAsyncRaw(prepared, sequel, builtQuery);
+    return mode === "arrays" ? this.session.arrays(sequel) : this.session.objects(sequel);
   }
-  get(query) {
+  get(query, mode) {
     const sequel = typeof query === "string" ? sql.raw(query) : query.getSQL();
-    if (this.resultKind === "async") {
-      return new SQLiteRaw(
-        async () => this.session.get(sequel),
-        () => sequel,
-        "get",
-        this.dialect,
-        this.session.extractRawGetValueFromBatchResult.bind(this.session)
-      );
-    }
-    return this.session.get(sequel);
+    const builtQuery = this.dialect.sqlToQuery(sequel);
+    const prepared = this.session.prepareQuery(builtQuery, mode ?? "objects", false, "get");
+    if (this.resultKind === "async") return new SQLiteAsyncRaw(prepared, sequel, builtQuery);
+    return mode === "arrays" ? this.session.array(sequel) : this.session.object(sequel);
   }
   values(query) {
     const sequel = typeof query === "string" ? sql.raw(query) : query.getSQL();
-    if (this.resultKind === "async") {
-      return new SQLiteRaw(
-        async () => this.session.values(sequel),
-        () => sequel,
-        "values",
-        this.dialect,
-        this.session.extractRawValuesValueFromBatchResult.bind(this.session)
-      );
-    }
-    return this.session.values(sequel);
+    const builtQuery = this.dialect.sqlToQuery(sequel);
+    const prepared = this.session.prepareQuery(builtQuery, "arrays", false, "values");
+    if (this.resultKind === "async") return new SQLiteAsyncRaw(prepared, sequel, builtQuery);
+    return this.session.arrays(sequel);
   }
   transaction(transaction, config3) {
     return this.session.transaction(transaction, config3);
@@ -33387,37 +34394,386 @@ var BaseSQLiteDatabase = class {
 // ../node_modules/drizzle-orm/cache/core/cache.js
 var Cache = class {
   static [entityKind] = "Cache";
+  static [Symbol.hasInstance](value) {
+    return is(value, this);
+  }
 };
 var NoopCache = class extends Cache {
+  static [entityKind] = "NoopCache";
   strategy() {
     return "all";
   }
-  static [entityKind] = "NoopCache";
   async get(_key) {
-    return void 0;
   }
   async put(_hashedQuery, _response, _tables, _config) {
   }
   async onMutate(_params) {
   }
 };
+var strategyFor = async (query, params, queryMetadata, withCacheConfig) => {
+  if (!queryMetadata) return { type: "skip" };
+  const { type } = queryMetadata;
+  if (type === "insert" || type === "update" || type === "delete") {
+    const tables = queryMetadata.tables();
+    return tables.length > 0 ? {
+      type: "invalidate",
+      tables
+    } : { type: "skip" };
+  }
+  if (!withCacheConfig) return { type: "skip" };
+  if (!withCacheConfig.enabled) return { type: "skip" };
+  if (type === "select") return {
+    type: "try",
+    key: withCacheConfig.tag ?? await hashQuery(query, params),
+    isTag: typeof withCacheConfig.tag !== "undefined",
+    autoInvalidate: withCacheConfig.autoInvalidate,
+    tables: queryMetadata.tables(),
+    config: withCacheConfig.config
+  };
+  return { type: "skip" };
+};
+var SHA256_K = /* @__PURE__ */ new Uint32Array([
+  1116352408,
+  1899447441,
+  3049323471,
+  3921009573,
+  961987163,
+  1508970993,
+  2453635748,
+  2870763221,
+  3624381080,
+  310598401,
+  607225278,
+  1426881987,
+  1925078388,
+  2162078206,
+  2614888103,
+  3248222580,
+  3835390401,
+  4022224774,
+  264347078,
+  604807628,
+  770255983,
+  1249150122,
+  1555081692,
+  1996064986,
+  2554220882,
+  2821834349,
+  2952996808,
+  3210313671,
+  3336571891,
+  3584528711,
+  113926993,
+  338241895,
+  666307205,
+  773529912,
+  1294757372,
+  1396182291,
+  1695183700,
+  1986661051,
+  2177026350,
+  2456956037,
+  2730485921,
+  2820302411,
+  3259730800,
+  3345764771,
+  3516065817,
+  3600352804,
+  4094571909,
+  275423344,
+  430227734,
+  506948616,
+  659060556,
+  883997877,
+  958139571,
+  1322822218,
+  1537002063,
+  1747873779,
+  1955562222,
+  2024104815,
+  2227730452,
+  2361852424,
+  2428436474,
+  2756734187,
+  3204031479,
+  3329325298
+]);
+function rotr(x2, n3) {
+  return x2 >>> n3 | x2 << 32 - n3;
+}
+function sha256(bytes) {
+  const h2 = new Uint32Array([
+    1779033703,
+    3144134277,
+    1013904242,
+    2773480762,
+    1359893119,
+    2600822924,
+    528734635,
+    1541459225
+  ]);
+  const byteLength = bytes.length;
+  const padded = new Uint8Array(Math.ceil((byteLength + 9) / 64) * 64);
+  padded.set(bytes);
+  padded[byteLength] = 128;
+  const view = new DataView(padded.buffer);
+  const bitLength = byteLength * 8;
+  view.setUint32(padded.length - 8, Math.floor(bitLength / 4294967296));
+  view.setUint32(padded.length - 4, bitLength >>> 0);
+  const w = /* @__PURE__ */ new Uint32Array(64);
+  for (let offset2 = 0; offset2 < padded.length; offset2 += 64) {
+    for (let i2 = 0; i2 < 16; i2++) w[i2] = view.getUint32(offset2 + i2 * 4);
+    for (let i2 = 16; i2 < 64; i2++) {
+      const a0 = w[i2 - 15];
+      const a1 = w[i2 - 2];
+      const s0 = rotr(a0, 7) ^ rotr(a0, 18) ^ a0 >>> 3;
+      const s1 = rotr(a1, 17) ^ rotr(a1, 19) ^ a1 >>> 10;
+      w[i2] = w[i2 - 16] + s0 + w[i2 - 7] + s1 >>> 0;
+    }
+    let a2 = h2[0], b2 = h2[1], c2 = h2[2], d3 = h2[3], e2 = h2[4], f2 = h2[5], g2 = h2[6], hh = h2[7];
+    for (let i2 = 0; i2 < 64; i2++) {
+      const s1 = rotr(e2, 6) ^ rotr(e2, 11) ^ rotr(e2, 25);
+      const ch = e2 & f2 ^ ~e2 & g2;
+      const t1 = hh + s1 + ch + SHA256_K[i2] + w[i2] >>> 0;
+      const t2 = (rotr(a2, 2) ^ rotr(a2, 13) ^ rotr(a2, 22)) + (a2 & b2 ^ a2 & c2 ^ b2 & c2) >>> 0;
+      hh = g2;
+      g2 = f2;
+      f2 = e2;
+      e2 = d3 + t1 >>> 0;
+      d3 = c2;
+      c2 = b2;
+      b2 = a2;
+      a2 = t1 + t2 >>> 0;
+    }
+    h2[0] = h2[0] + a2;
+    h2[1] = h2[1] + b2;
+    h2[2] = h2[2] + c2;
+    h2[3] = h2[3] + d3;
+    h2[4] = h2[4] + e2;
+    h2[5] = h2[5] + f2;
+    h2[6] = h2[6] + g2;
+    h2[7] = h2[7] + hh;
+  }
+  const out = /* @__PURE__ */ new Uint8Array(32);
+  const outView = new DataView(out.buffer);
+  for (let i2 = 0; i2 < 8; i2++) outView.setUint32(i2 * 4, h2[i2]);
+  return out;
+}
+var HEX = /* @__PURE__ */ (() => {
+  const table = new Array(256);
+  for (let i2 = 0; i2 < 256; i2++) table[i2] = i2.toString(16).padStart(2, "0");
+  return table;
+})();
+var HEX_CODES = /* @__PURE__ */ (() => {
+  const codes = /* @__PURE__ */ new Uint8Array(512);
+  for (let i2 = 0; i2 < 256; i2++) {
+    codes[i2 * 2] = HEX[i2].charCodeAt(0);
+    codes[i2 * 2 + 1] = HEX[i2].charCodeAt(1);
+  }
+  return codes;
+})();
+function toHex(bytes) {
+  if (bytes.length > 65536) return toHexLarge(bytes);
+  let hex3 = "";
+  for (let i2 = 0; i2 < bytes.length; i2++) hex3 += HEX[bytes[i2]];
+  return hex3;
+}
+function toHexLarge(bytes) {
+  const codes = new Uint8Array(bytes.length * 2);
+  for (let i2 = 0, j = 0; i2 < bytes.length; i2++, j += 2) {
+    const k = bytes[i2] * 2;
+    codes[j] = HEX_CODES[k];
+    codes[j + 1] = HEX_CODES[k + 1];
+  }
+  const parts = [];
+  for (let offset2 = 0; offset2 < codes.length; offset2 += 16384) parts.push(String.fromCharCode.apply(null, codes.subarray(offset2, offset2 + 16384)));
+  return parts.join("");
+}
+var nodeCreateHash;
+function getNodeCreateHash() {
+  if (nodeCreateHash !== void 0) return nodeCreateHash;
+  let resolved;
+  try {
+    const nodeCrypto = globalThis.process?.getBuiltinModule?.("node:crypto");
+    resolved = typeof nodeCrypto?.createHash === "function" ? nodeCrypto.createHash : null;
+  } catch {
+    resolved = null;
+  }
+  return nodeCreateHash = resolved;
+}
+var encoder;
+var VIEW_TAGS = {
+  Uint8Array: "",
+  Int8Array: "i8",
+  Uint8ClampedArray: "u8c",
+  Int16Array: "i16",
+  Uint16Array: "u16",
+  Int32Array: "i32",
+  Uint32Array: "u32",
+  Float16Array: "f16",
+  Float32Array: "f32",
+  Float64Array: "f64",
+  BigInt64Array: "i64",
+  BigUint64Array: "u64",
+  DataView: "dv"
+};
+function serializeParam(value) {
+  switch (typeof value) {
+    case "undefined":
+      return "u";
+    case "string":
+      return "s" + JSON.stringify(value);
+    case "number":
+      return "d" + String(value);
+    case "bigint":
+      return "b" + value.toString();
+    case "boolean":
+      return value ? "t" : "f";
+    case "object": {
+      if (value === null) return "n";
+      if (Array.isArray(value)) return "a[" + value.map(serializeParam).join(",") + "]";
+      if (ArrayBuffer.isView(value)) {
+        const type = Object.prototype.toString.call(value).slice(8, -1);
+        return "y" + (VIEW_TAGS[type] ?? type) + ":" + toHex(new Uint8Array(value.buffer, value.byteOffset, value.byteLength));
+      }
+      if (typeof value.toJSON === "function") return "J" + serializeParam(value.toJSON());
+      const keys = Object.keys(value);
+      let out = "o{";
+      for (let i2 = 0; i2 < keys.length; i2++) {
+        const key = keys[i2];
+        out += (i2 ? "," : "") + JSON.stringify(key) + ":" + serializeParam(value[key]);
+      }
+      return out + "}";
+    }
+    default:
+      return "x" + String(value);
+  }
+}
 async function hashQuery(sql2, params) {
-  const dataToHash = `${sql2}-${JSON.stringify(params)}`;
-  const encoder = new TextEncoder();
+  const dataToHash = `${sql2}-${serializeParam(params)}`;
+  const createHash3 = getNodeCreateHash();
+  if (createHash3) return createHash3("sha256").update(dataToHash).digest("hex");
+  encoder ??= new TextEncoder();
   const data = encoder.encode(dataToHash);
-  const hashBuffer = await crypto.subtle.digest("SHA-256", data);
-  const hashArray = [...new Uint8Array(hashBuffer)];
-  const hashHex = hashArray.map((b2) => b2.toString(16).padStart(2, "0")).join("");
-  return hashHex;
+  const subtle = typeof globalThis.crypto !== "undefined" ? globalThis.crypto.subtle : void 0;
+  return toHex(subtle ? new Uint8Array(await subtle.digest("SHA-256", data)) : sha256(data));
 }
 
-// ../node_modules/drizzle-orm/sqlite-core/session.js
+// ../node_modules/drizzle-orm/migrator.utils.js
+function formatToMillis(dateStr) {
+  const year = parseInt(dateStr.slice(0, 4), 10);
+  const month = parseInt(dateStr.slice(4, 6), 10) - 1;
+  const day = parseInt(dateStr.slice(6, 8), 10);
+  const hour = parseInt(dateStr.slice(8, 10), 10);
+  const minute = parseInt(dateStr.slice(10, 12), 10);
+  const second = parseInt(dateStr.slice(12, 14), 10);
+  return Date.UTC(year, month, day, hour, minute, second);
+}
+function getMigrationsToRun(params) {
+  const { localMigrations, dbMigrations } = params;
+  const dbNamesSet = new Set(dbMigrations.map((m3) => m3.name).filter((n3) => n3 !== null));
+  return localMigrations.filter((lm) => !lm.name || !dbNamesSet.has(lm.name));
+}
+
+// ../node_modules/drizzle-orm/up-migrations/utils.js
+var GET_VERSION_FOR = {
+  mysql: (columns2) => {
+    if (columns2.includes("name")) return 1;
+    return 0;
+  },
+  pg: (columns2) => {
+    if (columns2.includes("name")) return 1;
+    return 0;
+  },
+  effect: (columns2) => {
+    if (columns2.includes("name")) return 1;
+    return 0;
+  },
+  mssql: (columns2) => {
+    if (columns2.includes("name")) return 1;
+    return 0;
+  },
+  cockroach: (columns2) => {
+    if (columns2.includes("name")) return 1;
+    return 0;
+  },
+  singlestore: (columns2) => {
+    if (columns2.includes("name")) return 1;
+    return 0;
+  },
+  sqlite: (columns2) => {
+    if (columns2.includes("name")) return 1;
+    return 0;
+  }
+};
+
+// ../node_modules/drizzle-orm/up-migrations/sqlite.js
+function upgradeSyncIfNeeded(migrationsTable, session, localMigrations) {
+  if (session.objects(sql`SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ${migrationsTable}`).length === 0) return { newDb: true };
+  const rows = session.objects(sql`SELECT name as column_name FROM pragma_table_info(${migrationsTable})`);
+  if (GET_VERSION_FOR.sqlite(rows.map((r2) => r2.column_name)) < 1) upToV1Sync(migrationsTable, session, localMigrations);
+  return { newDb: false };
+}
+var upToV1Sync = (migrationsTable, session, localMigrations) => {
+  const table = sql`${sql.identifier(migrationsTable)}`;
+  const dbRows = session.objects(sql`SELECT id, hash, created_at FROM ${table} ORDER BY id ASC`);
+  localMigrations.sort((a2, b2) => a2.folderMillis !== b2.folderMillis ? a2.folderMillis - b2.folderMillis : (a2.name ?? "").localeCompare(b2.name ?? ""));
+  const byMillis = /* @__PURE__ */ new Map();
+  const byHash = /* @__PURE__ */ new Map();
+  for (const lm of localMigrations) {
+    if (!byMillis.has(lm.folderMillis)) byMillis.set(lm.folderMillis, []);
+    byMillis.get(lm.folderMillis).push(lm);
+    byHash.set(lm.hash, lm);
+  }
+  const toApply = [];
+  let unmatched = [];
+  for (const dbRow of dbRows) {
+    const stringified = String(dbRow.created_at);
+    const millis = Number(stringified.substring(0, stringified.length - 3) + "000");
+    const candidates = byMillis.get(millis);
+    let matched;
+    let matchedBy = null;
+    if (candidates && candidates.length === 1) {
+      matched = candidates[0];
+      matchedBy = "millis";
+    } else if (candidates && candidates.length > 1) {
+      matched = candidates.find((c2) => c2.hash && dbRow.hash && c2.hash === dbRow.hash);
+      if (matched) matchedBy = "hash";
+    } else {
+      matched = byHash.get(dbRow.hash);
+      if (matched) matchedBy = "hash";
+    }
+    if (matched) toApply.push({
+      id: dbRow.id,
+      name: matched.name,
+      hash: dbRow.hash,
+      created_at: stringified,
+      matchedBy: dbRow.id ? "id" : matchedBy
+    });
+    else unmatched.push(dbRow);
+  }
+  if (unmatched.length > 0) throw Error(`While upgrading your database migrations table we found ${unmatched.length} (${unmatched.map((it2) => `[id: ${it2.id}, created_at: ${it2.created_at}]`).join(", ")}) migrations in the database that do not match any local migration. This means that some migrations were applied to the database but are missing from the local environment`);
+  session.transaction((tx) => {
+    tx.run(sql`ALTER TABLE ${table} ADD COLUMN ${sql.identifier("name")} text`);
+    tx.run(sql`ALTER TABLE ${table} ADD COLUMN ${sql.identifier("applied_at")} TEXT`);
+    for (const backfillEntry of toApply) {
+      const updateQuery = sql`UPDATE ${table} SET ${sql.identifier("name")} = ${backfillEntry.name}, ${sql.identifier("applied_at")} = NULL WHERE`;
+      if (backfillEntry.id) updateQuery.append(sql` ${sql.identifier("id")} = ${backfillEntry.id}`);
+      else if (backfillEntry.matchedBy === "millis") updateQuery.append(sql` ${sql.identifier("created_at")} = ${backfillEntry.created_at}`);
+      else updateQuery.append(sql` ${sql.identifier("hash")} = ${backfillEntry.hash}`);
+      tx.run(updateQuery);
+    }
+  });
+};
+
+// ../node_modules/drizzle-orm/sqlite-core/async/session.js
 var ExecuteResultSync = class extends QueryPromise {
+  resultCb;
+  static [entityKind] = "ExecuteResultSync";
   constructor(resultCb) {
     super();
     this.resultCb = resultCb;
   }
-  static [entityKind] = "ExecuteResultSync";
   async execute() {
     return this.resultCb();
   }
@@ -33425,187 +34781,212 @@ var ExecuteResultSync = class extends QueryPromise {
     return this.resultCb();
   }
 };
-var SQLitePreparedQuery = class {
-  constructor(mode, executeMethod, query, cache, queryMetadata, cacheConfig) {
-    this.mode = mode;
-    this.executeMethod = executeMethod;
-    this.query = query;
+var SQLiteAsyncPreparedQuery = class extends SQLitePreparedQuery {
+  resultKind;
+  executors;
+  logger;
+  cache;
+  queryMetadata;
+  cacheConfig;
+  paramsInErrors;
+  static [entityKind] = "SQLiteAsyncPreparedQuery";
+  fastPath;
+  constructor(resultKind, executeMethod = "all", executors, query, mapper, mode, logger, cache, queryMetadata, cacheConfig, paramsInErrors) {
+    super(executeMethod, query, mapper, mode);
+    this.resultKind = resultKind;
+    this.executors = executors;
+    this.logger = logger;
     this.cache = cache;
     this.queryMetadata = queryMetadata;
     this.cacheConfig = cacheConfig;
-    if (cache && cache.strategy() === "all" && cacheConfig === void 0) {
-      this.cacheConfig = { enable: true, autoInvalidate: true };
-    }
-    if (!this.cacheConfig?.enable) {
-      this.cacheConfig = void 0;
-    }
+    this.paramsInErrors = paramsInErrors;
+    if (cache && cache.strategy() === "all" && cacheConfig === void 0) this.cacheConfig = {
+      enabled: true,
+      autoInvalidate: true
+    };
+    if (!this.cacheConfig?.enabled) this.cacheConfig = void 0;
+    this.fastPath = cacheConfig === void 0 && (cache === void 0 || is(cache, NoopCache));
   }
-  static [entityKind] = "PreparedQuery";
   /** @internal */
-  joinsNotNullableMap;
-  /** @internal */
-  async queryWithCache(queryString, params, query) {
-    if (this.cache === void 0 || is(this.cache, NoopCache) || this.queryMetadata === void 0) {
-      try {
-        return await query();
-      } catch (e2) {
-        throw new DrizzleQueryError(queryString, params, e2);
-      }
-    }
-    if (this.cacheConfig && !this.cacheConfig.enable) {
-      try {
-        return await query();
-      } catch (e2) {
-        throw new DrizzleQueryError(queryString, params, e2);
-      }
-    }
-    if ((this.queryMetadata.type === "insert" || this.queryMetadata.type === "update" || this.queryMetadata.type === "delete") && this.queryMetadata.tables.length > 0) {
-      try {
-        const [res] = await Promise.all([
-          query(),
-          this.cache.onMutate({ tables: this.queryMetadata.tables })
-        ]);
-        return res;
-      } catch (e2) {
-        throw new DrizzleQueryError(queryString, params, e2);
-      }
-    }
-    if (!this.cacheConfig) {
-      try {
-        return await query();
-      } catch (e2) {
-        throw new DrizzleQueryError(queryString, params, e2);
-      }
-    }
-    if (this.queryMetadata.type === "select") {
-      const fromCache = await this.cache.get(
-        this.cacheConfig.tag ?? await hashQuery(queryString, params),
-        this.queryMetadata.tables,
-        this.cacheConfig.tag !== void 0,
-        this.cacheConfig.autoInvalidate
-      );
+  async queryWithCache(queryString, params, executeMethod, query) {
+    const cacheStrat = this.cache !== void 0 && !is(this.cache, NoopCache) ? await strategyFor(queryString, params, this.queryMetadata, this.cacheConfig) : { type: "skip" };
+    if (cacheStrat.type === "skip") return query().catch((e2) => {
+      throw new DrizzleQueryError(queryString, this.paramsInErrors ? params : void 0, e2);
+    });
+    const cache = this.cache;
+    if (cacheStrat.type === "invalidate") return query().then(async (res) => {
+      await cache.onMutate({ tables: cacheStrat.tables });
+      return res;
+    }).catch((e2) => {
+      throw new DrizzleQueryError(queryString, this.paramsInErrors ? params : void 0, e2);
+    });
+    if (cacheStrat.type === "try") {
+      const { tables, key: _key, isTag, autoInvalidate, config: config3 } = cacheStrat;
+      const key = `${executeMethod}_${_key}`;
+      const fromCache = await cache.get(key, tables, isTag, autoInvalidate);
       if (fromCache === void 0) {
-        let result;
-        try {
-          result = await query();
-        } catch (e2) {
-          throw new DrizzleQueryError(queryString, params, e2);
-        }
-        await this.cache.put(
-          this.cacheConfig.tag ?? await hashQuery(queryString, params),
-          result,
-          // make sure we send tables that were used in a query only if user wants to invalidate it on each write
-          this.cacheConfig.autoInvalidate ? this.queryMetadata.tables : [],
-          this.cacheConfig.tag !== void 0,
-          this.cacheConfig.config
-        );
+        const result = await query().catch((e2) => {
+          throw new DrizzleQueryError(queryString, this.paramsInErrors ? params : void 0, e2);
+        });
+        await cache.put(key, result, autoInvalidate ? tables : [], isTag, config3);
         return result;
       }
       return fromCache;
     }
-    try {
-      return await query();
+    assertUnreachable(cacheStrat);
+  }
+  run(placeholderValues = {}) {
+    const { query, logger, executors, fastPath, resultKind } = this;
+    const sql2 = query._sql ? query._sql.join(" ") : query.sql;
+    const params = query.params.length === 0 ? query.params : fillPlaceholders(query.params, placeholderValues);
+    logger.logQuery(sql2, params);
+    if (resultKind === "sync") try {
+      return executors.run(params);
     } catch (e2) {
-      throw new DrizzleQueryError(queryString, params, e2);
+      throw new DrizzleQueryError(sql2, this.paramsInErrors ? params : void 0, e2);
     }
+    return fastPath ? executors.run(params).catch((e2) => {
+      throw new DrizzleQueryError(sql2, this.paramsInErrors ? params : void 0, e2);
+    }) : this.queryWithCache(sql2, params, "run", () => executors.run(params));
   }
-  getQuery() {
-    return this.query;
+  all(placeholderValues = {}) {
+    const { query, logger, executors, mapper, fastPath, resultKind } = this;
+    const sql2 = query._sql ? query._sql.join(" ") : query.sql;
+    const params = query.params.length === 0 ? query.params : fillPlaceholders(query.params, placeholderValues);
+    logger.logQuery(sql2, params);
+    if (resultKind === "sync") {
+      let res2;
+      try {
+        res2 = executors.all(params);
+      } catch (e2) {
+        throw new DrizzleQueryError(sql2, this.paramsInErrors ? params : void 0, e2);
+      }
+      if (!mapper) return res2;
+      return mapper(res2);
+    }
+    const res = fastPath ? executors.all(params).catch((e2) => {
+      throw new DrizzleQueryError(sql2, this.paramsInErrors ? params : void 0, e2);
+    }) : this.queryWithCache(sql2, params, "all", () => executors.all(params));
+    if (!mapper) return res;
+    return res.then((rows) => mapper(rows));
   }
-  mapRunResult(result, _isFromBatch) {
-    return result;
+  get(placeholderValues = {}) {
+    const { query, logger, executors, mapper, fastPath, resultKind } = this;
+    const sql2 = query._sql ? query._sql.join(" ") : query.sql;
+    const params = query.params.length === 0 ? query.params : fillPlaceholders(query.params, placeholderValues);
+    logger.logQuery(sql2, params);
+    if (resultKind === "sync") {
+      let res2;
+      try {
+        res2 = executors.get(params);
+      } catch (e2) {
+        throw new DrizzleQueryError(sql2, this.paramsInErrors ? params : void 0, e2);
+      }
+      if (!res2) return void 0;
+      if (!mapper) return res2;
+      return mapper([res2])[0];
+    }
+    const res = fastPath ? executors.get(params).catch((e2) => {
+      throw new DrizzleQueryError(sql2, this.paramsInErrors ? params : void 0, e2);
+    }) : this.queryWithCache(sql2, params, "get", () => executors.get(params));
+    if (!mapper) return res.then((row) => row ? row : void 0);
+    return res.then((row) => row ? mapper([row])[0] : void 0);
   }
-  mapAllResult(_result, _isFromBatch) {
-    throw new Error("Not implemented");
-  }
-  mapGetResult(_result, _isFromBatch) {
-    throw new Error("Not implemented");
+  values(placeholderValues = {}) {
+    const { query, logger, executors, fastPath, resultKind } = this;
+    const sql2 = query._sql ? query._sql.join(" ") : query.sql;
+    const params = query.params.length === 0 ? query.params : fillPlaceholders(query.params, placeholderValues);
+    logger.logQuery(sql2, params);
+    if (resultKind === "sync") try {
+      return executors.all(params);
+    } catch (e2) {
+      throw new DrizzleQueryError(sql2, this.paramsInErrors ? params : void 0, e2);
+    }
+    return fastPath ? executors.all(params).catch((e2) => {
+      throw new DrizzleQueryError(sql2, this.paramsInErrors ? params : void 0, e2);
+    }) : this.queryWithCache(sql2, params, "values", () => executors.all(params));
   }
   execute(placeholderValues) {
-    if (this.mode === "async") {
-      return this[this.executeMethod](placeholderValues);
-    }
+    if (this.resultKind === "async") return this[this.executeMethod](placeholderValues);
     return new ExecuteResultSync(() => this[this.executeMethod](placeholderValues));
   }
-  mapResult(response, isFromBatch) {
-    switch (this.executeMethod) {
-      case "run": {
-        return this.mapRunResult(response, isFromBatch);
-      }
-      case "all": {
-        return this.mapAllResult(response, isFromBatch);
-      }
-      case "get": {
-        return this.mapGetResult(response, isFromBatch);
-      }
-    }
-  }
 };
-var SQLiteSession = class {
-  constructor(dialect) {
-    this.dialect = dialect;
-  }
-  static [entityKind] = "SQLiteSession";
-  prepareOneTimeQuery(query, fields, executeMethod, isResponseInArrayMode, customResultMapper, queryMetadata, cacheConfig) {
-    return this.prepareQuery(
-      query,
-      fields,
-      executeMethod,
-      isResponseInArrayMode,
-      customResultMapper,
-      queryMetadata,
-      cacheConfig
-    );
+var SQLiteAsyncSession = class extends SQLiteSession {
+  resultKind;
+  static [entityKind] = "SQLiteAsyncSession";
+  constructor(dialect, resultKind) {
+    super(dialect);
+    this.resultKind = resultKind;
   }
   run(query) {
-    const staticQuery = this.dialect.sqlToQuery(query);
-    try {
-      return this.prepareOneTimeQuery(staticQuery, void 0, "run", false).run();
-    } catch (err) {
-      throw new DrizzleError({ cause: err, message: `Failed to run the query '${staticQuery.sql}'` });
-    }
+    return this.prepareQuery(this.dialect.sqlToQuery(query), "raw", false).run();
   }
-  /** @internal */
-  extractRawRunValueFromBatchResult(result) {
-    return result;
+  objects(query) {
+    return this.prepareQuery(this.dialect.sqlToQuery(query), "objects", false).all();
   }
-  all(query) {
-    return this.prepareOneTimeQuery(this.dialect.sqlToQuery(query), void 0, "run", false).all();
+  object(query) {
+    return this.prepareQuery(this.dialect.sqlToQuery(query), "objects", false).get();
   }
-  /** @internal */
-  extractRawAllValueFromBatchResult(_result) {
-    throw new Error("Not implemented");
+  arrays(query) {
+    return this.prepareQuery(this.dialect.sqlToQuery(query), "arrays", false).all();
   }
-  get(query) {
-    return this.prepareOneTimeQuery(this.dialect.sqlToQuery(query), void 0, "run", false).get();
-  }
-  /** @internal */
-  extractRawGetValueFromBatchResult(_result) {
-    throw new Error("Not implemented");
-  }
-  values(query) {
-    return this.prepareOneTimeQuery(this.dialect.sqlToQuery(query), void 0, "run", false).values();
-  }
-  async count(sql2) {
-    const result = await this.values(sql2);
-    return result[0][0];
-  }
-  /** @internal */
-  extractRawValuesValueFromBatchResult(_result) {
-    throw new Error("Not implemented");
+  array(query) {
+    return this.prepareQuery(this.dialect.sqlToQuery(query), "arrays", false).get();
   }
 };
-var SQLiteTransaction = class extends BaseSQLiteDatabase {
-  constructor(resultType, dialect, session, schema, nestedIndex = 0) {
-    super(resultType, dialect, session, schema);
-    this.schema = schema;
+var SQLiteAsyncTransaction = class extends SQLiteAsyncDatabase {
+  nestedIndex;
+  static [entityKind] = "SQLiteAsyncTransaction";
+  constructor(resultType, dialect, session, relations, nestedIndex = 0, forbidJsonb) {
+    super(resultType, dialect, session, relations, forbidJsonb);
     this.nestedIndex = nestedIndex;
   }
-  static [entityKind] = "SQLiteTransaction";
   rollback() {
     throw new TransactionRollbackError();
   }
 };
+function migrateSync(migrations, session, config3) {
+  const migrationsTable = config3 === void 0 ? "__drizzle_migrations" : typeof config3 === "string" ? "__drizzle_migrations" : config3.migrationsTable ?? "__drizzle_migrations";
+  const { newDb } = upgradeSyncIfNeeded(migrationsTable, session, migrations);
+  if (newDb) {
+    const migrationTableCreate = sql`
+			CREATE TABLE IF NOT EXISTS ${sql.identifier(migrationsTable)} (
+				id INTEGER PRIMARY KEY,
+				hash text NOT NULL,
+				created_at numeric,
+				name text,
+				applied_at TEXT
+			)`;
+    session.run(migrationTableCreate);
+  }
+  const dbMigrations = session.objects(sql`SELECT id, hash, created_at, name FROM ${sql.identifier(migrationsTable)}`);
+  if (typeof config3 === "object" && config3.init) {
+    if (dbMigrations.length) return { exitCode: "databaseMigrations" };
+    if (migrations.length > 1) return { exitCode: "localMigrations" };
+    const [migration] = migrations;
+    if (!migration) return;
+    session.run(sql`insert into ${sql.identifier(migrationsTable)} ("hash", "created_at", "name", "applied_at") values(${migration.hash}, ${migration.folderMillis}, ${migration.name}, ${(/* @__PURE__ */ new Date()).toISOString()})`);
+    return;
+  }
+  const migrationsToRun = getMigrationsToRun({
+    localMigrations: migrations,
+    dbMigrations
+  });
+  session.run(sql`BEGIN`);
+  try {
+    for (const migration of migrationsToRun) {
+      for (const stmt of migration.sql) session.run(sql.raw(stmt));
+      session.run(sql`INSERT INTO ${sql.identifier(migrationsTable)} ("hash", "created_at", "name", "applied_at") values(${migration.hash}, ${migration.folderMillis}, ${migration.name}, ${(/* @__PURE__ */ new Date()).toISOString()})`);
+    }
+    session.run(sql`COMMIT`);
+  } catch (e2) {
+    try {
+      session.run(sql`ROLLBACK`);
+    } catch {
+    }
+    throw e2;
+  }
+}
 
 // src/db/schema.ts
 var sleepRecords = sqliteTable(
@@ -34578,220 +35959,200 @@ function loadConfig(env, serverDir2) {
 }
 
 // src/db/connection.ts
-import Database from "better-sqlite3";
+import { DatabaseSync as DatabaseSync2 } from "node:sqlite";
 
-// ../node_modules/drizzle-orm/better-sqlite3/driver.js
-import Client from "better-sqlite3";
-
-// ../node_modules/drizzle-orm/better-sqlite3/session.js
-var BetterSQLiteSession = class extends SQLiteSession {
-  constructor(client, dialect, schema, options = {}) {
-    super(dialect);
-    this.client = client;
-    this.schema = schema;
-    this.logger = options.logger ?? new NoopLogger();
-    this.cache = options.cache ?? new NoopCache();
+// ../node_modules/drizzle-orm/node-sqlite/codecs.js
+var nodeSQLiteCodecs = refineSqliteCodecs({
+  "integer:boolean": { normalize: booleanFromInteger },
+  "integer:timestamp": { normalize: dateFromStoredSeconds },
+  "integer:timestamp_ms": { normalize: dateFromStoredMilliseconds },
+  "text:json": { normalize: JSON.parse },
+  blob: { normalize: bufferFromBytes },
+  "blob:json": {
+    cast: castToText,
+    normalize: JSON.parse
+  },
+  "blob:bigint": {
+    cast: castToText,
+    normalize: BigInt
+  },
+  numeric: {
+    cast: castToText,
+    normalize: String
+  },
+  "numeric:number": { normalize: Number },
+  "numeric:bigint": {
+    cast: castToText,
+    normalize: BigInt
   }
-  static [entityKind] = "BetterSQLiteSession";
+});
+
+// ../node_modules/drizzle-orm/node-sqlite/session.js
+var NodeSQLiteSession = class extends SQLiteAsyncSession {
+  client;
+  relations;
+  options;
+  static [entityKind] = "SQLJsSession";
   logger;
-  cache;
-  prepareQuery(query, fields, executeMethod, isResponseInArrayMode, customResultMapper, queryMetadata, cacheConfig) {
-    const stmt = this.client.prepare(query.sql);
-    return new PreparedQuery(
-      stmt,
-      query,
-      this.logger,
-      this.cache,
-      queryMetadata,
-      cacheConfig,
-      fields,
-      executeMethod,
-      isResponseInArrayMode,
-      customResultMapper
-    );
+  constructor(client, dialect, relations, options = {}) {
+    super(dialect, "sync");
+    this.client = client;
+    this.relations = relations;
+    this.options = options;
+    this.logger = options.logger ?? new NoopLogger();
+  }
+  prepareQuery(query, mode, _prepare, executeMethod, mapper, queryMetadata) {
+    let stmt;
+    try {
+      stmt = this.client.prepare(query.sql);
+    } catch (e2) {
+      throw new DrizzleQueryError(query.sql, this.options.paramsInErrors ? query.params : void 0, e2);
+    }
+    return new SQLiteAsyncPreparedQuery("sync", executeMethod, {
+      all: (params) => {
+        stmt.setReturnArrays(mode === "arrays");
+        const res = stmt.all(...params);
+        if (mode === "objects") return res.map((row) => ({ ...row }));
+        return res;
+      },
+      get: (params) => {
+        stmt.setReturnArrays(mode === "arrays");
+        const res = stmt.get(...params);
+        if (res && mode === "objects") return { ...res };
+        return res;
+      },
+      run: (params) => {
+        stmt.setReturnArrays(false);
+        return stmt.run(...params);
+      }
+    }, query, mapper, mode, this.logger, void 0, queryMetadata, void 0, this.options.paramsInErrors);
   }
   transaction(transaction, config3 = {}) {
-    const tx = new BetterSQLiteTransaction("sync", this.dialect, this, this.schema);
-    const nativeTx = this.client.transaction(transaction);
-    return nativeTx[config3.behavior ?? "deferred"](tx);
-  }
-};
-var BetterSQLiteTransaction = class _BetterSQLiteTransaction extends SQLiteTransaction {
-  static [entityKind] = "BetterSQLiteTransaction";
-  transaction(transaction) {
-    const savepointName = `sp${this.nestedIndex}`;
-    const tx = new _BetterSQLiteTransaction("sync", this.dialect, this.session, this.schema, this.nestedIndex + 1);
-    this.session.run(sql.raw(`savepoint ${savepointName}`));
+    if (config3?.behavior === "concurrent") throw new Error("Concurrent transactions are not supported by driver");
+    const tx = new NodeSQLiteTransaction("sync", this.dialect, this, this.relations);
+    this.run(sql.raw(`begin${config3.behavior ? ` ${config3.behavior}` : ""}`));
     try {
       const result = transaction(tx);
-      this.session.run(sql.raw(`release savepoint ${savepointName}`));
+      this.run(sql`commit`);
       return result;
     } catch (err) {
-      this.session.run(sql.raw(`rollback to savepoint ${savepointName}`));
+      try {
+        this.run(sql`rollback`);
+      } catch {
+      }
       throw err;
     }
   }
 };
-var PreparedQuery = class extends SQLitePreparedQuery {
-  constructor(stmt, query, logger, cache, queryMetadata, cacheConfig, fields, executeMethod, _isResponseInArrayMode, customResultMapper) {
-    super("sync", executeMethod, query, cache, queryMetadata, cacheConfig);
-    this.stmt = stmt;
-    this.logger = logger;
-    this.fields = fields;
-    this._isResponseInArrayMode = _isResponseInArrayMode;
-    this.customResultMapper = customResultMapper;
-  }
-  static [entityKind] = "BetterSQLitePreparedQuery";
-  run(placeholderValues) {
-    const params = fillPlaceholders(this.query.params, placeholderValues ?? {});
-    this.logger.logQuery(this.query.sql, params);
-    return this.stmt.run(...params);
-  }
-  all(placeholderValues) {
-    const { fields, joinsNotNullableMap, query, logger, stmt, customResultMapper } = this;
-    if (!fields && !customResultMapper) {
-      const params = fillPlaceholders(query.params, placeholderValues ?? {});
-      logger.logQuery(query.sql, params);
-      return stmt.all(...params);
+var NodeSQLiteTransaction = class NodeSQLiteTransaction2 extends SQLiteAsyncTransaction {
+  static [entityKind] = "SQLJsTransaction";
+  transaction(transaction) {
+    const savepointName = `sp${this.nestedIndex + 1}`;
+    const tx = new NodeSQLiteTransaction2("sync", this.dialect, this.session, this._.relations, this.nestedIndex + 1);
+    tx.run(sql.raw(`savepoint ${savepointName}`));
+    try {
+      const result = transaction(tx);
+      tx.run(sql.raw(`release savepoint ${savepointName}`));
+      return result;
+    } catch (err) {
+      try {
+        tx.run(sql.raw(`rollback to savepoint ${savepointName}`));
+      } catch {
+      }
+      throw err;
     }
-    const rows = this.values(placeholderValues);
-    if (customResultMapper) {
-      return customResultMapper(rows);
-    }
-    return rows.map((row) => mapResultRow(fields, row, joinsNotNullableMap));
-  }
-  get(placeholderValues) {
-    const params = fillPlaceholders(this.query.params, placeholderValues ?? {});
-    this.logger.logQuery(this.query.sql, params);
-    const { fields, stmt, joinsNotNullableMap, customResultMapper } = this;
-    if (!fields && !customResultMapper) {
-      return stmt.get(...params);
-    }
-    const row = stmt.raw().get(...params);
-    if (!row) {
-      return void 0;
-    }
-    if (customResultMapper) {
-      return customResultMapper([row]);
-    }
-    return mapResultRow(fields, row, joinsNotNullableMap);
-  }
-  values(placeholderValues) {
-    const params = fillPlaceholders(this.query.params, placeholderValues ?? {});
-    this.logger.logQuery(this.query.sql, params);
-    return this.stmt.raw().all(...params);
-  }
-  /** @internal */
-  isResponseInArrayMode() {
-    return this._isResponseInArrayMode;
   }
 };
 
-// ../node_modules/drizzle-orm/better-sqlite3/driver.js
-var BetterSQLite3Database = class extends BaseSQLiteDatabase {
-  static [entityKind] = "BetterSQLite3Database";
+// ../node_modules/drizzle-orm/node-sqlite/driver.js
+import { DatabaseSync } from "node:sqlite";
+var NodeSQLiteDatabase = class extends SQLiteAsyncDatabase {
+  static [entityKind] = "NodeSQLiteDatabase";
 };
 function construct(client, config3 = {}) {
-  const dialect = new SQLiteSyncDialect({ casing: config3.casing });
+  const dialect = new SQLiteDialect({
+    codecs: config3.codecs ?? nodeSQLiteCodecs,
+    useJitMappers: jitCompatCheck(config3.jit)
+  });
   let logger;
-  if (config3.logger === true) {
-    logger = new DefaultLogger();
-  } else if (config3.logger !== false) {
-    logger = config3.logger;
-  }
-  let schema;
-  if (config3.schema) {
-    const tablesConfig = extractTablesRelationalConfig(
-      config3.schema,
-      createTableRelationsHelpers
-    );
-    schema = {
-      fullSchema: config3.schema,
-      schema: tablesConfig.tables,
-      tableNamesMap: tablesConfig.tableNamesMap
-    };
-  }
-  const session = new BetterSQLiteSession(client, dialect, schema, { logger });
-  const db3 = new BetterSQLite3Database("sync", dialect, session, schema);
+  if (config3.logger === true) logger = new DefaultLogger();
+  else if (config3.logger !== false) logger = config3.logger;
+  const relations = config3.relations ?? {};
+  const db3 = new NodeSQLiteDatabase("sync", dialect, new NodeSQLiteSession(client, dialect, relations, {
+    logger,
+    paramsInErrors: config3.paramsInErrors
+  }), relations);
   db3.$client = client;
   return db3;
 }
 function drizzle(...params) {
-  if (params[0] === void 0 || typeof params[0] === "string") {
-    const instance = params[0] === void 0 ? new Client() : new Client(params[0]);
-    return construct(instance, params[1]);
+  if (params[0] === void 0 || typeof params[0] === "string") return construct(params[0] === void 0 ? new DatabaseSync(":memory:") : new DatabaseSync(params[0]), params[1]);
+  const { connection, client, ...config3 } = params[0];
+  if (client) return construct(client, config3);
+  if (typeof connection === "object") {
+    const { path: path8, ...options } = connection;
+    return construct(new DatabaseSync(path8 ?? ":memory:", options), config3);
   }
-  if (isConfig(params[0])) {
-    const { connection, client, ...drizzleConfig } = params[0];
-    if (client) return construct(client, drizzleConfig);
-    if (typeof connection === "object") {
-      const { source, ...options } = connection;
-      const instance2 = new Client(source, options);
-      return construct(instance2, drizzleConfig);
-    }
-    const instance = new Client(connection);
-    return construct(instance, drizzleConfig);
-  }
-  return construct(params[0], params[1]);
+  return construct(new DatabaseSync(connection ?? ":memory:"), config3);
 }
-((drizzle2) => {
+(function(_drizzle) {
   function mock(config3) {
     return construct({}, config3);
   }
-  drizzle2.mock = mock;
+  _drizzle.mock = mock;
 })(drizzle || (drizzle = {}));
 
 // ../node_modules/drizzle-orm/migrator.js
 import crypto2 from "node:crypto";
-import fs from "node:fs";
+import fs, { existsSync, readdirSync } from "node:fs";
+import { join } from "node:path";
 function readMigrationFiles(config3) {
+  if (fs.existsSync(`${config3.migrationsFolder}/meta/_journal.json`)) throw Error('We detected that you have old drizzle-kit migration folders. You must upgrade drizzle-kit and run "drizzle-kit up"');
   const migrationFolderTo = config3.migrationsFolder;
   const migrationQueries = [];
-  const journalPath = `${migrationFolderTo}/meta/_journal.json`;
-  if (!fs.existsSync(journalPath)) {
-    throw new Error(`Can't find meta/_journal.json file`);
-  }
-  const journalAsString = fs.readFileSync(`${migrationFolderTo}/meta/_journal.json`).toString();
-  const journal = JSON.parse(journalAsString);
-  for (const journalEntry of journal.entries) {
-    const migrationPath = `${migrationFolderTo}/${journalEntry.tag}.sql`;
-    try {
-      const query = fs.readFileSync(`${migrationFolderTo}/${journalEntry.tag}.sql`).toString();
-      const result = query.split("--> statement-breakpoint").map((it2) => {
-        return it2;
-      });
-      migrationQueries.push({
-        sql: result,
-        bps: journalEntry.breakpoints,
-        folderMillis: journalEntry.when,
-        hash: crypto2.createHash("sha256").update(query).digest("hex")
-      });
-    } catch {
-      throw new Error(`No file ${migrationPath} found in ${migrationFolderTo} folder`);
-    }
+  const migrations = readdirSync(migrationFolderTo).map((subdir) => ({
+    path: join(migrationFolderTo, subdir, "migration.sql"),
+    name: subdir
+  })).filter((it2) => existsSync(it2.path));
+  migrations.sort((a2, b2) => a2.name.localeCompare(b2.name));
+  for (const migration of migrations) {
+    const migrationPath = migration.path;
+    const migrationDate = migration.name.slice(0, 14);
+    const query = fs.readFileSync(migrationPath).toString();
+    const result = query.split("--> statement-breakpoint").map((it2) => {
+      return it2;
+    });
+    const millis = formatToMillis(migrationDate);
+    migrationQueries.push({
+      sql: result,
+      bps: true,
+      folderMillis: millis,
+      hash: crypto2.createHash("sha256").update(query).digest("hex"),
+      name: migration.name
+    });
   }
   return migrationQueries;
 }
 
-// ../node_modules/drizzle-orm/better-sqlite3/migrator.js
+// ../node_modules/drizzle-orm/node-sqlite/migrator.js
 function migrate(db3, config3) {
   const migrations = readMigrationFiles(config3);
-  db3.dialect.migrate(migrations, db3.session, config3);
+  return migrateSync(migrations, db3.session, config3);
 }
 
 // src/db/connection.ts
 function openDatabase(options) {
-  const sqlite = new Database(options.file);
-  sqlite.pragma("journal_mode = WAL");
-  sqlite.pragma("busy_timeout = 5000");
-  sqlite.pragma("synchronous = NORMAL");
-  sqlite.pragma("foreign_keys = ON");
-  const db3 = drizzle({ client: sqlite, schema: schema_exports });
+  const sqlite = new DatabaseSync2(options.file);
+  sqlite.exec("PRAGMA journal_mode = WAL");
+  sqlite.exec("PRAGMA busy_timeout = 5000");
+  sqlite.exec("PRAGMA synchronous = NORMAL");
+  sqlite.exec("PRAGMA foreign_keys = ON");
+  const db3 = drizzle({ client: sqlite });
   migrate(db3, { migrationsFolder: options.migrationsFolder });
   return {
     db: db3,
     close: () => {
-      sqlite.pragma("wal_checkpoint(TRUNCATE)");
+      sqlite.exec("PRAGMA wal_checkpoint(TRUNCATE)");
       sqlite.close();
     }
   };
@@ -34801,9 +36162,9 @@ function openDatabase(options) {
 import path3 from "node:path";
 
 // src/db/defaults.ts
-function defaultSideSettings(name) {
+function defaultSideSettings(name2) {
   return {
-    name,
+    name: name2,
     awayMode: false,
     scheduleOverrides: {
       temperatureSchedules: { disabled: false, expiresAt: "" },
@@ -34862,7 +36223,7 @@ function defaultSchedules() {
 var DEFAULT_FEATURE_FLAGS = { biometrics: false, sentryLogging: false };
 
 // src/db/legacy/importLegacyJson.ts
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync as existsSync2, readFileSync } from "node:fs";
 import path2 from "node:path";
 
 // src/db/repositories/featureFlags.ts
@@ -34959,9 +36320,9 @@ function getSettings(db3) {
   const row = db3.select().from(settings).get();
   if (!row) throw new Error("No settings row: the database has not been initialized");
   const sides = db3.select().from(sideSettings).all();
-  const side = (name) => {
-    const sideRow = sides.find((candidate) => candidate.side === name);
-    if (!sideRow) throw new Error(`No side_settings row for ${name}`);
+  const side = (name2) => {
+    const sideRow = sides.find((candidate) => candidate.side === name2);
+    if (!sideRow) throw new Error(`No side_settings row for ${name2}`);
     const scheduleOverrides = JSON.parse(sideRow.scheduleOverrides);
     const taps = JSON.parse(sideRow.taps);
     return { name: sideRow.name, awayMode: sideRow.awayMode, scheduleOverrides, taps };
@@ -35026,11 +36387,11 @@ var LegacyImportError = class extends Error {
   }
 };
 function hasLegacyFiles(lowDbFolder) {
-  return existsSync(path2.join(lowDbFolder, LEGACY_FILES.settings)) || existsSync(path2.join(lowDbFolder, LEGACY_FILES.schedules));
+  return existsSync2(path2.join(lowDbFolder, LEGACY_FILES.settings)) || existsSync2(path2.join(lowDbFolder, LEGACY_FILES.schedules));
 }
 function readLegacyFile(lowDbFolder, file2, schema) {
   const filePath = path2.join(lowDbFolder, file2);
-  if (!existsSync(filePath)) return void 0;
+  if (!existsSync2(filePath)) return void 0;
   let json3;
   try {
     json3 = JSON.parse(readFileSync(filePath, "utf8"));
@@ -35056,14 +36417,14 @@ function importLegacyJson(db3, lowDbFolder, now3, newUserId) {
   const settings2 = readLegacyFile(lowDbFolder, LEGACY_FILES.settings, SettingsSchema);
   const schedules = readLegacyFile(lowDbFolder, LEGACY_FILES.schedules, SchedulesSchema);
   const services = readLegacyFile(lowDbFolder, LEGACY_FILES.services, ServicesSchema);
-  db3.transaction(() => {
-    saveSettings(db3, settings2 ?? defaultSettings(newUserId));
-    saveSchedules(db3, schedules ?? defaultSchedules());
+  db3.transaction((tx) => {
+    saveSettings(tx, settings2 ?? defaultSettings(newUserId));
+    saveSchedules(tx, schedules ?? defaultSchedules());
     saveFeatureFlags(
-      db3,
+      tx,
       services ? { biometrics: services.biometrics.enabled, sentryLogging: services.sentryLogging.enabled } : DEFAULT_FEATURE_FLAGS
     );
-    setMeta(db3, "legacy_import_at", now3.toISOString());
+    setMeta(tx, "legacy_import_at", now3.toISOString());
   });
 }
 
@@ -35081,10 +36442,10 @@ function initializeDatabase(options) {
     }
     return { status: "imported-legacy" };
   }
-  db3.transaction(() => {
-    saveSettings(db3, defaultSettings(options.newUserId));
-    saveSchedules(db3, defaultSchedules());
-    saveFeatureFlags(db3, DEFAULT_FEATURE_FLAGS);
+  db3.transaction((tx) => {
+    saveSettings(tx, defaultSettings(options.newUserId));
+    saveSchedules(tx, defaultSchedules());
+    saveFeatureFlags(tx, DEFAULT_FEATURE_FLAGS);
   });
   return { status: "created-defaults" };
 }
@@ -35096,8 +36457,8 @@ function setServiceHealth(db3, entry) {
     set: { status: entry.status, message: entry.message, updatedAt: entry.updatedAt }
   }).run();
 }
-function getServiceHealth(db3, name) {
-  const row = db3.select().from(serviceHealth).where(eq(serviceHealth.name, name)).get();
+function getServiceHealth(db3, name2) {
+  const row = db3.select().from(serviceHealth).where(eq(serviceHealth.name, name2)).get();
   return row && { ...row, status: ServiceStatusSchema.parse(row.status) };
 }
 
@@ -35175,7 +36536,7 @@ async function handleGesture(event, deps2) {
 
 // src/driver/adapters/podModel.ts
 import { access, readFile } from "node:fs/promises";
-import { existsSync as existsSync2, readFileSync as readFileSync2 } from "node:fs";
+import { existsSync as existsSync3, readFileSync as readFileSync2 } from "node:fs";
 import path4 from "node:path";
 var hardwareRevision = (label) => label.split("-")[2];
 function coverModelFromSensorLabel(sensorLabel) {
@@ -35216,7 +36577,7 @@ async function detectHubModel() {
 }
 function resolveDacSocketPath(dataFolder) {
   const configured = path4.join(dataFolder, "dac_sock_path.txt");
-  if (existsSync2(configured)) return readFileSync2(configured, "utf8").replace(/\r?\n/g, "");
+  if (existsSync3(configured)) return readFileSync2(configured, "utf8").replace(/\r?\n/g, "");
   const pod3Path = "/deviceinfo/dac.sock";
   console.warn(
     `${configured} is missing, so using the Pod 3 path ${pod3Path}. If Franken can't connect, write frank's DAC_SOCKET path to that file.`
@@ -35622,9 +36983,9 @@ var TypeEncoderMap = class {
    * @param encoder The function to use for encoding this type.
    * @returns Previous registration, or undefined if none.
    */
-  registerEncoder(typ, encoder) {
+  registerEncoder(typ, encoder2) {
     const old = this.#types.get(typ);
-    this.#types.set(typ, encoder);
+    this.#types.set(typ, encoder2);
     return old;
   }
   /**
@@ -36602,8 +37963,8 @@ function writeUint8Array(u2, w) {
 var TYPES = new TypeEncoderMap();
 TYPES.registerEncoder(Array, writeArray);
 TYPES.registerEncoder(Uint8Array, writeUint8Array);
-function registerEncoder(typ, encoder) {
-  return TYPES.registerEncoder(typ, encoder);
+function registerEncoder(typ, encoder2) {
+  return TYPES.registerEncoder(typ, encoder2);
 }
 function writeLength(obj, len, mt, w, opts) {
   const enc = getEncodedLength(obj);
@@ -36624,9 +37985,9 @@ function writeObject(obj, w, opts) {
   }
   const constructor = obj.constructor;
   if (constructor) {
-    const encoder = opts.types?.get(constructor) ?? (opts.ignoreGlobalTags ? void 0 : TYPES.get(constructor));
-    if (encoder) {
-      const res = encoder(obj, w, opts);
+    const encoder2 = opts.types?.get(constructor) ?? (opts.ignoreGlobalTags ? void 0 : TYPES.get(constructor));
+    if (encoder2) {
+      const res = encoder2(obj, w, opts);
       if (res !== void 0) {
         if (!Array.isArray(res) || res.length !== 2) {
           throw new Error("Invalid encoder return value");
@@ -38386,7 +39747,7 @@ function decode3(src, options = {}) {
 }
 
 // ../node_modules/cbor2/lib/index.js
-var { version: version3 } = package_default;
+var { version: version2 } = package_default;
 var { cdeDecodeOptions, dcborDecodeOptions, defaultDecodeOptions } = CBORcontainer;
 
 // src/driver/podDriver.ts
@@ -38461,9 +39822,9 @@ function levelFromTemperatureF(temperatureF) {
   }
   return level;
 }
-var toHex = (bytes) => Buffer.from(bytes).toString("hex");
+var toHex2 = (bytes) => Buffer.from(bytes).toString("hex");
 function encodeAlarm(alarm) {
-  return toHex(
+  return toHex2(
     encode3({
       pl: alarm.intensity,
       du: alarm.durationSeconds,
@@ -38479,11 +39840,11 @@ var SETTINGS_KEYS = [
 ];
 function encodeHubSettings(settings2) {
   const payload = {};
-  for (const [name, key] of SETTINGS_KEYS) {
-    const value = settings2[name];
+  for (const [name2, key] of SETTINGS_KEYS) {
+    const value = settings2[name2];
     if (value !== void 0) payload[key] = value;
   }
-  return toHex(encode3(payload));
+  return toHex2(encode3(payload));
 }
 var RawSettingsSchema = external_exports.object({
   v: external_exports.number(),
@@ -38523,11 +39884,11 @@ function parseStatusResponse(response) {
   const taps = (side2) => {
     if (raw2.doubleTap === void 0 || raw2.tripleTap === void 0 || raw2.quadTap === void 0)
       return void 0;
-    const count = (field) => TapFieldSchema.parse(JSON.parse(field))[side2];
+    const count2 = (field) => TapFieldSchema.parse(JSON.parse(field))[side2];
     return {
-      doubleTap: count(raw2.doubleTap),
-      tripleTap: count(raw2.tripleTap),
-      quadTap: count(raw2.quadTap)
+      doubleTap: count2(raw2.doubleTap),
+      tripleTap: count2(raw2.tripleTap),
+      quadTap: count2(raw2.quadTap)
     };
   };
   const side = (current, target, time3, tapSide) => {
@@ -38593,8 +39954,8 @@ var FakeDriver = class {
   // ----- PodDriver -----
   async getStatus() {
     this.throwIfScriptedToFail();
-    const side = (name) => {
-      const state = this.sides[name];
+    const side = (name2) => {
+      const state = this.sides[name2];
       const secondsRemaining = state.offAt === void 0 ? 0 : Math.max(0, state.offAt - this.now());
       return {
         currentTemperatureLevel: levelFromTemperatureF(state.currentTemperatureF),
@@ -39158,8 +40519,8 @@ var baseMimes = {
 };
 
 // ../node_modules/@hono/node-server/dist/serve-static.mjs
-import { createReadStream, existsSync as existsSync3, statSync } from "node:fs";
-import { join } from "node:path";
+import { createReadStream, existsSync as existsSync4, statSync } from "node:fs";
+import { join as join2 } from "node:path";
 var COMPRESSIBLE_CONTENT_TYPE_REGEX = /^\s*(?:text\/[^;\s]+|application\/(?:javascript|json|xml|xml-dtd|ecmascript|dart|postscript|rtf|tar|toml|vnd\.dart|vnd\.ms-fontobject|vnd\.ms-opentype|wasm|x-httpd-php|x-javascript|x-ns-proxy-autoconfig|x-sh|x-tar|x-virtualbox-hdd|x-virtualbox-ova|x-virtualbox-ovf|x-virtualbox-vbox|x-virtualbox-vdi|x-virtualbox-vhd|x-virtualbox-vmdk|x-www-form-urlencoded)|font\/(?:otf|ttf)|image\/(?:bmp|vnd\.adobe\.photoshop|vnd\.microsoft\.icon|vnd\.ms-dds|x-icon|x-ms-bmp)|message\/rfc822|model\/gltf-binary|x-shader\/x-fragment|x-shader\/x-vertex|[^;\s]+?\+(?:json|text|xml|yaml))(?:[;\s]|$)/i;
 var ENCODINGS = {
   br: ".br",
@@ -39227,7 +40588,7 @@ var tryDecodeURI = (str) => tryDecode(str, decodeURI);
 var serveStatic = (options = { root: "" }) => {
   const root = options.root || "";
   const optionPath = options.path;
-  if (root !== "" && !existsSync3(root)) console.error(`serveStatic: root path '${root}' is not found, are you sure it's correct?`);
+  if (root !== "" && !existsSync4(root)) console.error(`serveStatic: root path '${root}' is not found, are you sure it's correct?`);
   return async (c2, next) => {
     if (c2.finalized) return next();
     if (c2.req.method !== "GET" && c2.req.method !== "HEAD") return next();
@@ -39241,11 +40602,11 @@ var serveStatic = (options = { root: "" }) => {
       await options.onNotFound?.(c2.req.path, c2);
       return next();
     }
-    let path8 = join(root, !optionPath && options.rewriteRequestPath ? options.rewriteRequestPath(filename, c2) : filename);
+    let path8 = join2(root, !optionPath && options.rewriteRequestPath ? options.rewriteRequestPath(filename, c2) : filename);
     let stats = getStats(path8);
     if (stats && stats.isDirectory()) {
       const indexFile = options.index ?? "index.html";
-      path8 = join(path8, indexFile);
+      path8 = join2(path8, indexFile);
       stats = getStats(path8);
     }
     if (!stats) {
@@ -39404,7 +40765,7 @@ var retryableRpcCodes = [
 ];
 
 // ../node_modules/@trpc/server/dist/getErrorShape-B5jPKHJ3.mjs
-var noop = () => {
+var noop2 = () => {
 };
 var freezeIfAvailable = (obj) => {
   if (Object.freeze) Object.freeze(obj);
@@ -39412,7 +40773,7 @@ var freezeIfAvailable = (obj) => {
 function createInnerProxy(callback, path8, memo3) {
   var _memo$cacheKey;
   const cacheKey2 = path8.join(".");
-  (_memo$cacheKey = memo3[cacheKey2]) !== null && _memo$cacheKey !== void 0 || (memo3[cacheKey2] = new Proxy(noop, {
+  (_memo$cacheKey = memo3[cacheKey2]) !== null && _memo$cacheKey !== void 0 || (memo3[cacheKey2] = new Proxy(noop2, {
     get(_obj, key) {
       if (typeof key !== "string" || key === "then") return;
       return createInnerProxy(callback, [...path8, key], memo3);
@@ -40641,7 +42002,7 @@ function _takeWithGrace() {
       const iterator = _usingCtx$5.a(iteratorResource(iterable));
       let result;
       const timer = _usingCtx$5.u(timerResource(opts.gracePeriodMs));
-      let count = opts.count;
+      let count2 = opts.count;
       let timerPromise = new Promise(() => {
       });
       while (true) {
@@ -40649,7 +42010,7 @@ function _takeWithGrace() {
         if (result === disposablePromiseTimerResult) throwAbortError();
         if (result.done) return result.value;
         yield result.value;
-        if (--count === 0) timerPromise = timer.start();
+        if (--count2 === 0) timerPromise = timer.start();
         result = null;
       }
     } catch (_) {
@@ -40873,7 +42234,7 @@ function _createBatchStreamProducer() {
   _createBatchStreamProducer = _wrapAsyncGenerator(function* (opts) {
     const { data } = opts;
     let counter = 0;
-    const placeholder = 0;
+    const placeholder2 = 0;
     const mergedIterables = mergeAsyncIterables();
     function registerAsync(callback) {
       const idx = counter++;
@@ -40989,7 +42350,7 @@ function _createBatchStreamProducer() {
     function encode4(value, path8) {
       if (value === void 0) return [[]];
       const reg = encodeAsync3(value, path8);
-      if (reg) return [[placeholder], [null, ...reg]];
+      if (reg) return [[placeholder2], [null, ...reg]];
       if (!isPlainObject2(value)) return [[value]];
       const newObj = emptyObject();
       const asyncValues = [];
@@ -40999,7 +42360,7 @@ function _createBatchStreamProducer() {
           newObj[key] = item;
           continue;
         }
-        newObj[key] = placeholder;
+        newObj[key] = placeholder2;
         asyncValues.push([key, ...transformed]);
       }
       return [[newObj], ...asyncValues];
@@ -41924,10 +43285,10 @@ var _getQueryParam = (url2, key, multiple) => {
     const nextKeyIndex = url2.indexOf("&", keyIndex + 1);
     let valueIndex = url2.indexOf("=", keyIndex);
     if (valueIndex > nextKeyIndex && nextKeyIndex !== -1) valueIndex = -1;
-    let name = url2.slice(keyIndex + 1, valueIndex === -1 ? nextKeyIndex === -1 ? void 0 : nextKeyIndex : valueIndex);
-    if (encoded) name = _decodeURI(name);
+    let name2 = url2.slice(keyIndex + 1, valueIndex === -1 ? nextKeyIndex === -1 ? void 0 : nextKeyIndex : valueIndex);
+    if (encoded) name2 = _decodeURI(name2);
     keyIndex = nextKeyIndex;
-    if (name === "") continue;
+    if (name2 === "") continue;
     let value;
     if (valueIndex === -1) value = "";
     else {
@@ -41935,9 +43296,9 @@ var _getQueryParam = (url2, key, multiple) => {
       if (encoded) value = _decodeURI(value);
     }
     if (multiple) {
-      if (!(results[name] && Array.isArray(results[name]))) results[name] = [];
-      results[name].push(value);
-    } else results[name] ??= value;
+      if (!(results[name2] && Array.isArray(results[name2]))) results[name2] = [];
+      results[name2].push(value);
+    } else results[name2] ??= value;
   }
   return key ? results[key] : results;
 };
@@ -41991,8 +43352,8 @@ var HonoRequest = class {
   }
   #getDecodedParam(key) {
     const paramKey = this.#matchResult[0][this.routeIndex]?.[1][key];
-    const param = this.#getParamValue(paramKey);
-    return param && tryDecodeURIComponent(param);
+    const param2 = this.#getParamValue(paramKey);
+    return param2 && tryDecodeURIComponent(param2);
   }
   #getAllDecodedParams() {
     const decoded = {};
@@ -42012,8 +43373,8 @@ var HonoRequest = class {
   queries(key) {
     return getQueryParams(this.url, key);
   }
-  header(name) {
-    if (name) return this.raw.headers.get(name) ?? void 0;
+  header(name2) {
+    if (name2) return this.raw.headers.get(name2) ?? void 0;
     const headerData = /* @__PURE__ */ Object.create(null);
     this.raw.headers.forEach((value, key) => {
       headerData[key] = value;
@@ -42443,12 +43804,12 @@ var Context = class {
   * })
   * ```
   */
-  header = (name, value, options) => {
+  header = (name2, value, options) => {
     if (this.finalized && !this.#res.bodyUsed) this.#res = createResponseInstance(this.#res.body, this.#res);
     const headers = this.#res ? this.#res.headers : this.#preparedHeaders ??= new Headers();
-    if (value === void 0) headers.delete(name);
-    else if (options?.append) headers.append(name, value);
-    else headers.set(name, value);
+    if (value === void 0) headers.delete(name2);
+    else if (options?.append) headers.append(name2, value);
+    else headers.set(name2, value);
   };
   status = (status) => {
     this.#status = status;
@@ -42509,8 +43870,8 @@ var Context = class {
     }
     if (headers) {
       if (!responseHeaders) {
-        let count = 0;
-        for (const k in headers) if (++count > 1 || typeof headers[k] !== "string") {
+        let count2 = 0;
+        for (const k in headers) if (++count2 > 1 || typeof headers[k] !== "string") {
           responseHeaders = new Headers();
           break;
         }
@@ -42683,9 +44044,9 @@ var getPathPrefixLength = (c2, pathPrefix, routePath2) => {
   for (const part of splitRoutingPath(pathPrefix)) {
     const pattern = getPattern(part);
     if (pattern && pattern !== "*") {
-      const name = pattern[1];
-      if (paramNames.has(name)) throw new Error(`mount(): Duplicate path parameter "${name}" in "${routePath2}".`);
-      paramNames.add(name);
+      const name2 = pattern[1];
+      if (paramNames.has(name2)) throw new Error(`mount(): Duplicate path parameter "${name2}" in "${routePath2}".`);
+      paramNames.add(name2);
     }
     if (pattern && pattern !== "*" && pattern[2] !== true) {
       const value = matchResult.length === 2 ? matchResult[1][matchResult[0][c2.req.routeIndex][1][pattern[1]]] : matchResult[0][c2.req.routeIndex][1][pattern[1]];
@@ -43096,9 +44457,9 @@ var Node = class Node2 {
       ] : token.match(/^\:([^\{\}]+)(?:\{(.+)\})?$/);
       let nextNode;
       if (pattern) {
-        const name = pattern[1];
+        const name2 = pattern[1];
         let regexpStr = pattern[2] || "[^/]+";
-        if (name && pattern[2]) {
+        if (name2 && pattern[2]) {
           if (new RegExp(regexpStr).test("")) throw PATH_ERROR;
           regexpStr = regexpStr.replace(/^\((?!\?:)(?=[^)]+\)$)/, "(?:");
           if (/\((?!\?:)/.test(regexpStr)) throw PATH_ERROR;
@@ -43112,9 +44473,9 @@ var Node = class Node2 {
           }
           nextNode = node3.#children[regexpStr] = new Node2();
         }
-        if (name !== "") {
+        if (name2 !== "") {
           nextNode.#varIndex ??= context2.varIndex++;
-          paramMap.push([name, nextNode.#varIndex]);
+          paramMap.push([name2, nextNode.#varIndex]);
         }
       } else {
         keys.push(token);
@@ -43428,7 +44789,7 @@ var Node3 = class Node4 {
             }
             continue;
           }
-          const [, name, matcher2] = pattern;
+          const [, name2, matcher2] = pattern;
           if (!part && matcher2 === true) continue;
           if (matcher2 !== true) {
             if (!partOffsets) {
@@ -43442,7 +44803,7 @@ var Node3 = class Node4 {
             const restPathString = path8.slice(partOffsets[i2]);
             const m3 = matcher2.exec(restPathString);
             if (m3) {
-              if (!Object.hasOwn(params, name)) params[name] = m3[0];
+              if (!Object.hasOwn(params, name2)) params[name2] = m3[0];
               this.#pushHandlerSets(handlerSets, child, method, node3.#params, params);
               if (m3[0].length === restPathString.length && child.#children["*"]) this.#pushHandlerSets(handlerSets, child.#children["*"], method, node3.#params, params);
               for (const _ in child.#children) {
@@ -43455,7 +44816,7 @@ var Node3 = class Node4 {
             }
           }
           if (matcher2 === true || matcher2.test(part)) {
-            if (!Object.hasOwn(params, name)) params[name] = part;
+            if (!Object.hasOwn(params, name2)) params[name2] = part;
             if (isLast) {
               this.#pushHandlerSets(handlerSets, child, method, params, node3.#params);
               if (child.#children["*"]) this.#pushHandlerSets(handlerSets, child.#children["*"], method, params, node3.#params);
@@ -43621,15 +44982,15 @@ function currentBootSamples(db3) {
 
 // src/device/deviceStatus.ts
 function composeDeviceStatus(status, context2) {
-  const side = (name) => {
-    const hardware = status[name];
+  const side = (name2) => {
+    const hardware = status[name2];
     return {
       currentTemperatureLevel: hardware.currentTemperatureLevel,
       currentTemperatureF: hardware.currentTemperatureF,
       targetTemperatureF: hardware.targetTemperatureF,
       secondsRemaining: hardware.secondsRemaining,
       isOn: hardware.isOn,
-      isAlarmVibrating: context2.isAlarmVibrating(name),
+      isAlarmVibrating: context2.isAlarmVibrating(name2),
       ...hardware.taps ? { taps: hardware.taps } : {}
     };
   };
@@ -43647,8 +45008,8 @@ function composeDeviceStatus(status, context2) {
 }
 
 // src/system/health.ts
-var component = (name, status, message, since = null) => ({
-  name,
+var component = (name2, status, message, since = null) => ({
+  name: name2,
   status,
   message,
   since
@@ -43753,7 +45114,7 @@ var LEGACY_STATUS = {
   failed: "failed"
 };
 function toLegacyServerStatus(health) {
-  const find = (name) => health.components.find((entry2) => entry2.name === name);
+  const find = (name2) => health.components.find((entry2) => entry2.name === name2);
   const entry = (label, source) => source ? {
     name: label,
     status: LEGACY_STATUS[source.status],
@@ -43791,9 +45152,9 @@ var JOBS = {
 var JOB_NAMES = Object.keys(JOBS);
 function servicesDocument(db3) {
   const flags = getFeatureFlags(db3);
-  const job = (name) => {
-    const [label, description] = JOBS[name];
-    const health = getServiceHealth(db3, name);
+  const job = (name2) => {
+    const [label, description] = JOBS[name2];
+    const health = getServiceHealth(db3, name2);
     return {
       name: label,
       description,
@@ -43848,7 +45209,7 @@ var JobUpdateSchema = external_exports.object({
 var ServicesPostSchema = external_exports.strictObject({
   biometrics: external_exports.object({
     enabled: external_exports.boolean().optional(),
-    jobs: external_exports.object(Object.fromEntries(JOB_NAMES.map((name) => [name, JobUpdateSchema.optional()]))).optional()
+    jobs: external_exports.object(Object.fromEntries(JOB_NAMES.map((name2) => [name2, JobUpdateSchema.optional()]))).optional()
   }).optional(),
   sentryLogging: external_exports.object({ enabled: external_exports.boolean().optional() }).optional()
 });
@@ -43880,11 +45241,11 @@ function createInternalRest(deps2, remoteAddress) {
     const { biometrics, sentryLogging } = parsed.data;
     if (biometrics?.enabled !== void 0)
       setFeatureFlag(deps2.db, "biometrics", biometrics.enabled);
-    for (const [name, update] of Object.entries(biometrics?.jobs ?? {})) {
+    for (const [name2, update] of Object.entries(biometrics?.jobs ?? {})) {
       if (update === void 0) continue;
-      const existing = getServiceHealth(deps2.db, name);
+      const existing = getServiceHealth(deps2.db, name2);
       setServiceHealth(deps2.db, {
-        name,
+        name: name2,
         status: update.status ?? existing?.status ?? "not_started",
         message: update.message ?? existing?.message ?? "",
         updatedAt: deps2.now()
@@ -44028,17 +45389,17 @@ function createPresenceTracker(deps2) {
 // src/python/healthReporting.ts
 var capitalize = (side) => side === "left" ? "Left" : "Right";
 function withHealthReporting(jobs, deps2) {
-  const report = async (name, run2) => {
-    setServiceHealth(deps2.db, { name, status: "started", message: "", updatedAt: deps2.now() });
+  const report = async (name2, run2) => {
+    setServiceHealth(deps2.db, { name: name2, status: "started", message: "", updatedAt: deps2.now() });
     try {
       const outcome = await run2();
       const status = outcome.kind === "succeeded" ? "healthy" : "not_started";
       const message = outcome.kind === "succeeded" ? "" : outcome.reason;
-      setServiceHealth(deps2.db, { name, status, message, updatedAt: deps2.now() });
+      setServiceHealth(deps2.db, { name: name2, status, message, updatedAt: deps2.now() });
       return outcome;
     } catch (error63) {
       setServiceHealth(deps2.db, {
-        name,
+        name: name2,
         status: "failed",
         message: error63 instanceof Error ? error63.message : String(error63),
         updatedAt: deps2.now()
@@ -44659,10 +46020,10 @@ function getSentryCarrier(carrier) {
   __SENTRY__.version = __SENTRY__.version || SDK_VERSION;
   return __SENTRY__[SDK_VERSION] = __SENTRY__[SDK_VERSION] || {};
 }
-function getGlobalSingleton(name, creator, obj = GLOBAL_OBJ) {
+function getGlobalSingleton(name2, creator, obj = GLOBAL_OBJ) {
   const __SENTRY__ = obj.__SENTRY__ = obj.__SENTRY__ || {};
   const carrier = __SENTRY__[SDK_VERSION] = __SENTRY__[SDK_VERSION] || {};
-  return carrier[name] || (carrier[name] = creator());
+  return carrier[name2] || (carrier[name2] = creator());
 }
 
 // ../node_modules/@sentry/core/build/esm/utils/debug-logger.js
@@ -44943,11 +46304,11 @@ function isInstanceOf(wat, base) {
 }
 
 // ../node_modules/@sentry/core/build/esm/utils/object.js
-function fill(source, name, replacementFactory) {
-  if (!(name in source)) {
+function fill(source, name2, replacementFactory) {
+  if (!(name2 in source)) {
     return;
   }
-  const original = source[name];
+  const original = source[name2];
   if (typeof original !== "function") {
     return;
   }
@@ -44956,21 +46317,21 @@ function fill(source, name, replacementFactory) {
     markFunctionWrapped(wrapped, original);
   }
   try {
-    source[name] = wrapped;
+    source[name2] = wrapped;
   } catch {
-    DEBUG_BUILD && debug.log(`Failed to replace method "${name}" in object`, source);
+    DEBUG_BUILD && debug.log(`Failed to replace method "${name2}" in object`, source);
   }
 }
-function addNonEnumerableProperty(obj, name, value) {
+function addNonEnumerableProperty(obj, name2, value) {
   try {
-    Object.defineProperty(obj, name, {
+    Object.defineProperty(obj, name2, {
       // enumerable: false, // the default, so we can save on bundle size by not explicitly setting it
       value,
       writable: true,
       configurable: true
     });
   } catch {
-    DEBUG_BUILD && debug.log(`Failed to add non-enumerable property "${String(name)}" to object`, obj);
+    DEBUG_BUILD && debug.log(`Failed to add non-enumerable property "${String(name2)}" to object`, obj);
   }
 }
 function markFunctionWrapped(wrapped, original) {
@@ -45838,8 +47199,8 @@ var Scope = class _Scope {
    * By default, the SDK updates the scope's transaction name automatically on sensible
    * occasions, such as a page navigation or when handling a new request on the server.
    */
-  setTransactionName(name) {
-    this._transactionName = name;
+  setTransactionName(name2) {
+    this._transactionName = name2;
     this._notifyScopeListeners();
     return this;
   }
@@ -47004,12 +48365,12 @@ function spanToStaticSpanJSON(span) {
   }
   const { spanId: span_id, traceId: trace_id } = span.spanContext();
   if (spanIsOpenTelemetrySdkTraceBaseSpan(span)) {
-    const { attributes, startTime, name, endTime, status, links } = span;
+    const { attributes, startTime, name: name2, endTime, status, links } = span;
     return {
       span_id,
       trace_id,
       data: attributes,
-      description: name,
+      description: name2,
       parent_span_id: getOtelParentSpanId(span),
       start_timestamp: spanTimeInputToSeconds(startTime),
       // This is [0,0] by default in OTEL, in which case we want to interpret this as no end time
@@ -47034,9 +48395,9 @@ function spanToJSON(span) {
   }
   const { spanId: span_id, traceId: trace_id } = span.spanContext();
   if (spanIsOpenTelemetrySdkTraceBaseSpan(span)) {
-    const { attributes, startTime, name, endTime, status, links } = span;
+    const { attributes, startTime, name: name2, endTime, status, links } = span;
     return {
-      name,
+      name: name2,
       span_id,
       trace_id,
       parent_span_id: getOtelParentSpanId(span),
@@ -47154,10 +48515,10 @@ function getActiveSpan(scope) {
   }
   return _getSpanForScope(scope || getCurrentScope());
 }
-function updateSpanName(span, name) {
-  span.updateName(name);
+function updateSpanName(span, name2) {
+  span.updateName(name2);
   span.setAttributes({
-    [SEMANTIC_ATTRIBUTE_SENTRY_CUSTOM_SPAN_NAME]: name
+    [SEMANTIC_ATTRIBUTE_SENTRY_CUSTOM_SPAN_NAME]: name2
   });
   INTERNAL_setSegmentNameSourceIfSegment(span, "custom");
 }
@@ -47239,12 +48600,12 @@ var installedIntegrations = [];
 function filterDuplicates(integrations) {
   const integrationsByName = {};
   integrations.forEach((currentInstance) => {
-    const { name } = currentInstance;
-    const existingInstance = integrationsByName[name];
+    const { name: name2 } = currentInstance;
+    const existingInstance = integrationsByName[name2];
     if (existingInstance && !existingInstance.isDefaultInstance && currentInstance.isDefaultInstance) {
       return;
     }
-    integrationsByName[name] = currentInstance;
+    integrationsByName[name2] = currentInstance;
   });
   return Object.values(integrationsByName);
 }
@@ -47457,9 +48818,9 @@ function getDynamicSamplingContextFromSpan(span) {
   }
   const dsc = getDynamicSamplingContextFromClient(span.spanContext().traceId, client);
   const source = rootSpanAttributes[hb];
-  const name = rootSpanJson.description;
-  if (source !== "url" && name) {
-    dsc.transaction = name;
+  const name2 = rootSpanJson.description;
+  if (source !== "url" && name2) {
+    dsc.transaction = name2;
   }
   if (hasSpansEnabled()) {
     dsc.sampled = String(spanIsSampled(rootSpan));
@@ -47680,16 +49041,16 @@ function scopeContextsToSpanAttributes(contexts) {
   }
   const angular = contexts["angular"];
   if (angular) {
-    const version4 = angular["version"];
-    if (typeof version4 === "string" || typeof version4 === "number") {
-      attrs["angular.version"] = version4;
+    const version3 = angular["version"];
+    if (typeof version3 === "string" || typeof version3 === "number") {
+      attrs["angular.version"] = version3;
     }
   }
   const react = contexts["react"];
   if (react) {
-    const version4 = react["version"];
-    if (typeof version4 === "string" || typeof version4 === "number") {
-      attrs["react.version"] = version4;
+    const version3 = react["version"];
+    if (typeof version3 === "string" || typeof version3 === "number") {
+      attrs["react.version"] = version3;
     }
   }
   return attrs;
@@ -47895,8 +49256,8 @@ function getSdkMetadataForEnvelopeHeader(metadataOrEvent) {
   if (!metadataOrEvent?.sdk) {
     return;
   }
-  const { name, version: version4 } = metadataOrEvent.sdk;
-  return { name, version: version4 };
+  const { name: name2, version: version3 } = metadataOrEvent.sdk;
+  return { name: name2, version: version3 };
 }
 function createEventEnvelopeHeaders(event, sdkInfo, tunnel, dsn) {
   const dynamicSamplingContext = event.sdkProcessingMetadata?.dynamicSamplingContext;
@@ -48436,11 +49797,11 @@ var SentrySpan = class {
   /**
    * @inheritDoc
    */
-  updateName(name) {
+  updateName(name2) {
     if (this._frozen) {
       return this;
     }
-    this._name = name;
+    this._name = name2;
     INTERNAL_setSegmentNameSourceIfSegment(this, "custom");
     return this;
   }
@@ -48509,15 +49870,15 @@ var SentrySpan = class {
   /**
    * @inheritdoc
    */
-  addEvent(name, attributesOrStartTime, startTime) {
+  addEvent(name2, attributesOrStartTime, startTime) {
     if (this._frozen) {
       return this;
     }
-    DEBUG_BUILD && debug.log("[Tracing] Adding an event to span:", name);
+    DEBUG_BUILD && debug.log("[Tracing] Adding an event to span:", name2);
     const time3 = isSpanTimeInput(attributesOrStartTime) ? attributesOrStartTime : startTime || void 0;
     const attributes = isSpanTimeInput(attributesOrStartTime) ? {} : attributesOrStartTime || {};
     const event = {
-      name,
+      name: name2,
       time: timeInputToSeconds(this, time3),
       attributes
     };
@@ -48939,8 +50300,8 @@ function getAcs() {
 function _startRootSpan(spanArguments, scope, isolationScope, parentSampled) {
   const client = getClient();
   const options = client?.getOptions() || {};
-  const { name = "" } = spanArguments;
-  const mutableSpanSamplingData = { spanAttributes: { ...spanArguments.attributes }, spanName: name, parentSampled };
+  const { name: name2 = "" } = spanArguments;
+  const mutableSpanSamplingData = { spanAttributes: { ...spanArguments.attributes }, spanName: name2, parentSampled };
   client?.emit("beforeSampling", mutableSpanSamplingData, { decision: false });
   const finalParentSampled = mutableSpanSamplingData.parentSampled ?? parentSampled;
   const finalAttributes = mutableSpanSamplingData.spanAttributes;
@@ -48949,7 +50310,7 @@ function _startRootSpan(spanArguments, scope, isolationScope, parentSampled) {
   const [sampled, sampleRate, localSampleRateWasApplied, dropReason] = _isTracingSuppressed ? [false] : sampleSpan(
     options,
     {
-      name,
+      name: name2,
       parentSampled: finalParentSampled,
       attributes: finalAttributes,
       normalizedRequest: isolationScope.getScopeData().sdkProcessingMetadata.normalizedRequest,
@@ -50481,7 +51842,7 @@ function setupWeightBasedFlushing(client, afterCaptureHook, flushHook, estimateS
     flushFn(client);
   });
 }
-var Client2 = class {
+var Client = class {
   /**
    * Initializes this client instance.
    *
@@ -50697,7 +52058,7 @@ var Client2 = class {
     // don't support the `spotlight` option there and rely on the users
     // adding the `spotlightBrowserIntegration()` to their integrations which
     // wouldn't get initialized with the check below when there's no DSN set.
-    this._options.integrations.some(({ name }) => name.startsWith("Spotlight"))) {
+    this._options.integrations.some(({ name: name2 }) => name2.startsWith("Spotlight"))) {
       this._setupIntegrations();
       maybeWarnAboutIgnoredTransactionOptions(this._options);
     }
@@ -50779,11 +52140,11 @@ var Client2 = class {
   /**
    * Record on the client that an event got dropped (ie, an event that will not be sent to Sentry).
    */
-  recordDroppedEvent(reason, category, count = 1) {
+  recordDroppedEvent(reason, category, count2 = 1) {
     if (this._options.sendClientReports) {
       const key = `${reason}:${category}`;
-      DEBUG_BUILD && debug.log(`Recording outcome: "${key}"${count > 1 ? ` (${count} times)` : ""}`);
-      this._outcomes[key] = (this._outcomes[key] || 0) + count;
+      DEBUG_BUILD && debug.log(`Recording outcome: "${key}"${count2 > 1 ? ` (${count2} times)` : ""}`);
+      this._outcomes[key] = (this._outcomes[key] || 0) + count2;
     }
   }
   /**
@@ -51018,8 +52379,8 @@ var Client2 = class {
         (reason) => {
           beforeSendDropReason = reason;
         },
-        (count) => {
-          ignoredSpanCount = count;
+        (count2) => {
+          ignoredSpanCount = count2;
         }
       );
     }).then((processedEvent) => {
@@ -51387,9 +52748,9 @@ function splitJoinedSetCookieHeader(headerValue) {
 }
 function cookiePairsToRecord(pairs) {
   const record2 = {};
-  for (const [name, value] of pairs) {
-    if (record2[name] === void 0) {
-      record2[name] = name === "" ? FILTERED_VALUE : decodeCookieValue(value);
+  for (const [name2, value] of pairs) {
+    if (record2[name2] === void 0) {
+      record2[name2] = name2 === "" ? FILTERED_VALUE : decodeCookieValue(value);
     }
   }
   return record2;
@@ -51723,12 +53084,12 @@ function fnv1a32(input2) {
 }
 
 // ../node_modules/@sentry/core/build/esm/utils/sdkMetadata.js
-function applySdkMetadata(options, name, names = [name], source = "npm") {
+function applySdkMetadata(options, name2, names = [name2], source = "npm") {
   const sdk = (options._metadata = options._metadata || {}).sdk = options._metadata.sdk || {};
   if (!sdk.name) {
-    sdk.name = `sentry.javascript.${name}`;
-    sdk.packages = names.map((name2) => ({
-      name: `${source}:@sentry/${name2}`,
+    sdk.name = `sentry.javascript.${name2}`;
+    sdk.packages = names.map((name22) => ({
+      name: `${source}:@sentry/${name22}`,
       version: SDK_VERSION
     }));
     sdk.version = SDK_VERSION;
@@ -52151,8 +53512,8 @@ function _isIgnoredTransaction(event, ignoreTransactions) {
   if (!ignoreTransactions?.length) {
     return false;
   }
-  const name = event.transaction;
-  return name ? stringMatchesSomePattern(name, ignoreTransactions) : false;
+  const name2 = event.transaction;
+  return name2 ? stringMatchesSomePattern(name2, ignoreTransactions) : false;
 }
 function _isDeniedUrl(event, denyUrls) {
   if (!denyUrls?.length) {
@@ -52476,8 +53837,8 @@ function isLocalhostRequest(request2, ipAddress) {
   }
   const headers = request2?.headers;
   if (headers) {
-    for (const [name, value] of Object.entries(headers)) {
-      if (!HOST_HEADERS.includes(name.toLowerCase())) {
+    for (const [name2, value] of Object.entries(headers)) {
+      if (!HOST_HEADERS.includes(name2.toLowerCase())) {
         continue;
       }
       const host = value?.split(":")[0];
@@ -52546,16 +53907,16 @@ function isIP(str) {
 }
 
 // ../node_modules/@sentry/core/build/esm/utils/clientIPAddress.js
-var IP_HEADER_NAMES = new Set(ipHeaderNames.map((name) => name.toLowerCase()));
+var IP_HEADER_NAMES = new Set(ipHeaderNames.map((name2) => name2.toLowerCase()));
 function getClientIPAddress2(headers) {
   const normalized = {};
   for (const [key, value] of Object.entries(headers)) {
-    const name = key.toLowerCase();
-    if (value == null || !IP_HEADER_NAMES.has(name)) {
+    const name2 = key.toLowerCase();
+    if (value == null || !IP_HEADER_NAMES.has(name2)) {
       continue;
     }
     const joined = Array.isArray(value) ? value.join(",") : value;
-    normalized[key] = name === "forwarded" ? normalizeForwardedHeader(joined) : joined.split(",").map((ip2) => stripPort(ip2.trim())).join(",");
+    normalized[key] = name2 === "forwarded" ? normalizeForwardedHeader(joined) : joined.split(",").map((ip2) => stripPort(ip2.trim())).join(",");
   }
   return getClientIPAddress(normalized);
 }
@@ -52727,7 +54088,7 @@ function extractNormalizedRequestData(normalizedRequest, include) {
       delete headers.cookie;
     }
     if (!include.ip) {
-      const ipHeaderNamesLower = new Set(ipHeaderNames.map((name) => name.toLowerCase()));
+      const ipHeaderNamesLower = new Set(ipHeaderNames.map((name2) => name2.toLowerCase()));
       for (const key of Object.keys(headers)) {
         if (ipHeaderNamesLower.has(key.toLowerCase())) {
           delete headers[key];
@@ -53002,8 +54363,8 @@ var _conversationIdIntegration = (() => {
         const isolationScopeData = getIsolationScope().getScopeData();
         const conversationId = scopeData.conversationId || isolationScopeData.conversationId;
         if (conversationId) {
-          const { op: op2, data: attributes, description: name } = spanToStaticSpanJSON(span);
-          if (!op2?.startsWith("gen_ai.") && !attributes["ai.operationId"] && !name?.startsWith("ai.")) {
+          const { op: op2, data: attributes, description: name2 } = spanToStaticSpanJSON(span);
+          if (!op2?.startsWith("gen_ai.") && !attributes["ai.operationId"] && !name2?.startsWith("ai.")) {
             return;
           }
           span.setAttribute(Gr, conversationId);
@@ -53118,7 +54479,7 @@ function applyManagedTunnelDefaults(client) {
 }
 
 // ../node_modules/@sentry/core/build/esm/server-runtime-client.js
-var ServerRuntimeClient = class extends Client2 {
+var ServerRuntimeClient = class extends Client {
   /**
    * Creates a new Edge SDK instance.
    * @param options Configuration options for this SDK.
@@ -53332,13 +54693,13 @@ function captureError(error63, errorType, extraData) {
 // ../node_modules/@sentry/core/build/esm/integrations/mcp-server/handlers.js
 function wrapMethodHandler(serverInstance, methodName) {
   fill(serverInstance, methodName, (originalMethod) => {
-    return function(name, ...args) {
+    return function(name2, ...args) {
       const handler = args[args.length - 1];
       if (typeof handler !== "function") {
-        return originalMethod.call(this, name, ...args);
+        return originalMethod.call(this, name2, ...args);
       }
-      const wrappedHandler = createWrappedHandler(handler, methodName, name);
-      return originalMethod.call(this, name, ...args.slice(0, -1), wrappedHandler);
+      const wrappedHandler = createWrappedHandler(handler, methodName, name2);
+      return originalMethod.call(this, name2, ...args.slice(0, -1), wrappedHandler);
     };
   });
 }
@@ -53402,43 +54763,43 @@ function wrapExistingHandlers(serverInstance) {
   const server2 = serverInstance;
   const registeredTools = server2["_registeredTools"];
   if (isObjectLike(registeredTools)) {
-    for (const [name, tool] of Object.entries(registeredTools)) {
+    for (const [name2, tool] of Object.entries(registeredTools)) {
       if (typeof tool["executor"] === "function") {
-        tool["executor"] = createWrappedHandler(tool["executor"], "registerTool", name);
+        tool["executor"] = createWrappedHandler(tool["executor"], "registerTool", name2);
       }
     }
   }
   const registeredResources = server2["_registeredResources"];
   if (isObjectLike(registeredResources)) {
-    for (const [name, resource] of Object.entries(registeredResources)) {
+    for (const [name2, resource] of Object.entries(registeredResources)) {
       if (typeof resource["readCallback"] === "function") {
         resource["readCallback"] = createWrappedHandler(
           resource["readCallback"],
           "registerResource",
-          name
+          name2
         );
       }
     }
   }
   const registeredResourceTemplates = server2["_registeredResourceTemplates"];
   if (isObjectLike(registeredResourceTemplates)) {
-    for (const [name, template] of Object.entries(
+    for (const [name2, template] of Object.entries(
       registeredResourceTemplates
     )) {
       if (typeof template["readCallback"] === "function") {
         template["readCallback"] = createWrappedHandler(
           template["readCallback"],
           "registerResource",
-          name
+          name2
         );
       }
     }
   }
   const registeredPrompts = server2["_registeredPrompts"];
   if (isObjectLike(registeredPrompts)) {
-    for (const [name, prompt] of Object.entries(registeredPrompts)) {
+    for (const [name2, prompt] of Object.entries(registeredPrompts)) {
       if (typeof prompt["handler"] === "function") {
-        prompt["handler"] = createWrappedHandler(prompt["handler"], "registerPrompt", name);
+        prompt["handler"] = createWrappedHandler(prompt["handler"], "registerPrompt", name2);
       }
     }
   }
@@ -54558,27 +55919,27 @@ var COMMIT_ENV_VARS = [
   // TeamCity - https://www.jetbrains.com/help/teamcity/predefined-build-parameters.html
   "BUILD_VCS_NUMBER"
 ];
-function warnAboutPlaceholderCommitEnvVar(name) {
+function warnAboutPlaceholderCommitEnvVar(name2) {
   consoleSandbox(() => {
     console.warn(
-      `[Sentry] Ignoring the ${name} environment variable as a release name, because its value is its own name. Set the release explicitly, or fix the variable in your build environment.`
+      `[Sentry] Ignoring the ${name2} environment variable as a release name, because its value is its own name. Set the release explicitly, or fix the variable in your build environment.`
     );
   });
 }
-function readCommitEnvVar(name, onPlaceholder = warnAboutPlaceholderCommitEnvVar) {
+function readCommitEnvVar(name2, onPlaceholder = warnAboutPlaceholderCommitEnvVar) {
   if (typeof process === "undefined") {
     return void 0;
   }
-  const value = process.env[name];
-  if (value?.trim() === name) {
-    onPlaceholder(name);
+  const value = process.env[name2];
+  if (value?.trim() === name2) {
+    onPlaceholder(name2);
     return void 0;
   }
   return value || void 0;
 }
 function getReleaseFromCommitEnv(onPlaceholder = warnAboutPlaceholderCommitEnvVar) {
-  for (const name of COMMIT_ENV_VARS) {
-    const value = readCommitEnvVar(name, onPlaceholder);
+  for (const name2 of COMMIT_ENV_VARS) {
+    const value = readCommitEnvVar(name2, onPlaceholder);
     if (value) {
       return value;
     }
@@ -54701,13 +56062,13 @@ function addOutgoingRequestBreadcrumb(request2, response) {
 function getOutgoingRequestSpanData(request2) {
   const url2 = getRequestUrlFromClientRequest(request2);
   const urlObject = parseStringToURLObject(url2);
-  const [name, attributes] = getHttpSpanDetailsFromUrlObject(urlObject, "client", "auto.http.client", request2);
+  const [name2, attributes] = getHttpSpanDetailsFromUrlObject(urlObject, "client", "auto.http.client", request2);
   const userAgent = request2.getHeader("user-agent");
   const client = getClient();
   const method = request2.method?.toUpperCase();
   const domain2 = urlObject && !isURLObjectRelative(urlObject) ? urlObject.hostname : void 0;
   const streamedName = method ? domain2 ? `${method} ${domain2}` : method : HTTP_SPAN_NAME_FALLBACK;
-  const spanName = !!client && hasSpanStreamingEnabled(client) ? streamedName : name;
+  const spanName = !!client && hasSpanStreamingEnabled(client) ? streamedName : name2;
   return {
     name: spanName,
     attributes: {
@@ -55250,7 +56611,7 @@ function buildServerSpanWrap(options) {
       const urlObj = parseStringToURLObject(fullUrl);
       const httpTargetWithoutQueryFragment = urlObj ? urlObj.pathname : stripUrlQueryAndFragment(fullUrl);
       const method = (request2.method || "GET").toUpperCase();
-      const name = hasSpanStreamingEnabled(client) ? request2.method?.toUpperCase() || HTTP_SPAN_NAME_FALLBACK : `${method} ${httpTargetWithoutQueryFragment}`;
+      const name2 = hasSpanStreamingEnabled(client) ? request2.method?.toUpperCase() || HTTP_SPAN_NAME_FALLBACK : `${method} ${httpTargetWithoutQueryFragment}`;
       const headers = request2.headers;
       const userAgent = headers["user-agent"];
       const httpVersion = request2.httpVersion;
@@ -55264,7 +56625,7 @@ function buildServerSpanWrap(options) {
       const clientAddress = forwardedAddress || remoteAddress;
       return startSpanManual(
         {
-          name,
+          name: name2,
           attributes: {
             // Sentry-specific attributes
             [eb]: cE,
@@ -56017,13 +57378,13 @@ function getSpanContext(context2) {
 // ../node_modules/@opentelemetry/api/dist/trace/NoopTracer.mjs
 var contextApi = ContextAPI.getInstance();
 var NoopTracer = class {
-  startSpan(name, options, context2 = contextApi.active()) {
+  startSpan(name2, options, context2 = contextApi.active()) {
     if (Boolean(options === null || options === void 0 ? void 0 : options.root)) return new NonRecordingSpan();
     const parentFromContext = context2 && getSpanContext(context2);
     if (isSpanContext(parentFromContext) && isSpanContextValid(parentFromContext)) return new NonRecordingSpan(parentFromContext);
     else return new NonRecordingSpan();
   }
-  startActiveSpan(name, arg2, arg3, arg4) {
+  startActiveSpan(name2, arg2, arg3, arg4) {
     var _ctx;
     let opts;
     let ctx;
@@ -56039,7 +57400,7 @@ var NoopTracer = class {
       fn2 = arg4;
     }
     const parentContext = (_ctx = ctx) !== null && _ctx !== void 0 ? _ctx : contextApi.active();
-    const span = this.startSpan(name, opts, parentContext);
+    const span = this.startSpan(name2, opts, parentContext);
     const contextWithSpanSet = setSpan(parentContext, span);
     return contextApi.with(contextWithSpanSet, fn2, void 0, span);
   }
@@ -56051,14 +57412,14 @@ function isSpanContext(spanContext) {
 // ../node_modules/@opentelemetry/api/dist/trace/ProxyTracer.mjs
 var NOOP_TRACER = new NoopTracer();
 var ProxyTracer = class {
-  constructor(provider, name, version4, options) {
+  constructor(provider, name2, version3, options) {
     this._provider = provider;
-    this.name = name;
-    this.version = version4;
+    this.name = name2;
+    this.version = version3;
     this.options = options;
   }
-  startSpan(name, options, context2) {
-    return this._getTracer().startSpan(name, options, context2);
+  startSpan(name2, options, context2) {
+    return this._getTracer().startSpan(name2, options, context2);
   }
   startActiveSpan(_name, _options, _context, _fn) {
     const tracer2 = this._getTracer();
@@ -56090,9 +57451,9 @@ var ProxyTracerProvider = class {
   /**
   * Get a {@link ProxyTracer}
   */
-  getTracer(name, version4, options) {
+  getTracer(name2, version3, options) {
     var _this$getDelegateTrac;
-    return (_this$getDelegateTrac = this.getDelegateTracer(name, version4, options)) !== null && _this$getDelegateTrac !== void 0 ? _this$getDelegateTrac : new ProxyTracer(this, name, version4, options);
+    return (_this$getDelegateTrac = this.getDelegateTracer(name2, version3, options)) !== null && _this$getDelegateTrac !== void 0 ? _this$getDelegateTrac : new ProxyTracer(this, name2, version3, options);
   }
   getDelegate() {
     var _this$_delegate;
@@ -56104,9 +57465,9 @@ var ProxyTracerProvider = class {
   setDelegate(delegate) {
     this._delegate = delegate;
   }
-  getDelegateTracer(name, version4, options) {
+  getDelegateTracer(name2, version3, options) {
     var _this$_delegate2;
-    return (_this$_delegate2 = this._delegate) === null || _this$_delegate2 === void 0 ? void 0 : _this$_delegate2.getTracer(name, version4, options);
+    return (_this$_delegate2 = this._delegate) === null || _this$_delegate2 === void 0 ? void 0 : _this$_delegate2.getTracer(name2, version3, options);
   }
 };
 
@@ -56247,8 +57608,8 @@ var TraceAPI = class TraceAPI2 {
   /**
   * Returns a tracer from the global tracer provider.
   */
-  getTracer(name, version4) {
-    return this.getTracerProvider().getTracer(name, version4);
+  getTracer(name2, version3) {
+    return this.getTracerProvider().getTracer(name2, version3);
   }
   /** Remove the global tracer provider */
   disable() {
@@ -56410,12 +57771,12 @@ function buildOutputMessage({
         continue;
       }
       const call = toolCall;
-      const name = call.function?.name ?? call.name;
+      const name2 = call.function?.name ?? call.name;
       const args = call.function?.arguments ?? call.arguments;
       parts.push({
         type: "tool_call",
         id: call.id,
-        name,
+        name: name2,
         arguments: stringify(args ?? {}, String)
       });
     }
@@ -56559,8 +57920,8 @@ function keyByName(items) {
       if (!isObjectLike(item)) {
         return [String(index2), item];
       }
-      const { name, ...rest } = item;
-      return [typeof name === "string" ? name : String(index2), rest];
+      const { name: name2, ...rest } = item;
+      return [typeof name2 === "string" ? name2 : String(index2), rest];
     })
   );
 }
@@ -58035,12 +59396,12 @@ function normalizeMessageRole(role) {
   const normalized = role.toLowerCase();
   return ROLE_MAP[normalized] ?? normalized;
 }
-function normalizeRoleNameFromCtor(name) {
-  if (name.includes("System")) return "system";
-  if (name.includes("Human")) return "user";
-  if (name.includes("AI") || name.includes("Assistant")) return "assistant";
-  if (name.includes("Function")) return "function";
-  if (name.includes("Tool")) return "tool";
+function normalizeRoleNameFromCtor(name2) {
+  if (name2.includes("System")) return "system";
+  if (name2.includes("Human")) return "user";
+  if (name2.includes("AI") || name2.includes("Assistant")) return "assistant";
+  if (name2.includes("Function")) return "function";
+  if (name2.includes("Tool")) return "tool";
   return "user";
 }
 function getInvocationParams(tags) {
@@ -59120,9 +60481,9 @@ function getSpanAttributes(span, options) {
 }
 function addAgentAttributes(attributes, span, options) {
   const attrs = span.attributes ?? {};
-  const name = span.entityName ?? span.entityId;
-  attributes[Lr] = name;
-  attributes[sn] = name;
+  const name2 = span.entityName ?? span.entityId;
+  attributes[Lr] = name2;
+  attributes[sn] = name2;
   attributes[Bn] = serialize(attrs.availableTools);
   if (options.recordInputs) {
     attributes[Dn] = attrs.instructions ?? attrs.prompt;
@@ -59480,11 +60841,11 @@ function piAiSystemInstructions(context2) {
       content.push(text2);
     }
     if (isObjectLike(message.sections)) {
-      for (const [name, value] of Object.entries(message.sections)) {
+      for (const [name2, value] of Object.entries(message.sections)) {
         if (value === null) {
-          sections.delete(name);
+          sections.delete(name2);
         } else if (typeof value === "string") {
-          sections.set(name, value);
+          sections.set(name2, value);
         }
       }
     }
@@ -59563,20 +60924,20 @@ function setPiAiUsageAttributes(span, usage, unbilled) {
       attributes[key] = value;
     }
   };
-  set2(Zn, sum(usage.input, usage.cacheRead, usage.cacheWrite));
+  set2(Zn, sum2(usage.input, usage.cacheRead, usage.cacheWrite));
   set2(to, usage.output);
   set2(ro, usage.totalTokens);
   set2(Qn, usage.cacheRead);
   set2(Fn, usage.cacheWrite);
   set2(so, usage.reasoning);
-  set2(Yr, sum(usage.cost?.input, usage.cost?.cacheRead, usage.cost?.cacheWrite));
+  set2(Yr, sum2(usage.cost?.input, usage.cost?.cacheRead, usage.cost?.cacheWrite));
   set2(jr, usage.cost?.output);
   set2(Wr, usage.cost?.total);
   set2(zr, usage.cost?.cacheRead);
   set2(Br, usage.cost?.cacheWrite);
   span.setAttributes(attributes);
 }
-function sum(...values) {
+function sum2(...values) {
   const numbers = values.filter((value) => typeof value === "number");
   return numbers.length ? numbers.reduce((total, value) => total + value, 0) : void 0;
 }
@@ -60586,16 +61947,16 @@ import * as nodeDiagnosticsChannel from "node:diagnostics_channel";
 var keepChannelsReferenced = typeof globalThis.Bun !== "undefined";
 var channelsByName = /* @__PURE__ */ new Map();
 var tracingChannelsByName = /* @__PURE__ */ new Map();
-var channel2 = keepChannelsReferenced ? (name) => {
-  let result = channelsByName.get(name);
+var channel2 = keepChannelsReferenced ? (name2) => {
+  let result = channelsByName.get(name2);
   if (!result) {
-    result = nodeDiagnosticsChannel.channel(name);
-    channelsByName.set(name, result);
+    result = nodeDiagnosticsChannel.channel(name2);
+    channelsByName.set(name2, result);
   }
   return result;
 } : nodeDiagnosticsChannel.channel;
-var subscribe2 = keepChannelsReferenced ? (name, onMessage) => {
-  channel2(name).subscribe(onMessage);
+var subscribe2 = keepChannelsReferenced ? (name2, onMessage) => {
+  channel2(name2).subscribe(onMessage);
 } : nodeDiagnosticsChannel.subscribe;
 var tracingChannel2 = keepChannelsReferenced && nodeDiagnosticsChannel.tracingChannel ? ((nameOrChannels) => {
   if (typeof nameOrChannels !== "string") {
@@ -61316,10 +62677,10 @@ var EMBEDDINGS_PROVIDERS = [
   { name: "@langchain/google-common", versionRange: ">=0.1.0 <3.0.0", methods: [EMBED_DOCUMENTS] }
 ];
 var embeddingsConfig = EMBEDDINGS_PROVIDERS.flatMap(
-  ({ name, versionRange, methods }) => ["dist/embeddings.cjs", "dist/embeddings.js"].flatMap(
+  ({ name: name2, versionRange, methods }) => ["dist/embeddings.cjs", "dist/embeddings.js"].flatMap(
     (filePath) => methods.map((method) => ({
       channelName: method,
-      module: { name, versionRange, filePath },
+      module: { name: name2, versionRange, filePath },
       functionQuery: { methodName: method, kind: "Async" }
     }))
   )
@@ -61335,7 +62696,7 @@ var langchainConfig = [
   ...typesafeClassifierConfig
 ];
 var langchainEmbeddingsChannels = EMBEDDINGS_PROVIDERS.flatMap(
-  ({ name, methods }) => methods.map((method) => `orchestrion:${name}:${method}`)
+  ({ name: name2, methods }) => methods.map((method) => `orchestrion:${name2}:${method}`)
 );
 var langchainModuleNames = getModuleNames(langchainConfig);
 var langchainChannels = {
@@ -62605,20 +63966,20 @@ function recordErrorInSpanHook(request2, _reply, error63, hookDone) {
   }
   hookDone();
 }
-function addHookPatched(name, hook) {
+function addHookPatched(name2, hook) {
   const addHookOriginal = this[kAddHookOriginal];
-  if (FASTIFY_HOOKS.includes(name)) {
+  if (FASTIFY_HOOKS.includes(name2)) {
     return addHookOriginal.call(
       this,
-      name,
-      handlerWrapper(hook, name, {
-        [ATTRIBUTE_HOOK_NAME]: `${this.pluginName} - ${name}`,
+      name2,
+      handlerWrapper(hook, name2, {
+        [ATTRIBUTE_HOOK_NAME]: `${this.pluginName} - ${name2}`,
         [ATTRIBUTE_FASTIFY_TYPE]: HOOK_TYPE_INSTANCE,
         [ATTRIBUTE_HOOK_CALLBACK_NAME]: hook.name?.length > 0 ? hook.name : ANONYMOUS_FUNCTION_NAME
       })
     );
   }
-  return addHookOriginal.call(this, name, hook);
+  return addHookOriginal.call(this, name2, hook);
 }
 function setNotFoundHandlerPatched(hooks, handler) {
   const setNotFoundHandlerOriginal = this[kSetNotFoundOriginal];
@@ -62682,10 +64043,10 @@ function handlerWrapper(handler, hookName, spanAttributes = {}) {
     const client = getClient();
     const isStreamedRequestHandlerSpan = hookType === HOOK_TYPE_HANDLER && !!client && hasSpanStreamingEnabled(client);
     const attributeHookName = spanAttributes[ATTRIBUTE_HOOK_NAME];
-    const name = isStreamedRequestHandlerSpan ? spanAttributes[fl] || REQUEST_HANDLER_SPAN_NAME_FALLBACK : op2 && typeof attributeHookName === "string" ? attributeHookName : `${hookName} - ${handlerName}`;
+    const name2 = isStreamedRequestHandlerSpan ? spanAttributes[fl] || REQUEST_HANDLER_SPAN_NAME_FALLBACK : op2 && typeof attributeHookName === "string" ? attributeHookName : `${hookName} - ${handlerName}`;
     return startSpan(
       {
-        name,
+        name: name2,
         attributes: {
           ...spanAttributes,
           [eb]: op2,
@@ -62769,7 +64130,7 @@ function invokeOrchestrionInstrumentation(client, moduleNames, callback, args, {
     return;
   }
   const injected = getOrchestrionInjectedModules();
-  const injectedName = moduleNames.find((name) => injected.includes(name));
+  const injectedName = moduleNames.find((name2) => injected.includes(name2));
   if (injectedName) {
     DEBUG_BUILD2 && debug.log(`[instrumentation:${label}] "${injectedName}" already injected, subscribing now`);
     run2();
@@ -62827,18 +64188,18 @@ var pendingEngineSpans = [];
 function registerPrismaSpan(id, span) {
   prismaSpanRegistry.set(id, span);
 }
-function buildSpanAttributes(name, attributes) {
+function buildSpanAttributes(name2, attributes) {
   const merged = {
     ...attributes,
     [tb]: PRISMA_ORIGIN
   };
-  if (name === "prisma:engine:db_query" && merged[Xa] == null && merged[Za] == null) {
+  if (name2 === "prisma:engine:db_query" && merged[Xa] == null && merged[Za] == null) {
     merged[Za] = "prisma";
   }
   if (merged[Xa] || merged[Za]) {
     merged[eb] = "db";
   }
-  const statement = getSqlStatement(name, merged);
+  const statement = getSqlStatement(name2, merged);
   if (statement) {
     merged[Ya] = getSqlQuerySummary(sanitizeSqlQuery(statement, getSqlDialect(merged)));
   }
@@ -62848,23 +64209,23 @@ function getSqlDialect(attributes) {
   const system = attributes[Za] ?? attributes[Xa];
   return toSqlDialect(system);
 }
-function getSqlStatement(name, attributes) {
+function getSqlStatement(name2, attributes) {
   const dbStatement = attributes[Qa];
   if (typeof dbStatement === "string" && dbStatement) {
     return dbStatement;
   }
   const queryText = attributes[ja];
-  if ((name === "prisma:engine:db_query" || name === "prisma:client:db_query") && typeof queryText === "string") {
+  if ((name2 === "prisma:engine:db_query" || name2 === "prisma:client:db_query") && typeof queryText === "string") {
     return queryText;
   }
   return void 0;
 }
-function buildSpanName(name, attributes) {
+function buildSpanName(name2, attributes) {
   const client = getClient();
   if (client && hasSpanStreamingEnabled(client)) {
-    return attributes[Ya] || name;
+    return attributes[Ya] || name2;
   }
-  return getSqlStatement(name, attributes) ?? name;
+  return getSqlStatement(name2, attributes) ?? name2;
 }
 function createResolvedEngineSpans() {
   let createdSpan = true;
@@ -62945,14 +64306,14 @@ var ActiveTracingHelper = class {
     if (options.internal && !showAllTraces) {
       return callback();
     }
-    const name = `prisma:client:${options.name}`;
-    if (shouldIgnoreSpan2(name, this.ignoreSpanTypes)) {
+    const name2 = `prisma:client:${options.name}`;
+    if (shouldIgnoreSpan2(name2, this.ignoreSpanTypes)) {
       return callback();
     }
     const parentSpan = getActiveSpan();
-    const attributes = buildSpanAttributes(name, options.attributes);
+    const attributes = buildSpanAttributes(name2, options.attributes);
     const spanOptions = {
-      name: buildSpanName(name, attributes),
+      name: buildSpanName(name2, attributes),
       attributes,
       kind: options.kind,
       links: options.links,
@@ -63787,7 +65148,7 @@ function isStreamHelperRequest(headers) {
     return headers.get(STREAM_HELPER_METHOD_HEADER) === "stream";
   }
   return Object.entries(headers).some(
-    ([name, value]) => name.toLowerCase() === STREAM_HELPER_METHOD_HEADER && value === "stream"
+    ([name2, value]) => name2.toLowerCase() === STREAM_HELPER_METHOD_HEADER && value === "stream"
   );
 }
 function isAsyncIterable3(value) {
@@ -64914,8 +66275,8 @@ var OPERATION_SPAN_OPS = {
 };
 var WRAPPED = /* @__PURE__ */ Symbol("sentry.dataloader.wrapped");
 function getSpanName3(loader, operation) {
-  const name = loader?.name;
-  return name ? `${MODULE_NAME4}.${operation} ${name}` : `${MODULE_NAME4}.${operation}`;
+  const name2 = loader?.name;
+  return name2 ? `${MODULE_NAME4}.${operation} ${name2}` : `${MODULE_NAME4}.${operation}`;
 }
 function getCacheKey(keyArg) {
   if (Array.isArray(keyArg)) {
@@ -65906,10 +67267,10 @@ function patchLayer(middlewareLayer, isRouter2, ignoreLayersType, layerPath) {
     const staticName = typeof layerName === "string" ? layerName || "< unknown >" : metadata.name;
     const client = getClient();
     const isStreamedRouterSpan = layerType === LAYER_TYPE.ROUTER && !!client && hasSpanStreamingEnabled(client);
-    const name = isStreamedRouterSpan ? metadata.attributes[fl] || ROUTER_SPAN_NAME_FALLBACK : staticName;
+    const name2 = isStreamedRouterSpan ? metadata.attributes[fl] || ROUTER_SPAN_NAME_FALLBACK : staticName;
     return startSpan(
       {
-        name,
+        name: name2,
         attributes: {
           ...metadata.attributes,
           [eb]: layerType === LAYER_TYPE.MIDDLEWARE ? SE : oE,
@@ -65963,8 +67324,8 @@ function getStoredProcedureName(command, args) {
     return void 0;
   }
   const raw2 = args[0];
-  const name = typeof raw2 === "string" ? raw2 : Buffer.isBuffer(raw2) ? raw2.toString() : void 0;
-  return name && name !== "?" ? name : void 0;
+  const name2 = typeof raw2 === "string" ? raw2 : Buffer.isBuffer(raw2) ? raw2.toString() : void 0;
+  return name2 && name2 !== "?" ? name2 : void 0;
 }
 function getServerTarget({ host, port }) {
   const hasPort = typeof port === "number" || typeof port === "string" && !!port;
@@ -65973,10 +67334,10 @@ function getServerTarget({ host, port }) {
 function getRedisQueryNaming(command, args, connection) {
   const storedProcedure = getStoredProcedureName(command, args);
   const target = storedProcedure || getServerTarget(connection);
-  const name = command && target ? `${command} ${target}` : target || DB_SYSTEM_VALUE_REDIS;
+  const name2 = command && target ? `${command} ${target}` : target || DB_SYSTEM_VALUE_REDIS;
   const client = getClient();
   return {
-    streamedName: client && hasSpanStreamingEnabled(client) ? name : void 0,
+    streamedName: client && hasSpanStreamingEnabled(client) ? name2 : void 0,
     attributes: storedProcedure ? { [Ja]: storedProcedure } : {}
   };
 }
@@ -66359,12 +67720,12 @@ function startCommandSpan(commandName, commandArgs, attributes, cacheOptions) {
 }
 function subscribeLegacyRedisCommand(cacheOptions) {
   const channel4 = tracingChannel2(CHANNELS.REDIS_COMMAND);
-  const noop2 = () => {
+  const noop3 = () => {
   };
   channel4.subscribe({
-    end: noop2,
-    asyncStart: noop2,
-    asyncEnd: noop2,
+    end: noop3,
+    asyncStart: noop3,
+    asyncEnd: noop3,
     start(data) {
       const command = data.arguments?.[0];
       if (!command || typeof command !== "object") {
@@ -66966,15 +68327,15 @@ var knexIntegration = defineIntegration(_knexIntegration);
 
 // ../node_modules/@sentry/server-utils/build/esm/ai/langchain/embeddings.js
 function inferSystemFromInstance(instance) {
-  const name = instance.constructor?.name ?? "";
-  if (name.includes("OpenAI")) return "openai";
-  if (name.includes("Google")) return "google_genai";
-  if (name.includes("Mistral")) return "mistralai";
-  if (name.includes("Vertex")) return "google_vertexai";
-  if (name.includes("Bedrock")) return "aws_bedrock";
-  if (name.includes("Ollama")) return "ollama";
-  if (name.includes("Cloudflare")) return "cloudflare";
-  if (name.includes("Cohere")) return "cohere";
+  const name2 = instance.constructor?.name ?? "";
+  if (name2.includes("OpenAI")) return "openai";
+  if (name2.includes("Google")) return "google_genai";
+  if (name2.includes("Mistral")) return "mistralai";
+  if (name2.includes("Vertex")) return "google_vertexai";
+  if (name2.includes("Bedrock")) return "aws_bedrock";
+  if (name2.includes("Ollama")) return "ollama";
+  if (name2.includes("Cloudflare")) return "cloudflare";
+  if (name2.includes("Cohere")) return "cohere";
   return "langchain";
 }
 function extractEmbeddingAttributes(instance) {
@@ -67769,8 +69130,8 @@ function instrumentRegistry(registry2, options, runs) {
         isAbort
       );
       const phases = {};
-      for (const [name, phase] of Object.entries(definition.phases)) {
-        phases[name] = typeof phase === "function" ? wrapPhase(phase, definition.phases) : phase;
+      for (const [name2, phase] of Object.entries(definition.phases)) {
+        phases[name2] = typeof phase === "function" ? wrapPhase(phase, definition.phases) : phase;
       }
       wrapped = {
         ...task,
@@ -67790,7 +69151,7 @@ function instrumentRegistry(registry2, options, runs) {
       wrapped = new Proxy(snapshot, {
         get(target, property) {
           if (property === "task") {
-            return (name) => wrapTask(target.task(name));
+            return (name2) => wrapTask(target.task(name2));
           }
           if (property === "tasks") {
             return () => target.tasks().map((task) => wrapTask(task));
@@ -67896,7 +69257,7 @@ var piDurableIntegration = defineIntegration(_piDurableIntegration);
 
 // ../node_modules/@sentry/server-utils/build/esm/integrations/mastra.js
 import { createRequire } from "node:module";
-import { join as join3 } from "node:path";
+import { join as join4 } from "node:path";
 import { fileURLToPath } from "node:url";
 
 // ../node_modules/@sentry/server-utils/build/esm/integrations/mastra-classifier.js
@@ -68089,7 +69450,7 @@ function warnAboutCommunityExporter() {
   });
 }
 function cwdRequireParent() {
-  return join3(process.cwd(), "noop.js");
+  return join4(process.cwd(), "noop.js");
 }
 function appRequire() {
   return createRequire(cwdRequireParent());
@@ -68330,9 +69691,9 @@ function startMongoSpan(attributes) {
   const operation = attributes[Ua];
   const target = attributes[Ra] || attributes[Da];
   const client = getClient();
-  const name = client && hasSpanStreamingEnabled(client) ? operation && target ? `${operation} ${target}` : target || DB_SYSTEM_VALUE_MONGODB : attributes[ja] || `mongodb.${attributes[Ua] || "command"}`;
+  const name2 = client && hasSpanStreamingEnabled(client) ? operation && target ? `${operation} ${target}` : target || DB_SYSTEM_VALUE_MONGODB : attributes[ja] || `mongodb.${attributes[Ua] || "command"}`;
   return startInactiveSpan({
-    name,
+    name: name2,
     attributes: {
       [eb]: _e,
       [Gm]: "client",
@@ -68468,9 +69829,9 @@ function setupChannel(tracingChannel3, channelName) {
     const batchSize = getBatchSize(data);
     const client = getClient();
     const target = collection || data.database;
-    const name = client && hasSpanStreamingEnabled(client) ? target ? `${data.operation} ${target}` : DB_SYSTEM_NAME_VALUE_MONGODB : collection ? `mongoose.${collection}.${data.operation}` : `mongoose.${data.operation}`;
+    const name2 = client && hasSpanStreamingEnabled(client) ? target ? `${data.operation} ${target}` : DB_SYSTEM_NAME_VALUE_MONGODB : collection ? `mongoose.${collection}.${data.operation}` : `mongoose.${data.operation}`;
     return startInactiveSpan({
-      name,
+      name: name2,
       attributes: {
         [tb]: ORIGIN11,
         [eb]: _e,
@@ -68545,9 +69906,9 @@ function startMongooseLegacySpan({
   };
   const client = getClient();
   const target = collectionName || namespace;
-  const name = client && hasSpanStreamingEnabled(client) ? target ? `${operation} ${target}` : DB_SYSTEM_NAME_VALUE_MONGODB2 : `mongoose.${modelName}.${operation}`;
+  const name2 = client && hasSpanStreamingEnabled(client) ? target ? `${operation} ${target}` : DB_SYSTEM_NAME_VALUE_MONGODB2 : `mongoose.${modelName}.${operation}`;
   return startInactiveSpan({
-    name,
+    name: name2,
     // Set this explicitly, for platforms lacking `inferDbSpanData`
     attributes,
     parentSpan
@@ -68770,9 +70131,9 @@ function instrumentMysql() {
       data._sentryCallerScope = getCurrentScope();
       const { queryText, querySummary } = sanitizeSqlQueryWithSummary(sql2, "mysql");
       const client = getClient();
-      const name = client && hasSpanStreamingEnabled(client) ? querySummary || database2 || DB_SYSTEM_NAME_VALUE_MYSQL : queryText ?? "mysql.query";
+      const name2 = client && hasSpanStreamingEnabled(client) ? querySummary || database2 || DB_SYSTEM_NAME_VALUE_MYSQL : queryText ?? "mysql.query";
       return startInactiveSpan({
-        name,
+        name: name2,
         attributes: {
           [eb]: _e,
           [Gm]: "client",
@@ -68862,9 +70223,9 @@ function setupQueryChannel(tracingChannel3, channelName) {
       const { queryText, querySummary } = sanitizeSqlQueryWithSummary(data.query, "mysql");
       const operation = queryText?.match(SQL_OPERATION_RE)?.[1]?.toUpperCase();
       const client = getClient();
-      const name = client && hasSpanStreamingEnabled(client) ? querySummary || data.database || DB_SYSTEM_NAME_VALUE_MYSQL2 : queryText || "mysql2.query";
+      const name2 = client && hasSpanStreamingEnabled(client) ? querySummary || data.database || DB_SYSTEM_NAME_VALUE_MYSQL2 : queryText || "mysql2.query";
       return startInactiveSpan({
-        name,
+        name: name2,
         attributes: {
           [tb]: ORIGIN13,
           [eb]: _e,
@@ -68917,9 +70278,9 @@ function subscribeQueryChannel(channelName) {
       const connectionAttributes2 = getConnectionAttributes(data.self?.config);
       const { queryText, querySummary } = sanitizeSqlQueryWithSummary(statement, "mysql");
       const client = getClient();
-      const name = client && hasSpanStreamingEnabled(client) ? querySummary || connectionAttributes2[Da] || DB_SYSTEM_VALUE_MYSQL : queryText ?? "mysql2.query";
+      const name2 = client && hasSpanStreamingEnabled(client) ? querySummary || connectionAttributes2[Da] || DB_SYSTEM_VALUE_MYSQL : queryText ?? "mysql2.query";
       return startInactiveSpan({
-        name,
+        name: name2,
         attributes: {
           [Gm]: "client",
           [tb]: ORIGIN14,
@@ -69131,9 +70492,9 @@ function querySpanOptions(ctx, { origin, connectionString }) {
   const queryConfig = extractQueryConfig(ctx.arguments);
   const client = getClient();
   const { queryText, querySummary } = sanitizeSqlQueryWithSummary(queryConfig?.text);
-  const name = client && hasSpanStreamingEnabled(client) ? querySummary || params.database || DB_SYSTEM_POSTGRESQL2 : queryText ?? SPAN_QUERY_FALLBACK;
+  const name2 = client && hasSpanStreamingEnabled(client) ? querySummary || params.database || DB_SYSTEM_POSTGRESQL2 : queryText ?? SPAN_QUERY_FALLBACK;
   return {
-    name,
+    name: name2,
     attributes: {
       [eb]: _e,
       ...connectionString ? getPgConnectionAttributes(params) : getConnectionAttributes2(params),
@@ -69360,9 +70721,9 @@ function instrumentPostgresJs(options) {
       const querySummary = getSqlQuerySummary(sanitizedSqlQuery);
       const client = getClient();
       const context2 = resolveSingleEndpoint();
-      const name = client && hasSpanStreamingEnabled(client) ? querySummary || context2?.ATTR_DB_NAMESPACE || DB_SYSTEM_NAME_POSTGRES : sanitizedSqlQuery || "postgresjs.query";
+      const name2 = client && hasSpanStreamingEnabled(client) ? querySummary || context2?.ATTR_DB_NAMESPACE || DB_SYSTEM_NAME_POSTGRES : sanitizedSqlQuery || "postgresjs.query";
       const span = startInactiveSpan({
-        name,
+        name: name2,
         attributes: {
           [eb]: _e,
           [Gm]: "client",
@@ -69459,9 +70820,9 @@ function httpQuerySpanOptions(args) {
   const statements = (Array.isArray(queryData) ? queryData : [queryData]).map(getQueryText2).filter((text2) => !!text2).map((text2) => sanitizeSqlQueryWithSummary(text2));
   const queryText = joinDefined(statements.map((s3) => s3.queryText));
   const querySummary = joinDefined(statements.map((s3) => s3.querySummary));
-  const name = querySummary || DB_SYSTEM_POSTGRESQL3;
+  const name2 = querySummary || DB_SYSTEM_POSTGRESQL3;
   return {
-    name,
+    name: name2,
     attributes: {
       [eb]: _e,
       [tb]: ORIGIN18,
@@ -69713,7 +71074,7 @@ function asString(value) {
 function asNumber2(value) {
   return typeof value === "number" && !isNaN(value) ? value : void 0;
 }
-function sum2(a2, b2) {
+function sum3(a2, b2) {
   return a2 === void 0 && b2 === void 0 ? void 0 : (a2 ?? 0) + (b2 ?? 0);
 }
 function tapModelCallStream(stream, onFinal, onError2) {
@@ -69980,7 +71341,7 @@ function enrichInvokeAgentFromStream(callId, final, recordOutputs) {
     const output3 = tokenCount(usage.outputTokens) ?? tokenCount(usage.completionTokens);
     addTokensToSpan(span, Zn, input2);
     addTokensToSpan(span, to, output3);
-    addTokensToSpan(span, ro, tokenCount(usage.totalTokens) ?? sum2(input2, output3));
+    addTokensToSpan(span, ro, tokenCount(usage.totalTokens) ?? sum3(input2, output3));
     const { cacheRead, cacheWrite } = cacheTokens(usage);
     addTokensToSpan(span, Qn, cacheRead);
     addTokensToSpan(span, Fn, cacheWrite);
@@ -70140,7 +71501,7 @@ function enrichSpanOnEnd(span, data, channelOptions) {
   if (usage) {
     const inputTokens = tokenCount(usage.inputTokens) ?? tokenCount(usage.promptTokens) ?? tokenCount(usage.tokens);
     const outputTokens = tokenCount(usage.outputTokens) ?? tokenCount(usage.completionTokens);
-    const totalTokens = tokenCount(usage.totalTokens) ?? sum2(inputTokens, outputTokens);
+    const totalTokens = tokenCount(usage.totalTokens) ?? sum3(inputTokens, outputTokens);
     if (inputTokens !== void 0) {
       span.setAttribute(Zn, inputTokens);
     }
@@ -71012,7 +72373,7 @@ function getSpanForLayer(data, options) {
   }
   const constructedRoute = getConstructedRoute(req);
   const matchedRoute = constructedRoute != null ? getActualMatchedRoute(req, constructedRoute) : void 0;
-  const name = type === "request_handler" ? constructedRoute || "request handler" : type === "router" ? layer.path ?? "/" : layer.name ?? "<anonymous>";
+  const name2 = type === "request_handler" ? constructedRoute || "request handler" : type === "router" ? layer.path ?? "/" : layer.name ?? "<anonymous>";
   if (matchedRoute) {
     setHttpServerSpanRouteAttribute(matchedRoute);
   }
@@ -71027,7 +72388,7 @@ function getSpanForLayer(data, options) {
       );
     }
   }
-  if (isLayerIgnored(name, type, options)) {
+  if (isLayerIgnored(name2, type, options)) {
     return void 0;
   }
   const client = getClient();
@@ -71035,11 +72396,11 @@ function getSpanForLayer(data, options) {
   const isStreamedRouterSpan = isStreamedSpan && type === "router";
   const isStreamedRequestHandlerSpan = isStreamedSpan && type === "request_handler";
   const span = startInactiveSpan({
-    name: isStreamedRouterSpan ? matchedRoute || ROUTER_SPAN_NAME_FALLBACK : isStreamedRequestHandlerSpan ? matchedRoute || REQUEST_HANDLER_SPAN_NAME_FALLBACK : name,
+    name: isStreamedRouterSpan ? matchedRoute || ROUTER_SPAN_NAME_FALLBACK : isStreamedRequestHandlerSpan ? matchedRoute || REQUEST_HANDLER_SPAN_NAME_FALLBACK : name2,
     attributes: {
       [tb]: ORIGIN21,
       [eb]: EXPRESS_TYPE_TO_SPAN_OP[type],
-      [ATTR_EXPRESS_NAME]: name,
+      [ATTR_EXPRESS_NAME]: name2,
       [ATTR_EXPRESS_TYPE]: type,
       ...matchedRoute ? { [fl]: matchedRoute } : {}
     }
@@ -71073,7 +72434,7 @@ function getLayerType(layer) {
   }
   return "middleware";
 }
-function isLayerIgnored(name, type, options) {
+function isLayerIgnored(name2, type, options) {
   const { ignoreLayers, ignoreLayersType } = options;
   if (Array.isArray(ignoreLayersType) && ignoreLayersType.includes(type)) {
     return true;
@@ -71082,7 +72443,7 @@ function isLayerIgnored(name, type, options) {
     return false;
   }
   try {
-    return stringMatchesSomePattern(name, ignoreLayers, true);
+    return stringMatchesSomePattern(name2, ignoreLayers, true);
   } catch {
     return false;
   }
@@ -71213,10 +72574,10 @@ function wrapHandler(handler, triggerType) {
       attributes["cloud.event_source"] = process.env.EVENTARC_CLOUD_EVENT_SOURCE;
     }
     const client = getClient();
-    const name = client && hasSpanStreamingEnabled(client) ? functionName || SERVERLESS_FUNCTION_SPAN_NAME_FALLBACK : enhancedTriggerType;
+    const name2 = client && hasSpanStreamingEnabled(client) ? functionName || SERVERLESS_FUNCTION_SPAN_NAME_FALLBACK : enhancedTriggerType;
     return startSpanManual(
       {
-        name,
+        name: name2,
         attributes
       },
       async (span) => {
@@ -72200,8 +73561,8 @@ function _deduplicateArrayHeader(headers, headerName) {
     i2 -= 2;
   }
 }
-function _findExistingHeaderIndex(headers, name) {
-  return headers.findIndex((header, i2) => i2 % 2 === 0 && header === name);
+function _findExistingHeaderIndex(headers, name2) {
+  return headers.findIndex((header, i2) => i2 % 2 === 0 && header === name2);
 }
 function addFetchRequestBreadcrumb(request2, response) {
   const data = getBreadcrumbData(request2);
@@ -72410,9 +73771,9 @@ function onRequestHeaders(config3, { request: request2, socket }) {
     const headersToAttribs = new Set(config3.headersToSpanAttributes.requestHeaders.map((n3) => n3.toLowerCase()));
     const headersMap = parseRequestHeaders(request2);
     const allowlisted = {};
-    for (const [name, value] of headersMap.entries()) {
-      if (headersToAttribs.has(name)) {
-        allowlisted[name] = value;
+    for (const [name2, value] of headersMap.entries()) {
+      if (headersToAttribs.has(name2)) {
+        allowlisted[name2] = value;
       }
     }
     Object.assign(spanAttributes, httpHeadersToSpanAttributes(allowlisted, client.getDataCollectionOptions()));
@@ -72439,7 +73800,7 @@ function onResponseHeaders(config3, { request: request2, response }) {
   const client = getClient();
   if (config3.headersToSpanAttributes?.responseHeaders && client) {
     const headersToAttribs = /* @__PURE__ */ new Set();
-    config3.headersToSpanAttributes?.responseHeaders.forEach((name) => headersToAttribs.add(name.toLowerCase()));
+    config3.headersToSpanAttributes?.responseHeaders.forEach((name2) => headersToAttribs.add(name2.toLowerCase()));
     const allowlisted = {};
     for (let idx = 0; idx < response.headers.length; idx = idx + 2) {
       const nameBuf = response.headers[idx];
@@ -72447,9 +73808,9 @@ function onResponseHeaders(config3, { request: request2, response }) {
       if (nameBuf === void 0 || valueBuf === void 0) {
         continue;
       }
-      const name = nameBuf.toString().toLowerCase();
-      if (headersToAttribs.has(name)) {
-        (allowlisted[name] ?? (allowlisted[name] = [])).push(valueBuf.toString());
+      const name2 = nameBuf.toString().toLowerCase();
+      if (headersToAttribs.has(name2)) {
+        (allowlisted[name2] ?? (allowlisted[name2] = [])).push(valueBuf.toString());
       }
     }
     Object.assign(
@@ -72684,7 +74045,7 @@ function patchWithDefineProperty(consoleObj, level) {
 import { execFile as execFile3 } from "node:child_process";
 import { readFile as readFile2, readdir } from "node:fs";
 import * as os2 from "node:os";
-import { join as join4 } from "node:path";
+import { join as join5 } from "node:path";
 import { promisify } from "node:util";
 var readFileAsync = promisify(readFile2);
 var readDirAsync = promisify(readdir);
@@ -72980,8 +74341,8 @@ async function getDarwinInfo() {
   }
   return darwinInfo;
 }
-function getLinuxDistroId(name) {
-  return name.split(" ")[0].toLowerCase();
+function getLinuxDistroId(name2) {
+  return name2.split(" ")[0].toLowerCase();
 }
 async function getLinuxInfo() {
   const linuxInfo = {
@@ -72994,7 +74355,7 @@ async function getLinuxInfo() {
     if (!distroFile) {
       return linuxInfo;
     }
-    const distroPath = join4("/etc", distroFile.name);
+    const distroPath = join5("/etc", distroFile.name);
     const contents = (await readFileAsync(distroPath, { encoding: "utf-8" })).toLowerCase();
     const { distros } = distroFile;
     linuxInfo.name = distros.find((d3) => contents.indexOf(getLinuxDistroId(d3)) >= 0) || distros[0];
@@ -73325,8 +74686,8 @@ function filterFrameVariables(vars, behavior) {
   return filterKeyValueData(vars, behavior);
 }
 var LOCAL_VARIABLES_KEY = "__SENTRY_ERROR_LOCAL_VARIABLES__";
-function isAnonymous(name) {
-  return name !== void 0 && (name.length === 0 || name === "?" || name === "<anonymous>");
+function isAnonymous(name2) {
+  return name2 !== void 0 && (name2.length === 0 || name2 === "?" || name2 === "<anonymous>");
 }
 function functionNamesMatch(a2, b2) {
   return a2 === b2 || `Object.${a2}` === b2 || a2 === `Object.${b2}` || isAnonymous(a2) && isAnonymous(b2);
@@ -73436,7 +74797,7 @@ var localVariablesIntegration = (options = {}) => {
 
 // ../node_modules/@sentry/node/build/esm/integrations/modules.js
 import { readFileSync as readFileSync4 } from "node:fs";
-import { join as join5 } from "node:path";
+import { join as join6 } from "node:path";
 var moduleCache;
 var INTEGRATION_NAME48 = "Modules";
 function getServerModules() {
@@ -73473,7 +74834,7 @@ function _getModules() {
 }
 function getPackageJson() {
   try {
-    const filePath = join5(process.cwd(), "package.json");
+    const filePath = join6(process.cwd(), "package.json");
     const packageJson = JSON.parse(readFileSync4(filePath, "utf8"));
     return packageJson;
   } catch {
@@ -73637,9 +74998,9 @@ function extractErrorInfo(reason) {
     return { name: "", message: String(reason ?? "") };
   }
   const errorLike = reason;
-  const name = typeof errorLike.name === "string" ? errorLike.name : "";
+  const name2 = typeof errorLike.name === "string" ? errorLike.name : "";
   const message = typeof errorLike.message === "string" ? errorLike.message : String(reason);
-  return { name, message };
+  return { name: name2, message };
 }
 function isMatchingReason(matcher2, errorInfo) {
   const nameMatches = matcher2.name === void 0 || isMatchingPattern(errorInfo.name, matcher2.name, true);
@@ -74086,8 +75447,8 @@ var HttpsProxyAgent = class extends Agent2 {
     if (!headers["Proxy-Connection"]) {
       headers["Proxy-Connection"] = this.keepAlive ? "Keep-Alive" : "close";
     }
-    for (const name of Object.keys(headers)) {
-      payload += `${name}: ${headers[name]}\r
+    for (const name2 of Object.keys(headers)) {
+      payload += `${name2}: ${headers[name2]}\r
 `;
     }
     const proxyResponsePromise = parseProxyResponse(socket);
@@ -74496,23 +75857,23 @@ function convertSpanLinkType(links) {
 }
 var SentryTracer = class {
   /** @inheritdoc */
-  startSpan(name, options = {}, ctx) {
+  startSpan(name2, options = {}, ctx) {
     const parentContext = ctx || context.active();
     const parentSpanCandidate = options.root ? void 0 : trace.getSpan(parentContext);
     const parentSpan = parentSpanCandidate && isSpanContextValid(parentSpanCandidate.spanContext()) ? parentSpanCandidate : void 0;
     if (isTracingSuppressed2(parentContext)) {
       return this._createNonRecordingSpan(parentSpan);
     }
-    const span = this._startSentrySpan(name, options, parentSpan, ctx !== void 0);
+    const span = this._startSentrySpan(name2, options, parentSpan, ctx !== void 0);
     markSpanAsTracerProviderSpan(span);
     return span;
   }
-  startActiveSpan(name, optionsOrFn, contextOrFn, fn2) {
+  startActiveSpan(name2, optionsOrFn, contextOrFn, fn2) {
     const options = typeof optionsOrFn === "function" ? {} : optionsOrFn;
     const explicitCtx = typeof contextOrFn === "function" || contextOrFn === void 0 ? void 0 : contextOrFn;
     const ctx = explicitCtx ?? context.active();
     const callback = typeof optionsOrFn === "function" ? optionsOrFn : typeof contextOrFn === "function" ? contextOrFn : fn2;
-    const span = this.startSpan(name, options, explicitCtx);
+    const span = this.startSpan(name2, options, explicitCtx);
     const capturedIsolationScope = getCapturedScopesOnSpan(span).isolationScope;
     const withCapturedIsolationScope = (contextToFork) => capturedIsolationScope ? contextToFork.setValue(SENTRY_FORK_SET_ISOLATION_SCOPE_CONTEXT_KEY, capturedIsolationScope) : contextToFork;
     if (spanIsIgnored(span) && this._hasParentSpan(options, explicitCtx)) {
@@ -74541,9 +75902,9 @@ var SentryTracer = class {
     const parentSpan = explicitCtx ? trace.getSpan(explicitCtx) : getActiveSpan();
     return !!parentSpan && isSpanContextValid(parentSpan.spanContext());
   }
-  _startSentrySpan(name, options, parentSpan, hasExplicitContext) {
+  _startSentrySpan(name2, options, parentSpan, hasExplicitContext) {
     const sentryOptions = {
-      name,
+      name: name2,
       attributes: options.attributes || {},
       links: convertSpanLinkType(options.links),
       startTime: options.startTime != null ? otelTimeInputToSeconds(options.startTime) : void 0
@@ -74577,8 +75938,8 @@ var SentryTracerProvider = class {
     this._tracers = /* @__PURE__ */ new Map();
   }
   /** @inheritdoc */
-  getTracer(name, version4, options) {
-    const key = JSON.stringify([name, version4, options]);
+  getTracer(name2, version3, options) {
+    const key = JSON.stringify([name2, version3, options]);
     const cachedTracer = this._tracers.get(key);
     if (cachedTracer) {
       return cachedTracer;
@@ -74910,9 +76271,9 @@ function registerPrepareSpanScope(client) {
 
 // ../node_modules/@sentry/server-runtime-injection/build/esm/register.js
 import { createHash as createHash2 } from "node:crypto";
-import { existsSync as existsSync4, readFileSync as readFileSync7 } from "node:fs";
+import { existsSync as existsSync5, readFileSync as readFileSync7 } from "node:fs";
 import * as require$$13 from "node:module";
-import { join as join8, dirname as dirname3 } from "node:path";
+import { join as join9, dirname as dirname3 } from "node:path";
 import { pathToFileURL as pathToFileURL2, fileURLToPath as fileURLToPath3 } from "node:url";
 
 // ../node_modules/@sentry/server-runtime-injection/build/esm/_virtual/_commonjsHelpers.js
@@ -74926,9 +76287,9 @@ function getDefaultExportFromNamespaceIfNotNamed(n3) {
 // ../node_modules/@sentry/server-runtime-injection/build/esm/vendored/semifies/index.js
 var semifies = satisfies;
 function satisfies(v2, t2) {
-  const [version4] = parse4(v2, "");
+  const [version3] = parse4(v2, "");
   for (const checks of compile2(t2)) {
-    if (checkAll(checks, version4)) return true;
+    if (checkAll(checks, version3)) return true;
   }
   return false;
 }
@@ -75924,13 +77285,13 @@ var transforms = {
    * @param {import('estree').Program} node - The program root node.
    */
   tracingChannelDeclaration(state, node3) {
-    const { channelName, module: { name } } = state;
+    const { channelName, module: { name: name2 } } = state;
     const channelVariable = formatChannelVariable(channelName);
     if (node3.body.some((child) => child.declarations?.[0]?.id?.name === channelVariable)) return;
     state.transforms.tracingChannelImport(state, node3);
     const index2 = node3.body.findIndex(tracingChannelPredicate);
     const code = `
-      const ${channelVariable} = tr_ch_apm_tracingChannel("orchestrion:${name}:${channelName}")
+      const ${channelVariable} = tr_ch_apm_tracingChannel("orchestrion:${name2}:${channelName}")
     `;
     node3.body.splice(index2 + 1, 0, parse5(code).body[0]);
   },
@@ -75941,7 +77302,7 @@ var transforms = {
 };
 function wrapParams(params) {
   const originalParams = params || [];
-  const numberedParams = originalParams.filter((param) => param.type !== "RestElement" && param.type !== "AssignmentPattern").map((_, i2) => ({ type: "Identifier", name: `__apm$arg${i2}` }));
+  const numberedParams = originalParams.filter((param2) => param2.type !== "RestElement" && param2.type !== "AssignmentPattern").map((_, i2) => ({ type: "Identifier", name: `__apm$arg${i2}` }));
   return [
     ...numberedParams,
     { type: "RestElement", argument: { type: "Identifier", name: "__apm$args" } }
@@ -75961,11 +77322,11 @@ function isChannelRunStoresReturn(stmt, channelVariable) {
   return callee?.type === "MemberExpression" && callee.property?.name === "runStores" && callee.object?.type === "MemberExpression" && callee.object.property?.name === "start" && callee.object.object?.type === "Identifier" && callee.object.object.name === channelVariable;
 }
 function nextWrappedFunction(body) {
-  const declInit = (stmts, name) => {
+  const declInit = (stmts, name2) => {
     const decl = stmts?.find(
-      (stmt) => stmt.type === "VariableDeclaration" && stmt.declarations.some((d3) => d3.id?.name === name)
+      (stmt) => stmt.type === "VariableDeclaration" && stmt.declarations.some((d3) => d3.id?.name === name2)
     );
-    return decl?.declarations.find((d3) => d3.id?.name === name)?.init ?? null;
+    return decl?.declarations.find((d3) => d3.id?.name === name2)?.init ?? null;
   };
   const traced = declInit(body, "__apm$traced");
   const wrapped = declInit(traced?.body?.body, "__apm$wrapped");
@@ -76053,7 +77414,7 @@ function wrap(state, node3, program) {
   if (operator === "tracePromise") wrapper = wrapPromise(state, node3, iterPatch);
   if (operator === "traceSync") wrapper = wrapSync(state, node3, iterPatch);
   if (operator === "traceAuto") wrapper = wrapAuto(state, node3, iterPatch);
-  const args = (node3.params || []).filter((param) => param.type !== "RestElement" && param.type !== "AssignmentPattern").map((_, i2) => `__apm$arg${i2}`).concat("...__apm$args").join(", ");
+  const args = (node3.params || []).filter((param2) => param2.type !== "RestElement" && param2.type !== "AssignmentPattern").map((_, i2) => `__apm$arg${i2}`).concat("...__apm$args").join(", ");
   const block = wrapper.body[0].body;
   const common = parse5(node3.type === "ArrowFunctionExpression" ? `
     const __apm$arguments = [${args}];
@@ -76087,25 +77448,25 @@ function wrapSuper(_state, node3) {
     node3.body,
     esquery.parse("[object.type=Super]"),
     (node22, parent) => {
-      const { name } = node22.property;
+      const { name: name2 } = node22.property;
       let child;
       if (parent.callee) {
-        const { expression } = parse5(`__apm$super['${name}'].call(this)`).body[0];
+        const { expression } = parse5(`__apm$super['${name2}'].call(this)`).body[0];
         parent.callee = child = expression.callee;
         parent.arguments.unshift(...expression.arguments);
       } else {
-        parent.expression = child = parse5(`__apm$super['${name}']`).body[0];
+        parent.expression = child = parse5(`__apm$super['${name2}']`).body[0];
       }
       child.computed = parent.callee.computed;
       child.optional = parent.callee.optional;
-      members2.add(name);
+      members2.add(name2);
     }
   );
-  for (const name of members2) {
+  for (const name2 of members2) {
     const member = parse5(`
       class Wrapper {
         wrapper () {
-          __apm$super['${name}'] = super['${name}']
+          __apm$super['${name2}'] = super['${name2}']
         }
       }
     `).body[0].body.body[0].value.body.body[0];
@@ -76282,14 +77643,14 @@ function wrapSync(state, node3, iterPatch = "") {
   `);
 }
 function declareIteratorChannel(state, program) {
-  const { channelName, module: { name } } = state;
+  const { channelName, module: { name: name2 } } = state;
   const iterChannelVariable = formatChannelVariable(channelName + ":next");
   if (program.body.some((child) => child.declarations?.[0]?.id?.name === iterChannelVariable)) return;
   const channelVariable = formatChannelVariable(channelName);
   const index2 = program.body.findIndex(
     (child) => child.declarations?.[0]?.id?.name === channelVariable
   );
-  const code = `const ${iterChannelVariable} = tr_ch_apm_tracingChannel("orchestrion:${name}:${channelName}:next")`;
+  const code = `const ${iterChannelVariable} = tr_ch_apm_tracingChannel("orchestrion:${name2}:${channelName}:next")`;
   program.body.splice(index2 + 1, 0, parse5(code).body[0]);
 }
 function generateIterPatch(state, returnKind, program) {
@@ -76357,7 +77718,7 @@ var Transformer = class {
    * @param {string} dcModule - The diagnostics_channel module specifier to inject.
    * @param {Record<string, Function>} [customTransforms] - Optional custom operator overrides.
    */
-  constructor(moduleName, version4, filePath, configs, dcModule, customTransforms = {}) {
+  constructor(moduleName, version3, filePath, configs, dcModule, customTransforms = {}) {
     __privateAdd(this, _Transformer_instances);
     __privateAdd(this, _moduleName, null);
     __privateAdd(this, _version, null);
@@ -76366,7 +77727,7 @@ var Transformer = class {
     __privateAdd(this, _dcModule, null);
     __privateAdd(this, _customTransforms, {});
     __privateSet(this, _moduleName, moduleName);
-    __privateSet(this, _version, version4);
+    __privateSet(this, _version, version3);
     __privateSet(this, _filePath, filePath);
     __privateSet(this, _configs, configs);
     __privateSet(this, _dcModule, dcModule);
@@ -76634,8 +77995,8 @@ var InstrumentationMatcher = class {
    * @param {string} name - Operator name (e.g. `'traceSync'`).
    * @param {Function} fn - Transform function `(state, node, parent, ancestry) => void`.
    */
-  addTransform(name, fn2) {
-    __privateGet2(this, _customTransforms2)[name] = fn2;
+  addTransform(name2, fn2) {
+    __privateGet2(this, _customTransforms2)[name2] = fn2;
   }
   /**
    * Returns a {@link Transformer} for the given module/file/version, or `undefined`
@@ -76648,17 +78009,17 @@ var InstrumentationMatcher = class {
    * @param {string} filePath - The relative file path within the package.
    * @returns {import('./transformer').Transformer|undefined}
    */
-  getTransformer(moduleName, version4, filePath) {
+  getTransformer(moduleName, version3, filePath) {
     filePath = filePath.replace(/\\/g, "/");
-    const id = `${moduleName}/${filePath}@${version4}`;
+    const id = `${moduleName}/${filePath}@${version3}`;
     if (__privateGet2(this, _transformers)[id]) return __privateGet2(this, _transformers)[id];
     const configs = __privateGet2(this, _configs2).filter(
-      ({ module: mod }) => mod.name === moduleName && (typeof mod.filePath === "string" ? mod.filePath === filePath : mod.filePath.test(filePath)) && semifies2(version4, mod.versionRange)
+      ({ module: mod }) => mod.name === moduleName && (typeof mod.filePath === "string" ? mod.filePath === filePath : mod.filePath.test(filePath)) && semifies2(version3, mod.versionRange)
     );
     if (configs.length === 0) return;
     __privateGet2(this, _transformers)[id] = new Transformer2(
       moduleName,
-      version4,
+      version3,
       filePath,
       configs,
       __privateGet2(this, _dcModule2),
@@ -76695,7 +78056,7 @@ var moduleDetailsFromPath = function(file2) {
   if (index2 === -1) return;
   if (!segments[index2 + 1]) return;
   var scoped = segments[index2 + 1][0] === "@";
-  var name = scoped ? segments[index2 + 1] + "/" + segments[index2 + 2] : segments[index2 + 1];
+  var name2 = scoped ? segments[index2 + 1] + "/" + segments[index2 + 2] : segments[index2 + 1];
   var offset2 = scoped ? 3 : 2;
   var basedir = "";
   var lastBaseDirSegmentIndex = index2 + offset2 - 1;
@@ -76716,7 +78077,7 @@ var moduleDetailsFromPath = function(file2) {
     }
   }
   return {
-    name,
+    name: name2,
     basedir,
     path: path8
   };
@@ -76730,18 +78091,18 @@ import require$$3 from "node:url";
 import require$$02 from "node:fs";
 import require$$1 from "node:path";
 var { readFileSync: readFileSync5 } = require$$02;
-var { join: join6 } = require$$1;
+var { join: join7 } = require$$1;
 var packageVersions = /* @__PURE__ */ new Map();
 function getPackageVersion(baseDir) {
   if (packageVersions.has(baseDir)) {
     return packageVersions.get(baseDir);
   }
   try {
-    const packageJsonPath = join6(baseDir, "package.json");
+    const packageJsonPath = join7(baseDir, "package.json");
     const jsonFile = readFileSync5(packageJsonPath);
-    const { version: version4 } = JSON.parse(jsonFile);
-    packageVersions.set(baseDir, version4);
-    return version4;
+    const { version: version3 } = JSON.parse(jsonFile);
+    packageVersions.set(baseDir, version3);
+    return version3;
   } catch {
     return process.version.slice(1);
   }
@@ -76807,8 +78168,8 @@ var ModulePatch = class {
       const resolvedModule = parse8(filename);
       if (resolvedModule && self2.packages.has(resolvedModule.name)) {
         debug2("found resolved module, checking if there is a transformer %s", filename);
-        const version4 = getPackageVersion2(resolvedModule.basedir, resolvedModule.name);
-        const transformer2 = self2.instrumentator.getTransformer(resolvedModule.name, version4, resolvedModule.path);
+        const version3 = getPackageVersion2(resolvedModule.basedir, resolvedModule.name);
+        const transformer2 = self2.instrumentator.getTransformer(resolvedModule.name, version3, resolvedModule.path);
         if (transformer2) {
           debug2("transforming file %s", filename);
           try {
@@ -76861,7 +78222,7 @@ var ModulePatch$1 = /* @__PURE__ */ getDefaultExportFromCjs(tracingHooks);
 
 // ../node_modules/@sentry/server-runtime-injection/build/esm/vendored/@apm-js-collab/tracing-hooks/hook.js
 import { fileURLToPath as fileURLToPath2 } from "node:url";
-import { dirname as dirname2, join as join7 } from "node:path";
+import { dirname as dirname2, join as join8 } from "node:path";
 import { MessageChannel } from "node:worker_threads";
 import { readFileSync as readFileSync6 } from "node:fs";
 var debug3 = createDebug("@apm-js-collab/tracing-hooks:esm-hook");
@@ -76899,8 +78260,8 @@ function resolveFromURL(url2) {
   const resolvedModule = parse7(fileURLToPath2(url2.url));
   if (resolvedModule && packages.has(resolvedModule.name)) {
     const path8 = resolvedModule.basedir;
-    const version4 = getPackageVersion$1(path8);
-    const transformer2 = instrumentator.getTransformer(resolvedModule.name, version4, resolvedModule.path);
+    const version3 = getPackageVersion$1(path8);
+    const transformer2 = instrumentator.getTransformer(resolvedModule.name, version3, resolvedModule.path);
     if (transformer2) {
       transformers.set(url2.url, transformer2);
     }
@@ -76972,7 +78333,7 @@ function nearestPackageType(dir) {
   if (packageTypes.has(dir)) return packageTypes.get(dir);
   let type;
   try {
-    type = JSON.parse(readFileSync6(join7(dir, "package.json"), "utf8")).type;
+    type = JSON.parse(readFileSync6(join8(dir, "package.json"), "utf8")).type;
   } catch {
     const parent = dirname2(dir);
     if (parent !== dir) type = nearestPackageType(parent);
@@ -76997,8 +78358,8 @@ function getPackageType(dir) {
     return packageTypeByDir.get(dir);
   }
   let type;
-  const packageJsonPath = join8(dir, "package.json");
-  if (existsSync4(packageJsonPath)) {
+  const packageJsonPath = join9(dir, "package.json");
+  if (existsSync5(packageJsonPath)) {
     try {
       type = JSON.parse(readFileSync7(packageJsonPath, "utf8")).type;
     } catch {
@@ -77127,8 +78488,8 @@ function registerDiagnosticsChannelInjection() {
       let parentURL;
       parentURL = import.meta.url;
       let hookPath;
-      hookPath = join8(dirname3(fileURLToPath3(import.meta.url)), "hook.js");
-      const hookFound = existsSync4(hookPath);
+      hookPath = join9(dirname3(fileURLToPath3(import.meta.url)), "hook.js");
+      const hookFound = existsSync5(hookPath);
       if (!hookFound) {
         debug.warn(`No orchestrion ESM hook at ${hookPath}; falling back to the package specifier.`);
       }
@@ -77213,9 +78574,9 @@ var NodeClient = class extends ServerRuntimeClient {
     if (this._tracer) {
       return this._tracer;
     }
-    const name = "@sentry/node";
-    const version4 = SDK_VERSION;
-    const tracer2 = trace.getTracer(name, version4);
+    const name2 = "@sentry/node";
+    const version3 = SDK_VERSION;
+    const tracer2 = trace.getTracer(name2, version3);
     this._tracer = tracer2;
     return tracer2;
   }
@@ -77472,7 +78833,7 @@ function _init(options = {}, getDefaultIntegrationsImpl) {
   warnIfClientIsActive();
   const scope = getCurrentScope();
   scope.update(clientOptions.initialScope);
-  if (clientOptions.spotlight && !clientOptions.integrations.some(({ name }) => name === INTEGRATION_NAME52)) {
+  if (clientOptions.spotlight && !clientOptions.integrations.some(({ name: name2 }) => name2 === INTEGRATION_NAME52)) {
     clientOptions.integrations.push(
       spotlightIntegration({
         sidecarUrl: typeof clientOptions.spotlight === "string" ? clientOptions.spotlight : void 0
@@ -78140,7 +79501,7 @@ function createAlarmRouter(deps2) {
 
 // src/autopilot/brief.ts
 var WINDOW_SECONDS = 16 * 3600;
-var average = (values) => values.length === 0 ? null : Math.round(values.reduce((sum3, value) => sum3 + value, 0) / values.length);
+var average = (values) => values.length === 0 ? null : Math.round(values.reduce((sum4, value) => sum4 + value, 0) / values.length);
 function nightSummary(deps2, side) {
   const window2 = { from: deps2.now - WINDOW_SECONDS, to: deps2.now };
   const record2 = listSleepRecords(deps2.db, { side, from: window2.from, to: window2.to }).flatMap(
@@ -78518,19 +79879,19 @@ async function listLogFiles(folders) {
       if (error63 instanceof Error && "code" in error63 && error63.code === "ENOENT") continue;
       throw error63;
     }
-    for (const name of names.filter((candidate) => candidate.endsWith("log"))) {
-      const info = await stat(path6.join(folder, name));
-      if (info.isFile()) files.push({ folder, name, modifiedAt: Math.floor(info.mtimeMs / 1e3) });
+    for (const name2 of names.filter((candidate) => candidate.endsWith("log"))) {
+      const info = await stat(path6.join(folder, name2));
+      if (info.isFile()) files.push({ folder, name: name2, modifiedAt: Math.floor(info.mtimeMs / 1e3) });
     }
   }
-  return files.sort((first, second) => second.modifiedAt - first.modifiedAt).map(({ name, modifiedAt }) => ({ name, modifiedAt }));
+  return files.sort((first, second) => second.modifiedAt - first.modifiedAt).map(({ name: name2, modifiedAt }) => ({ name: name2, modifiedAt }));
 }
-async function readLogTail(folders, name, limits) {
-  if (name !== path6.basename(name) || !name.endsWith("log")) return void 0;
+async function readLogTail(folders, name2, limits) {
+  if (name2 !== path6.basename(name2) || !name2.endsWith("log")) return void 0;
   for (const folder of folders) {
     let handle;
     try {
-      handle = await open2(path6.join(folder, name), "r");
+      handle = await open2(path6.join(folder, name2), "r");
     } catch {
       continue;
     }
@@ -78765,7 +80126,7 @@ var deps = {
     monitor: monitor.state(),
     scheduler: scheduler?.health(),
     biometricsEnabled: biometricsEnabled(),
-    pythonVenvPresent: existsSync5(PYTHON_PATH),
+    pythonVenvPresent: existsSync6(PYTHON_PATH),
     streamer: initialized ? getServiceHealth(db2, "stream") : void 0,
     wifiStrength,
     autopilot: autopilot?.health()
