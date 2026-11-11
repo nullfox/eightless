@@ -73,7 +73,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       # shellcheck is preinstalled on the Ubuntu runners. -x follows the firewall scripts' `source`.
-      - run: shellcheck --version && shellcheck -x scripts/*.sh scripts/firewall/*.sh
+      - run: shellcheck --version && shellcheck -x scripts/*.sh scripts/firewall/*.sh scripts/dev/*.sh
 
   build:
     name: Build
