@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { FOCUS_RING } from '@/components/ui/focus';
 import { useTRPC } from '@/lib/trpc';
 import { cn } from '@/lib/utils';
-import { useSetSide } from './useDeviceStatus.ts';
+import { useSetSide } from '@/lib/deviceStatus';
 
 // After a manual power-off the page offers a sleep analysis for a short while (as before).
 type Analysis = 'hidden' | 'offered' | 'started';

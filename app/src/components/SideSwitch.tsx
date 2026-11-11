@@ -4,6 +4,7 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { formatTemperature } from '@/lib/temperature';
 import { useTRPC } from '@/lib/trpc';
 import { useSelectedSide } from '@/state/useSelectedSide';
+import { useDeviceStatusOptions } from '@/lib/deviceStatus';
 
 const isSide = (value: string): value is Side => SIDES.some((side) => side === value);
 const LEFT_TO_RIGHT: readonly Side[] = ['left', 'right'];
@@ -16,7 +17,7 @@ export function SideSwitch({ showTemperature = false }: { showTemperature?: bool
   const trpc = useTRPC();
   const { side, setSide } = useSelectedSide();
   const settings = useQuery(trpc.settings.get.queryOptions());
-  const status = useQuery({ ...trpc.device.status.queryOptions(), enabled: showTemperature });
+  const status = useQuery({ ...useDeviceStatusOptions(), enabled: showTemperature });
 
   return (
     <ToggleGroup

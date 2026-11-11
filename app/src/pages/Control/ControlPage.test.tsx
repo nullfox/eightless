@@ -1,12 +1,17 @@
 import type { DeviceStatus, Settings, SideSettings, SideStatus } from '@free-sleep/shared';
+import { focusManager } from '@tanstack/react-query';
+import type { ReactNode } from 'react';
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { clockTimeAt, formatTime } from '@/lib/time';
 import { useUiStore } from '@/state/uiStore';
+import { AppShell } from '@/components/AppShell';
+import { healthFixture } from '@/test/podFixtures';
 import { renderWithApi, type ApiCall, type FakeResponses } from '@/test/renderWithApi';
 import '@/test/resizeObserver';
 import { ControlPage } from './ControlPage.tsx';
-import { CONFIRM_TIMEOUT_MS, TAP_BATCH_MS } from './TemperatureControl.tsx';
+import { TAP_BATCH_MS } from './TemperatureControl.tsx';
+import { CONFIRM_TIMEOUT_MS } from '@/lib/deviceStatus';
 
 const TIME_ZONE = 'America/Los_Angeles';
 
@@ -64,8 +69,8 @@ const status = (overrides: Partial<DeviceStatus> = {}): DeviceStatus => ({
   ...overrides,
 });
 
-function renderControl(responses: FakeResponses = {}) {
-  return renderWithApi(<ControlPage />, {
+function renderControl(responses: FakeResponses = {}, ui: ReactNode = <ControlPage />) {
+  return renderWithApi(ui, {
     responses: {
       'device.status': status(),
       'settings.get': settings(),
@@ -75,6 +80,7 @@ function renderControl(responses: FakeResponses = {}) {
       'device.clearAlarm': null,
       'alarm.setOverride': settings(),
       'settings.update': settings(),
+      'system.health': healthFixture,
       ...responses,
     },
   });
@@ -331,7 +337,9 @@ describe('ControlPage', () => {
     // Once the Pod has reported it, the Pod's target shows again (a schedule changing it, say).
     podTargetF = 70;
     await act(() => queryClient.invalidateQueries());
-    expect(slider.getAttribute('aria-valuenow')).toBe('70');
+    await waitFor(() => {
+      expect(slider.getAttribute('aria-valuenow')).toBe('70');
+    });
   });
 
   test("a change the Pod never reports gives way to the Pod's target", async () => {
@@ -364,6 +372,58 @@ describe('ControlPage', () => {
     await waitFor(() => {
       expect(mutations(calls, 'device.setSide')).toEqual([{ side: 'left', isOn: false }]);
     });
+  });
+
+  test('a side turned off stays off on screen until the Pod reports it, not snapping back', async () => {
+    // As with a new target, the status read right after the change can still say "on".
+    let podIsOn = true;
+    const { calls, queryClient } = renderControl({
+      'device.status': () => status({ left: sideStatus({ isOn: podIsOn }) }),
+    });
+    fireEvent.click(await screen.findByRole('button', { name: 'Turn off' }));
+    await waitFor(() => {
+      expect(mutations(calls, 'device.setSide')).toEqual([{ side: 'left', isOn: false }]);
+      expect(queryClient.isMutating()).toBe(0);
+      expect(calls.filter((call) => call.path === 'device.status').length).toBeGreaterThan(1);
+    });
+    expect(screen.getByRole('button', { name: 'Turn on' })).toBeDefined();
+
+    podIsOn = false;
+    await act(() => queryClient.invalidateQueries());
+    expect(screen.getByRole('button', { name: 'Turn on' })).toBeDefined();
+
+    // Once the Pod has reported it, the Pod's state shows again (a schedule turning it on, say).
+    podIsOn = true;
+    await act(() => queryClient.invalidateQueries());
+    expect(await screen.findByRole('button', { name: 'Turn off' })).toBeDefined();
+  });
+
+  test('with other parts of the app also reading the status, a change still does not snap back', async () => {
+    // The app shell reads the same status; its refetches must not bypass the pending change.
+    // The Pod keeps reporting the side on.
+    const { calls, queryClient } = renderControl(
+      {},
+      <>
+        <AppShell />
+        <ControlPage />
+      </>,
+    );
+    fireEvent.click(await screen.findByRole('button', { name: 'Turn off' }));
+    await waitFor(() => {
+      expect(mutations(calls, 'device.setSide')).toEqual([{ side: 'left', isOn: false }]);
+      expect(queryClient.isMutating()).toBe(0);
+    });
+    // Coming back to the app refetches through every reader.
+    act(() => {
+      focusManager.setFocused(false);
+      focusManager.setFocused(true);
+    });
+    await waitFor(() => {
+      expect(calls.filter((call) => call.path === 'device.status').length).toBeGreaterThan(2);
+    });
+    await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+    expect(screen.getByRole('button', { name: 'Turn on' })).toBeDefined();
+    focusManager.setFocused(undefined);
   });
 
   test('away mode replaces the controls with a card that turns it off', async () => {

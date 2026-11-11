@@ -1,13 +1,13 @@
 import { useQuery } from '@tanstack/react-query';
 import { CalendarDays, Moon, SlidersHorizontal, Thermometer } from 'lucide-react';
 import { NavLink, Outlet } from 'react-router';
-import { useTRPC } from '@/lib/trpc';
 import { cn } from '@/lib/utils';
 import { ErrorBoundary } from './ErrorBoundary.tsx';
 import { HealthBanner } from './HealthBanner.tsx';
 import { Logo } from './Logo.tsx';
 import { Splash } from './Splash.tsx';
 import { TokenPrompt } from './TokenPrompt.tsx';
+import { useDeviceStatusOptions } from '@/lib/deviceStatus';
 
 const NAV = [
   { to: '/', label: 'Temperature', icon: Thermometer },
@@ -18,8 +18,7 @@ const NAV = [
 
 /** Sidebar footer: whether the Pod is answering (the same status query every page uses). */
 function PodConnection() {
-  const trpc = useTRPC();
-  const status = useQuery(trpc.device.status.queryOptions());
+  const status = useQuery(useDeviceStatusOptions());
   const [label, dot] = status.isError
     ? ['Pod not answering', 'bg-destructive']
     : status.isSuccess

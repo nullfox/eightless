@@ -18,7 +18,7 @@ import { SidesCard } from './SidesCard.tsx';
 import { SideTabs } from './SideTabs.tsx';
 import { TemperatureControl } from './TemperatureControl.tsx';
 import { TonightCard, TonightStrip } from './Tonight.tsx';
-import { useDeviceStatus } from './useDeviceStatus.ts';
+import { useDeviceStatus } from '@/lib/deviceStatus';
 
 /** The Temperature page. Everything below is per side, so switching sides starts it afresh. */
 export function ControlPage() {

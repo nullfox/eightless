@@ -12,15 +12,12 @@ import { cn } from '@/lib/utils';
 import { Backdrop } from './Backdrop.tsx';
 import { formatDegrees, heading } from './wording.ts';
 import { TemperatureRuler } from './TemperatureRuler.tsx';
-import { useSetSide } from './useDeviceStatus.ts';
+import { useSetSide } from '@/lib/deviceStatus';
 
 type Props = { side: Side; status: SideStatus; format: TemperatureFormat };
 
 /** How long the +/- buttons wait after the last tap before sending, as the old app did. */
 export const TAP_BATCH_MS = 2000;
-
-/** How long a sent target keeps showing while the Pod has not reported it yet. */
-export const CONFIRM_TIMEOUT_MS = 10_000;
 
 /** Fixed one-tap targets (°F). */
 const PRESETS = [
@@ -46,15 +43,10 @@ const ROUND_BUTTON = cn(
  */
 export function TemperatureControl({ side, status, format }: Props) {
   const setSide = useSetSide();
-  // A target the user has picked, shown until the Pod reports it: the Pod reports a new target
-  // a moment after taking it, so a status read just after a change still has the old one.
+  // A target the user is picking or has sent. Once the change is settled the status shows it
+  // (useDeviceStatus keeps it there until the Pod reports it).
   const [adjusting, setAdjusting] = useState<{ side: Side; value: number }>();
   const picked = adjusting?.side === side ? adjusting.value : undefined;
-  // The Pod reports the pick, so its own target shows from now on. Not while the change is in
-  // flight: the status then holds the optimistic copy, not a report from the Pod.
-  if (picked !== undefined && !setSide.isPending && status.targetTemperatureF === picked) {
-    setAdjusting(undefined);
-  }
   const shown = picked ?? status.targetTemperatureF;
   const disabled = !status.isOn;
   // +/- taps waiting to be sent as one change.
@@ -71,11 +63,7 @@ export function TemperatureControl({ side, status, format }: Props) {
           : current,
       );
     };
-    setSide.mutate(update, {
-      onError: drop,
-      // A change the Pod never reports gives way to what the Pod says.
-      onSuccess: () => setTimeout(drop, CONFIRM_TIMEOUT_MS),
-    });
+    setSide.mutate(update, { onSettled: drop });
   };
 
   const cancelTaps = () => {

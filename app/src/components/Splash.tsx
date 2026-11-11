@@ -3,9 +3,9 @@
 // Tapping it skips it.
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
-import { useTRPC } from '@/lib/trpc';
 import { cn } from '@/lib/utils';
 import { LogoMark } from './Logo.tsx';
+import { useDeviceStatusOptions } from '@/lib/deviceStatus';
 
 export const SPLASH_SEEN_KEY = 'eightless.splashSeen';
 const MIN_MS = 1300;
@@ -30,8 +30,7 @@ function markSeen(): void {
 }
 
 export function Splash() {
-  const trpc = useTRPC();
-  const status = useQuery(trpc.device.status.queryOptions());
+  const status = useQuery(useDeviceStatusOptions());
   const [shown, setShown] = useState(() => !seenThisSession());
   const [minimumPassed, setMinimumPassed] = useState(false);
   const [fading, setFading] = useState(false);

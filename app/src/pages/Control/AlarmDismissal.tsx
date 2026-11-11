@@ -8,7 +8,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { useClearAlarm } from './useDeviceStatus.ts';
+import { useClearAlarm } from '@/lib/deviceStatus';
 
 /** Full attention while the side's alarm vibrates; closing the dialog stops it. */
 export function AlarmDismissal({ side, vibrating }: { side: Side; vibrating: boolean }) {

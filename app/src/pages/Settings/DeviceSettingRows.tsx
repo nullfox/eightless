@@ -10,6 +10,7 @@ import { useTRPC } from '@/lib/trpc';
 import { cn } from '@/lib/utils';
 import { SELECT_CLASS, SettingRow } from './SettingsLayout.tsx';
 import { useUpdateSettings } from './useSettings.ts';
+import { useDeviceStatusOptions } from '@/lib/deviceStatus';
 
 const FORMAT_LABEL = { celsius: '°C', fahrenheit: '°F' } as const;
 
@@ -17,7 +18,7 @@ const FORMAT_LABEL = { celsius: '°C', fahrenheit: '°F' } as const;
 export function LedBrightnessRow() {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
-  const status = useQuery(trpc.device.status.queryOptions());
+  const status = useQuery(useDeviceStatusOptions());
   const [dragged, setDragged] = useState<number | undefined>(undefined);
   const save = useMutation(
     trpc.device.setHubSettings.mutationOptions({

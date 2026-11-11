@@ -13,6 +13,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { useTRPC } from '@/lib/trpc';
+import { useDeviceStatusOptions } from '@/lib/deviceStatus';
 
 type UpdatePhase = { kind: 'confirm' } | { kind: 'updating' } | { kind: 'failed'; message: string };
 type UpdateView = UpdatePhase | { kind: 'done' };
@@ -54,7 +55,7 @@ export function UpdateDialog({ current, latest }: { current: string; latest: str
     }),
   );
   const status = useQuery({
-    ...trpc.device.status.queryOptions(),
+    ...useDeviceStatusOptions(),
     enabled: phase.kind === 'updating',
     refetchInterval: 5_000,
     retry: true,

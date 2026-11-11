@@ -19,6 +19,7 @@ import { LedBrightnessRow, TemperatureUnitRow, TimeZoneRow } from './DeviceSetti
 import { LinkRow, SettingRow, SettingSwitch, SettingsGroup } from './SettingsLayout.tsx';
 import { UpdateDialog } from './UpdateDialog.tsx';
 import { useUpdateSettings } from './useSettings.ts';
+import { useDeviceStatusOptions } from '@/lib/deviceStatus';
 
 /** The driver reports this when it cannot tell the model. */
 const UNKNOWN_MODEL = 'Version not found';
@@ -168,8 +169,7 @@ function RebootButton() {
 }
 
 export function DeviceSection({ settings }: { settings: Settings }) {
-  const trpc = useTRPC();
-  const status = useQuery(trpc.device.status.queryOptions());
+  const status = useQuery(useDeviceStatusOptions());
   const update = useUpdateSettings();
   const device = status.data;
 

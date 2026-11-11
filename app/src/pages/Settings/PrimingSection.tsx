@@ -8,11 +8,12 @@ import { Input } from '@/components/ui/input';
 import { useTRPC } from '@/lib/trpc';
 import { SettingRow, SettingSwitch, SettingsGroup, SettingsHint } from './SettingsLayout.tsx';
 import { useUpdateSettings } from './useSettings.ts';
+import { useDeviceStatusOptions } from '@/lib/deviceStatus';
 
 function PrimeNow() {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
-  const status = useQuery(trpc.device.status.queryOptions());
+  const status = useQuery(useDeviceStatusOptions());
   const prime = useMutation(
     trpc.device.prime.mutationOptions({
       onError: (error) => {
