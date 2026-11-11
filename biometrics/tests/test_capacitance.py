@@ -179,6 +179,12 @@ class CapacitanceBaselineTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'does not match'):
             cap_data.load_baseline('left', POD5_CAP_FORMAT)
 
+    def test_saved_baseline_is_readable_by_other_users(self):
+        # Calibration can run as root (enable_biometrics.sh) while the server's sleep analysis
+        # reads the file as dac; a temporary file is created owner-only (0600).
+        cap_data.save_baseline('left', self.baseline())
+        self.assertEqual(Path(self.paths['left']).stat().st_mode & 0o777, 0o644)
+
     def test_invalid_calibration_does_not_replace_existing_baseline(self):
         baseline = self.baseline()
         cap_data.save_baseline('left', baseline)

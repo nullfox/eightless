@@ -163,6 +163,15 @@ class DacSocketPathTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         return result
 
+    def test_makes_sensor_baselines_from_older_calibrations_readable(self):
+        # Older calibrations ran as root and wrote them 0600; sleep analysis reads them as dac.
+        baseline = self.root / 'persistent/free-sleep-data/left_cap_baseline.json'
+        baseline.parent.mkdir(parents=True)
+        baseline.write_text('{}')
+        baseline.chmod(0o600)
+        self.run_step()
+        self.assertEqual(baseline.stat().st_mode & 0o777, 0o644)
+
     def test_reads_the_path_from_frank_sh(self):
         self.frank_script.write_text('export DAC_SOCKET=/from/script/dac.sock ./frank\n')
         self.frank_unit.write_text('Environment=DAC_SOCKET=/from/unit/dac.sock\n')

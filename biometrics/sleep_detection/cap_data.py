@@ -92,6 +92,9 @@ def save_baseline(side: Side, cap_baseline: dict, cap_format: CapacitanceFormat 
         with tempfile.NamedTemporaryFile(mode='w', dir=os.path.dirname(file_path), delete=False) as json_file:
             temporary_path = json_file.name
             json.dump(saved_baseline, json_file, indent=4, allow_nan=False)
+        # Temporary files are owner-only. Calibration may run as root while the server's sleep
+        # analysis reads the baseline as dac.
+        os.chmod(temporary_path, 0o644)
         os.replace(temporary_path, file_path)
     finally:
         if temporary_path is not None and os.path.exists(temporary_path):

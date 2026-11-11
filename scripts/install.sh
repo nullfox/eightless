@@ -94,6 +94,12 @@ sudo -u "$USERNAME" bash -c "source /home/$USERNAME/.profile && volta install no
 mkdir -p /persistent/free-sleep-data/logs/
 mkdir -p /persistent/free-sleep-data/lowdb/
 
+# Older calibrations ran as root and wrote the sensor baselines owner-only (0600); the server's
+# sleep analysis reads them as dac.
+for baseline in /persistent/free-sleep-data/*_cap_baseline.json; do
+  if [ -e "$baseline" ]; then chmod 644 "$baseline"; fi
+done
+
 # frank.sh can be missing on a Pod 4, which sets DAC_SOCKET in the frank systemd unit instead.
 SRC_FILES=("/opt/eight/bin/frank.sh" "/lib/systemd/system/frank.service")
 DEST_FILE="/persistent/free-sleep-data/dac_sock_path.txt"
