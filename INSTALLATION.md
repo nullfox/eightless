@@ -193,14 +193,7 @@ nmcli connection reload
 
 ## 13. Install eightless, this will set up a systemctl service that auto runs on boot
 
-First check the Pod's C library: eightless's database driver needs glibc 2.34 or newer. If the
-version printed is lower, stop here and open an issue (the install would finish, but the server
-could not start).
-```
-ldd --version | head -1
-```
-
-Then install:
+Install:
 ```
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/nullfox/eightless/main/scripts/install.sh)"
 ```
