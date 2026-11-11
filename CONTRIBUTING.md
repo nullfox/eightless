@@ -1,77 +1,79 @@
 # Contributing
 
-#### **Please Read Before Making Changes❗❗**
+eightless runs on hardware people sleep on, inside homes where a broken update is hard to fix. It is
+maintainer-led: contributions are welcome, and the maintainer decides scope and what is merged.
+Stability on real Pods comes before new features.
 
-Contributions are welcome and appreciated. Free Sleep is open source, but it is maintainer-led and prioritizes stability for real users on real hardware over rapid experimentation.
+## Before you start
 
+- **Small fixes** (roughly under 100 lines): open a pull request.
+- **Anything larger**, a new feature, or a change to the install and update scripts: open an issue
+  first and wait for a go-ahead. Work started without one may be declined.
+- **UI redesigns:** suggestions and mockups are welcome in an issue; a different direction belongs
+  in a fork.
 
-## RULE #1 — COORDINATE BEFORE YOU START ❗
-- Send a message in the Discord server and tag @free_sleep before starting any new feature 
-  - Small bug fixes or changes under ~100 lines are welcome without prior discussion.
-- Do not expect changes to be merged without **explicit prior approval**.
-- This helps avoid duplicate work and misaligned expectations.
-- Work started without coordination may be declined regardless of effort.
+## Reporting a problem
 
-## 🚫 Core Project Policies 🚫
+Open an issue with your Pod model, the eightless version (Settings, Device), what you expected and
+what happened. If it is about the Pod itself, attach the output of `fs-debug` (run it on the Pod over
+SSH) after reading it for anything you would rather not post.
 
-To keep Free Sleep stable, predictable, and easy for everyone to work on, there are a few core parts of the project that should not be changed without explicit discussion first:
+## Development
 
-## 1. Project Direction & Ownership
-- Free Sleep is not a shared-ownership or consensus-driven project.
-- Final decisions on scope, architecture, and merges rest with the maintainer.
-- Open source means the code is public and contributions are welcome — it does not mean all changes will be merged.
+Node 24 (Volta pins 24.11.0), npm workspaces: `shared/`, `server/`, `app/`. Python 3.9+ for
+`biometrics/`. See `AGENTS.md` for the layout and `server/README_SERVER.md` for the server.
 
-**If you strongly disagree with the project’s direction, forking is the intended and encouraged path.**
+```sh
+npm ci
+npm run dev        # server with a fake Pod (no hardware) plus the app
+```
 
+Before a pull request, run what CI runs:
 
-## 2. UI rewrites
-- You’re welcome to suggest UI changes or provide mockups.
-- Suggestions or mockups do not guarantee approval or implementation.
-- UI is subjective, and repeated redesigns create churn and instability.
+```sh
+npm run lint && npm run format:check && npm run typecheck && npm test
+npm run e2e                                         # Playwright
+python -m unittest discover -s biometrics/tests     # needs biometrics/requirements.txt
+python -m unittest discover -s scripts/tests
+shellcheck -x scripts/*.sh scripts/firewall/*.sh scripts/dev/*.sh
+npm run build                                       # then commit server/dist and server/public
+```
 
-If you want to explore an alternative UI direction, please do so in a fork or separate branch.
+The built server (`server/dist/`) and app (`server/public/`) are committed, because the Pod installs
+without building. CI fails if they do not match the sources.
 
-## 3. Don’t switch core tooling
-Tools like:
-- Volta (for Node version management)
-- npm (for package management)
-- TypeScript
-- Prettier / ESLint configuration
+## Rules that protect existing Pods
 
-These are intentionally chosen and should not be replaced with alternatives like Bun, Yarn, or other system-wide changes.
+These are not style preferences: breaking one can break a Pod in someone's home.
 
-If you think a tool could be upgraded or swapped, please discuss it first in Discord. The Pod has a finicky environment and stability is important.
+1. **Database changes are additive.** Do not alter `sleep_records`, `vitals` or `movement` (the
+   Python biometrics write them) or drop anything an older release reads: an update that fails
+   rolls back to the previous release, which must still open the database. Schema changes go
+   through Drizzle migrations; read the generated SQL (see `server/README_SERVER.md`).
+2. **Paths, service names and sudoers lines stay.** `/home/dac/free-sleep`,
+   `/persistent/free-sleep-data`, the `free-sleep` and `free-sleep-stream` units, their working
+   directories, the script paths in sudoers and the `fs-*` shortcuts keep their names. Existing Pods
+   update through the `update.sh` they already have.
+3. **Old settings files are read, never moved or changed.** The LowDB JSON files under
+   `lowdb/` stay as they are so a rollback still finds them.
+4. **Install, update and firewall scripts run as root on a device that is hard to reach.** Keep
+   their revert paths (`update.sh` restores the previous release; `block_internet_access.sh --test N`
+   removes its rules by itself), add a test under `scripts/tests/`, and run shellcheck. To try an
+   update on a Pod, use `scripts/dev/rehearse_update.sh`: it snapshots the database first and can
+   roll back.
+5. **Autopilot's limits are tested.** Its guards are listed in `docs/autopilot-safety.md`. When you
+   change one, break it once and watch its test fail.
+6. **Temperatures are whole °F at the API and hardware levels in the driver.** The driver rejects
+   anything outside 55-110 °F rather than clamping it.
 
+## Pull requests
 
-## 4. Avoid editing shell scripts unless necessary
-- The scripts in scripts/*.sh handle installation, updates, and automation across many Pods in real homes.
-- Small changes can break installs or updates for users, so:
-  - Don’t modify shell scripts unless absolutely needed.
-  - Open an issue or discuss changes on Discord before making a PR.
+- One purpose per pull request, small enough to review. Large mixed changes will wait or be declined.
+- TypeScript for the server, app and shared code; Python only in `biometrics/`; shell only in
+  `scripts/`.
+- Keep the tooling: Volta, npm, TypeScript, ESLint and Prettier. Discuss a change of runtime,
+  package manager or build tool in an issue first; the Pod's environment is unusual.
+- Rebase on `main` so the pull request merges cleanly.
+- Say how you tested: the fake Pod (`npm run dev`), the test suites, or a real Pod (which model).
 
-
-## 5. Code Style & Quality
-- Run `npm run lint` & `npm run build` in both server/ and app/ before opening a PR.
-- Keep changes clean, consistent, and focused on a single purpose.
-
-
-## 6. Git & Pull Requests
-- Your branch must be conflict-free with main before submitting.
-- I don’t have bandwidth to resolve merge conflicts for contributors.
-- Write clear commit messages so others can understand your changes.
-- Test your changes on an actual Pod if possible, or clearly describe what environment you used.
-
-
-## 7. TypeScript Only
-- All contributions must be in TypeScript — no JavaScript or mixed-language files.
-
-
-## 8. Keep PRs Small
-- Smaller, focused PRs are much easier to review and merge quickly.
-- Large “kitchen sink” PRs will be delayed or rejected.
-- Test your changes.
-
-
-## 9. Be Respectful of Stability
-- Free Sleep runs on real hardware that people depend on every night.
-- **Please avoid** risky changes without testing or discussion first.
+Contributions are under the repository's license (`LICENSE.md`).
