@@ -35933,9 +35933,9 @@ var EnvSchema = external_exports.object({
   ENV: external_exports.enum(["local", "prod"]),
   /** Persistent data root, `/persistent/free-sleep-data/` on the Pod. Relative paths resolve from the cwd. */
   DATA_FOLDER: external_exports.string().min(1),
-  /** Development only (P3-7): append raw Franken request/response pairs to this file. */
+  /** Development only: append raw Franken request/response pairs to this file. */
   FRANKEN_RECORD_FILE: external_exports.string().min(1).optional(),
-  /** Opt-in error reporting (P1-9); with none, Sentry never starts. */
+  /** Opt-in error reporting; with none, Sentry never starts. */
   SENTRY_DSN: external_exports.url().optional(),
   /** A cross-origin client allowed to call the API (the old ALLOWED_ORIGIN). */
   ALLOWED_ORIGIN: external_exports.string().min(1).optional(),
@@ -45589,7 +45589,7 @@ var SchedulerRunner = class {
   health() {
     return this.state;
   }
-  /** Settings or schedules were saved: never run events at or before now (P4-4). */
+  /** Settings or schedules were saved: never run events at or before now. */
   markEdited() {
     setMeta(this.db, "scheduler_not_before", String(this.now()));
   }
