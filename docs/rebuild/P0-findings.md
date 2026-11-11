@@ -5,9 +5,9 @@ Started 2026-11-02 on branch `rebuild`. Dev machine: macOS arm64, Node 24.19.0, 
 | Task | Status |
 |---|---|
 | P0-1 Toolchain compatibility | Done (dev machine) |
-| P0-2 Pod access and inventory | **Blocked: needs a Pod** |
-| P0-3 SQLite driver spike | **Blocked: needs a Pod.** Dev-machine evidence below narrows it |
-| P0-4 Firewall capability | **Blocked: needs a Pod** |
+| P0-2 Pod access and inventory | Partly done on a Pod 4 (2026-11-10), below |
+| P0-3 SQLite driver spike | Done: better-sqlite3 fails on a Pod 4; D3 is now node:sqlite (below) |
+| P0-4 Firewall capability | iptables path applied, tested and confirmed on a Pod 4 (below) |
 | P0-5 Franken fixtures | **Blocked: needs a Pod** |
 | P0-6 12-hour duration cap | **Blocked: needs a Pod** |
 | P0-7 Real DB snapshots | **Blocked: needs a Pod** |
@@ -15,7 +15,7 @@ Started 2026-11-02 on branch `rebuild`. Dev machine: macOS arm64, Node 24.19.0, 
 | P0-9 Baseline tests | Done: everything passes |
 | P0-10 RAW record inventory | **Blocked: needs a Pod** |
 
-Gate P0 is not passed: D3 and D11 need Pod access.
+Gate P0 is not passed: D11 needs Pod access (D3 is decided, below).
 
 ---
 
@@ -245,3 +245,24 @@ Built on `better-sqlite3` (D3's default) while D3 waits for the on-Pod spike.
 - **Changed for accessibility (axe):** day and night buttons are named by their visible abbreviation first; the scrolling log takes keyboard focus; on phones below about 375 px the seven day pills are narrower than 44 px.
 - **Not verified:** how iOS Safari opens the hidden time inputs on the Schedule tiles; contrast under the Temperature screen's blurred glow was worked out by hand (axe cannot measure it).
 
+---
+
+## First install on a Pod 4 (2026-11-10)
+
+Installed `eightless/main` @ 05074e7 with `INSTALL_ZIP` (the repository was private).
+
+**Observed on the Pod:**
+- glibc 2.35 (`/lib64/libc.so.6` prints it; the Pod has no `ldd` or `getconf`).
+- Its libstdc++ lacks `GLIBCXX_3.4.29`, which better-sqlite3 13.0.3's prebuilt `linux-arm64.node` needs (built with GCC 11), so the server could not load the driver. The glibc check in INSTALLATION.md passed and did not catch this.
+- Volta's Node 24.11.0 with npm 11.6.1. Unlike npm 11.17 on the dev machine, it runs install scripts, including the implicit `node-gyp rebuild` npm adds for a package with a `binding.gyp`. That build failed: the Pod's Python 3.10 lacks `filecmp`.
+- `frank` uses `/deviceinfo/dac.sock`. After the first install it did not connect to the server's socket until `systemctl restart frank`.
+- Real hardware status parsed correctly: water level, priming, both sides' temperatures and the Pod 4 cover and hub. A side reports a new target a moment after accepting it; the app showed the old target in between (fixed in the app: it keeps the picked target until the Pod reports it).
+- Setting a side on took the full 12 h duration (`secondsRemaining` 43129 a minute later).
+- The Pod's left and right are as seen from the foot of the bed: its "left" is the right-hand side of someone lying in the bed.
+- `block_internet_access.sh --test 120` then `--confirm` (iptables) kept SSH and the web app reachable; NTP synchronised behind it. Not checked: that the rules came back by themselves after the next power cycle (enable_biometrics.sh re-applied them before anyone looked).
+- `enable_biometrics.sh` installed the venv and packages and started the streamer; presence and vitals arrived for the occupied side. Calibration ran as root and wrote the baselines `0600`, which the server's sleep analysis (as `dac`) cannot read (fixed: `save_baseline` writes `0644`).
+
+**D3 decided: node:sqlite.** The server now uses Node's built-in `node:sqlite` through Drizzle 1.0 (`drizzle-orm/node-sqlite`, 1.0.0-rc.5), so it has no runtime dependencies and nothing native to load. The repositories stay synchronous. Two consequences:
+- `drizzle-kit up` converted `server/drizzle/` to 1.0's folder-per-migration layout; the SQL is byte-identical. On first start, Drizzle 1.0 upgrades a 0.45 `__drizzle_migrations` table by matching each row to a migration by timestamp (hash as tiebreaker) and fills in its name; nothing runs again. `server/test/fixtures/drizzle-045-database.sql` covers this. A row it cannot match stops the start with an error instead of re-running anything.
+- A repository called inside a transaction must get the transaction (`tx`), so its own `transaction()` becomes a savepoint; better-sqlite3 did this for nested calls on the database, node:sqlite issues a second BEGIN.
+- `drizzle-kit generate` under 1.0 currently emits a migration that rebuilds nine tables although the schema is unchanged: 0.45 wrote CHECK constraints with table-qualified columns (`"autopilot_config"."side"`), 1.0 writes them unqualified, and the rendered SQL differs. That migration was discarded. The next real schema change must have its generated SQL reviewed and these rebuilds removed, or a snapshot-only migration (`drizzle-kit generate --custom`) added first.
