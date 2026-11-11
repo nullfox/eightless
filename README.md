@@ -2,7 +2,7 @@
 
 eightless is a fork and rebuild of [Free Sleep](https://github.com/throwaway31265/free-sleep). It keeps the
 same install layout on the Pod and adds a typed API, a SQLite store, a durable scheduler and an optional,
-bounded Autopilot. The rebuild plan and its records are in [docs/rebuild/](docs/rebuild/).
+bounded Autopilot. To contribute, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ---
 

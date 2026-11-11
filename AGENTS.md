@@ -4,7 +4,7 @@
 - eightless is a local controller for 8 Sleep Pods, rebuilt from Free Sleep. The server runs on the Pod's embedded Linux system; the app is a phone-first web UI the server serves.
 - The Pod hardware is controlled through a Unix socket, `dac.sock` ("Franken"). The server listens on it; the Pod's Franken process connects.
 - Persistent data lives under `/persistent/free-sleep-data/` on the Pod (`free-sleep.db`, `logs/`, `dac_sock_path.txt`, old `lowdb/*.json` kept for rollback). Paths, service names and `fs-*` shortcuts keep their Free Sleep names on purpose (existing Pods update through the old `update.sh`).
-- The rebuild plan, its decisions and findings: `docs/rebuild/HANDOFF.md`, `docs/rebuild/P0-findings.md`, `docs/rebuild/autopilot-safety.md`.
+- Contribution rules that protect existing Pods: `CONTRIBUTING.md`. Autopilot's rules and safety guards: `docs/autopilot-safety.md`.
 
 ## Layout
 - `shared/`: Zod schemas and pure helpers used by server and app (`@free-sleep/shared`).
@@ -32,7 +32,7 @@
 - Planner (pure): `server/src/scheduling/planner.ts`, DST rules in `localTime.ts`.
 - Runner and ledger: `server/src/scheduling/runner.ts`, `db/repositories/jobRuns.ts`; what each event does: `scheduling/actions.ts`.
 - Saving settings or schedules calls `scheduler.markEdited()` so past events never back-fire.
-- Old behavior kept on purpose and documented in `docs/rebuild/P0-findings.md` (P4 section).
+- Old behavior kept on purpose is listed in `server/README_SERVER.md` (Scheduling).
 
 ## Hardware Hotspots
 - Interface and input checks: `server/src/driver/podDriver.ts`; protocol: `driver/franken/protocol.ts`; socket: `driver/franken/connection.ts`.
@@ -41,7 +41,7 @@
 
 ## Review Cautions
 - Temperatures are integer °F in the API and hardware levels in the driver; the driver rejects anything outside 55-110 °F rather than clamping.
-- Autopilot changes temperature while someone sleeps: keep every guard in `docs/rebuild/autopilot-safety.md` tested, and break a guard once to prove its test when you touch it.
+- Autopilot changes temperature while someone sleeps: keep every guard in `docs/autopilot-safety.md` tested, and break a guard once to prove its test when you touch it.
 - Firewall scripts must keep their revert path (`block_internet_access.sh --test N`).
 - Install/update scripts run as root on a device that is hard to reach; keep sudoers lines byte-identical.
 
