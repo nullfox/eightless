@@ -6,7 +6,7 @@ import { useUiStore } from '@/state/uiStore';
 import { renderWithApi, type ApiCall, type FakeResponses } from '@/test/renderWithApi';
 import '@/test/resizeObserver';
 import { ControlPage } from './ControlPage.tsx';
-import { TAP_BATCH_MS } from './TemperatureControl.tsx';
+import { CONFIRM_TIMEOUT_MS, TAP_BATCH_MS } from './TemperatureControl.tsx';
 
 const TIME_ZONE = 'America/Los_Angeles';
 
@@ -297,6 +297,61 @@ describe('ControlPage', () => {
           { side: 'left', targetTemperatureF: 82 },
         ]);
       });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  test('a change keeps showing until the Pod reports it, not snapping back to the old target', async () => {
+    // The real Pod reports a new target a moment after it accepts it, so the status read right
+    // after a change can still carry the old target.
+    let podTargetF = 80;
+    const { calls, queryClient } = renderControl({
+      'device.status': () => status({ left: sideStatus({ targetTemperatureF: podTargetF }) }),
+    });
+    const slider = await screen.findByRole('slider', { name: 'Target temperature' });
+    fireEvent.keyDown(slider, { key: 'ArrowUp' });
+    fireEvent.keyUp(slider, { key: 'ArrowUp' });
+    await waitFor(() => {
+      expect(mutations(calls, 'device.setSide')).toEqual([
+        { side: 'left', targetTemperatureF: 81 },
+      ]);
+    });
+    // The change finished and the status was read again, still with the old target.
+    await waitFor(() => {
+      expect(queryClient.isMutating()).toBe(0);
+      expect(calls.filter((call) => call.path === 'device.status').length).toBeGreaterThan(1);
+    });
+    expect(slider.getAttribute('aria-valuenow')).toBe('81');
+
+    podTargetF = 81;
+    await act(() => queryClient.invalidateQueries());
+    expect(slider.getAttribute('aria-valuenow')).toBe('81');
+
+    // Once the Pod has reported it, the Pod's target shows again (a schedule changing it, say).
+    podTargetF = 70;
+    await act(() => queryClient.invalidateQueries());
+    expect(slider.getAttribute('aria-valuenow')).toBe('70');
+  });
+
+  test("a change the Pod never reports gives way to the Pod's target", async () => {
+    const { calls, queryClient } = renderControl();
+    const slider = await screen.findByRole('slider', { name: 'Target temperature' });
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      fireEvent.keyDown(slider, { key: 'ArrowUp' });
+      fireEvent.keyUp(slider, { key: 'ArrowUp' });
+      await waitFor(() => {
+        expect(mutations(calls, 'device.setSide')).toEqual([
+          { side: 'left', targetTemperatureF: 81 },
+        ]);
+        expect(queryClient.isMutating()).toBe(0);
+      });
+      expect(slider.getAttribute('aria-valuenow')).toBe('81');
+      act(() => {
+        vi.advanceTimersByTime(CONFIRM_TIMEOUT_MS);
+      });
+      expect(slider.getAttribute('aria-valuenow')).toBe('80');
     } finally {
       vi.useRealTimers();
     }

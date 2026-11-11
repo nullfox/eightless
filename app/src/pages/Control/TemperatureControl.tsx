@@ -19,6 +19,9 @@ type Props = { side: Side; status: SideStatus; format: TemperatureFormat };
 /** How long the +/- buttons wait after the last tap before sending, as the old app did. */
 export const TAP_BATCH_MS = 2000;
 
+/** How long a sent target keeps showing while the Pod has not reported it yet. */
+export const CONFIRM_TIMEOUT_MS = 10_000;
+
 /** Fixed one-tap targets (°F). */
 const PRESETS = [
   { name: 'Cool', temperatureF: 62 },
@@ -43,9 +46,16 @@ const ROUND_BUTTON = cn(
  */
 export function TemperatureControl({ side, status, format }: Props) {
   const setSide = useSetSide();
-  // A target the user has picked that the Pod has not confirmed yet.
-  const [adjusting, setAdjusting] = useState<number>();
-  const shown = adjusting ?? status.targetTemperatureF;
+  // A target the user has picked, shown until the Pod reports it: the Pod reports a new target
+  // a moment after taking it, so a status read just after a change still has the old one.
+  const [adjusting, setAdjusting] = useState<{ side: Side; value: number }>();
+  const picked = adjusting?.side === side ? adjusting.value : undefined;
+  // The Pod reports the pick, so its own target shows from now on. Not while the change is in
+  // flight: the status then holds the optimistic copy, not a report from the Pod.
+  if (picked !== undefined && !setSide.isPending && status.targetTemperatureF === picked) {
+    setAdjusting(undefined);
+  }
+  const shown = picked ?? status.targetTemperatureF;
   const disabled = !status.isOn;
   // +/- taps waiting to be sent as one change.
   const pendingTaps = useRef<{ side: Side; value: number; timer: ReturnType<typeof setTimeout> }>(
@@ -53,11 +63,18 @@ export function TemperatureControl({ side, status, format }: Props) {
   );
 
   const send = (update: SideUpdate & { targetTemperatureF: number }) => {
+    // Drops the pick if it is still this one; a newer pick keeps showing.
+    const drop = () => {
+      setAdjusting((current) =>
+        current?.side === update.side && current.value === update.targetTemperatureF
+          ? undefined
+          : current,
+      );
+    };
     setSide.mutate(update, {
-      onSettled: () => {
-        // A newer adjustment started meanwhile keeps showing.
-        setAdjusting((current) => (current === update.targetTemperatureF ? undefined : current));
-      },
+      onError: drop,
+      // A change the Pod never reports gives way to what the Pod says.
+      onSuccess: () => setTimeout(drop, CONFIRM_TIMEOUT_MS),
     });
   };
 
@@ -80,7 +97,7 @@ export function TemperatureControl({ side, status, format }: Props) {
   // The ruler moving supersedes waiting taps.
   const preview = (value: number) => {
     cancelTaps();
-    setAdjusting(value);
+    setAdjusting({ side, value });
   };
 
   const commit = (value: number) => {
@@ -89,12 +106,12 @@ export function TemperatureControl({ side, status, format }: Props) {
       setAdjusting(undefined);
       return;
     }
-    setAdjusting(value);
+    setAdjusting({ side, value });
     send({ side, targetTemperatureF: value });
   };
 
   const tap = (value: number) => {
-    setAdjusting(value);
+    setAdjusting({ side, value });
     cancelTaps();
     pendingTaps.current = { side, value, timer: setTimeout(flushTaps, TAP_BATCH_MS) };
   };
@@ -102,7 +119,7 @@ export function TemperatureControl({ side, status, format }: Props) {
   // A preset also turns the side on, in the same change.
   const choosePreset = (value: number) => {
     cancelTaps();
-    setAdjusting(value);
+    setAdjusting({ side, value });
     send(
       status.isOn
         ? { side, targetTemperatureF: value }
@@ -111,7 +128,7 @@ export function TemperatureControl({ side, status, format }: Props) {
   };
 
   const label =
-    READOUT_LABEL[heading(shown, status.currentTemperatureF)][adjusting === undefined ? 0 : 1];
+    READOUT_LABEL[heading(shown, status.currentTemperatureF)][picked === undefined ? 0 : 1];
 
   return (
     <div className="flex flex-col">
