@@ -78,7 +78,7 @@ Vitals are stored in 5-minute buckets; the Data page shows them, and the API ser
 ---
 ## Technical details
 
-- **Server** (`server/`): Node 24, Hono, tRPC, SQLite (Drizzle, better-sqlite3), a planner + ledger scheduler, and a
+- **Server** (`server/`): Node 24, Hono, tRPC, SQLite (Drizzle, node:sqlite), a planner + ledger scheduler, and a
   typed driver for the Pod's `dac.sock`. Bundled to `server/dist/server.mjs`. Python and the shell scripts use a
   small frozen REST surface documented in [server/INTERNAL_API.md](server/INTERNAL_API.md).
 - **App** (`app/`): React 19, Tailwind 4, our own components on Radix primitives, TanStack Query over tRPC. Built into `server/public/`.

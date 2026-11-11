@@ -38,10 +38,10 @@ export function initializeDatabase(options: {
     return { status: 'imported-legacy' };
   }
 
-  db.transaction(() => {
-    saveSettings(db, defaultSettings(options.newUserId));
-    saveSchedules(db, defaultSchedules());
-    saveFeatureFlags(db, DEFAULT_FEATURE_FLAGS);
+  db.transaction((tx) => {
+    saveSettings(tx, defaultSettings(options.newUserId));
+    saveSchedules(tx, defaultSchedules());
+    saveFeatureFlags(tx, DEFAULT_FEATURE_FLAGS);
   });
   return { status: 'created-defaults' };
 }

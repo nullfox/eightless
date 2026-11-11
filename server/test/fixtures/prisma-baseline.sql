@@ -1,7 +1,7 @@
 -- A database created by the legacy server's 'prisma migrate deploy' (both migrations), with rows
 -- in the formats biometrics/db.py writes. Regenerate: see server/test/fixtures/README.md.
 -- Edited: the sqlite3 CLI's writable_schema lines and sqlite_sequence CREATE are removed (SQLite
--- creates sqlite_sequence itself; better-sqlite3's defensive mode rejects writable_schema).
+-- creates sqlite_sequence itself; SQLite's defensive mode rejects writable_schema).
 PRAGMA foreign_keys=OFF;
 BEGIN TRANSACTION;
 CREATE TABLE IF NOT EXISTS "_prisma_migrations" (

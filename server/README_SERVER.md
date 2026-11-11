@@ -1,6 +1,6 @@
 # Server
 
-Node 24, Hono + tRPC, SQLite via Drizzle (better-sqlite3), bundled with esbuild to `dist/server.mjs`.
+Node 24, Hono + tRPC, SQLite via Drizzle (node:sqlite), bundled with esbuild to `dist/server.mjs`.
 See [API.md](API.md) and [INTERNAL_API.md](INTERNAL_API.md).
 
 ## Layout (`src/`)

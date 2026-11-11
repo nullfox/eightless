@@ -8,7 +8,7 @@
 
 ## Layout
 - `shared/`: Zod schemas and pure helpers used by server and app (`@free-sleep/shared`).
-- `server/`: Hono + tRPC, SQLite via Drizzle (better-sqlite3), bundled to `server/dist/server.mjs` (committed). See `server/README_SERVER.md`.
+- `server/`: Hono + tRPC, SQLite via Drizzle (node:sqlite), bundled to `server/dist/server.mjs` (committed). See `server/README_SERVER.md`.
 - `app/`: React 19 + Tailwind 4 with our own components on Radix primitives (no shadcn/ui, by the owner's decision), built into `server/public/` (committed). See `app/README_APP.md`.
 - `biometrics/`: Python stream processing, sleep detection, vitals; writes metrics rows into SQLite. Node owns the schema.
 - `scripts/`: Pod install/update/reset/firewall/service helpers (run as root or via sudo on Yocto).

@@ -1,3 +1,6 @@
+// The app type-checks this router's sources (for AppRouter) with browser settings, and they use
+// Node's modules, so they bring Node's types along.
+/// <reference types="node" />
 import { createAlarmRouter } from './alarm.ts';
 import { createAutopilotRouter } from './autopilot.ts';
 import type { ApiDeps } from './deps.ts';

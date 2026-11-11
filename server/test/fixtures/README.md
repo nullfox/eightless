@@ -16,8 +16,25 @@ sqlite3 /tmp/prisma/free-sleep.db .dump > ../test/fixtures/prisma-baseline.sql
 ```
 
 Then remove the dump's `PRAGMA writable_schema` lines and its `CREATE TABLE ... sqlite_sequence`
-line: SQLite creates `sqlite_sequence` itself, and better-sqlite3's defensive mode rejects
-`writable_schema`.
+line: SQLite creates `sqlite_sequence` itself, and `writable_schema` is rejected in SQLite's
+defensive mode.
+
+## `drizzle-045-database.sql`
+
+A `sqlite3 .dump` of a database migrated by Drizzle 0.45 (migrations up to `my_side`), whose
+`__drizzle_migrations` table has no `name` column. The migration tests check that Drizzle 1.0
+upgrades it without running a migration again, as on Pods installed before the move to 1.0.
+
+To regenerate, from a checkout of `3f4025c` (the last commit on Drizzle 0.45):
+
+```sh
+cd server
+node -e "import('./src/db/connection.ts').then(({ openDatabase }) =>
+  openDatabase({ file: '/tmp/drizzle-045.db', migrationsFolder: './drizzle' }).close())"
+sqlite3 /tmp/drizzle-045.db .dump > test/fixtures/drizzle-045-database.sql
+```
+
+Then put back the two comment lines at the top.
 
 ## `lowdb/*.json`
 

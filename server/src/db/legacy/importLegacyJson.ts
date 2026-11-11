@@ -76,15 +76,15 @@ export function importLegacyJson(db: Db, lowDbFolder: string, now: Date, newUser
   const schedules = readLegacyFile(lowDbFolder, LEGACY_FILES.schedules, SchedulesSchema);
   const services = readLegacyFile(lowDbFolder, LEGACY_FILES.services, ServicesSchema);
 
-  db.transaction(() => {
-    saveSettings(db, settings ?? defaultSettings(newUserId));
-    saveSchedules(db, schedules ?? defaultSchedules());
+  db.transaction((tx) => {
+    saveSettings(tx, settings ?? defaultSettings(newUserId));
+    saveSchedules(tx, schedules ?? defaultSchedules());
     saveFeatureFlags(
-      db,
+      tx,
       services
         ? { biometrics: services.biometrics.enabled, sentryLogging: services.sentryLogging.enabled }
         : DEFAULT_FEATURE_FLAGS,
     );
-    setMeta(db, 'legacy_import_at', now.toISOString());
+    setMeta(tx, 'legacy_import_at', now.toISOString());
   });
 }

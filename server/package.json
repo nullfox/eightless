@@ -15,12 +15,11 @@
     "@sentry/core": "11.10.0",
     "@sentry/node": "11.10.0",
     "@trpc/server": "11.24.0",
-    "@types/better-sqlite3": "9.6.0",
     "@types/luxon": "3.7.6",
     "@types/node": "24.19.2",
     "cbor2": "2.4.1",
-    "drizzle-kit": "0.31.11",
-    "drizzle-orm": "0.45.4",
+    "drizzle-kit": "1.0.0-rc.5",
+    "drizzle-orm": "1.0.0-rc.5",
     "esbuild": "0.28.2",
     "hono": "4.13.16",
     "luxon": "3.7.2",
@@ -29,8 +28,5 @@
   },
   "exports": {
     "./trpc": "./src/trpc/appRouter.ts"
-  },
-  "dependencies": {
-    "better-sqlite3": "13.0.3"
   }
 }
