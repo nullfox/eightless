@@ -3,7 +3,7 @@ import { DateTime } from 'luxon';
 import { z } from 'zod';
 import { morningBrief, nightSummary } from '../autopilot/brief.ts';
 import { nightEnd, scheduledTargetAt } from '../autopilot/baseline.ts';
-import { replayNights } from '../autopilot/replay.ts';
+import { replayNights } from '../autopilot/backtest.ts';
 import { whoControls } from '../autopilot/controller.ts';
 import {
   getAutopilotConfig,

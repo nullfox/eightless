@@ -3,7 +3,7 @@ import { TRPCError } from '@trpc/server';
 import { DateTime } from 'luxon';
 import { describe, expect, test } from 'vitest';
 import { morningBrief, nightSummary } from '../../src/autopilot/brief.ts';
-import { replayNights } from '../../src/autopilot/replay.ts';
+import { replayNights } from '../../src/autopilot/backtest.ts';
 import { recordDecision, saveAutopilotConfig } from '../../src/db/repositories/autopilot.ts';
 import { addPresenceEvent } from '../../src/db/repositories/presenceEvents.ts';
 import { getSchedules, saveSchedules } from '../../src/db/repositories/schedules.ts';
