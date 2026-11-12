@@ -5,7 +5,7 @@ import {
 } from '@free-sleep/shared';
 import { DateTime } from 'luxon';
 import { describe, expect, test } from 'vitest';
-import { AutopilotRunner } from '../../src/autopilot/runner.ts';
+import { AutopilotRunner, manualHoldUntil } from '../../src/autopilot/runner.ts';
 import { initializeDatabase } from '../../src/db/initialize.ts';
 import { listDecisions, saveAutopilotConfig } from '../../src/db/repositories/autopilot.ts';
 import { addPresenceEvent } from '../../src/db/repositories/presenceEvents.ts';
@@ -37,7 +37,7 @@ async function setup(options: { config?: Partial<SideAutopilotConfig>; now?: str
   saveSchedules(db, scheduleWeek(night({ temperatures: { '22:00': 78, '02:30': 74 } })));
   saveAutopilotConfig(db, 'left', {
     ...DEFAULT_SIDE_AUTOPILOT_CONFIG,
-    enabled: true,
+    mode: 'active',
     profile: 'standard',
     maxDeltaF: 3,
     ...options.config,
@@ -87,7 +87,7 @@ describe('AutopilotRunner', () => {
   });
 
   test('off by default: no rows, no changes', async () => {
-    const autopilot = await setup({ config: { enabled: false } });
+    const autopilot = await setup({ config: { mode: 'off' } });
     await autopilot.evaluateAt('2026-11-02T22:30');
     expect(autopilot.decisions()).toEqual([]);
     expect(autopilot.targetCalls()).toEqual([]);
@@ -165,6 +165,33 @@ describe('AutopilotRunner', () => {
     expect(autopilot.targetCalls()).toHaveLength(1);
   });
 
+  test('the hold after a manual change is the one the side chose', async () => {
+    const autopilot = await setup({ config: { manualHold: '15m' } });
+    await autopilot.evaluateAt('2026-11-02T22:30');
+    await autopilot.driver.setTargetTemperature('left', 79);
+    autopilot.driver.calls.length = 0;
+    await autopilot.evaluateAt('2026-11-03T02:00');
+    await autopilot.evaluateAt('2026-11-03T02:10');
+    expect(autopilot.targetCalls()).toEqual([]);
+    expect(
+      autopilot
+        .decisions()
+        .slice(1)
+        .map((row) => row.reason),
+    ).toEqual(['manual-override', 'manual-override']);
+    await autopilot.evaluateAt('2026-11-03T02:20');
+    expect(autopilot.decisions().at(-1)?.reason).not.toBe('manual-override');
+  });
+
+  test('manualHoldUntil: minutes are exact, the last choice waits for the schedule', () => {
+    const now = 1_000_000;
+    expect(manualHoldUntil('15m', now, now + 10 * 3600)).toBe(now + 900);
+    expect(manualHoldUntil('2h', now, now + 600)).toBe(now + 7200);
+    expect(manualHoldUntil('until-schedule-change', now, now + 3 * 3600)).toBe(now + 3 * 3600);
+    expect(manualHoldUntil('until-schedule-change', now, now + 600)).toBe(now + 3600);
+    expect(manualHoldUntil('until-schedule-change', now, undefined)).toBe(now + 3600);
+  });
+
   test('safety 6: a driver failure is recorded with the intended target, and the next evaluation retries', async () => {
     const autopilot = await setup();
     autopilot.driver.targetFailures = 1;
@@ -180,7 +207,7 @@ describe('AutopilotRunner', () => {
   test('safety 5: turned off, it puts back the schedule value only if it set the current one', async () => {
     const autopilot = await setup();
     await autopilot.evaluateAt('2026-11-02T22:30');
-    saveAutopilotConfig(autopilot.db, 'left', { ...DEFAULT_SIDE_AUTOPILOT_CONFIG, enabled: false });
+    saveAutopilotConfig(autopilot.db, 'left', { ...DEFAULT_SIDE_AUTOPILOT_CONFIG, mode: 'off' });
     await autopilot.evaluateAt('2026-11-02T22:35');
     expect(autopilot.targetCalls().at(-1)).toEqual({
       method: 'setTargetTemperature',
@@ -198,7 +225,7 @@ describe('AutopilotRunner', () => {
   });
 
   test('safety 5: with no memory of an offset, a user setting is never touched', async () => {
-    const autopilot = await setup({ config: { enabled: false } });
+    const autopilot = await setup({ config: { mode: 'off' } });
     await autopilot.driver.setTargetTemperature('left', 75);
     autopilot.driver.calls.length = 0;
     await autopilot.evaluateAt('2026-11-02T22:30');
@@ -209,5 +236,115 @@ describe('AutopilotRunner', () => {
     const autopilot = await setup({ config: { pausedUntil: at('2026-11-03T08:00') } });
     await autopilot.evaluateAt('2026-11-02T22:30');
     expect(autopilot.decisions()).toMatchObject([{ kind: 'suspended', reason: 'paused' }]);
+  });
+  describe('dry run', () => {
+    test('decides and records, but sends nothing to the Pod', async () => {
+      const autopilot = await setup({ config: { mode: 'dry-run' } });
+      await autopilot.evaluateAt('2026-11-02T22:30');
+      expect(autopilot.targetCalls()).toEqual([]);
+      expect(autopilot.decisions()).toMatchObject([
+        {
+          kind: 'set-target',
+          reason: 'phase-curve',
+          newTargetF: 77,
+          deviceTargetF: 78,
+          applied: false,
+          dryRun: true,
+          error: null,
+        },
+      ]);
+    });
+
+    test('goes on as if the bed had followed, without mistaking that for a manual change', async () => {
+      const autopilot = await setup({ config: { mode: 'dry-run' } });
+      await autopilot.evaluateAt('2026-11-02T22:30');
+      await autopilot.evaluateAt('2026-11-02T22:50');
+      await autopilot.evaluateAt('2026-11-02T23:10');
+      const rows = autopilot.decisions();
+      expect(rows.map((row) => row.kind)).toEqual(['set-target', 'set-target', 'no-change']);
+      expect(rows.map((row) => row.newTargetF)).toEqual([77, 76, null]);
+      expect(rows.every((row) => row.dryRun && row.deviceTargetF === 78)).toBe(true);
+      expect(autopilot.targetCalls()).toEqual([]);
+    });
+
+    test('a change by hand still holds it off', async () => {
+      const autopilot = await setup({ config: { mode: 'dry-run' } });
+      await autopilot.evaluateAt('2026-11-02T22:30');
+      await autopilot.driver.setTargetTemperature('left', 80);
+      await autopilot.evaluateAt('2026-11-02T22:50');
+      expect(autopilot.decisions().at(-1)).toMatchObject({
+        kind: 'suspended',
+        reason: 'manual-override',
+        dryRun: true,
+      });
+    });
+
+    test('a value set by hand is not mistaken for a new change once the hold has passed', async () => {
+      const autopilot = await setup({ config: { mode: 'dry-run' } });
+      await autopilot.driver.setTargetTemperature('left', 80);
+      await autopilot.evaluateAt('2026-11-02T22:30');
+      await autopilot.evaluateAt('2026-11-02T22:40');
+      expect(autopilot.decisions().map((row) => row.reason)).toEqual([
+        'manual-override',
+        'manual-override',
+      ]);
+      await autopilot.evaluateAt('2026-11-03T02:35');
+      expect(autopilot.decisions().at(-1)?.reason).not.toBe('manual-override');
+    });
+
+    test('moving a live side to dry run puts the schedule back first', async () => {
+      const autopilot = await setup();
+      await autopilot.evaluateAt('2026-11-02T22:30');
+      expect(autopilot.targetCalls()).toHaveLength(1);
+      saveAutopilotConfig(autopilot.db, 'left', {
+        ...DEFAULT_SIDE_AUTOPILOT_CONFIG,
+        mode: 'dry-run',
+        profile: 'standard',
+        maxDeltaF: 3,
+      });
+      await autopilot.evaluateAt('2026-11-02T22:50');
+      expect(autopilot.targetCalls().at(-1)).toEqual({
+        method: 'setTargetTemperature',
+        side: 'left',
+        temperatureF: 78,
+      });
+      expect(autopilot.decisions().some((row) => row.reason === 'restore-baseline')).toBe(true);
+    });
+
+    test('a hand-set value that happens to equal the pretended target is still a hand-set value', async () => {
+      const autopilot = await setup({ config: { mode: 'dry-run' } });
+      await autopilot.evaluateAt('2026-11-02T22:30');
+      await autopilot.driver.setTargetTemperature('left', 77);
+      saveAutopilotConfig(autopilot.db, 'left', {
+        ...DEFAULT_SIDE_AUTOPILOT_CONFIG,
+        mode: 'active',
+        profile: 'standard',
+        maxDeltaF: 3,
+      });
+      autopilot.driver.calls.length = 0;
+      await autopilot.evaluateAt('2026-11-02T22:50');
+      expect(autopilot.decisions().at(-1)).toMatchObject({
+        kind: 'suspended',
+        reason: 'manual-override',
+      });
+      expect(autopilot.targetCalls()).toEqual([]);
+    });
+
+    test('going live after a dry run starts from the Pod, not from what was only pretended', async () => {
+      const autopilot = await setup({ config: { mode: 'dry-run' } });
+      await autopilot.evaluateAt('2026-11-02T22:30');
+      await autopilot.evaluateAt('2026-11-02T22:50');
+      saveAutopilotConfig(autopilot.db, 'left', {
+        ...DEFAULT_SIDE_AUTOPILOT_CONFIG,
+        mode: 'active',
+        profile: 'standard',
+        maxDeltaF: 3,
+      });
+      await autopilot.evaluateAt('2026-11-02T23:10');
+      expect(autopilot.targetCalls()).toEqual([
+        { method: 'setTargetTemperature', side: 'left', temperatureF: 77 },
+      ]);
+      expect(autopilot.decisions().at(-1)).toMatchObject({ applied: true, dryRun: false });
+    });
   });
 });

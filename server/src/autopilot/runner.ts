@@ -1,7 +1,9 @@
 // Runs Autopilot every few minutes per side: gathers inputs, calls decide(), applies a
 // change through the device service, and records one decision row per evaluation.
 import {
+  MANUAL_HOLD_SECONDS,
   PROFILE_PARAMETERS,
+  type ManualHold,
   type Schedules,
   type Settings,
   type Side,
@@ -26,8 +28,16 @@ import { decide, INITIAL_STATE, type ControllerState } from './decide.ts';
 import { presenceAt, sleepOnsetAt } from './presence.ts';
 
 const HOUR = 3600;
-/** A manual change holds Autopilot off at least this long. */
-export const MANUAL_SUSPEND_SECONDS = HOUR;
+
+/** When Autopilot may act again after a manual change at `now`. */
+export function manualHoldUntil(
+  hold: ManualHold,
+  now: number,
+  nextScheduleEventAt: number | undefined,
+): number {
+  if (hold === 'until-schedule-change') return Math.max(now + HOUR, nextScheduleEventAt ?? 0);
+  return now + MANUAL_HOLD_SECONDS[hold];
+}
 const RETENTION_SECONDS = 180 * 86_400;
 
 export type AutopilotHealth = Partial<Record<Side, { at: number; error: string | undefined }>>;
@@ -101,7 +111,7 @@ export class AutopilotRunner {
     const status = (await this.deps.driver.getStatus())[side];
     const baselineF = scheduledTargetAt(context, side, now);
 
-    if (!config.enabled) {
+    if (config.mode === 'off') {
       await this.restoreAfterDisable(
         side,
         previous,
@@ -112,12 +122,37 @@ export class AutopilotRunner {
       return;
     }
 
+    // A dry run decides exactly as an active side would but sends nothing, so the bed stays where
+    // the schedule put it. `deviceTargetF` is then the target Autopilot would have left it at.
+    const dryRun = config.mode === 'dry-run';
+    if (dryRun)
+      await this.restoreAfterDisable(
+        side,
+        previous,
+        status.targetTemperatureF,
+        status.currentTemperatureF,
+        baselineF,
+      );
     const parameters = { ...PROFILE_PARAMETERS[config.profile], maxDeltaF: config.maxDeltaF };
     let state: ControllerState = previous?.state ?? INITIAL_STATE;
-    const deviceTargetF = status.targetTemperatureF;
+    // What an earlier dry run "set" was never sent; going live starts from the real target.
+    if (!dryRun && previous?.row.dryRun === true) state = { ...state, lastAppliedTargetF: null };
+    const realTargetF = status.targetTemperatureF;
+    const deviceTargetF =
+      dryRun &&
+      previous?.row.dryRun === true &&
+      previous.row.baselineF === baselineF &&
+      state.lastAppliedTargetF !== null
+        ? state.lastAppliedTargetF
+        : realTargetF;
     const settings = context.settings;
     const end = nightEnd(context, side, now);
 
+    // The real target moved to something that is neither the schedule nor, for a live side, what
+    // Autopilot set, nor (as last tick) the value someone already set by hand.
+    const changedByHand = dryRun
+      ? realTargetF !== baselineF && realTargetF !== previous?.row.deviceTargetF
+      : realTargetF !== baselineF && realTargetF !== state.lastAppliedTargetF;
     let suspension: SuspendReason | undefined;
     if (!isSystemDateValid(now)) suspension = 'clock-not-set';
     else if (!status.isOn) suspension = 'powered-off';
@@ -127,12 +162,11 @@ export class AutopilotRunner {
     else if (config.pausedUntil > now) suspension = 'paused';
     else if (baselineF === undefined) suspension = 'no-schedule';
     else if (now < state.manualSuspendUntil) suspension = 'manual-override';
-    else if (deviceTargetF !== baselineF && deviceTargetF !== state.lastAppliedTargetF) {
-      // Neither the schedule nor Autopilot set this: someone changed it by hand.
+    else if (changedByHand) {
       state = {
         ...state,
-        manualSuspendUntil: Math.max(now + MANUAL_SUSPEND_SECONDS, end.nextEventAt ?? 0),
-        lastAppliedTargetF: deviceTargetF,
+        manualSuspendUntil: manualHoldUntil(config.manualHold, now, end.nextEventAt),
+        lastAppliedTargetF: realTargetF,
       };
       suspension = 'manual-override';
     }
@@ -166,8 +200,11 @@ export class AutopilotRunner {
       side,
       decidedAt: now,
       baselineF: baselineF ?? null,
-      deviceTargetF,
+      // What the Pod really holds; for a dry run the target Autopilot would have left it at is
+      // in `inputs`.
+      deviceTargetF: realTargetF,
       deviceCurrentF: status.currentTemperatureF,
+      dryRun,
       inputs: { ...inputs, heartRates: heartRates.length, profile: config.profile },
     };
     if (decision.kind === 'suspended') {
@@ -199,6 +236,20 @@ export class AutopilotRunner {
         ...offsetColumns,
         newTargetF: null,
         kind: 'no-change',
+        reason: decision.reason,
+        applied: false,
+        error: null,
+        state: decision.state,
+      });
+      this.state[side] = { at: now, error: undefined };
+      return;
+    }
+    if (dryRun) {
+      recordDecision(db, {
+        ...base,
+        ...offsetColumns,
+        newTargetF: decision.targetF,
+        kind: 'set-target',
         reason: decision.reason,
         applied: false,
         error: null,
@@ -278,6 +329,7 @@ export class AutopilotRunner {
       kind: 'set-target',
       reason: 'restore-baseline',
       applied: true,
+      dryRun: false,
       error: null,
       inputs: { now, baselineF, deviceTargetF },
       state: { ...INITIAL_STATE, lastAppliedTargetF: baselineF },

@@ -1,9 +1,13 @@
 import { AutopilotConfigUpdateSchema, SideSchema } from '@free-sleep/shared';
+import { DateTime } from 'luxon';
 import { z } from 'zod';
 import { morningBrief, nightSummary } from '../autopilot/brief.ts';
 import { nightEnd, scheduledTargetAt } from '../autopilot/baseline.ts';
+import { replayNights } from '../autopilot/replay.ts';
+import { whoControls } from '../autopilot/controller.ts';
 import {
   getAutopilotConfig,
+  latestDecision,
   listDecisions,
   saveAutopilotConfig,
 } from '../db/repositories/autopilot.ts';
@@ -47,16 +51,43 @@ export function createAutopilotRouter(deps: ApiDeps) {
       return getAutopilotConfig(deps.db, input.side);
     }),
 
-    /** The schedule's value now, and the night's decisions so far (the Control page badge and timeline). */
+    /** The schedule's value now, who controls the side, and the night's decisions (Control page badge and timeline). */
     tonight: publicProcedure.input(SideInput).query(({ input }) => {
       const now = deps.now();
+      const config = getAutopilotConfig(deps.db, input.side);
       return {
         now,
-        config: getAutopilotConfig(deps.db, input.side),
+        config,
+        controller: whoControls({
+          config,
+          latest: latestDecision(deps.db, input.side, now - 16 * 3600),
+          isOn: deps.monitor.latest()?.[input.side].isOn,
+          awayMode: getSettings(deps.db)[input.side].awayMode,
+          now,
+        }),
         baselineF: scheduledTargetAt(context(), input.side, now) ?? null,
         decisions: listDecisions(deps.db, input.side, { from: now - 16 * 3600, to: now }),
       };
     }),
+
+    /**
+     * What this side's current settings would have done on each of the last few nights (noon to
+     * noon), from the stored presence and heart rate. Uses today's schedule for every night.
+     */
+    backtest: publicProcedure
+      .input(z.strictObject({ side: SideSchema, nights: z.number().int().min(1).max(5) }))
+      .query(({ input }) => {
+        const config = getAutopilotConfig(deps.db, input.side);
+        const today = DateTime.fromSeconds(deps.now(), { zone: getSettings(deps.db).timeZone });
+        return replayNights(deps.db, {
+          side: input.side,
+          from: today.minus({ days: input.nights }).toISODate() ?? '',
+          to: today.minus({ days: 1 }).toISODate() ?? '',
+          profile: config.profile,
+          maxDeltaF: config.maxDeltaF,
+          rules: config.rules,
+        });
+      }),
 
     decisions: publicProcedure
       .input(z.strictObject({ side: SideSchema, from: z.number().int(), to: z.number().int() }))

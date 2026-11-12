@@ -93,7 +93,9 @@ export function createTestApi(options: { now?: number; health?: Health } = {}) {
     health: () =>
       options.health ?? {
         status: 'ok',
-        components: [{ name: 'http', status: 'ok', message: 'responding', since: null }],
+        components: [
+          { name: 'http', status: 'ok', message: 'responding', since: null, lastOutputAt: null },
+        ],
       },
     logFolders: ['/nonexistent'],
     checkForUpdate: () => Promise.resolve({ latest: undefined, reason: 'offline' }),

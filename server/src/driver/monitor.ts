@@ -8,7 +8,7 @@ export type MonitorEvent =
 
 export type MonitorState =
   | { kind: 'starting' }
-  | { kind: 'healthy'; since: number }
+  | { kind: 'healthy'; since: number; lastPollAt: number }
   | { kind: 'failed'; since: number; reason: string };
 
 /** Tap counters that changed between two polls. No previous counters means no gestures. */
@@ -75,8 +75,12 @@ export class DriverMonitor {
     const status = await this.driver.getStatus();
     const gestures = changedGestures(this.latestStatus, status);
     this.latestStatus = status;
-    if (this.currentState.kind !== 'healthy')
-      this.currentState = { kind: 'healthy', since: this.now() };
+    const now = this.now();
+    this.currentState = {
+      kind: 'healthy',
+      since: this.currentState.kind === 'healthy' ? this.currentState.since : now,
+      lastPollAt: now,
+    };
     this.emit({ kind: 'status', status });
     for (const { side, gesture } of gestures) this.emit({ kind: 'gesture', side, gesture });
   }

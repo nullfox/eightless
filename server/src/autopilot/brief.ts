@@ -5,6 +5,7 @@ import type {
   Schedules,
   Settings,
   Side,
+  SideAutopilotConfig,
   TemperatureFormat,
 } from '@free-sleep/shared';
 import { DateTime } from 'luxon';
@@ -29,8 +30,10 @@ export type NightSummary = {
     temperatureF: number | null;
   }[];
   autopilot: {
-    enabled: boolean;
+    mode: SideAutopilotConfig['mode'];
     changes: { at: number; fromF: number; toF: number; reason: AutopilotDecisionRow['reason'] }[];
+    /** Dry run only: what it would have set. */
+    wouldHaveChanged: { at: number; toF: number; reason: AutopilotDecisionRow['reason'] }[];
     suspensions: { reason: AutopilotDecisionRow['reason']; firstAt: number; count: number }[];
     failures: number;
   };
@@ -98,7 +101,7 @@ export function nightSummary(
     hrv: { average: average(hrvs), samples: hrvs.length },
     schedule,
     autopilot: {
-      enabled: getAutopilotConfig(deps.db, side).enabled,
+      mode: getAutopilotConfig(deps.db, side).mode,
       changes: decisions.flatMap((row) =>
         row.kind === 'set-target' && row.applied && row.newTargetF !== null
           ? [
@@ -109,6 +112,11 @@ export function nightSummary(
                 reason: row.reason,
               },
             ]
+          : [],
+      ),
+      wouldHaveChanged: decisions.flatMap((row) =>
+        row.dryRun && row.kind === 'set-target' && row.newTargetF !== null
+          ? [{ at: row.decidedAt, toF: row.newTargetF, reason: row.reason }]
           : [],
       ),
       suspensions: [...suspensions].map(([reason, entry]) => ({ reason, ...entry })),
@@ -188,7 +196,17 @@ export function morningBrief(
   }
 
   const { autopilot } = summary;
-  if (!autopilot.enabled && autopilot.changes.length === 0) {
+  if (autopilot.wouldHaveChanged.length > 0) {
+    const changes = autopilot.wouldHaveChanged.map(
+      (change) =>
+        `${time(change.at)} to ${temperature(change.toF)} (${REASON_TEXT[change.reason]})`,
+    );
+    lines.push(
+      `Autopilot dry run: it would have made ${String(changes.length)} ${changes.length === 1 ? 'change' : 'changes'}: ${changes.join('; ')}. Nothing was sent to the Pod.`,
+    );
+  } else if (autopilot.mode === 'dry-run') {
+    lines.push('Autopilot dry run: it would have made no changes. Nothing was sent to the Pod.');
+  } else if (autopilot.mode === 'off' && autopilot.changes.length === 0) {
     lines.push('Autopilot was off.');
   } else if (autopilot.changes.length === 0) {
     lines.push('Autopilot made no changes.');

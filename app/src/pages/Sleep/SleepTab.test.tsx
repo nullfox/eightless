@@ -6,7 +6,7 @@ import type {
 } from '@free-sleep/shared';
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
-import { settingsFixture } from '@/test/podFixtures';
+import { overlayFixture, settingsFixture } from '@/test/podFixtures';
 import type { ApiCall } from '@/test/renderWithApi';
 import { renderWithApi } from '@/test/renderWithApi';
 import { SleepTab } from './SleepTab.tsx';
@@ -61,6 +61,7 @@ const movement: MovementRecord[] = [
 ];
 
 const responses = {
+  'schedules.overlay': overlayFixture,
   'settings.get': settingsFixture,
   'metrics.sleep.list': sleepList,
   'metrics.sleep.updateWindow': sleepList[1],

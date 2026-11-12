@@ -9,6 +9,7 @@ import { openDatabase } from './db/connection.ts';
 import { initializeDatabase } from './db/initialize.ts';
 import { getFeatureFlags } from './db/repositories/featureFlags.ts';
 import { getSchedules } from './db/repositories/schedules.ts';
+import { latestVitalsAt } from './db/repositories/metrics.ts';
 import { getServiceHealth, setServiceHealth } from './db/repositories/serviceHealth.ts';
 import { getSettings } from './db/repositories/settings.ts';
 import { createAlarmExecutor } from './device/alarm.ts';
@@ -34,6 +35,7 @@ import { createEventActions } from './scheduling/actions.ts';
 import { SchedulerRunner } from './scheduling/runner.ts';
 import { rebootPod, runCommand, startBiometricsInstall, updatePod } from './system/commands.ts';
 import { buildHealth } from './system/health.ts';
+import { createHealthRecorder } from './system/healthHistory.ts';
 import { createSampler, readMachine } from './system/samples.ts';
 import { startSentry, stopSentry } from './system/sentry.ts';
 import { checkForUpdate, loadServerInfo } from './system/version.ts';
@@ -213,6 +215,7 @@ if (initialized) {
 monitor.start();
 sampler.start();
 
+const presence = createPresenceTracker({ db, now });
 const deps: ApiDeps = {
   db,
   driver,
@@ -220,7 +223,7 @@ const deps: ApiDeps = {
   deviceService,
   alarms,
   scheduler,
-  presence: createPresenceTracker({ db, now }),
+  presence,
   python,
   commands,
   sentry,
@@ -230,6 +233,7 @@ const deps: ApiDeps = {
   wifiStrength: () => wifiStrength,
   health: () =>
     buildHealth({
+      now: now(),
       database: initialization,
       driver: driver.connectionState(),
       monitor: monitor.state(),
@@ -237,6 +241,10 @@ const deps: ApiDeps = {
       biometricsEnabled: biometricsEnabled(),
       pythonVenvPresent: existsSync(PYTHON_PATH),
       streamer: initialized ? getServiceHealth(db, 'stream') : undefined,
+      vitals: {
+        latestAt: latestVitalsAt(db),
+        someoneInBed: presence.get().left.present || presence.get().right.present,
+      },
       wifiStrength,
       autopilot: autopilot?.health(),
     }),
@@ -249,6 +257,9 @@ const deps: ApiDeps = {
       timeoutMs: 5_000,
     }),
 };
+
+const healthRecorder = createHealthRecorder({ db, now, health: deps.health });
+healthRecorder.start();
 
 const app = createHttpApp({
   appRouter: createAppRouter(deps),
@@ -264,6 +275,7 @@ function shutdown(signal: string) {
   console.log(`Received ${signal}, shutting down`);
   monitor.stop();
   sampler.stop();
+  healthRecorder.stop();
   scheduler?.stop();
   autopilot?.stop();
   clearInterval(wifiTimer);

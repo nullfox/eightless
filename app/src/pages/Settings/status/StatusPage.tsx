@@ -2,9 +2,10 @@ import type { HealthComponent, HealthStatus } from '@free-sleep/shared';
 import { useQuery } from '@tanstack/react-query';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useTRPC } from '@/lib/trpc';
-import { formatDateTime } from '@/lib/time';
+import { formatDateTime, formatDuration } from '@/lib/time';
 import { SettingsGroup } from '../SettingsLayout.tsx';
 import { SubpageHeader } from '../SubpageHeader.tsx';
+import { HealthHistory } from './HealthHistory.tsx';
 import { JobList } from './JobList.tsx';
 import { SinceBoot } from './SinceBoot.tsx';
 import { StatusChip, type StatusTone } from './StatusChip.tsx';
@@ -24,9 +25,12 @@ function HealthChip({ status }: { status: HealthStatus }) {
 function ComponentRow({
   component,
   timeZone,
+  now,
 }: {
   component: HealthComponent;
   timeZone: string | undefined;
+  /** Epoch seconds the health was read, to say how long ago the last output was. */
+  now: number;
 }) {
   return (
     <li className="flex min-h-14.5 items-center gap-3 py-3">
@@ -36,6 +40,11 @@ function ComponentRow({
         {component.since !== null && timeZone !== undefined && (
           <p className="text-muted-foreground text-xs tabular-nums">
             Since {formatDateTime(component.since, timeZone)}
+          </p>
+        )}
+        {component.lastOutputAt !== null && (
+          <p className="text-muted-foreground text-xs tabular-nums">
+            Last output {formatDuration(Math.max(0, now - component.lastOutputAt))} ago
           </p>
         )}
       </div>
@@ -76,11 +85,18 @@ export function StatusPage() {
         {health.data && (
           <ul aria-label="Health components" className="flex flex-col divide-y divide-white/8">
             {health.data.components.map((component) => (
-              <ComponentRow key={component.name} component={component} timeZone={timeZone} />
+              <ComponentRow
+                key={component.name}
+                component={component}
+                timeZone={timeZone}
+                now={Math.floor(health.dataUpdatedAt / 1000)}
+              />
             ))}
           </ul>
         )}
       </SettingsGroup>
+
+      <HealthHistory timeZone={timeZone} refreshMs={60_000} />
 
       <SinceBoot timeZone={timeZone} />
 
