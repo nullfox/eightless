@@ -276,6 +276,8 @@ export const autopilotDecisions = sqliteTable(
     kind: text('kind', { enum: ['set-target', 'no-change', 'suspended'] }).notNull(),
     reason: text('reason').notNull(),
     applied: integer('applied', { mode: 'boolean' }).notNull(),
+    /** A dry run: decided as if active, but nothing was sent to the Pod. */
+    dryRun: integer('dry_run', { mode: 'boolean' }).notNull().default(false),
     error: text('error'),
     /** Inputs snapshot for replay and tuning. */
     inputs: text('inputs').notNull(),
@@ -310,5 +312,25 @@ export const systemSamples = sqliteTable(
     index('system_samples_at_idx').on(table.at),
     index('system_samples_boot_id_idx').on(table.bootId, table.at),
     check('system_samples_reason', sql`${table.reason} IN ('interval', 'before-reboot')`),
+  ],
+);
+
+/**
+ * One row when a health component changes status (and one per component when the server starts).
+ * Rebuilds the last 24 hours of the status page; the span between two rows keeps the earlier status.
+ */
+export const healthChecks = sqliteTable(
+  'health_checks',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    /** Epoch seconds. */
+    at: integer('at').notNull(),
+    component: text('component').notNull(),
+    status: text('status', { enum: ['ok', 'degraded', 'failed'] }).notNull(),
+    message: text('message').notNull(),
+  },
+  (table) => [
+    index('health_checks_component_at_idx').on(table.component, table.at),
+    check('health_checks_status', sql`${table.status} IN ('ok', 'degraded', 'failed')`),
   ],
 );

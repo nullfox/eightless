@@ -6539,7 +6539,7 @@ function isRecursive(inst, stack, resolve3) {
     }
     return answer;
   };
-  const merge3 = (answer) => {
+  const merge4 = (answer) => {
     if (answer > result)
       result = answer;
   };
@@ -6548,7 +6548,7 @@ function isRecursive(inst, stack, resolve3) {
   switch (kind) {
     case "object": {
       const raw2 = rawShape(def);
-      merge3(raw2 ? shape(raw2, true) : ASSUMED);
+      merge4(raw2 ? shape(raw2, true) : ASSUMED);
       check3(def.catchall);
       break;
     }
@@ -6598,7 +6598,7 @@ function isRecursive(inst, stack, resolve3) {
     // `$ZodLazy` caches its inner on the def, so a resolved edge is followed exactly
     case "lazy": {
       const inner = def._cachedInner ?? (resolve3 ? inst._zod.innerType : void 0);
-      merge3(inner ? isRecursive(inner, stack, false) : ASSUMED);
+      merge4(inner ? isRecursive(inner, stack, false) : ASSUMED);
       break;
     }
     // a leaf by choice: `parts` are regex fragments, not data positions
@@ -21451,11 +21451,50 @@ var HealthComponentSchema = external_exports.object({
   status: HealthStatusSchema,
   message: external_exports.string(),
   /** Epoch seconds the component entered this status, when known. */
-  since: external_exports.number().int().nullable()
+  since: external_exports.number().int().nullable(),
+  /** Epoch seconds of the latest thing it produced (a poll, a report, a reading), when it produces one. */
+  lastOutputAt: external_exports.number().int().nullable()
 });
 var HealthSchema = external_exports.object({
   status: HealthStatusSchema,
   components: external_exports.array(HealthComponentSchema)
+});
+var HealthSegmentSchema = external_exports.object({
+  from: external_exports.number().int(),
+  to: external_exports.number().int(),
+  status: external_exports.enum([...HealthStatusSchema.options, "unrecorded"]),
+  message: external_exports.string()
+});
+var HealthStripSchema = external_exports.object({
+  component: external_exports.string(),
+  segments: external_exports.array(HealthSegmentSchema)
+});
+var HealthIncidentSchema = external_exports.object({
+  component: external_exports.string(),
+  status: external_exports.enum(["degraded", "failed"]),
+  message: external_exports.string(),
+  from: external_exports.number().int(),
+  /** Null while it is still going on. */
+  to: external_exports.number().int().nullable()
+});
+var HealthHistorySchema = external_exports.object({
+  from: external_exports.number().int(),
+  to: external_exports.number().int(),
+  strips: external_exports.array(HealthStripSchema),
+  /** Newest first. */
+  incidents: external_exports.array(HealthIncidentSchema)
+});
+var SpanSchema = external_exports.object({ from: external_exports.number().int(), to: external_exports.number().int() });
+var NightOverlaySchema = external_exports.object({
+  side: SideSchema,
+  window: SpanSchema,
+  /** When the schedule has the side on. */
+  scheduledOn: external_exports.array(SpanSchema),
+  steps: external_exports.array(external_exports.object({ at: external_exports.number().int(), temperatureF: external_exports.number().int() })),
+  /** When someone was in bed; a stay still going ends at the time of the request. */
+  inBed: external_exports.array(SpanSchema),
+  /** Mismatches of 10 minutes or more. */
+  flags: external_exports.array(SpanSchema.extend({ kind: external_exports.enum(["empty-while-on", "in-bed-past-schedule"]) }))
 });
 var SystemSampleSchema = external_exports.object({
   at: external_exports.number().int(),
@@ -21505,16 +21544,25 @@ var PROFILE_PARAMETERS = {
   }
 };
 var AUTOPILOT_HARD_MAX_DELTA_F = 5;
+var AUTOPILOT_MODES = ["off", "dry-run", "active"];
+var MANUAL_HOLDS = ["15m", "30m", "1h", "2h", "until-schedule-change"];
+var MANUAL_HOLD_SECONDS = {
+  "15m": 15 * 60,
+  "30m": 30 * 60,
+  "1h": 60 * 60,
+  "2h": 2 * 60 * 60
+};
 var AutopilotRulesSchema = external_exports.strictObject({
   phaseCurve: external_exports.boolean(),
   elevatedHeartRate: external_exports.boolean(),
   preWake: external_exports.boolean()
 });
 var SideAutopilotConfigSchema = external_exports.strictObject({
-  enabled: external_exports.boolean(),
+  mode: external_exports.enum(AUTOPILOT_MODES),
   profile: external_exports.enum(AUTOPILOT_PROFILES),
   maxDeltaF: external_exports.number().int().min(0).max(AUTOPILOT_HARD_MAX_DELTA_F),
   rules: AutopilotRulesSchema,
+  manualHold: external_exports.enum(MANUAL_HOLDS),
   /** "Pause tonight": no changes before this epoch second (0 = not paused). */
   pausedUntil: external_exports.number().int().min(0)
 }).refine(
@@ -21525,10 +21573,11 @@ var SideAutopilotConfigSchema = external_exports.strictObject({
   }
 );
 var DEFAULT_SIDE_AUTOPILOT_CONFIG = {
-  enabled: false,
+  mode: "off",
   profile: "conservative",
   maxDeltaF: 2,
   rules: { phaseCurve: true, elevatedHeartRate: true, preWake: true },
+  manualHold: "until-schedule-change",
   pausedUntil: 0
 };
 var AutopilotConfigUpdateSchema = external_exports.strictObject({
@@ -21570,8 +21619,31 @@ var AutopilotDecisionRowSchema = external_exports.object({
   kind: external_exports.enum(["set-target", "no-change", "suspended"]),
   reason: external_exports.enum([...SUSPEND_REASONS, ...CHANGE_REASONS, ...NO_CHANGE_REASONS]),
   applied: external_exports.boolean(),
+  /** Decided as if active, but nothing was sent to the Pod. */
+  dryRun: external_exports.boolean(),
   error: external_exports.string().nullable()
 });
+var ControllerSchema = external_exports.discriminatedUnion("kind", [
+  external_exports.strictObject({ kind: external_exports.literal("unknown") }),
+  external_exports.strictObject({ kind: external_exports.literal("idle"), reason: external_exports.enum(["off", "away"]) }),
+  external_exports.strictObject({
+    kind: external_exports.literal("you"),
+    reason: external_exports.enum(["manual-change", "paused"]),
+    /** Epoch seconds Autopilot waits until. */
+    until: external_exports.number().int()
+  }),
+  external_exports.strictObject({
+    kind: external_exports.literal("autopilot"),
+    phaseF: external_exports.number().int(),
+    reactiveF: external_exports.number().int(),
+    preWakeF: external_exports.number().int(),
+    offsetF: external_exports.number().int()
+  }),
+  external_exports.strictObject({
+    kind: external_exports.literal("schedule"),
+    reason: external_exports.enum(["watching", "alarm", "schedule-override", "no-schedule", "clock-not-set"])
+  })
+]);
 
 // ../shared/src/schedule/timing.ts
 function isPowerScheduleDurationValid(powerOn, powerOff) {
@@ -28898,7 +28970,7 @@ function sqlCommenter(input2) {
   return `/*${encoded}*/`;
 }
 (function(_sqlCommenter) {
-  function merge3(input1, input2) {
+  function merge4(input1, input2) {
     let encoded;
     if (typeof input1 === "object" && typeof input2 === "object") encoded = encodeInput({
       ...input1,
@@ -28911,7 +28983,7 @@ function sqlCommenter(input2) {
     if (!encoded.length) return "";
     return `/*${encoded}*/`;
   }
-  _sqlCommenter.merge = merge3;
+  _sqlCommenter.merge = merge4;
   function encodeInput(input2) {
     if (typeof input2 === "string") {
       if (!input2.length) return input2;
@@ -29082,12 +29154,12 @@ defineQualifier(View.prototype, (view) => qualifiedName(view[ViewBaseConfig].sch
 defineQualifier(Subquery.prototype, (subquery) => new Name(subquery._.alias));
 
 // ../node_modules/drizzle-orm/utils.js
-function resolveNullableObjectPaths(columns2, joinsNotNullableMap) {
+function resolveNullableObjectPaths(columns3, joinsNotNullableMap) {
   if (!joinsNotNullableMap) return void 0;
   const tableOf = /* @__PURE__ */ new Map();
   const order2 = [];
   const seen = /* @__PURE__ */ new Set();
-  for (const { path: path8, field, fieldType } of columns2) {
+  for (const { path: path8, field, fieldType } of columns3) {
     if (path8.length < 2) continue;
     const key = path8[0];
     if (!seen.has(key)) {
@@ -29107,13 +29179,13 @@ function resolveNullableObjectPaths(columns2, joinsNotNullableMap) {
   }
   return result;
 }
-function nullablePathTargets(columns2, nullableObjectPaths) {
+function nullablePathTargets(columns3, nullableObjectPaths) {
   const targets = new Array(nullableObjectPaths.length);
   for (let i2 = 0; i2 < nullableObjectPaths.length; ++i2) {
     const key = nullableObjectPaths[i2];
     const leaves = [];
-    for (let j = 0; j < columns2.length; ++j) {
-      const cp2 = columns2[j].path;
+    for (let j = 0; j < columns3.length; ++j) {
+      const cp2 = columns3[j].path;
       if (cp2.length > 1 && cp2[0] === key) leaves.push(j);
     }
     targets[i2] = {
@@ -29124,15 +29196,15 @@ function nullablePathTargets(columns2, nullableObjectPaths) {
   return targets;
 }
 var FnConstructor = Object.getPrototypeOf(() => null).constructor;
-function makeJitQueryMapperInner(columns2, nullableObjectPaths) {
+function makeJitQueryMapperInner(columns3, nullableObjectPaths) {
   const preFn = [];
   const fn2 = [];
-  fn2.push(`const [ ${columns2.map((_, i2) => `c${i2}`).join(", ")} ] = rows[i];`);
+  fn2.push(`const [ ${columns3.map((_, i2) => `c${i2}`).join(", ")} ] = rows[i];`);
   const descendantIds = {};
   const nullableKeys = new Set(nullableObjectPaths ?? []);
-  const decodes = new Array(columns2.length);
-  for (let idx = 0; idx < columns2.length; ++idx) {
-    const { field, fieldType, path: path8, codec: codec2, arrayDimensions } = columns2[idx];
+  const decodes = new Array(columns3.length);
+  for (let idx = 0; idx < columns3.length; ++idx) {
+    const { field, fieldType, path: path8, codec: codec2, arrayDimensions } = columns3[idx];
     let decoder;
     let decoderStr;
     let decoderFieldDestructure;
@@ -29166,8 +29238,8 @@ function makeJitQueryMapperInner(columns2, nullableObjectPaths) {
   }
   fn2.push(`mapped[i] = {`);
   let currentObjectPath = [];
-  for (let idx = 0; idx < columns2.length; ++idx) {
-    const { path: path8 } = columns2[idx];
+  for (let idx = 0; idx < columns3.length; ++idx) {
+    const { path: path8 } = columns3[idx];
     const jsonPath2 = path8.map((e2) => JSON.stringify(e2));
     const decodedValue = decodes[idx];
     const objectPath = path8.slice(0, -1);
@@ -29188,15 +29260,15 @@ function makeJitQueryMapperInner(columns2, nullableObjectPaths) {
 		${fn2.join("\n		")}
 	}`;
 }
-function makeJitQueryMapper(columns2, nullableObjectPaths) {
+function makeJitQueryMapper(columns3, nullableObjectPaths) {
   const internals = `	"use strict";
 	const { columns } = this;
 	const { length } = rows;
 	const mapped = new Array(length);
-	${makeJitQueryMapperInner(columns2, nullableObjectPaths)}
+	${makeJitQueryMapperInner(columns3, nullableObjectPaths)}
 	return mapped;
 	//# sourceURL=drizzle:jit-query-mapper`;
-  return Object.assign(new FnConstructor("rows", internals).bind({ columns: columns2 }), { body: `function jitQueryMapper (rows) {
+  return Object.assign(new FnConstructor("rows", internals).bind({ columns: columns3 }), { body: `function jitQueryMapper (rows) {
 ${internals}
 }` });
 }
@@ -29215,10 +29287,10 @@ function jitCompatCheck(isEnabled3) {
     return false;
   }
 }
-function makeDefaultQueryMapper(columns2, nullableObjectPaths) {
-  const interpretedData = new Array(columns2.length);
-  for (let i2 = 0; i2 < columns2.length; ++i2) {
-    const { field, fieldType, codec: codec2, arrayDimensions } = columns2[i2];
+function makeDefaultQueryMapper(columns3, nullableObjectPaths) {
+  const interpretedData = new Array(columns3.length);
+  for (let i2 = 0; i2 < columns3.length; ++i2) {
+    const { field, fieldType, codec: codec2, arrayDimensions } = columns3[i2];
     let decoderSrc;
     switch (fieldType) {
       case "Column":
@@ -29238,15 +29310,15 @@ function makeDefaultQueryMapper(columns2, nullableObjectPaths) {
     else decoder = codec2 ? (v2) => decoderSrc.mapFromDriverValue(codec2(v2, arrayDimensions)) : (v2) => decoderSrc.mapFromDriverValue(v2);
     interpretedData[i2] = decoder;
   }
-  const targets = nullableObjectPaths?.length ? nullablePathTargets(columns2, nullableObjectPaths) : void 0;
+  const targets = nullableObjectPaths?.length ? nullablePathTargets(columns3, nullableObjectPaths) : void 0;
   return ((rows) => {
     const { length: rowLength } = rows;
     const output3 = new Array(rowLength);
     for (let j = 0; j < rowLength; ++j) {
       const row = rows[j];
       const result = {};
-      for (let i2 = 0; i2 < columns2.length; ++i2) {
-        const { path: path8 } = columns2[i2];
+      for (let i2 = 0; i2 < columns3.length; ++i2) {
+        const { path: path8 } = columns3[i2];
         let node3 = result;
         for (let p3 = 0; p3 < path8.length; ++p3) {
           const pathChunk = path8[p3];
@@ -29480,9 +29552,9 @@ var TableAliasProxyHandler = class {
     if (prop === Table.Symbol.Name) return this.alias;
     if (this.replaceOriginalName && prop === Table.Symbol.OriginalName) return this.alias;
     if (prop === Table.Symbol.Columns) {
-      const columns2 = target[Table.Symbol.Columns];
-      if (!columns2) return columns2;
-      return isChunk(target, chunkKindOf(target), chunkKinds.view) ? this.aliasSelection(columns2, receiver) : this.getProxiedColumns(columns2, receiver);
+      const columns3 = target[Table.Symbol.Columns];
+      if (!columns3) return columns3;
+      return isChunk(target, chunkKindOf(target), chunkKinds.view) ? this.aliasSelection(columns3, receiver) : this.getProxiedColumns(columns3, receiver);
     }
     if (prop === ViewBaseConfig) {
       const config3 = target[ViewBaseConfig];
@@ -29498,8 +29570,8 @@ var TableAliasProxyHandler = class {
     }
     const value = target[prop];
     if (isChunk(value, chunkKindOf(value), chunkKinds.column)) {
-      const columns2 = target[Table.Symbol.Columns];
-      if (typeof prop === "string" && columns2?.[prop] === value) return this.getProxiedColumns(columns2, receiver)[prop];
+      const columns3 = target[Table.Symbol.Columns];
+      if (typeof prop === "string" && columns3?.[prop] === value) return this.getProxiedColumns(columns3, receiver)[prop];
       const memo3 = this.memo ??= /* @__PURE__ */ new WeakMap();
       let result = memo3.get(value);
       if (result === void 0) memo3.set(value, result = this.aliasColumn(value, receiver));
@@ -29516,10 +29588,10 @@ var TableAliasProxyHandler = class {
     if (result === void 0) memo3.set(selection, result = new Proxy(selection, new ViewSelectionAliasProxyHandler(receiver, selection, this.ignoreColumnAlias)));
     return result;
   }
-  getProxiedColumns(columns2, receiver) {
+  getProxiedColumns(columns3, receiver) {
     if (this.proxiedColumns) return this.proxiedColumns;
     const proxiedColumns = {};
-    for (const key of Object.keys(columns2)) proxiedColumns[key] = this.aliasColumn(columns2[key], receiver);
+    for (const key of Object.keys(columns3)) proxiedColumns[key] = this.aliasColumn(columns3[key], receiver);
     return this.proxiedColumns = proxiedColumns;
   }
 };
@@ -30978,12 +31050,12 @@ function buildRqbColumn(tableRef, field, key, inJson, selection, tableTsName, co
     subqueryDecoder
   });
 }
-function buildRqbColumns(tableRef, columns2, selection, inJson, tableTsName, codecs, collectTo, columnsConfig) {
+function buildRqbColumns(tableRef, columns3, selection, inJson, tableTsName, codecs, collectTo, columnsConfig) {
   const start = collectTo.length;
   if (!columnsConfig) {
-    for (const k of Object.keys(columns2)) {
+    for (const k of Object.keys(columns3)) {
       if (collectTo.length > start) collectTo.push(commonStringChunks[", "]);
-      buildRqbColumn(tableRef, columns2[k], k, inJson, selection, tableTsName, codecs, collectTo);
+      buildRqbColumn(tableRef, columns3[k], k, inJson, selection, tableTsName, codecs, collectTo);
     }
     return true;
   }
@@ -30994,13 +31066,13 @@ function buildRqbColumns(tableRef, columns2, selection, inJson, tableTsName, cod
     colSelectionMode = colSelectionMode || v2;
     if (v2) {
       if (collectTo.length > start) collectTo.push(commonStringChunks[", "]);
-      buildRqbColumn(tableRef, columns2[k], k, inJson, selection, tableTsName, codecs, collectTo);
+      buildRqbColumn(tableRef, columns3[k], k, inJson, selection, tableTsName, codecs, collectTo);
     }
   }
-  if (colSelectionMode === false) for (const k of Object.keys(columns2)) {
+  if (colSelectionMode === false) for (const k of Object.keys(columns3)) {
     if (columnsConfig[k] === false) continue;
     if (collectTo.length > start) collectTo.push(commonStringChunks[", "]);
-    buildRqbColumn(tableRef, columns2[k], k, inJson, selection, tableTsName, codecs, collectTo);
+    buildRqbColumn(tableRef, columns3[k], k, inJson, selection, tableTsName, codecs, collectTo);
   }
   return collectTo.length > start;
 }
@@ -31168,10 +31240,10 @@ var ForeignKeyBuilder = class {
   _onDelete;
   constructor(config3, actions) {
     this.reference = () => {
-      const { name: name2, columns: columns2, foreignColumns } = config3();
+      const { name: name2, columns: columns3, foreignColumns } = config3();
       return {
         name: name2,
-        columns: columns2,
+        columns: columns3,
         foreignTable: foreignColumns[0].table,
         foreignColumns
       };
@@ -31210,8 +31282,8 @@ var ForeignKey = class {
     this.onDelete = builder._onDelete;
   }
   getName() {
-    const { name: name2, columns: columns2, foreignColumns } = this.reference();
-    const columnNames = columns2.map((column) => column.name);
+    const { name: name2, columns: columns3, foreignColumns } = this.reference();
+    const columnNames = columns3.map((column) => column.name);
     const foreignColumnNames = foreignColumns.map((column) => column.name);
     const chunks = [
       this.table[TableName],
@@ -31228,10 +31300,10 @@ var ForeignKey = class {
 function foreignKey(config3) {
   function mappedConfig() {
     if (typeof config3 === "function") {
-      const { name: name2, columns: columns2, foreignColumns } = config3();
+      const { name: name2, columns: columns3, foreignColumns } = config3();
       return {
         name: name2,
-        columns: columns2,
+        columns: columns3,
         foreignColumns
       };
     }
@@ -32036,10 +32108,10 @@ var SQLiteTable = class extends Table {
   /** @internal */
   [Table.Symbol.ExtraConfigBuilder] = void 0;
 };
-function sqliteTableBase(name2, columns2, extraConfig, schema, casing, baseName = name2) {
+function sqliteTableBase(name2, columns3, extraConfig, schema, casing, baseName = name2) {
   const casingFn = getCasingFn(casing);
   const rawTable = new SQLiteTable(name2, schema, baseName);
-  const parsedColumns = typeof columns2 === "function" ? columns2(getSQLiteColumnBuilders()) : columns2;
+  const parsedColumns = typeof columns3 === "function" ? columns3(getSQLiteColumnBuilders()) : columns3;
   const builtColumns = Object.fromEntries(Object.entries(parsedColumns).map(([name3, colBuilderBase]) => {
     const colBuilder = colBuilderBase;
     colBuilder.setName(name3, casingFn);
@@ -32054,7 +32126,7 @@ function sqliteTableBase(name2, columns2, extraConfig, schema, casing, baseName 
   return table;
 }
 function sqliteTableWithCasing(casing) {
-  return (name2, columns2, extraConfig) => sqliteTableBase(name2, columns2, extraConfig, void 0, casing);
+  return (name2, columns3, extraConfig) => sqliteTableBase(name2, columns3, extraConfig, void 0, casing);
 }
 var sqliteTable = sqliteTableWithCasing(void 0);
 
@@ -32105,8 +32177,8 @@ var IndexBuilderOn = class {
     this.name = name2;
     this.unique = unique;
   }
-  on(...columns2) {
-    return new IndexBuilder(this.name, columns2, this.unique);
+  on(...columns3) {
+    return new IndexBuilder(this.name, columns3, this.unique);
   }
 };
 var IndexBuilder = class {
@@ -32116,10 +32188,10 @@ var IndexBuilder = class {
   }
   /** @internal */
   config;
-  constructor(name2, columns2, unique) {
+  constructor(name2, columns3, unique) {
     this.config = {
       name: name2,
-      columns: columns2,
+      columns: columns3,
       unique,
       where: void 0
     };
@@ -32172,8 +32244,8 @@ var PrimaryKeyBuilder = class {
   columns;
   /** @internal */
   name;
-  constructor(columns2, name2) {
-    this.columns = columns2;
+  constructor(columns3, name2) {
+    this.columns = columns3;
     this.name = name2;
   }
   /** @internal */
@@ -32190,9 +32262,9 @@ var PrimaryKey = class {
   columns;
   name;
   isNameExplicit;
-  constructor(table, columns2, name2) {
+  constructor(table, columns3, name2) {
     this.table = table;
-    this.columns = columns2;
+    this.columns = columns3;
     this.name = name2;
     this.isNameExplicit = !!name2;
   }
@@ -32525,9 +32597,9 @@ var SQLiteDialect = class {
     return sql`${leftChunk}${operatorChunk}${rightChunk}${orderBySql}${limitSql}${offsetSql}`;
   }
   buildInsertQuery({ table, values: valuesOrSelect, onConflict, returning, withList, select, columnList, useSelectionCastCodecs }) {
-    const columns2 = table[Table.Symbol.Columns];
-    const colEntries = columnList ? columnList.map((name2) => [name2, columns2[name2]]) : Object.entries(columns2);
-    const colEntriesFiltered = select && !is(valuesOrSelect, SQL) ? Object.keys(valuesOrSelect.getSelectedFields()).map((key) => [key, columns2[key]]) : colEntries.filter(([_, col]) => !col.shouldDisableInsert());
+    const columns3 = table[Table.Symbol.Columns];
+    const colEntries = columnList ? columnList.map((name2) => [name2, columns3[name2]]) : Object.entries(columns3);
+    const colEntriesFiltered = select && !is(valuesOrSelect, SQL) ? Object.keys(valuesOrSelect.getSelectedFields()).map((key) => [key, columns3[key]]) : colEntries.filter(([_, col]) => !col.shouldDisableInsert());
     const insertOrderArr = new Array(colEntriesFiltered.length * 2 + 1);
     let writeIdx = 0;
     insertOrderArr[writeIdx++] = commonStringChunks["("];
@@ -33214,19 +33286,19 @@ var SQLiteSelectBase = class extends TypedQueryBuilder {
     this.config.having = having;
     return this;
   }
-  groupBy(...columns2) {
-    if (typeof columns2[0] === "function") {
-      const groupBy = columns2[0](new Proxy(this.config.fields, new SelectionProxyHandler({
+  groupBy(...columns3) {
+    if (typeof columns3[0] === "function") {
+      const groupBy = columns3[0](new Proxy(this.config.fields, new SelectionProxyHandler({
         sqlAliasedBehavior: "alias",
         sqlBehavior: "sql"
       })));
       this.config.groupBy = Array.isArray(groupBy) ? groupBy : [groupBy];
-    } else this.config.groupBy = columns2;
+    } else this.config.groupBy = columns3;
     return this;
   }
-  orderBy(...columns2) {
-    if (typeof columns2[0] === "function") {
-      const orderBy = columns2[0](new Proxy(this.config.fields, new SelectionProxyHandler({
+  orderBy(...columns3) {
+    if (typeof columns3[0] === "function") {
+      const orderBy = columns3[0](new Proxy(this.config.fields, new SelectionProxyHandler({
         sqlAliasedBehavior: "alias",
         sqlBehavior: "sql"
       })));
@@ -33234,7 +33306,7 @@ var SQLiteSelectBase = class extends TypedQueryBuilder {
       if (this.config.setOperators.length > 0) this.config.setOperators.at(-1).orderBy = orderByArray;
       else this.config.orderBy = orderByArray;
     } else {
-      const orderByArray = columns2;
+      const orderByArray = columns3;
       if (this.config.setOperators.length > 0) this.config.setOperators.at(-1).orderBy = orderByArray;
       else this.config.orderBy = orderByArray;
     }
@@ -33680,16 +33752,16 @@ var SQLiteDeleteBase = class {
     this.config.where = where;
     return this;
   }
-  orderBy(...columns2) {
-    if (typeof columns2[0] === "function") {
-      const orderBy = columns2[0](new Proxy(this.config.table[Table.Symbol.Columns], new SelectionProxyHandler({
+  orderBy(...columns3) {
+    if (typeof columns3[0] === "function") {
+      const orderBy = columns3[0](new Proxy(this.config.table[Table.Symbol.Columns], new SelectionProxyHandler({
         sqlAliasedBehavior: "alias",
         sqlBehavior: "sql"
       })));
       const orderByArray = Array.isArray(orderBy) ? orderBy : [orderBy];
       this.config.orderBy = orderByArray;
     } else {
-      const orderByArray = columns2;
+      const orderByArray = columns3;
       this.config.orderBy = orderByArray;
     }
     return this;
@@ -34076,16 +34148,16 @@ var SQLiteUpdateBase = class {
     this.config.where = where;
     return this;
   }
-  orderBy(...columns2) {
-    if (typeof columns2[0] === "function") {
-      const orderBy = columns2[0](new Proxy(this.config.table[Table.Symbol.Columns], new SelectionProxyHandler({
+  orderBy(...columns3) {
+    if (typeof columns3[0] === "function") {
+      const orderBy = columns3[0](new Proxy(this.config.table[Table.Symbol.Columns], new SelectionProxyHandler({
         sqlAliasedBehavior: "alias",
         sqlBehavior: "sql"
       })));
       const orderByArray = Array.isArray(orderBy) ? orderBy : [orderBy];
       this.config.orderBy = orderByArray;
     } else {
-      const orderByArray = columns2;
+      const orderByArray = columns3;
       this.config.orderBy = orderByArray;
     }
     return this;
@@ -34268,8 +34340,8 @@ var SQLiteAsyncDatabase = class {
     function update(table) {
       return new SQLiteUpdateBuilder(table, self2.session, self2.dialect, queries, SQLiteAsyncUpdateBase);
     }
-    function insert(into, ...columns2) {
-      return new SQLiteInsertBuilder(into, self2.session, self2.dialect, queries, columns2.length ? columns2 : void 0, SQLiteAsyncInsertBase);
+    function insert(into, ...columns3) {
+      return new SQLiteInsertBuilder(into, self2.session, self2.dialect, queries, columns3.length ? columns3 : void 0, SQLiteAsyncInsertBase);
     }
     function delete_(from) {
       return new SQLiteAsyncDeleteBase(from, self2.session, self2.dialect, queries);
@@ -34328,8 +34400,8 @@ var SQLiteAsyncDatabase = class {
     return new SQLiteUpdateBuilder(table, this.session, this.dialect, void 0, SQLiteAsyncUpdateBase);
   }
   $cache;
-  insert(into, ...columns2) {
-    return new SQLiteInsertBuilder(into, this.session, this.dialect, void 0, columns2.length ? columns2 : void 0, SQLiteAsyncInsertBase);
+  insert(into, ...columns3) {
+    return new SQLiteInsertBuilder(into, this.session, this.dialect, void 0, columns3.length ? columns3 : void 0, SQLiteAsyncInsertBase);
   }
   /**
   * Creates a delete query.
@@ -34677,32 +34749,32 @@ function getMigrationsToRun(params) {
 
 // ../node_modules/drizzle-orm/up-migrations/utils.js
 var GET_VERSION_FOR = {
-  mysql: (columns2) => {
-    if (columns2.includes("name")) return 1;
+  mysql: (columns3) => {
+    if (columns3.includes("name")) return 1;
     return 0;
   },
-  pg: (columns2) => {
-    if (columns2.includes("name")) return 1;
+  pg: (columns3) => {
+    if (columns3.includes("name")) return 1;
     return 0;
   },
-  effect: (columns2) => {
-    if (columns2.includes("name")) return 1;
+  effect: (columns3) => {
+    if (columns3.includes("name")) return 1;
     return 0;
   },
-  mssql: (columns2) => {
-    if (columns2.includes("name")) return 1;
+  mssql: (columns3) => {
+    if (columns3.includes("name")) return 1;
     return 0;
   },
-  cockroach: (columns2) => {
-    if (columns2.includes("name")) return 1;
+  cockroach: (columns3) => {
+    if (columns3.includes("name")) return 1;
     return 0;
   },
-  singlestore: (columns2) => {
-    if (columns2.includes("name")) return 1;
+  singlestore: (columns3) => {
+    if (columns3.includes("name")) return 1;
     return 0;
   },
-  sqlite: (columns2) => {
-    if (columns2.includes("name")) return 1;
+  sqlite: (columns3) => {
+    if (columns3.includes("name")) return 1;
     return 0;
   }
 };
@@ -35223,6 +35295,8 @@ var autopilotDecisions = sqliteTable(
     kind: text("kind", { enum: ["set-target", "no-change", "suspended"] }).notNull(),
     reason: text("reason").notNull(),
     applied: integer2("applied", { mode: "boolean" }).notNull(),
+    /** A dry run: decided as if active, but nothing was sent to the Pod. */
+    dryRun: integer2("dry_run", { mode: "boolean" }).notNull().default(false),
     error: text("error"),
     /** Inputs snapshot for replay and tuning. */
     inputs: text("inputs").notNull(),
@@ -35254,15 +35328,34 @@ var systemSamples = sqliteTable(
     check2("system_samples_reason", sql`${table.reason} IN ('interval', 'before-reboot')`)
   ]
 );
+var healthChecks = sqliteTable(
+  "health_checks",
+  {
+    id: integer2("id").primaryKey({ autoIncrement: true }),
+    /** Epoch seconds. */
+    at: integer2("at").notNull(),
+    component: text("component").notNull(),
+    status: text("status", { enum: ["ok", "degraded", "failed"] }).notNull(),
+    message: text("message").notNull()
+  },
+  (table) => [
+    index("health_checks_component_at_idx").on(table.component, table.at),
+    check2("health_checks_status", sql`${table.status} IN ('ok', 'degraded', 'failed')`)
+  ]
+);
 
 // src/db/repositories/autopilot.ts
 var ParamsSchema = external_exports.strictObject({
+  /** Absent in rows saved before dry run existed; then the `enabled` column says it. */
+  mode: external_exports.enum(AUTOPILOT_MODES).optional(),
   maxDeltaF: external_exports.number().int(),
   rules: external_exports.strictObject({
     phaseCurve: external_exports.boolean(),
     elevatedHeartRate: external_exports.boolean(),
     preWake: external_exports.boolean()
   }),
+  /** Absent in rows saved before this setting existed; then the old behaviour. */
+  manualHold: external_exports.enum(MANUAL_HOLDS).optional(),
   pausedUntil: external_exports.number().int()
 });
 var ControllerStateSchema = external_exports.strictObject({
@@ -35278,16 +35371,24 @@ function getAutopilotConfig(db3, side) {
   const row = db3.select().from(autopilotConfig).where(eq(autopilotConfig.side, side)).get();
   if (!row) return SideAutopilotConfigSchema.parse(DEFAULT_SIDE_AUTOPILOT_CONFIG);
   const params = ParamsSchema.parse(JSON.parse(row.params));
-  return SideAutopilotConfigSchema.parse({ enabled: row.enabled, profile: row.profile, ...params });
+  const {
+    mode = row.enabled ? "active" : "off",
+    manualHold = "until-schedule-change",
+    ...rest
+  } = params;
+  return SideAutopilotConfigSchema.parse({ mode, manualHold, profile: row.profile, ...rest });
 }
 function saveAutopilotConfig(db3, side, config3) {
   const row = {
     side,
-    enabled: config3.enabled,
+    // Only an active side is "enabled" to code that predates dry run, so a rollback never acts on one.
+    enabled: config3.mode === "active",
     profile: config3.profile,
     params: JSON.stringify({
+      mode: config3.mode,
       maxDeltaF: config3.maxDeltaF,
       rules: config3.rules,
+      manualHold: config3.manualHold,
       pausedUntil: config3.pausedUntil
     })
   };
@@ -35322,11 +35423,11 @@ function pruneDecisions(db3, before) {
 }
 
 // src/db/repositories/metrics.ts
-function inRange(range, columns2) {
+function inRange(range, columns3) {
   const conditions = [];
-  if (range.side !== void 0) conditions.push(eq(columns2.side, range.side));
-  if (range.from !== void 0) conditions.push(gte(columns2.from, range.from));
-  if (range.to !== void 0) conditions.push(lte(columns2.to, range.to));
+  if (range.side !== void 0) conditions.push(eq(columns3.side, range.side));
+  if (range.from !== void 0) conditions.push(gte(columns3.from, range.from));
+  if (range.to !== void 0) conditions.push(lte(columns3.to, range.to));
   return and(...conditions);
 }
 function parseIntervals(column, json3) {
@@ -35377,6 +35478,9 @@ function listSleepRecords(db3, range) {
 }
 function deleteSleepRecord(db3, id) {
   db3.delete(sleepRecords).where(eq(sleepRecords.id, id)).run();
+}
+function latestVitalsAt(db3) {
+  return db3.select({ latest: max(vitals.timestamp) }).from(vitals).get()?.latest ?? null;
 }
 function listVitals(db3, range) {
   const rows = db3.select().from(vitals).where(inRange(range, { side: vitals.side, from: vitals.timestamp, to: vitals.timestamp })).orderBy(asc(vitals.timestamp)).all();
@@ -35440,13 +35544,13 @@ function prunePresenceEvents(db3, before) {
   db3.delete(presenceEvents).where(lt(presenceEvents.timestamp, before)).run();
 }
 function presenceEventsAround(db3, side, range) {
-  const columns2 = {
+  const columns3 = {
     side: presenceEvents.side,
     timestamp: presenceEvents.timestamp,
     present: presenceEvents.present
   };
-  const before = db3.select(columns2).from(presenceEvents).where(and(eq(presenceEvents.side, side), lt(presenceEvents.timestamp, range.from))).orderBy(desc(presenceEvents.timestamp), desc(presenceEvents.id)).get();
-  const inside = db3.select(columns2).from(presenceEvents).where(
+  const before = db3.select(columns3).from(presenceEvents).where(and(eq(presenceEvents.side, side), lt(presenceEvents.timestamp, range.from))).orderBy(desc(presenceEvents.timestamp), desc(presenceEvents.id)).get();
+  const inside = db3.select(columns3).from(presenceEvents).where(
     and(
       eq(presenceEvents.side, side),
       gte(presenceEvents.timestamp, range.from),
@@ -35708,7 +35812,10 @@ function sleepOnsetAt(events, at3, resetSeconds) {
 
 // src/autopilot/runner.ts
 var HOUR2 = 3600;
-var MANUAL_SUSPEND_SECONDS = HOUR2;
+function manualHoldUntil(hold, now3, nextScheduleEventAt) {
+  if (hold === "until-schedule-change") return Math.max(now3 + HOUR2, nextScheduleEventAt ?? 0);
+  return now3 + MANUAL_HOLD_SECONDS[hold];
+}
 var RETENTION_SECONDS = 180 * 86400;
 function temperaturePauseActive(settings2, side, now3) {
   const override = settings2[side].scheduleOverrides.temperatureSchedules;
@@ -35762,7 +35869,7 @@ var AutopilotRunner = class {
     const context2 = this.deps.loadContext();
     const status = (await this.deps.driver.getStatus())[side];
     const baselineF = scheduledTargetAt(context2, side, now3);
-    if (!config3.enabled) {
+    if (config3.mode === "off") {
       await this.restoreAfterDisable(
         side,
         previous,
@@ -35772,11 +35879,23 @@ var AutopilotRunner = class {
       );
       return;
     }
+    const dryRun = config3.mode === "dry-run";
+    if (dryRun)
+      await this.restoreAfterDisable(
+        side,
+        previous,
+        status.targetTemperatureF,
+        status.currentTemperatureF,
+        baselineF
+      );
     const parameters = { ...PROFILE_PARAMETERS[config3.profile], maxDeltaF: config3.maxDeltaF };
     let state = previous?.state ?? INITIAL_STATE;
-    const deviceTargetF = status.targetTemperatureF;
+    if (!dryRun && previous?.row.dryRun === true) state = { ...state, lastAppliedTargetF: null };
+    const realTargetF = status.targetTemperatureF;
+    const deviceTargetF = dryRun && previous?.row.dryRun === true && previous.row.baselineF === baselineF && state.lastAppliedTargetF !== null ? state.lastAppliedTargetF : realTargetF;
     const settings2 = context2.settings;
     const end = nightEnd(context2, side, now3);
+    const changedByHand = dryRun ? realTargetF !== baselineF && realTargetF !== previous?.row.deviceTargetF : realTargetF !== baselineF && realTargetF !== state.lastAppliedTargetF;
     let suspension;
     if (!isSystemDateValid(now3)) suspension = "clock-not-set";
     else if (!status.isOn) suspension = "powered-off";
@@ -35786,16 +35905,16 @@ var AutopilotRunner = class {
     else if (config3.pausedUntil > now3) suspension = "paused";
     else if (baselineF === void 0) suspension = "no-schedule";
     else if (now3 < state.manualSuspendUntil) suspension = "manual-override";
-    else if (deviceTargetF !== baselineF && deviceTargetF !== state.lastAppliedTargetF) {
+    else if (changedByHand) {
       state = {
         ...state,
-        manualSuspendUntil: Math.max(now3 + MANUAL_SUSPEND_SECONDS, end.nextEventAt ?? 0),
-        lastAppliedTargetF: deviceTargetF
+        manualSuspendUntil: manualHoldUntil(config3.manualHold, now3, end.nextEventAt),
+        lastAppliedTargetF: realTargetF
       };
       suspension = "manual-override";
     }
     const events = presenceEventsAround(db3, side, { from: now3 - 16 * HOUR2, to: now3 });
-    const presence = presenceAt(events, now3);
+    const presence2 = presenceAt(events, now3);
     const sleepOnset = sleepOnsetAt(events, now3, parameters.absentResetMin * 60);
     const heartRates = listVitals(db3, {
       side,
@@ -35808,8 +35927,8 @@ var AutopilotRunner = class {
       now: now3,
       baselineF: baselineF ?? deviceTargetF,
       deviceTargetF,
-      present: presence.present,
-      absentForSeconds: presence.present || presence.since === void 0 ? 0 : now3 - presence.since,
+      present: presence2.present,
+      absentForSeconds: presence2.present || presence2.since === void 0 ? 0 : now3 - presence2.since,
       sleepOnset,
       plannedWake: end.plannedWake,
       alarm: end.alarm,
@@ -35820,8 +35939,11 @@ var AutopilotRunner = class {
       side,
       decidedAt: now3,
       baselineF: baselineF ?? null,
-      deviceTargetF,
+      // What the Pod really holds; for a dry run the target Autopilot would have left it at is
+      // in `inputs`.
+      deviceTargetF: realTargetF,
       deviceCurrentF: status.currentTemperatureF,
+      dryRun,
       inputs: { ...inputs, heartRates: heartRates.length, profile: config3.profile }
     };
     if (decision.kind === "suspended") {
@@ -35853,6 +35975,20 @@ var AutopilotRunner = class {
         ...offsetColumns,
         newTargetF: null,
         kind: "no-change",
+        reason: decision.reason,
+        applied: false,
+        error: null,
+        state: decision.state
+      });
+      this.state[side] = { at: now3, error: void 0 };
+      return;
+    }
+    if (dryRun) {
+      recordDecision(db3, {
+        ...base,
+        ...offsetColumns,
+        newTargetF: decision.targetF,
+        kind: "set-target",
         reason: decision.reason,
         applied: false,
         error: null,
@@ -35919,6 +36055,7 @@ var AutopilotRunner = class {
       kind: "set-target",
       reason: "restore-baseline",
       applied: true,
+      dryRun: false,
       error: null,
       inputs: { now: now3, baselineF, deviceTargetF },
       state: { ...INITIAL_STATE, lastAppliedTargetF: baselineF }
@@ -40344,8 +40481,12 @@ var DriverMonitor = class {
     const status = await this.driver.getStatus();
     const gestures = changedGestures(this.latestStatus, status);
     this.latestStatus = status;
-    if (this.currentState.kind !== "healthy")
-      this.currentState = { kind: "healthy", since: this.now() };
+    const now3 = this.now();
+    this.currentState = {
+      kind: "healthy",
+      since: this.currentState.kind === "healthy" ? this.currentState.since : now3,
+      lastPollAt: now3
+    };
     this.emit({ kind: "status", status });
     for (const { side, gesture } of gestures) this.emit({ kind: "gesture", side, gesture });
   }
@@ -45008,11 +45149,14 @@ function composeDeviceStatus(status, context2) {
 }
 
 // src/system/health.ts
-var component = (name2, status, message, since = null) => ({
+var STALE_STATUS_READ_SECONDS = 60;
+var STALE_VITALS_SECONDS = 20 * 60;
+var component = (name2, status, message, since = null, lastOutputAt = null) => ({
   name: name2,
   status,
   message,
-  since
+  since,
+  lastOutputAt
 });
 function buildHealth(inputs) {
   const components = [component("http", "ok", "responding")];
@@ -45041,9 +45185,18 @@ function buildHealth(inputs) {
     );
   else components.push(component("driver", "failed", driver2.reason, driver2.since));
   const { monitor: monitor2 } = inputs;
-  if (monitor2.kind === "healthy")
-    components.push(component("driverMonitor", "ok", "polling", monitor2.since));
-  else if (monitor2.kind === "starting")
+  if (monitor2.kind === "healthy") {
+    const silentFor = inputs.now - monitor2.lastPollAt;
+    components.push(
+      silentFor > STALE_STATUS_READ_SECONDS ? component(
+        "driverMonitor",
+        "degraded",
+        `no status read for ${String(silentFor)} s`,
+        monitor2.since,
+        monitor2.lastPollAt
+      ) : component("driverMonitor", "ok", "polling", monitor2.since, monitor2.lastPollAt)
+    );
+  } else if (monitor2.kind === "starting")
     components.push(component("driverMonitor", "degraded", "no status read yet"));
   else components.push(component("driverMonitor", "failed", monitor2.reason, monitor2.since));
   const { scheduler: scheduler2 } = inputs;
@@ -45075,7 +45228,8 @@ function buildHealth(inputs) {
   if (!inputs.biometricsEnabled) {
     components.push(
       component("pythonVenv", "ok", "biometrics off"),
-      component("streamer", "ok", "biometrics off")
+      component("streamer", "ok", "biometrics off"),
+      component("vitals", "ok", "biometrics off")
     );
   } else {
     components.push(
@@ -45088,7 +45242,25 @@ function buildHealth(inputs) {
         "streamer",
         streamerStatus,
         streamer ? `${streamer.status}${streamer.message ? `: ${streamer.message}` : ""}` : "no report yet",
+        streamer?.updatedAt ?? null,
         streamer?.updatedAt ?? null
+      )
+    );
+    const { latestAt, someoneInBed } = inputs.vitals;
+    const readingAge = latestAt === null ? void 0 : inputs.now - latestAt;
+    components.push(
+      someoneInBed && (readingAge === void 0 || readingAge > STALE_VITALS_SECONDS) ? component(
+        "vitals",
+        "degraded",
+        readingAge === void 0 ? "someone is in bed but there are no readings yet" : `someone is in bed but the last reading was ${String(Math.floor(readingAge / 60))} min ago`,
+        null,
+        latestAt
+      ) : component(
+        "vitals",
+        "ok",
+        someoneInBed ? "reading" : "idle (nobody in bed)",
+        null,
+        latestAt
       )
     );
   }
@@ -45096,12 +45268,21 @@ function buildHealth(inputs) {
     inputs.wifiStrength > 0 ? component("wifi", "ok", `signal ${String(inputs.wifiStrength)}%`) : component("wifi", "degraded", "no active Wi-Fi network reported")
   );
   if (inputs.autopilot) {
+    const latestEvaluation = Math.max(0, ...Object.values(inputs.autopilot).map((side) => side.at));
     const failing = Object.entries(inputs.autopilot).filter(([, side]) => side.error !== void 0);
     components.push(
-      failing.length === 0 ? component("autopilot", "ok", "running (each side follows its own setting)") : component(
+      failing.length === 0 ? component(
+        "autopilot",
+        "ok",
+        "running (each side follows its own setting)",
+        null,
+        latestEvaluation > 0 ? latestEvaluation : null
+      ) : component(
         "autopilot",
         "degraded",
-        failing.map(([side, entry]) => `${side}: ${entry.error ?? ""}`).join("; ")
+        failing.map(([side, entry]) => `${side}: ${entry.error ?? ""}`).join("; "),
+        null,
+        latestEvaluation
       )
     );
   }
@@ -45734,6 +45915,30 @@ function startBiometricsInstall(scriptPath) {
   child.unref();
 }
 
+// src/db/repositories/healthChecks.ts
+var columns2 = {
+  at: healthChecks.at,
+  component: healthChecks.component,
+  status: healthChecks.status,
+  message: healthChecks.message
+};
+function addHealthChecks(db3, rows) {
+  if (rows.length > 0)
+    db3.insert(healthChecks).values([...rows]).run();
+}
+function pruneHealthChecks(db3, before) {
+  db3.delete(healthChecks).where(lt(healthChecks.at, before)).run();
+}
+function healthChecksAround(db3, range) {
+  const components = db3.selectDistinct({ component: healthChecks.component }).from(healthChecks).where(lte(healthChecks.at, range.to)).all();
+  const before = components.flatMap(({ component: component2 }) => {
+    const row = db3.select(columns2).from(healthChecks).where(and(eq(healthChecks.component, component2), lt(healthChecks.at, range.from))).orderBy(desc(healthChecks.at), desc(healthChecks.id)).get();
+    return row ? [row] : [];
+  });
+  const inside = db3.select(columns2).from(healthChecks).where(and(gte(healthChecks.at, range.from), lte(healthChecks.at, range.to))).orderBy(asc(healthChecks.at), asc(healthChecks.id)).all();
+  return [...before, ...inside];
+}
+
 // src/system/samples.ts
 import { readFileSync as readFileSync3, statfsSync } from "node:fs";
 import os from "node:os";
@@ -45772,6 +45977,124 @@ function createSampler(deps2) {
       if (timer) return;
       recordInterval();
       timer = setInterval(recordInterval, SAMPLE_INTERVAL_MS);
+    },
+    stop: () => {
+      clearInterval(timer);
+      timer = void 0;
+    }
+  };
+}
+
+// src/system/healthHistory.ts
+var HEALTH_CHECK_INTERVAL_MS = 60 * 1e3;
+var HISTORY_SECONDS = 24 * 60 * 60;
+var RETENTION_SECONDS4 = 90 * 24 * 60 * 60;
+var COVERAGE_GAP_SECONDS = SAMPLE_INTERVAL_MS / 1e3 + 60;
+function uncoveredSpans(sampleTimes, from, to2) {
+  const edges = [from, ...sampleTimes.filter((at3) => at3 > from && at3 < to2), to2];
+  const gaps = [];
+  for (let index2 = 1; index2 < edges.length; index2++) {
+    const start = edges[index2 - 1] ?? from;
+    const end = edges[index2] ?? to2;
+    if (end - start > COVERAGE_GAP_SECONDS) gaps.push({ from: start, to: end });
+  }
+  return gaps;
+}
+function cutByGaps(segment, gaps) {
+  const pieces = [];
+  let cursor = segment.from;
+  for (const gap of gaps) {
+    if (gap.to <= cursor || gap.from >= segment.to) continue;
+    const gapFrom = Math.max(gap.from, cursor);
+    const gapTo = Math.min(gap.to, segment.to);
+    if (gapFrom > cursor) pieces.push({ ...segment, from: cursor, to: gapFrom });
+    pieces.push({ from: gapFrom, to: gapTo, status: "unrecorded", message: "" });
+    cursor = gapTo;
+  }
+  if (cursor < segment.to) pieces.push({ ...segment, from: cursor });
+  return pieces;
+}
+function merge2(segments) {
+  const merged = [];
+  for (const segment of segments) {
+    const last = merged.at(-1);
+    if (last?.status === segment.status && last.message === segment.message) last.to = segment.to;
+    else merged.push({ ...segment });
+  }
+  return merged;
+}
+function buildHealthHistory(input2) {
+  const { rows, sampleTimes, from, to: to2 } = input2;
+  const gaps = uncoveredSpans(sampleTimes, from, to2);
+  const names = [...new Set(rows.map((row) => row.component))];
+  const strips = names.map((component2) => {
+    const own2 = rows.filter((row) => row.component === component2);
+    const segments = [];
+    const firstAt = own2[0]?.at ?? to2;
+    if (firstAt > from)
+      segments.push(...cutByGaps({ from, to: firstAt, status: "unrecorded", message: "" }, gaps));
+    own2.forEach((row, index2) => {
+      const start = Math.max(row.at, from);
+      const end = own2[index2 + 1]?.at ?? to2;
+      if (end > start)
+        segments.push(
+          ...cutByGaps({ from: start, to: end, status: row.status, message: row.message }, gaps)
+        );
+    });
+    return { component: component2, segments: merge2(segments) };
+  });
+  const incidents = strips.flatMap(
+    (strip) => strip.segments.flatMap(
+      (segment) => segment.status === "degraded" || segment.status === "failed" ? [
+        {
+          component: strip.component,
+          status: segment.status,
+          message: segment.message,
+          from: segment.from,
+          to: segment.to === to2 ? null : segment.to
+        }
+      ] : []
+    )
+  ).sort((first, second) => second.from - first.from);
+  return { from, to: to2, strips, incidents };
+}
+function loadHealthHistory(db3, now3) {
+  const from = now3 - HISTORY_SECONDS;
+  return buildHealthHistory({
+    rows: healthChecksAround(db3, { from, to: now3 }),
+    sampleTimes: systemSamplesBetween(db3, { from, to: now3 }).map((sample) => sample.at),
+    from,
+    to: now3
+  });
+}
+function createHealthRecorder(deps2) {
+  const last = /* @__PURE__ */ new Map();
+  let timer;
+  const check3 = () => {
+    const at3 = deps2.now();
+    const changed = deps2.health().components.filter((component2) => last.get(component2.name) !== component2.status).map((component2) => ({
+      at: at3,
+      component: component2.name,
+      status: component2.status,
+      message: component2.message
+    }));
+    addHealthChecks(deps2.db, changed);
+    for (const row of changed) last.set(row.component, row.status);
+    pruneHealthChecks(deps2.db, at3 - RETENTION_SECONDS4);
+  };
+  const checkAndLog = () => {
+    try {
+      check3();
+    } catch (error63) {
+      console.error("Health check failed:", error63);
+    }
+  };
+  return {
+    check: check3,
+    start: () => {
+      if (timer) return;
+      checkAndLog();
+      timer = setInterval(checkAndLog, HEALTH_CHECK_INTERVAL_MS);
     },
     stop: () => {
       clearInterval(timer);
@@ -46921,7 +47244,7 @@ function sessionToJSON(session) {
 }
 
 // ../node_modules/@sentry/core/build/esm/utils/merge.js
-function merge2(initialObj, mergeObj, levels = 2) {
+function merge3(initialObj, mergeObj, levels = 2) {
   if (!mergeObj || typeof mergeObj !== "object" || levels <= 0) {
     return mergeObj;
   }
@@ -46931,7 +47254,7 @@ function merge2(initialObj, mergeObj, levels = 2) {
   const output3 = { ...initialObj };
   for (const key in mergeObj) {
     if (Object.prototype.hasOwnProperty.call(mergeObj, key)) {
-      output3[key] = merge2(output3[key], mergeObj[key], levels - 1);
+      output3[key] = merge3(output3[key], mergeObj[key], levels - 1);
     }
   }
   return output3;
@@ -47355,7 +47678,7 @@ var Scope = class _Scope {
    * Add data which will be accessible during event processing but won't get sent to Sentry.
    */
   setSDKProcessingMetadata(newData) {
-    this._sdkProcessingMetadata = merge2(this._sdkProcessingMetadata, newData, 2);
+    this._sdkProcessingMetadata = merge3(this._sdkProcessingMetadata, newData, 2);
     return this;
   }
   /**
@@ -48867,7 +49190,7 @@ function mergeScopeData(data, mergeData) {
   mergeAndOverwriteScopeData(data, "attributes", attributes);
   mergeAndOverwriteScopeData(data, "user", user);
   mergeAndOverwriteScopeData(data, "contexts", contexts);
-  data.sdkProcessingMetadata = merge2(data.sdkProcessingMetadata, sdkProcessingMetadata, 2);
+  data.sdkProcessingMetadata = merge3(data.sdkProcessingMetadata, sdkProcessingMetadata, 2);
   if (level) {
     data.level = level;
   }
@@ -48889,7 +49212,7 @@ function mergeScopeData(data, mergeData) {
   data.propagationContext = { ...data.propagationContext, ...propagationContext };
 }
 function mergeAndOverwriteScopeData(data, prop, mergeVal) {
-  data[prop] = merge2(data[prop], mergeVal, 1);
+  data[prop] = merge3(data[prop], mergeVal, 1);
 }
 function getCombinedScopeData(isolationScope, currentScope) {
   const scopeData = getGlobalScope().getScopeData();
@@ -52527,7 +52850,7 @@ function processBeforeSend(options, event, hint, onDrop, onIgnoredSpans) {
       }
       if (beforeSendSpan) {
         const processedRootSpanJson = applyBeforeSendSpanCallback(rootSpanJson, beforeSendSpan);
-        processedEvent = merge2(event, convertSpanJsonToTransactionEvent(processedRootSpanJson));
+        processedEvent = merge3(event, convertSpanJsonToTransactionEvent(processedRootSpanJson));
       }
       if (processedEvent.spans) {
         const processedSpans = [];
@@ -79544,7 +79867,7 @@ function nightSummary(deps2, side) {
     hrv: { average: average(hrvs), samples: hrvs.length },
     schedule,
     autopilot: {
-      enabled: getAutopilotConfig(deps2.db, side).enabled,
+      mode: getAutopilotConfig(deps2.db, side).mode,
       changes: decisions.flatMap(
         (row) => row.kind === "set-target" && row.applied && row.newTargetF !== null ? [
           {
@@ -79554,6 +79877,9 @@ function nightSummary(deps2, side) {
             reason: row.reason
           }
         ] : []
+      ),
+      wouldHaveChanged: decisions.flatMap(
+        (row) => row.dryRun && row.kind === "set-target" && row.newTargetF !== null ? [{ at: row.decidedAt, toF: row.newTargetF, reason: row.reason }] : []
       ),
       suspensions: [...suspensions].map(([reason, entry]) => ({ reason, ...entry })),
       failures: decisions.filter((row) => row.error !== null).length
@@ -79614,7 +79940,16 @@ function morningBrief(summary, display) {
     );
   }
   const { autopilot: autopilot2 } = summary;
-  if (!autopilot2.enabled && autopilot2.changes.length === 0) {
+  if (autopilot2.wouldHaveChanged.length > 0) {
+    const changes = autopilot2.wouldHaveChanged.map(
+      (change) => `${time3(change.at)} to ${temperature(change.toF)} (${REASON_TEXT[change.reason]})`
+    );
+    lines.push(
+      `Autopilot dry run: it would have made ${String(changes.length)} ${changes.length === 1 ? "change" : "changes"}: ${changes.join("; ")}. Nothing was sent to the Pod.`
+    );
+  } else if (autopilot2.mode === "dry-run") {
+    lines.push("Autopilot dry run: it would have made no changes. Nothing was sent to the Pod.");
+  } else if (autopilot2.mode === "off" && autopilot2.changes.length === 0) {
     lines.push("Autopilot was off.");
   } else if (autopilot2.changes.length === 0) {
     lines.push("Autopilot made no changes.");
@@ -79635,6 +79970,111 @@ function morningBrief(summary, display) {
   if (autopilot2.failures > 0)
     lines.push(`${String(autopilot2.failures)} Autopilot change(s) could not be sent to the Pod.`);
   return lines;
+}
+
+// src/autopilot/backtest.ts
+function presenceFromSleepRecords(db3, side, from, to2) {
+  return listSleepRecords(db3, { side, from, to: to2 }).flatMap((result) => result.status === "valid" ? result.record.presentIntervals : []).flatMap(([start, end]) => [
+    { side, timestamp: start, present: true },
+    { side, timestamp: end, present: false }
+  ]).sort((first, second) => first.timestamp - second.timestamp);
+}
+function replayNights(db3, options) {
+  const context2 = { settings: getSettings(db3), schedules: getSchedules(db3) };
+  const zone = context2.settings.timeZone;
+  const parameters = {
+    ...PROFILE_PARAMETERS[options.profile],
+    ...options.maxDeltaF === void 0 ? {} : { maxDeltaF: options.maxDeltaF }
+  };
+  const rules = options.rules ?? { phaseCurve: true, elevatedHeartRate: true, preWake: true };
+  const nights = [];
+  for (let day = DateTime.fromISO(options.from, { zone }); day <= DateTime.fromISO(options.to, { zone }); day = day.plus({ days: 1 })) {
+    const start = day.set({ hour: 12 }).toSeconds();
+    const end = start + 86400;
+    const stored = presenceEventsAround(db3, options.side, { from: start, to: end });
+    const events = stored.length > 0 ? stored : presenceFromSleepRecords(db3, options.side, start, end);
+    const vitals2 = listVitals(db3, { side: options.side, from: start - 12 * 3600, to: end });
+    let state = INITIAL_STATE;
+    let deviceTargetF;
+    let lastBaseline;
+    const replay = {
+      night: day.toISODate() ?? "",
+      inBed: events.some((event) => event.present),
+      evaluations: 0,
+      changes: [],
+      minOffsetF: 0,
+      maxOffsetF: 0
+    };
+    for (let now3 = start; now3 < end; now3 += 300) {
+      const baselineF = scheduledTargetAt(context2, options.side, now3);
+      if (baselineF === void 0) continue;
+      if (baselineF !== lastBaseline) deviceTargetF = baselineF;
+      lastBaseline = baselineF;
+      const presence2 = presenceAt(events, now3);
+      const sleepOnset = sleepOnsetAt(events, now3, parameters.absentResetMin * 60);
+      const wake = nightEnd(context2, options.side, now3);
+      const decision = decide({
+        now: now3,
+        parameters,
+        rules,
+        suspension: void 0,
+        baselineF,
+        deviceTargetF: deviceTargetF ?? baselineF,
+        present: presence2.present,
+        absentForSeconds: presence2.present || presence2.since === void 0 ? 0 : now3 - presence2.since,
+        sleepOnset,
+        plannedWake: wake.plannedWake,
+        alarm: wake.alarm,
+        heartRates: vitals2.flatMap(
+          (row) => row.timestamp <= now3 && row.timestamp >= (sleepOnset ?? now3 - 12 * 3600) && row.heartRate !== null && row.heartRate > 0 ? [{ timestamp: row.timestamp, heartRate: row.heartRate }] : []
+        ),
+        state
+      });
+      replay.evaluations++;
+      state = decision.state;
+      if (decision.kind === "suspended") continue;
+      replay.minOffsetF = Math.min(replay.minOffsetF, decision.desiredF - baselineF);
+      replay.maxOffsetF = Math.max(replay.maxOffsetF, decision.desiredF - baselineF);
+      if (decision.kind === "set-target") {
+        deviceTargetF = decision.targetF;
+        replay.changes.push({ at: now3, targetF: decision.targetF, reason: decision.reason });
+      }
+    }
+    nights.push(replay);
+  }
+  return nights;
+}
+
+// src/autopilot/controller.ts
+var DECISION_FRESH_SECONDS = 16 * 60;
+function whoControls(input2) {
+  const { config: config3, latest, isOn, awayMode, now: now3 } = input2;
+  if (isOn === void 0) return { kind: "unknown" };
+  if (awayMode) return { kind: "idle", reason: "away" };
+  if (!isOn) return { kind: "idle", reason: "off" };
+  if (config3.mode !== "active") return { kind: "schedule", reason: "watching" };
+  if (config3.pausedUntil > now3) return { kind: "you", reason: "paused", until: config3.pausedUntil };
+  if (!latest || now3 - latest.row.decidedAt > DECISION_FRESH_SECONDS)
+    return { kind: "schedule", reason: "watching" };
+  const { row, state } = latest;
+  if (row.kind === "suspended") {
+    if (row.reason === "manual-override" && state.manualSuspendUntil > now3)
+      return { kind: "you", reason: "manual-change", until: state.manualSuspendUntil };
+    if (row.reason === "alarm-active") return { kind: "schedule", reason: "alarm" };
+    if (row.reason === "schedule-override")
+      return { kind: "schedule", reason: "schedule-override" };
+    if (row.reason === "no-schedule") return { kind: "schedule", reason: "no-schedule" };
+    if (row.reason === "clock-not-set") return { kind: "schedule", reason: "clock-not-set" };
+    return { kind: "schedule", reason: "watching" };
+  }
+  if (row.offsetF === 0) return { kind: "schedule", reason: "watching" };
+  return {
+    kind: "autopilot",
+    phaseF: row.phaseOffsetF,
+    reactiveF: row.reactiveOffsetF,
+    preWakeF: row.preWakeOffsetF,
+    offsetF: row.offsetF
+  };
 }
 
 // src/trpc/autopilot.ts
@@ -79667,15 +80107,39 @@ function createAutopilotRouter(deps2) {
       });
       return getAutopilotConfig(deps2.db, input2.side);
     }),
-    /** The schedule's value now, and the night's decisions so far (the Control page badge and timeline). */
+    /** The schedule's value now, who controls the side, and the night's decisions (Control page badge and timeline). */
     tonight: publicProcedure.input(SideInput).query(({ input: input2 }) => {
       const now3 = deps2.now();
+      const config3 = getAutopilotConfig(deps2.db, input2.side);
       return {
         now: now3,
-        config: getAutopilotConfig(deps2.db, input2.side),
+        config: config3,
+        controller: whoControls({
+          config: config3,
+          latest: latestDecision(deps2.db, input2.side, now3 - 16 * 3600),
+          isOn: deps2.monitor.latest()?.[input2.side].isOn,
+          awayMode: getSettings(deps2.db)[input2.side].awayMode,
+          now: now3
+        }),
         baselineF: scheduledTargetAt(context2(), input2.side, now3) ?? null,
         decisions: listDecisions(deps2.db, input2.side, { from: now3 - 16 * 3600, to: now3 })
       };
+    }),
+    /**
+     * What this side's current settings would have done on each of the last few nights (noon to
+     * noon), from the stored presence and heart rate. Uses today's schedule for every night.
+     */
+    backtest: publicProcedure.input(external_exports.strictObject({ side: SideSchema, nights: external_exports.number().int().min(1).max(5) })).query(({ input: input2 }) => {
+      const config3 = getAutopilotConfig(deps2.db, input2.side);
+      const today = DateTime.fromSeconds(deps2.now(), { zone: getSettings(deps2.db).timeZone });
+      return replayNights(deps2.db, {
+        side: input2.side,
+        from: today.minus({ days: input2.nights }).toISODate() ?? "",
+        to: today.minus({ days: 1 }).toISODate() ?? "",
+        profile: config3.profile,
+        maxDeltaF: config3.maxDeltaF,
+        rules: config3.rules
+      });
     }),
     decisions: publicProcedure.input(external_exports.strictObject({ side: SideSchema, from: external_exports.number().int(), to: external_exports.number().int() })).query(({ input: input2 }) => listDecisions(deps2.db, input2.side, input2)),
     nightSummary: publicProcedure.input(SideInput).query(
@@ -79802,6 +80266,80 @@ function createMetricsRouter(deps2) {
   });
 }
 
+// src/scheduling/overlay.ts
+var MIN_FLAG_SECONDS = 10 * 60;
+function clip(span, window2, now3) {
+  const from = Math.max(span.from, window2.from);
+  const to2 = Math.min(span.to, window2.to, now3);
+  return to2 > from ? { from, to: to2 } : void 0;
+}
+function subtract(span, holes) {
+  const pieces = [];
+  let cursor = span.from;
+  for (const hole of holes) {
+    if (hole.to <= cursor || hole.from >= span.to) continue;
+    if (hole.from > cursor) pieces.push({ from: cursor, to: hole.from });
+    cursor = Math.max(cursor, hole.to);
+  }
+  if (cursor < span.to) pieces.push({ from: cursor, to: span.to });
+  return pieces;
+}
+function inBedSpans(presence2, now3) {
+  const spans = [];
+  let since;
+  for (const event of presence2) {
+    if (event.present) since ??= event.timestamp;
+    else if (since !== void 0) {
+      spans.push({ from: since, to: event.timestamp });
+      since = void 0;
+    }
+  }
+  if (since !== void 0) spans.push({ from: since, to: now3 });
+  return spans;
+}
+function buildNightOverlay(input2) {
+  const { side, events, presence: presence2, window: window2, now: now3 } = input2;
+  const scheduledOn = [];
+  const steps = [];
+  let onSince;
+  for (const event of events) {
+    if (event.kind === "power-on") {
+      onSince ??= event.at;
+      steps.push({ at: event.at, temperatureF: event.temperatureF });
+    } else if (event.kind === "set-temperature" && onSince !== void 0) {
+      steps.push({ at: event.at, temperatureF: event.temperatureF });
+    } else if (event.kind === "power-off" && onSince !== void 0) {
+      scheduledOn.push({ from: onSince, to: event.at });
+      onSince = void 0;
+    }
+  }
+  if (onSince !== void 0) scheduledOn.push({ from: onSince, to: window2.to });
+  const inBed = inBedSpans(presence2, now3);
+  const flags = [];
+  for (const span of scheduledOn) {
+    const judged = clip(span, window2, now3);
+    if (!judged) continue;
+    for (const empty of subtract(judged, inBed))
+      if (empty.to - empty.from >= MIN_FLAG_SECONDS)
+        flags.push({ kind: "empty-while-on", ...empty });
+  }
+  for (const stay of inBed) {
+    for (const piece of subtract(stay, scheduledOn)) {
+      const judged = clip(piece, window2, now3);
+      if (judged && judged.to - judged.from >= MIN_FLAG_SECONDS && scheduledOn.some((span) => span.to <= judged.from))
+        flags.push({ kind: "in-bed-past-schedule", ...judged });
+    }
+  }
+  return {
+    side,
+    window: window2,
+    scheduledOn: scheduledOn.flatMap((span) => clip(span, window2, window2.to) ?? []),
+    steps: steps.filter((step) => step.at >= window2.from && step.at <= window2.to),
+    inBed: inBed.flatMap((span) => clip(span, window2, now3) ?? []),
+    flags: flags.sort((first, second) => first.from - second.from)
+  };
+}
+
 // src/trpc/schedules.ts
 function createSchedulesRouter(deps2) {
   return router({
@@ -79832,6 +80370,34 @@ function createSchedulesRouter(deps2) {
         from: now3,
         to: now3 + 7 * 86400
       }).slice(0, input2.count);
+    }),
+    /**
+     * Last night and tonight (noon to noon in the Pod's time zone), each with the schedule against
+     * who was in bed. Last night uses today's schedule: earlier edits are not kept.
+     */
+    overlay: publicProcedure.input(external_exports.strictObject({ side: SideSchema })).query(({ input: input2 }) => {
+      const now3 = deps2.now();
+      const settings2 = getSettings(deps2.db);
+      const schedules = getSchedules(deps2.db);
+      const noon = DateTime.fromSeconds(now3, { zone: settings2.timeZone }).startOf("day").set({ hour: 12 }).toSeconds();
+      return [
+        { from: noon - 86400, to: noon },
+        { from: noon, to: noon + 86400 }
+      ].map(
+        (window2) => buildNightOverlay({
+          side: input2.side,
+          events: planEvents({
+            settings: settings2,
+            schedules,
+            biometricsEnabled: false,
+            from: window2.from,
+            to: window2.to
+          }).filter((event) => "side" in event && event.side === input2.side),
+          presence: presenceEventsAround(deps2.db, input2.side, window2),
+          window: window2,
+          now: now3
+        })
+      );
     })
   });
 }
@@ -79920,6 +80486,8 @@ function createSystemRouter(deps2) {
       update: await deps2.checkForUpdate()
     })),
     health: publicProcedure.query(() => deps2.health()),
+    /** Each component's last 24 hours and the incidents in them. */
+    healthHistory: publicProcedure.query(() => loadHealthHistory(deps2.db, deps2.now())),
     /** The first and latest sample since the Pod last booted; null before the first sample. */
     currentBoot: publicProcedure.query(() => currentBootSamples(deps2.db) ?? null),
     samples: protectedProcedure.input(SampleRangeSchema).query(({ input: input2 }) => systemSamplesBetween(deps2.db, input2)),
@@ -80105,6 +80673,7 @@ if (initialized) {
 }
 monitor.start();
 sampler.start();
+var presence = createPresenceTracker({ db: db2, now: now2 });
 var deps = {
   db: db2,
   driver,
@@ -80112,7 +80681,7 @@ var deps = {
   deviceService,
   alarms,
   scheduler,
-  presence: createPresenceTracker({ db: db2, now: now2 }),
+  presence,
   python,
   commands,
   sentry,
@@ -80121,6 +80690,7 @@ var deps = {
   hubModel: () => hubModel,
   wifiStrength: () => wifiStrength,
   health: () => buildHealth({
+    now: now2(),
     database: initialization,
     driver: driver.connectionState(),
     monitor: monitor.state(),
@@ -80128,6 +80698,10 @@ var deps = {
     biometricsEnabled: biometricsEnabled(),
     pythonVenvPresent: existsSync6(PYTHON_PATH),
     streamer: initialized ? getServiceHealth(db2, "stream") : void 0,
+    vitals: {
+      latestAt: latestVitalsAt(db2),
+      someoneInBed: presence.get().left.present || presence.get().right.present
+    },
     wifiStrength,
     autopilot: autopilot?.health()
   }),
@@ -80139,6 +80713,8 @@ var deps = {
     timeoutMs: 5e3
   })
 };
+var healthRecorder = createHealthRecorder({ db: db2, now: now2, health: deps.health });
+healthRecorder.start();
 var app = createHttpApp({
   appRouter: createAppRouter(deps),
   deps,
@@ -80152,6 +80728,7 @@ function shutdown(signal) {
   console.log(`Received ${signal}, shutting down`);
   monitor.stop();
   sampler.stop();
+  healthRecorder.stop();
   scheduler?.stop();
   autopilot?.stop();
   clearInterval(wifiTimer);

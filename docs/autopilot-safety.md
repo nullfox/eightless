@@ -49,6 +49,21 @@ Two rule guards beyond these, also broken once to prove their tests:
 | The heart-rate rule cools once per new pair of elevated 5-minute buckets (a tick would otherwise re-trigger on the same two) | `lastTriggerBucketAt` | "R3 ... once per new trigger" |
 | Pre-wake never warms above the alarm temperature | `byAlarmTemperature` cap | "R5 never warms above the alarm temperature" |
 
+Dry run and the manual hold, also broken once each:
+
+| Guard | Test | Broken how | Result |
+|---|---|---|---|
+| A dry run sends nothing to the Pod | runner: "decides and records, but sends nothing to the Pod" | the dry-run branch removed | failed |
+| Moving a live side to dry run puts the schedule back first | runner: "moving a live side to dry run puts the schedule back first" | the restore call skipped in dry run | failed |
+| The pretended target is not mistaken for a manual change, and a real manual change still holds a dry run off | runner: "a change by hand still holds it off", "a value set by hand is not mistaken ... once the hold has passed" | the real target compared with the schedule only | failed |
+| Going live after a dry run starts from the Pod's real target | runner: "a hand-set value that happens to equal the pretended target is still a hand-set value" | the reset of the remembered target removed | **first passed** (no test covered it); the test was added, then failed |
+| The hold after a manual change is the one the side chose | runner: "the hold after a manual change is the one the side chose" | the choice replaced by the old rule | failed |
+| Backtest uses the side's own limits | api: "backtest replays the last nights with this side's own limits" | the `maxDeltaF` argument removed | failed |
+
+A dry run is stored as "not enabled" in the old `enabled` column, so code from before dry run
+never acts on one (config test: "a dry run is stored as not enabled"). That one is asserted on the
+stored column, not by breaking a guard.
+
 Design choices behind these:
 - Every change moves the target at most `stepF` from the device's current target, so no rule
   (phase, heart rate, pre-wake, getting out of bed) can make a jump.

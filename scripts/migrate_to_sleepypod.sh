@@ -147,7 +147,7 @@ remove_eightless_leftovers() {
 }
 
 # On failure, starts eightless again unless the installer already removed it.
-# shellcheck disable=SC2329 # Invoked by the EXIT trap set in main.
+# shellcheck disable=SC2317,SC2329 # Invoked by the EXIT trap set in main.
 restore_eightless() {
   local status=$?
   local service

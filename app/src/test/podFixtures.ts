@@ -2,6 +2,8 @@
 import type {
   DeviceStatus,
   Health,
+  HealthHistory,
+  NightOverlay,
   Services,
   Settings,
   SideSettings,
@@ -87,8 +89,72 @@ export const servicesFixture = {
 export const healthFixture = {
   status: 'degraded',
   components: [
-    { name: 'http', status: 'ok', message: 'responding', since: null },
-    { name: 'driver', status: 'ok', message: 'connected to Franken', since: 1_762_300_000 },
-    { name: 'wifi', status: 'degraded', message: 'no active Wi-Fi network reported', since: null },
+    { name: 'http', status: 'ok', message: 'responding', since: null, lastOutputAt: null },
+    {
+      name: 'driver',
+      status: 'ok',
+      message: 'connected to Franken',
+      since: 1_762_300_000,
+      lastOutputAt: null,
+    },
+    {
+      name: 'wifi',
+      status: 'degraded',
+      message: 'no active Wi-Fi network reported',
+      since: null,
+      lastOutputAt: 1_762_300_030,
+    },
   ],
 } satisfies Health;
+
+export const healthHistoryFixture = {
+  from: 1_762_300_000,
+  to: 1_762_386_400,
+  strips: [
+    {
+      component: 'wifi',
+      segments: [
+        { from: 1_762_300_000, to: 1_762_340_000, status: 'ok', message: 'signal 70%' },
+        {
+          from: 1_762_340_000,
+          to: 1_762_386_400,
+          status: 'degraded',
+          message: 'no active Wi-Fi network reported',
+        },
+      ],
+    },
+    {
+      component: 'http',
+      segments: [{ from: 1_762_300_000, to: 1_762_386_400, status: 'ok', message: 'responding' }],
+    },
+  ],
+  incidents: [
+    {
+      component: 'wifi',
+      status: 'degraded',
+      message: 'no active Wi-Fi network reported',
+      from: 1_762_340_000,
+      to: null,
+    },
+  ],
+} satisfies HealthHistory;
+
+const NIGHT_START = Date.parse('2026-11-03T17:00:00Z') / 1000; // noon in New York
+const overlayNight = (start: number, flags: NightOverlay['flags']): NightOverlay => ({
+  side: 'left',
+  window: { from: start, to: start + 86_400 },
+  scheduledOn: [{ from: start + 10 * 3600, to: start + 19 * 3600 }],
+  steps: [
+    { at: start + 10 * 3600, temperatureF: 80 },
+    { at: start + 12 * 3600, temperatureF: 68 },
+  ],
+  inBed: [{ from: start + 11.5 * 3600, to: start + 19 * 3600 }],
+  flags,
+});
+/** schedules.overlay: [last night, tonight]. */
+export const overlayFixture: NightOverlay[] = [
+  overlayNight(NIGHT_START, [
+    { kind: 'empty-while-on', from: NIGHT_START + 10 * 3600, to: NIGHT_START + 11.5 * 3600 },
+  ]),
+  overlayNight(NIGHT_START + 86_400, []),
+];

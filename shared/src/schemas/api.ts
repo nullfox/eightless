@@ -106,10 +106,53 @@ export const HealthComponentSchema = z.object({
   message: z.string(),
   /** Epoch seconds the component entered this status, when known. */
   since: z.number().int().nullable(),
+  /** Epoch seconds of the latest thing it produced (a poll, a report, a reading), when it produces one. */
+  lastOutputAt: z.number().int().nullable(),
 });
 export const HealthSchema = z.object({
   status: HealthStatusSchema,
   components: z.array(HealthComponentSchema),
+});
+
+/** A span of one component's last 24 hours; 'unrecorded' when the server was not running. */
+export const HealthSegmentSchema = z.object({
+  from: z.number().int(),
+  to: z.number().int(),
+  status: z.enum([...HealthStatusSchema.options, 'unrecorded']),
+  message: z.string(),
+});
+export const HealthStripSchema = z.object({
+  component: z.string(),
+  segments: z.array(HealthSegmentSchema),
+});
+export const HealthIncidentSchema = z.object({
+  component: z.string(),
+  status: z.enum(['degraded', 'failed']),
+  message: z.string(),
+  from: z.number().int(),
+  /** Null while it is still going on. */
+  to: z.number().int().nullable(),
+});
+export const HealthHistorySchema = z.object({
+  from: z.number().int(),
+  to: z.number().int(),
+  strips: z.array(HealthStripSchema),
+  /** Newest first. */
+  incidents: z.array(HealthIncidentSchema),
+});
+
+/** One night of schedule against presence (server/src/scheduling/overlay.ts). Epoch seconds. */
+const SpanSchema = z.object({ from: z.number().int(), to: z.number().int() });
+export const NightOverlaySchema = z.object({
+  side: SideSchema,
+  window: SpanSchema,
+  /** When the schedule has the side on. */
+  scheduledOn: z.array(SpanSchema),
+  steps: z.array(z.object({ at: z.number().int(), temperatureF: z.number().int() })),
+  /** When someone was in bed; a stay still going ends at the time of the request. */
+  inBed: z.array(SpanSchema),
+  /** Mismatches of 10 minutes or more. */
+  flags: z.array(SpanSchema.extend({ kind: z.enum(['empty-while-on', 'in-bed-past-schedule']) })),
 });
 
 /** One row of system_samples (see server/src/system/samples.ts). */
@@ -139,4 +182,8 @@ export type Presence = z.infer<typeof PresenceSchema>;
 export type HealthStatus = z.infer<typeof HealthStatusSchema>;
 export type HealthComponent = z.infer<typeof HealthComponentSchema>;
 export type Health = z.infer<typeof HealthSchema>;
+export type HealthSegment = z.infer<typeof HealthSegmentSchema>;
+export type HealthIncident = z.infer<typeof HealthIncidentSchema>;
+export type HealthHistory = z.infer<typeof HealthHistorySchema>;
+export type NightOverlay = z.infer<typeof NightOverlaySchema>;
 export type SystemSample = z.infer<typeof SystemSampleSchema>;

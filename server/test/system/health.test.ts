@@ -3,9 +3,10 @@ import { LegacyImportError } from '../../src/db/legacy/importLegacyJson.ts';
 import { buildHealth, toLegacyServerStatus, type HealthInputs } from '../../src/system/health.ts';
 
 const healthy: HealthInputs = {
+  now: 100,
   database: { status: 'existing' },
   driver: { kind: 'connected', since: 10 },
-  monitor: { kind: 'healthy', since: 11 },
+  monitor: { kind: 'healthy', since: 11, lastPollAt: 99 },
   scheduler: {
     clock: 'valid',
     tickError: undefined,
@@ -14,6 +15,7 @@ const healthy: HealthInputs = {
   biometricsEnabled: true,
   pythonVenvPresent: true,
   streamer: { name: 'stream', status: 'healthy', message: '', updatedAt: 9 },
+  vitals: { latestAt: 90, someoneInBed: true },
   wifiStrength: 70,
   autopilot: {},
 };
@@ -76,6 +78,24 @@ describe('buildHealth', () => {
       'scheduler.alarm',
       'degraded',
     ],
+    [
+      'a monitor that stopped polling without failing',
+      { monitor: { kind: 'healthy', since: 11, lastPollAt: 20 } },
+      'driverMonitor',
+      'degraded',
+    ],
+    [
+      'someone in bed and no reading for 21 minutes',
+      { now: 90 + 21 * 60, vitals: { latestAt: 90, someoneInBed: true } },
+      'vitals',
+      'degraded',
+    ],
+    [
+      'someone in bed and no reading ever',
+      { vitals: { latestAt: null, someoneInBed: true } },
+      'vitals',
+      'degraded',
+    ],
     ['venv missing with biometrics on', { pythonVenvPresent: false }, 'pythonVenv', 'failed'],
     [
       'streamer failed',
@@ -95,6 +115,26 @@ describe('buildHealth', () => {
     const inputs = { ...healthy, ...change };
     expect(statusOf(inputs, componentName)).toBe(expected);
     expect(buildHealth(inputs).status).toBe(expected);
+  });
+
+  test('an empty bed with old readings is idle, not stalled', () => {
+    const inputs = {
+      ...healthy,
+      now: 90 + 9 * 3600,
+      vitals: { latestAt: 90, someoneInBed: false },
+    };
+    expect(statusOf(inputs, 'vitals')).toBe('ok');
+    expect(buildHealth(inputs).components.find((entry) => entry.name === 'vitals')).toMatchObject({
+      message: 'idle (nobody in bed)',
+      lastOutputAt: 90,
+    });
+  });
+
+  test('components that produce output report when they last did', () => {
+    const byName = Object.fromEntries(
+      buildHealth(healthy).components.map((entry) => [entry.name, entry.lastOutputAt]),
+    );
+    expect(byName).toMatchObject({ driverMonitor: 99, streamer: 9, vitals: 90, http: null });
   });
 
   test('biometrics off: a missing venv and a silent streamer are fine', () => {

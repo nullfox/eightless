@@ -48,7 +48,11 @@ export function AutopilotTimeline({
   }));
   return (
     <Card className="gap-2.5 p-4.5">
-      <h2 className="text-[15px] font-semibold">Autopilot tonight</h2>
+      <h2 className="text-[15px] font-semibold">
+        {rows.at(-1)?.dryRun === true
+          ? 'Autopilot tonight (dry run, not sent)'
+          : 'Autopilot tonight'}
+      </h2>
       <div className="h-64">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={points} margin={{ top: 8, left: -16, right: 28 }}>

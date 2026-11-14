@@ -7,6 +7,7 @@ import { SideSwitch } from '@/components/SideSwitch';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useTRPC } from '@/lib/trpc';
 import { useSelectedSide } from '@/state/useSelectedSide';
+import { ScheduleOverlay } from './ScheduleOverlay.tsx';
 import { SleepWeek } from './SleepWeek.tsx';
 
 /** Last night's brief and tonight's Autopilot timeline for the selected side. */
@@ -40,6 +41,10 @@ export function SleepTab() {
       {settings.data ? (
         <ErrorBoundary label="Sleep">
           <SleepWeek timeZone={settings.data.timeZone} />
+          <ScheduleOverlay
+            timeZone={settings.data.timeZone}
+            temperatureFormat={settings.data.temperatureFormat}
+          />
           <AutopilotNight
             timeZone={settings.data.timeZone}
             temperatureFormat={settings.data.temperatureFormat}

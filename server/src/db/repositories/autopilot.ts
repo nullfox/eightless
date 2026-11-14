@@ -1,4 +1,6 @@
 import {
+  AUTOPILOT_MODES,
+  MANUAL_HOLDS,
   AutopilotDecisionRowSchema,
   DEFAULT_SIDE_AUTOPILOT_CONFIG,
   SideAutopilotConfigSchema,
@@ -13,12 +15,16 @@ import type { Db } from '../connection.ts';
 import { autopilotConfig, autopilotDecisions } from '../schema.ts';
 
 const ParamsSchema = z.strictObject({
+  /** Absent in rows saved before dry run existed; then the `enabled` column says it. */
+  mode: z.enum(AUTOPILOT_MODES).optional(),
   maxDeltaF: z.number().int(),
   rules: z.strictObject({
     phaseCurve: z.boolean(),
     elevatedHeartRate: z.boolean(),
     preWake: z.boolean(),
   }),
+  /** Absent in rows saved before this setting existed; then the old behaviour. */
+  manualHold: z.enum(MANUAL_HOLDS).optional(),
   pausedUntil: z.number().int(),
 });
 
@@ -37,17 +43,25 @@ export function getAutopilotConfig(db: Db, side: Side): SideAutopilotConfig {
   const row = db.select().from(autopilotConfig).where(eq(autopilotConfig.side, side)).get();
   if (!row) return SideAutopilotConfigSchema.parse(DEFAULT_SIDE_AUTOPILOT_CONFIG);
   const params = ParamsSchema.parse(JSON.parse(row.params));
-  return SideAutopilotConfigSchema.parse({ enabled: row.enabled, profile: row.profile, ...params });
+  const {
+    mode = row.enabled ? 'active' : 'off',
+    manualHold = 'until-schedule-change',
+    ...rest
+  } = params;
+  return SideAutopilotConfigSchema.parse({ mode, manualHold, profile: row.profile, ...rest });
 }
 
 export function saveAutopilotConfig(db: Db, side: Side, config: SideAutopilotConfig): void {
   const row = {
     side,
-    enabled: config.enabled,
+    // Only an active side is "enabled" to code that predates dry run, so a rollback never acts on one.
+    enabled: config.mode === 'active',
     profile: config.profile,
     params: JSON.stringify({
+      mode: config.mode,
       maxDeltaF: config.maxDeltaF,
       rules: config.rules,
+      manualHold: config.manualHold,
       pausedUntil: config.pausedUntil,
     }),
   };

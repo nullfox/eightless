@@ -55,6 +55,26 @@ export const PROFILE_PARAMETERS: Record<AutopilotProfile, AutopilotParameters> =
 /** Never more than this from the schedule, whatever the config says (6.4, 6.7.10). */
 export const AUTOPILOT_HARD_MAX_DELTA_F = 5;
 
+/**
+ * off: does nothing. dry-run: decides every tick and logs what it would have done, sends nothing.
+ * active: sends its changes to the Pod.
+ */
+export const AUTOPILOT_MODES = ['off', 'dry-run', 'active'] as const;
+export type AutopilotMode = (typeof AUTOPILOT_MODES)[number];
+
+/**
+ * How long Autopilot stays out of the way after you change the temperature by hand. The last one
+ * waits for the schedule's next change, and at least an hour.
+ */
+export const MANUAL_HOLDS = ['15m', '30m', '1h', '2h', 'until-schedule-change'] as const;
+export type ManualHold = (typeof MANUAL_HOLDS)[number];
+export const MANUAL_HOLD_SECONDS = {
+  '15m': 15 * 60,
+  '30m': 30 * 60,
+  '1h': 60 * 60,
+  '2h': 2 * 60 * 60,
+} as const satisfies Partial<Record<ManualHold, number>>;
+
 export const AutopilotRulesSchema = z.strictObject({
   phaseCurve: z.boolean(),
   elevatedHeartRate: z.boolean(),
@@ -64,10 +84,11 @@ export const AutopilotRulesSchema = z.strictObject({
 /** Per side. Out-of-range values are rejected, not clamped (6.6). */
 export const SideAutopilotConfigSchema = z
   .strictObject({
-    enabled: z.boolean(),
+    mode: z.enum(AUTOPILOT_MODES),
     profile: z.enum(AUTOPILOT_PROFILES),
     maxDeltaF: z.number().int().min(0).max(AUTOPILOT_HARD_MAX_DELTA_F),
     rules: AutopilotRulesSchema,
+    manualHold: z.enum(MANUAL_HOLDS),
     /** "Pause tonight": no changes before this epoch second (0 = not paused). */
     pausedUntil: z.number().int().min(0),
   })
@@ -82,10 +103,11 @@ export const SideAutopilotConfigSchema = z
   );
 
 export const DEFAULT_SIDE_AUTOPILOT_CONFIG = {
-  enabled: false,
+  mode: 'off',
   profile: 'conservative',
   maxDeltaF: 2,
   rules: { phaseCurve: true, elevatedHeartRate: true, preWake: true },
+  manualHold: 'until-schedule-change',
   pausedUntil: 0,
 } as const satisfies z.input<typeof SideAutopilotConfigSchema>;
 
@@ -130,12 +152,41 @@ export const AutopilotDecisionRowSchema = z.object({
   kind: z.enum(['set-target', 'no-change', 'suspended']),
   reason: z.enum([...SUSPEND_REASONS, ...CHANGE_REASONS, ...NO_CHANGE_REASONS]),
   applied: z.boolean(),
+  /** Decided as if active, but nothing was sent to the Pod. */
+  dryRun: z.boolean(),
   error: z.string().nullable(),
 });
+
+/**
+ * Who sets a side's temperature right now. Precedence: you (a pause, or a recent manual change)
+ * over Autopilot over the schedule; a side that is off or away is nobody's.
+ */
+export const ControllerSchema = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('unknown') }),
+  z.strictObject({ kind: z.literal('idle'), reason: z.enum(['off', 'away']) }),
+  z.strictObject({
+    kind: z.literal('you'),
+    reason: z.enum(['manual-change', 'paused']),
+    /** Epoch seconds Autopilot waits until. */
+    until: z.number().int(),
+  }),
+  z.strictObject({
+    kind: z.literal('autopilot'),
+    phaseF: z.number().int(),
+    reactiveF: z.number().int(),
+    preWakeF: z.number().int(),
+    offsetF: z.number().int(),
+  }),
+  z.strictObject({
+    kind: z.literal('schedule'),
+    reason: z.enum(['watching', 'alarm', 'schedule-override', 'no-schedule', 'clock-not-set']),
+  }),
+]);
 
 export type AutopilotRules = z.infer<typeof AutopilotRulesSchema>;
 export type SideAutopilotConfig = z.infer<typeof SideAutopilotConfigSchema>;
 export type SuspendReason = (typeof SUSPEND_REASONS)[number];
 export type ChangeReason = (typeof CHANGE_REASONS)[number];
 export type NoChangeReason = (typeof NO_CHANGE_REASONS)[number];
+export type Controller = z.infer<typeof ControllerSchema>;
 export type AutopilotDecisionRow = z.infer<typeof AutopilotDecisionRowSchema>;

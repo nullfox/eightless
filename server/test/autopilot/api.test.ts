@@ -3,7 +3,7 @@ import { TRPCError } from '@trpc/server';
 import { DateTime } from 'luxon';
 import { describe, expect, test } from 'vitest';
 import { morningBrief, nightSummary } from '../../src/autopilot/brief.ts';
-import { replayNights } from '../../src/autopilot/replay.ts';
+import { replayNights } from '../../src/autopilot/backtest.ts';
 import { recordDecision, saveAutopilotConfig } from '../../src/db/repositories/autopilot.ts';
 import { addPresenceEvent } from '../../src/db/repositories/presenceEvents.ts';
 import { getSchedules, saveSchedules } from '../../src/db/repositories/schedules.ts';
@@ -26,12 +26,12 @@ const codeOf = async (promise: Promise<unknown>) => {
 describe('autopilot router', () => {
   test('off by default; setConfig validates and saves; writes need authorization', async () => {
     const api = createTestApi();
-    expect((await api.caller().autopilot.getConfig()).left.enabled).toBe(false);
+    expect((await api.caller().autopilot.getConfig()).left.mode).toBe('off');
     const saved = await api.caller().autopilot.setConfig({
       side: 'left',
-      config: { ...DEFAULT_SIDE_AUTOPILOT_CONFIG, enabled: true },
+      config: { ...DEFAULT_SIDE_AUTOPILOT_CONFIG, mode: 'active' },
     });
-    expect(saved.enabled).toBe(true);
+    expect(saved.mode).toBe('active');
     expect(
       await codeOf(
         api.caller().autopilot.setConfig({
@@ -47,6 +47,46 @@ describe('autopilot router', () => {
           .autopilot.setConfig({ side: 'left', config: DEFAULT_SIDE_AUTOPILOT_CONFIG }),
       ),
     ).toBe('UNAUTHORIZED');
+  });
+
+  test('tonight says who controls the side, from the device and the latest decision', async () => {
+    const api = createTestApi({ now: at('2026-11-02T23:00') });
+    expect((await api.caller().autopilot.tonight({ side: 'left' })).controller).toEqual({
+      kind: 'unknown',
+    });
+    await api.monitor.pollOnce();
+    expect((await api.caller().autopilot.tonight({ side: 'left' })).controller).toEqual({
+      kind: 'idle',
+      reason: 'off',
+    });
+  });
+
+  test("backtest replays the last nights with this side's own limits, whatever its mode", async () => {
+    const api = createTestApi({ now: at('2026-11-03T08:00') });
+    saveSchedules(api.db, scheduleWeek());
+    addPresenceEvent(api.db, { side: 'left', timestamp: at('2026-11-02T22:00'), present: true });
+    addPresenceEvent(api.db, { side: 'left', timestamp: at('2026-11-03T06:50'), present: false });
+    await api.caller().autopilot.setConfig({
+      side: 'left',
+      config: {
+        ...DEFAULT_SIDE_AUTOPILOT_CONFIG,
+        profile: 'standard',
+        maxDeltaF: 1,
+        rules: { phaseCurve: true, elevatedHeartRate: true, preWake: false },
+      },
+    });
+    const nights = await api.caller().autopilot.backtest({ side: 'left', nights: 2 });
+    expect(nights.map((entry) => [entry.night, entry.inBed])).toEqual([
+      ['2026-11-01', false],
+      ['2026-11-02', true],
+    ]);
+    const replayed = nights[1];
+    expect(replayed?.changes.length).toBeGreaterThan(0);
+    expect(replayed?.minOffsetF).toBeGreaterThanOrEqual(-1);
+    expect(replayed?.maxOffsetF).toBeLessThanOrEqual(1);
+    expect(await codeOf(api.caller().autopilot.backtest({ side: 'left', nights: 6 }))).toBe(
+      'BAD_REQUEST',
+    );
   });
 
   test('pause tonight lasts until the alarm; resume clears it', async () => {
@@ -97,7 +137,7 @@ function seedNight(
       .run();
   }
   if (options.autopilot === 'manual') {
-    saveAutopilotConfig(api.db, 'left', { ...DEFAULT_SIDE_AUTOPILOT_CONFIG, enabled: true });
+    saveAutopilotConfig(api.db, 'left', { ...DEFAULT_SIDE_AUTOPILOT_CONFIG, mode: 'active' });
     const row = {
       side: 'left' as const,
       baselineF: 78,
@@ -118,6 +158,7 @@ function seedNight(
       kind: 'set-target',
       reason: 'phase-curve',
       applied: true,
+      dryRun: false,
     });
     recordDecision(api.db, {
       ...row,
@@ -129,6 +170,7 @@ function seedNight(
       kind: 'suspended',
       reason: 'manual-override',
       applied: false,
+      dryRun: false,
     });
   }
 }
