@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useTRPC } from '@/lib/trpc';
-import { formatTemperatureDelta, REASON_LABEL } from './format.ts';
+import { describeController, describeDryRun } from './format.ts';
 
 /** Control page: what Autopilot is doing to this side right now, and a one-tap pause. */
 export function AutopilotBadge({
@@ -24,19 +24,18 @@ export function AutopilotBadge({
   const pause = useMutation(trpc.autopilot.pauseTonight.mutationOptions({ onSuccess: refresh }));
   const resume = useMutation(trpc.autopilot.resume.mutationOptions({ onSuccess: refresh }));
 
+  const settings = useQuery(trpc.settings.get.queryOptions());
   const config = tonight.data?.config;
-  if (!config?.enabled) return null;
-  const latest = tonight.data?.decisions.at(-1);
+  if (!config || config.mode === 'off' || !tonight.data || !settings.data) return null;
   // The Pod's clock, not the phone's.
-  const paused = tonight.data !== undefined && config.pausedUntil > tonight.data.now;
+  const paused = config.pausedUntil > tonight.data.now;
   const label =
-    latest === undefined
-      ? 'Autopilot on'
-      : latest.kind === 'suspended'
-        ? `Autopilot: ${REASON_LABEL[latest.reason]}`
-        : latest.offsetF === 0
-          ? 'Autopilot: on schedule'
-          : `${formatTemperatureDelta(latest.offsetF, temperatureFormat)}, ${REASON_LABEL[latest.reason]}`;
+    config.mode === 'dry-run'
+      ? describeDryRun(tonight.data.decisions.at(-1), temperatureFormat)
+      : describeController(tonight.data.controller, {
+          format: temperatureFormat,
+          timeZone: settings.data.timeZone,
+        });
 
   return (
     <div className="bg-card flex flex-wrap items-center gap-3 rounded-[22px] py-2 pr-2 pl-4">

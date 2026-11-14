@@ -87,6 +87,16 @@ export function deleteSleepRecord(db: Db, id: number): void {
   db.delete(sleepRecords).where(eq(sleepRecords.id, id)).run();
 }
 
+/** Epoch seconds of the newest vitals row of either side; null when there are none. */
+export function latestVitalsAt(db: Db): number | null {
+  return (
+    db
+      .select({ latest: max(vitals.timestamp) })
+      .from(vitals)
+      .get()?.latest ?? null
+  );
+}
+
 export function listVitals(db: Db, range: MetricsRange): VitalsRecord[] {
   const rows = db
     .select()

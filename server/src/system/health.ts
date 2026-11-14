@@ -8,7 +8,14 @@ import type { ConnectionState } from '../driver/podDriver.ts';
 import type { AutopilotHealth } from '../autopilot/runner.ts';
 import type { SchedulerHealth } from '../scheduling/runner.ts';
 
+/** A status poll older than this means the monitor is stuck even though it has not failed. */
+export const STALE_STATUS_READ_SECONDS = 60;
+/** Someone in bed with no heart-rate reading this long means the biometrics chain has stalled. */
+export const STALE_VITALS_SECONDS = 20 * 60;
+
 export type HealthInputs = {
+  /** Epoch seconds, to judge how old each component's last output is. */
+  now: number;
   database: DatabaseInitialization;
   driver: ConnectionState;
   monitor: MonitorState;
@@ -18,6 +25,8 @@ export type HealthInputs = {
   pythonVenvPresent: boolean;
   /** The streamer's own report (service_health 'stream'). */
   streamer: ServiceHealthEntry | undefined;
+  /** The newest vitals row of either side (null: none yet) and whether someone is in bed. */
+  vitals: { latestAt: number | null; someoneInBed: boolean };
   wifiStrength: number;
   /** Undefined when Autopilot is not running (it does not after a failed import). */
   autopilot: AutopilotHealth | undefined;
@@ -28,11 +37,13 @@ const component = (
   status: HealthStatus,
   message: string,
   since: number | null = null,
+  lastOutputAt: number | null = null,
 ): HealthComponent => ({
   name,
   status,
   message,
   since,
+  lastOutputAt,
 });
 
 export function buildHealth(inputs: HealthInputs): Health {
@@ -65,9 +76,20 @@ export function buildHealth(inputs: HealthInputs): Health {
   else components.push(component('driver', 'failed', driver.reason, driver.since));
 
   const { monitor } = inputs;
-  if (monitor.kind === 'healthy')
-    components.push(component('driverMonitor', 'ok', 'polling', monitor.since));
-  else if (monitor.kind === 'starting')
+  if (monitor.kind === 'healthy') {
+    const silentFor = inputs.now - monitor.lastPollAt;
+    components.push(
+      silentFor > STALE_STATUS_READ_SECONDS
+        ? component(
+            'driverMonitor',
+            'degraded',
+            `no status read for ${String(silentFor)} s`,
+            monitor.since,
+            monitor.lastPollAt,
+          )
+        : component('driverMonitor', 'ok', 'polling', monitor.since, monitor.lastPollAt),
+    );
+  } else if (monitor.kind === 'starting')
     components.push(component('driverMonitor', 'degraded', 'no status read yet'));
   else components.push(component('driverMonitor', 'failed', monitor.reason, monitor.since));
 
@@ -104,6 +126,7 @@ export function buildHealth(inputs: HealthInputs): Health {
     components.push(
       component('pythonVenv', 'ok', 'biometrics off'),
       component('streamer', 'ok', 'biometrics off'),
+      component('vitals', 'ok', 'biometrics off'),
     );
   } else {
     components.push(
@@ -129,7 +152,29 @@ export function buildHealth(inputs: HealthInputs): Health {
           ? `${streamer.status}${streamer.message ? `: ${streamer.message}` : ''}`
           : 'no report yet',
         streamer?.updatedAt ?? null,
+        streamer?.updatedAt ?? null,
       ),
+    );
+    const { latestAt, someoneInBed } = inputs.vitals;
+    const readingAge = latestAt === null ? undefined : inputs.now - latestAt;
+    components.push(
+      someoneInBed && (readingAge === undefined || readingAge > STALE_VITALS_SECONDS)
+        ? component(
+            'vitals',
+            'degraded',
+            readingAge === undefined
+              ? 'someone is in bed but there are no readings yet'
+              : `someone is in bed but the last reading was ${String(Math.floor(readingAge / 60))} min ago`,
+            null,
+            latestAt,
+          )
+        : component(
+            'vitals',
+            'ok',
+            someoneInBed ? 'reading' : 'idle (nobody in bed)',
+            null,
+            latestAt,
+          ),
     );
   }
 
@@ -140,14 +185,23 @@ export function buildHealth(inputs: HealthInputs): Health {
   );
 
   if (inputs.autopilot) {
+    const latestEvaluation = Math.max(0, ...Object.values(inputs.autopilot).map((side) => side.at));
     const failing = Object.entries(inputs.autopilot).filter(([, side]) => side.error !== undefined);
     components.push(
       failing.length === 0
-        ? component('autopilot', 'ok', 'running (each side follows its own setting)')
+        ? component(
+            'autopilot',
+            'ok',
+            'running (each side follows its own setting)',
+            null,
+            latestEvaluation > 0 ? latestEvaluation : null,
+          )
         : component(
             'autopilot',
             'degraded',
             failing.map(([side, entry]) => `${side}: ${entry.error ?? ''}`).join('; '),
+            null,
+            latestEvaluation,
           ),
     );
   }

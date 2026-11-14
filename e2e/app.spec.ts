@@ -132,9 +132,9 @@ test('Install biometrics finishes against the fake Pod, then biometrics can be t
 
 test('Autopilot: turn it on in Settings and see it on the Temperature page', async ({ page }) => {
   await page.goto('/settings');
-  const left = page.getByRole('switch', { name: 'Left side' });
-  await left.click();
-  await expect(left).toHaveAttribute('aria-checked', 'true');
+  const left = page.getByRole('radiogroup', { name: 'Left side' });
+  await left.getByRole('radio', { name: 'Active' }).click();
+  await expect(left.getByRole('radio', { name: 'Active' })).toHaveAttribute('aria-checked', 'true');
   // With Autopilot on, its profile, limit slider and rule switches are on the page too.
   await expect(page.getByRole('slider', { name: /Largest change/ })).toBeVisible();
   await expectNoSeriousViolations(page);
@@ -142,12 +142,14 @@ test('Autopilot: turn it on in Settings and see it on the Temperature page', asy
     .getByRole('navigation', { name: 'Main' })
     .getByRole('link', { name: 'Temperature' })
     .click();
-  await expect(page.getByText(/^Autopilot/)).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Pause tonight' })).toBeVisible();
+  // The badge says who controls the side; which words depend on what earlier tests left the Pod doing.
+  const pause = page.getByRole('button', { name: 'Pause tonight' });
+  await expect(pause).toBeVisible();
+  await expect(pause.locator('xpath=..')).toContainText(/Autopilot|Schedule|control|Alarm/);
   await page.goto('/settings');
-  const reset = page.getByRole('switch', { name: 'Left side' });
-  await reset.click();
-  await expect(reset).toHaveAttribute('aria-checked', 'false');
+  const reset = page.getByRole('radiogroup', { name: 'Left side' });
+  await reset.getByRole('radio', { name: 'Off' }).click();
+  await expect(reset.getByRole('radio', { name: 'Off' })).toHaveAttribute('aria-checked', 'true');
 });
 
 // One theme (dark), as the redesign has.

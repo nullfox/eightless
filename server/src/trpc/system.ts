@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { setApiTokenHash } from '../db/repositories/settings.ts';
 import { currentBootSamples, systemSamplesBetween } from '../db/repositories/systemSamples.ts';
 import { hashToken } from '../http/auth.ts';
+import { loadHealthHistory } from '../system/healthHistory.ts';
 import { listLogFiles, readLogTail } from '../system/logs.ts';
 import type { ApiDeps } from './deps.ts';
 import { protectedProcedure, publicProcedure, router } from './trpc.ts';
@@ -17,6 +18,8 @@ export function createSystemRouter(deps: ApiDeps) {
       update: await deps.checkForUpdate(),
     })),
     health: publicProcedure.query(() => deps.health()),
+    /** Each component's last 24 hours and the incidents in them. */
+    healthHistory: publicProcedure.query(() => loadHealthHistory(deps.db, deps.now())),
     /** The first and latest sample since the Pod last booted; null before the first sample. */
     currentBoot: publicProcedure.query(() => currentBootSamples(deps.db) ?? null),
     samples: protectedProcedure
