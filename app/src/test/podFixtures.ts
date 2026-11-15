@@ -37,6 +37,7 @@ export const settingsFixture = {
   temperatureFormat: 'fahrenheit',
   rebootDaily: true,
   mySide: 'left',
+  holdCapBaseline: false,
   left: sideSettings('Left'),
   right: sideSettings('Right'),
   primePodDaily: { enabled: false, time: '14:00' },

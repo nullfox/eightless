@@ -59,6 +59,8 @@ export const SettingsSchema = z.strictObject({
   rebootDaily: z.boolean(),
   /** The side the app opens to. New in eightless; defaults so old settings documents still parse. */
   mySide: SideSchema.default('left'),
+  /** Skip the daily calibration and keep the current capacitance baselines. New in eightless. */
+  holdCapBaseline: z.boolean().default(false),
 });
 
 export type TemperatureFormat = z.infer<typeof TemperatureFormatSchema>;

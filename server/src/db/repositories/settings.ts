@@ -23,6 +23,7 @@ export function getSettings(db: Db): Settings {
     temperatureFormat: row.temperatureFormat,
     rebootDaily: row.rebootDaily,
     mySide: row.mySide,
+    holdCapBaseline: row.holdCapBaseline,
     left: side('left'),
     right: side('right'),
     primePodDaily: { enabled: row.primeDailyEnabled, time: row.primeDailyTime },
@@ -38,6 +39,7 @@ export function saveSettings(db: Db, value: Settings): void {
     temperatureFormat: value.temperatureFormat,
     rebootDaily: value.rebootDaily,
     mySide: value.mySide,
+    holdCapBaseline: value.holdCapBaseline,
     primeDailyEnabled: value.primePodDaily.enabled,
     primeDailyTime: value.primePodDaily.time,
   };

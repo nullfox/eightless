@@ -43,6 +43,7 @@ const settings = (overrides: Partial<Settings> = {}): Settings => ({
   temperatureFormat: 'fahrenheit',
   rebootDaily: false,
   mySide: 'left',
+  holdCapBaseline: false,
   ...overrides,
 });
 
