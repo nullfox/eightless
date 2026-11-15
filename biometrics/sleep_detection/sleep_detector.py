@@ -10,9 +10,10 @@ Key functionalities:
 - Saves detected sleep records to a database.
 """
 
+import numpy as np
 import pandas as pd
 import gc
-from typing import List, Tuple
+from typing import List, Optional, Tuple
 from datetime import datetime, timedelta
 
 from data_types import *
@@ -174,8 +175,49 @@ def _filter_intervals(
     return filtered_intervals
 
 
-def build_sleep_records(merged_df: pd.DataFrame, side: Side, max_gap_in_minutes: int = 15) -> List[SleepRecord]:
+def _bridge_gaps_without_empty_cap(
+        merged_df: pd.DataFrame,
+        side: Side,
+        empty_center_below: float,
+        max_gap_in_minutes: int
+) -> pd.Series:
+    """
+    Returns the occupancy column with short gaps between two presences filled in unless the
+    capacitance center channel reads empty during the gap. Piezo dropouts and the other side
+    moving can break presence while the person is still lying there; only an empty center
+    channel means they actually left. Gaps at the start or end are never filled.
+    """
+    occupancy_col = f'final_{side}_occupied'
+    present = (merged_df[occupancy_col] == 2).to_numpy()
+    center = merged_df[f'{side}_cen'].to_numpy()
+    max_gap = timedelta(minutes=max_gap_in_minutes)
+
+    run_starts = np.concatenate(([0], np.flatnonzero(present[1:] != present[:-1]) + 1))
+    run_ends = np.concatenate((run_starts[1:], [len(present)]))
+    bridged = np.zeros(len(present), dtype=bool)
+    # Skip the first and last runs: they are not between two presences.
+    for start, end in zip(run_starts[1:-1], run_ends[1:-1]):
+        if present[start]:
+            continue
+        gap = merged_df.index[end] - merged_df.index[start]
+        if gap <= max_gap and np.median(center[start:end]) >= empty_center_below:
+            bridged[start:end] = True
+    return merged_df[occupancy_col].where(~bridged, 2)
+
+
+def build_sleep_records(
+        merged_df: pd.DataFrame,
+        side: Side,
+        max_gap_in_minutes: int = 15,
+        empty_center_below: Optional[float] = None
+) -> List[SleepRecord]:
     logger.debug('Building sleep records...')
+    if empty_center_below is not None:
+        merged_df = merged_df.assign(**{
+            f'final_{side}_occupied': _bridge_gaps_without_empty_cap(
+                merged_df, side, empty_center_below, max_gap_in_minutes
+            )
+        })
 
     present_intervals, not_present_intervals = _get_presence_intervals(merged_df, side)
     sleep_intervals = _identify_sleep_intervals(present_intervals, max_gap_in_minutes=max_gap_in_minutes)
@@ -245,7 +287,13 @@ def detect_sleep(side: Side, start_time: datetime, end_time: datetime, folder_pa
     )
 
     merged_df[f'final_{side}_occupied'] = merged_df[f'piezo_{side}1_presence'] + merged_df[f'cap_{side}_occupied']
-    sleep_records = build_sleep_records(merged_df, side, max_gap_in_minutes=15)
+    # An exit only counts when the center channel also reads empty; None skips that check.
+    empty_center_below = None
+    if cap_format.empty_center_margin is not None:
+        empty_center_below = cap_baseline[f'{side}_cen']['mean'] + cap_format.empty_center_margin
+    sleep_records = build_sleep_records(
+        merged_df, side, max_gap_in_minutes=15, empty_center_below=empty_center_below
+    )
     if len(sleep_records) == 0:
         logger.warning(f'No sleep periods found for {side} side! {start_time} -> {end_time} ')
     else:
