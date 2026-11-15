@@ -53,6 +53,7 @@ export const SettingsUpdateSchema = z.strictObject({
   temperatureFormat: TemperatureFormatSchema.optional(),
   rebootDaily: z.boolean().optional(),
   mySide: SideSchema.optional(),
+  holdCapBaseline: z.boolean().optional(),
   primePodDaily: z
     .strictObject({ enabled: z.boolean().optional(), time: TimeSchema.optional() })
     .optional(),

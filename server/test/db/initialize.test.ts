@@ -46,11 +46,12 @@ const readJson = (file: string): unknown =>
   JSON.parse(readFileSync(path.join(FIXTURES, file), 'utf8'));
 const ALL_FILES = ['settingsDB.json', 'schedulesDB.json', 'servicesDB.json'];
 
-/** The old settings file is imported field for field; mySide (new in eightless) gets its default. */
+/** The old settings file is imported field for field; mySide and holdCapBaseline (new in eightless) get their defaults. */
 function expectImportedSettings(db: Db) {
-  const { mySide, ...oldFields } = getSettings(db);
+  const { mySide, holdCapBaseline, ...oldFields } = getSettings(db);
   expect(oldFields).toEqual(readJson('settingsDB.json'));
   expect(mySide).toBe('left');
+  expect(holdCapBaseline).toBe(false);
 }
 
 describe('a fresh install with no legacy files', () => {

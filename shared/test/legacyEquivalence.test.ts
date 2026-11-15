@@ -130,7 +130,7 @@ const pairs: { name: string; legacy: SafeParser; shared: SafeParser; fixture: un
     name: 'settings',
     legacy: await legacySchema('db/settingsSchema.ts', 'SettingsSchema'),
     // mySide: the side the app opens to, new in eightless.
-    shared: withoutAddedFields(SettingsSchema, ['mySide']),
+    shared: withoutAddedFields(SettingsSchema, ['mySide', 'holdCapBaseline']),
     fixture: fixtures.settings,
   },
   {
