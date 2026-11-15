@@ -11,9 +11,13 @@ class CapacitanceFormat:
     name: str
     version: Optional[int]
     min_std: float
+    # How far above the empty-bed baseline the center channel may read and still mean "nobody
+    # there". An occupied bed reads about 1500 counts higher, so half of that separates them and
+    # tolerates the baseline moving between calibrations. None until a format's scale is verified.
+    empty_center_margin: Optional[float] = None
 
 
-LEGACY_CAP_FORMAT = CapacitanceFormat('capSense', None, 5.0)
+LEGACY_CAP_FORMAT = CapacitanceFormat('capSense', None, 5.0, empty_center_margin=500.0)
 # Pod 5 reports small floats instead of legacy counts. Keep its noise floor separate.
 POD5_CAP_FORMAT = CapacitanceFormat('capSense2', 1, 1.0)
 CAP_CHANNELS = ('out', 'cen', 'in')
