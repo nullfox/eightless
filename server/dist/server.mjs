@@ -21262,7 +21262,9 @@ var SettingsSchema = external_exports.strictObject({
   temperatureFormat: TemperatureFormatSchema,
   rebootDaily: external_exports.boolean(),
   /** The side the app opens to. New in eightless; defaults so old settings documents still parse. */
-  mySide: SideSchema.default("left")
+  mySide: SideSchema.default("left"),
+  /** Skip the daily calibration and keep the current capacitance baselines. New in eightless. */
+  holdCapBaseline: external_exports.boolean().default(false)
 });
 
 // ../shared/src/schemas/services.ts
@@ -21412,6 +21414,7 @@ var SettingsUpdateSchema = external_exports.strictObject({
   temperatureFormat: TemperatureFormatSchema.optional(),
   rebootDaily: external_exports.boolean().optional(),
   mySide: SideSchema.optional(),
+  holdCapBaseline: external_exports.boolean().optional(),
   primePodDaily: external_exports.strictObject({ enabled: external_exports.boolean().optional(), time: TimeSchema.optional() }).optional(),
   left: SideSettingsUpdateSchema.optional(),
   right: SideSettingsUpdateSchema.optional()
@@ -35127,6 +35130,8 @@ var settings = sqliteTable(
     rebootDaily: integer2("reboot_daily", { mode: "boolean" }).notNull(),
     /** The side the app opens to. */
     mySide: text("my_side", { enum: ["left", "right"] }).notNull().default("left"),
+    /** Skip the daily calibration and keep the current capacitance baselines. */
+    holdCapBaseline: integer2("hold_cap_baseline", { mode: "boolean" }).notNull().default(false),
     primeDailyEnabled: integer2("prime_daily_enabled", { mode: "boolean" }).notNull(),
     /** HH:mm. */
     primeDailyTime: text("prime_daily_time").notNull(),
@@ -35710,7 +35715,7 @@ function planEvents(input2) {
         kind: "reboot"
       });
     }
-    if (input2.biometricsEnabled) {
+    if (input2.biometricsEnabled && !settings2.holdCapBaseline) {
       for (const [side, minute] of [
         ["left", "00"],
         ["right", "30"]
@@ -36326,6 +36331,7 @@ function defaultSettings(userId) {
     temperatureFormat: "fahrenheit",
     rebootDaily: true,
     mySide: "left",
+    holdCapBaseline: false,
     left: defaultSideSettings("Left"),
     right: defaultSideSettings("Right"),
     primePodDaily: { enabled: false, time: "14:00" }
@@ -36470,6 +36476,7 @@ function getSettings(db3) {
     temperatureFormat: row.temperatureFormat,
     rebootDaily: row.rebootDaily,
     mySide: row.mySide,
+    holdCapBaseline: row.holdCapBaseline,
     left: side("left"),
     right: side("right"),
     primePodDaily: { enabled: row.primeDailyEnabled, time: row.primeDailyTime }
@@ -36483,6 +36490,7 @@ function saveSettings(db3, value) {
     temperatureFormat: value.temperatureFormat,
     rebootDaily: value.rebootDaily,
     mySide: value.mySide,
+    holdCapBaseline: value.holdCapBaseline,
     primeDailyEnabled: value.primePodDaily.enabled,
     primeDailyTime: value.primePodDaily.time
   };

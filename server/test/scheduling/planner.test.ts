@@ -205,6 +205,25 @@ describe('planEvents', () => {
     ]);
   });
 
+  test('holding the baseline drops calibration but keeps the reboot and prime', () => {
+    const settings = settingsIn();
+    settings.primePodDaily = { enabled: true, time: '14:20' };
+    settings.holdCapBaseline = true;
+    const events = plan({
+      settings,
+      schedules: scheduleWeek(
+        night({ power: { ...night().power, enabled: false }, temperatures: {} }),
+      ),
+      biometricsEnabled: true,
+      from: '2026-11-02T00:00',
+      to: '2026-11-03T00:00',
+    });
+    expect(summary(events)).toEqual([
+      '2026-11-02T13:20:00-08:00 reboot',
+      '2026-11-02T14:20:00-08:00 prime',
+    ]);
+  });
+
   test('no priming means no reboot or calibration either (as before)', () => {
     const settings = settingsIn();
     settings.primePodDaily = { enabled: false, time: '14:20' };

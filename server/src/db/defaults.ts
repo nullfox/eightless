@@ -31,6 +31,7 @@ export function defaultSettings(userId: string): Settings {
     temperatureFormat: 'fahrenheit',
     rebootDaily: true,
     mySide: 'left',
+    holdCapBaseline: false,
     left: defaultSideSettings('Left'),
     right: defaultSideSettings('Right'),
     primePodDaily: { enabled: false, time: '14:00' },

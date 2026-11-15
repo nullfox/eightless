@@ -181,6 +181,13 @@ describe('settings', () => {
     // @ts-expect-error not a side
     expect(await codeOf(api.caller().settings.update({ mySide: 'middle' }))).toBe('BAD_REQUEST');
   });
+
+  test('holding the cap baseline starts off, saves, and survives a re-read', async () => {
+    const api = createTestApi();
+    expect((await api.caller().settings.get()).holdCapBaseline).toBe(false);
+    await api.caller().settings.update({ holdCapBaseline: true });
+    expect(getSettings(api.db).holdCapBaseline).toBe(true);
+  });
 });
 
 describe('schedules', () => {

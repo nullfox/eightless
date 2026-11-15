@@ -187,6 +187,15 @@ export function DeviceSection({ settings }: { settings: Settings }) {
           update.mutate({ rebootDaily });
         }}
       />
+      <SettingSwitch
+        label="Hold sensor calibration"
+        hint="Stop the daily recalibration of the bed sensors and keep the current one. Clear the bed and run the calibration jobs from System status first, then turn this on."
+        checked={settings.holdCapBaseline}
+        disabled={update.isPending}
+        onCheckedChange={(holdCapBaseline) => {
+          update.mutate({ holdCapBaseline });
+        }}
+      />
       {device && <WifiRow percent={device.wifiStrength} />}
       {device && <HardwareRow cover={device.coverVersion} hub={device.hubVersion} />}
       <SoftwareRow build={device?.freeSleep} />
