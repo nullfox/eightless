@@ -189,7 +189,7 @@ export function DeviceSection({ settings }: { settings: Settings }) {
       />
       <SettingSwitch
         label="Hold sensor calibration"
-        hint="Stop the daily recalibration of the bed sensors and keep the current one. Clear the bed and run the calibration jobs from System status first, then turn this on."
+        hint="Stop the daily recalibration of the bed sensors and keep the current one. Clear the bed, leave it clear for two hours, run the calibration jobs from System status, then turn this on."
         checked={settings.holdCapBaseline}
         disabled={update.isPending}
         onCheckedChange={(holdCapBaseline) => {

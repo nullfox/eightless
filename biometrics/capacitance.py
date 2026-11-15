@@ -12,8 +12,9 @@ class CapacitanceFormat:
     version: Optional[int]
     min_std: float
     # How far above the empty-bed baseline the center channel may read and still mean "nobody
-    # there". An occupied bed reads about 1500 counts higher, so half of that separates them and
-    # tolerates the baseline moving between calibrations. None until a format's scale is verified.
+    # there". An occupied bed reads about 2000 counts above an empty one, while an empty bed sits
+    # 50-100 above the baseline and the baseline moved up to 136 between calibrations, so 500
+    # clears both. None until a format's scale is verified.
     empty_center_margin: Optional[float] = None
 
 

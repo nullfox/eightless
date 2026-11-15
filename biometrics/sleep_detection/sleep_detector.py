@@ -200,7 +200,10 @@ def _bridge_gaps_without_empty_cap(
         if present[start]:
             continue
         gap = merged_df.index[end] - merged_df.index[start]
-        if gap <= max_gap and np.median(center[start:end]) >= empty_center_below:
+        readings = center[start:end]
+        readings = readings[np.isfinite(readings)]
+        # With no usable center readings there is no evidence the person stayed, so it stays an exit.
+        if gap <= max_gap and readings.size > 0 and np.median(readings) >= empty_center_below:
             bridged[start:end] = True
     return merged_df[occupancy_col].where(~bridged, 2)
 
