@@ -93,6 +93,8 @@ export const settings = sqliteTable(
     mySide: text('my_side', { enum: ['left', 'right'] })
       .notNull()
       .default('left'),
+    /** Skip the daily calibration and keep the current capacitance baselines. */
+    holdCapBaseline: integer('hold_cap_baseline', { mode: 'boolean' }).notNull().default(false),
     primeDailyEnabled: integer('prime_daily_enabled', { mode: 'boolean' }).notNull(),
     /** HH:mm. */
     primeDailyTime: text('prime_daily_time').notNull(),

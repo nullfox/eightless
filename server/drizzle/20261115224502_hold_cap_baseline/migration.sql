@@ -1,0 +1,1 @@
+ALTER TABLE `settings` ADD `hold_cap_baseline` integer DEFAULT false NOT NULL;

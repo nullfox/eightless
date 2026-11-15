@@ -161,7 +161,8 @@ export function planEvents(input: PlanInput): PlannedEvent[] {
         kind: 'reboot',
       });
     }
-    if (input.biometricsEnabled) {
+    // Holding the baseline keeps the last calibration; run it by hand from the Status page.
+    if (input.biometricsEnabled && !settings.holdCapBaseline) {
       for (const [side, minute] of [
         ['left', '00'],
         ['right', '30'],

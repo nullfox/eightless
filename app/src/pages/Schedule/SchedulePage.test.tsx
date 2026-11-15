@@ -36,6 +36,7 @@ const settings: Settings = {
   temperatureFormat: 'fahrenheit',
   rebootDaily: false,
   mySide: 'left',
+  holdCapBaseline: false,
 };
 
 const night = (): DailySchedule => ({
