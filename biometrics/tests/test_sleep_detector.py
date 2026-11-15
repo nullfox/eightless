@@ -99,6 +99,16 @@ class ExitCountingTests(unittest.TestCase):
         segments = [(4 * 3600, True, LYING), (10, False, LYING), (600, True, LYING)]
         self.assertEqual(self.exits(segments, empty_center_below=None), 1)
 
+    def test_missing_center_readings_are_ignored_or_leave_the_exit(self):
+        some_missing = presence_df('left', [(3600, True, LYING), (10, False, LYING), (600, True, LYING)])
+        some_missing.iloc[3600, some_missing.columns.get_loc('left_cen')] = float('nan')
+        bridged = sleep_detector._bridge_gaps_without_empty_cap(some_missing, 'left', EMPTY_BELOW, 15)
+        self.assertTrue((bridged.iloc[3600:3610] == 2).all())
+
+        all_missing = presence_df('left', [(3600, True, LYING), (10, False, float('nan')), (600, True, LYING)])
+        bridged = sleep_detector._bridge_gaps_without_empty_cap(all_missing, 'left', EMPTY_BELOW, 15)
+        self.assertTrue((bridged.iloc[3600:3610] == 0).all())
+
     def test_gap_before_first_presence_is_not_filled(self):
         # A high reading with no one yet present must not invent presence (clothes on the bed).
         df = presence_df('left', [(600, False, LYING), (4 * 3600, True, LYING)])
