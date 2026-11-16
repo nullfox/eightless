@@ -39,6 +39,18 @@ from data_types import *
 
 logger = get_logger()
 
+PRESENCE_RANGE_THRESHOLD = 200_000
+
+
+def presence_signal_range(signal: np.ndarray) -> float:
+    """Range of the signal ignoring its most extreme 0.5% at each end.
+
+    A lone spike sample turns up in one record every 5 minutes, which is enough to exceed the
+    threshold on its own. Someone in bed moves the whole signal, so it survives trimming.
+    """
+    low, high = np.percentile(signal, [0.5, 99.5])
+    return high - low
+
 
 class BiometricProcessor:
     heart_rates: Deque[float]   # Store last moving_avg_size heart rates (120)
@@ -166,8 +178,7 @@ class BiometricProcessor:
             logger.error(f'Error updating presence API: {e}')
 
     def detect_presence(self, signal: np.ndarray):
-        signal_range = np.ptp(signal)
-        if signal_range > 200_000:
+        if presence_signal_range(signal) > PRESENCE_RANGE_THRESHOLD:
             self.not_present_for = 0
             self.present_for = self.present_for + 1
 
