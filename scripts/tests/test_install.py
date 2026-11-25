@@ -214,7 +214,7 @@ class UpdateRestoreTests(unittest.TestCase):
         self.commands = self.folder / 'commands'
         self.log = self.folder / 'commands.log'
         self.log.touch()
-        for name in ('unblock_internet_access', 'block_internet_access'):
+        for name in ('block_firmware_updates', 'unblock_internet_access', 'block_internet_access'):
             self.write_executable(self.release / f'scripts/{name}.sh',
                                   '#!/bin/sh\necho "%s $(cat %s/release)" >> "$COMMAND_LOG"\n' % (name, self.release))
         (self.release / 'release').write_text('old')
@@ -257,6 +257,12 @@ EOF
         self.assertEqual((self.release / 'release').read_text().strip(), 'new')
         self.assertFalse((self.home / 'free-sleep-backup').exists())
         self.assertEqual(self.log.read_text().splitlines()[-1], 'block_internet_access new')
+
+    def test_masks_the_firmware_updater_before_disabling_the_server_and_opening_internet(self):
+        self.run_update(install_exit=0)
+        calls = self.log.read_text().splitlines()
+        self.assertLess(calls.index('block_firmware_updates old'), calls.index('systemctl disable free-sleep'))
+        self.assertLess(calls.index('block_firmware_updates old'), calls.index('unblock_internet_access old'))
 
 
 if __name__ == '__main__':

@@ -44,6 +44,10 @@ if [ -f /persistent/free-sleep-data/free-sleep.db ]; then
     /persistent/free-sleep-data/free-sleep-copy.db --checkpoint
 fi
 
+# Mask the stock firmware updater before the Pod can reach Eight Sleep. Before the disable below,
+# so a failure here leaves free-sleep starting on boot.
+sh /home/dac/free-sleep/scripts/block_firmware_updates.sh
+
 systemctl disable free-sleep
 
 # Unblock internet first
