@@ -177,6 +177,9 @@ check_service_status "capybara"
 check_service_status "frank"
 check_service_status "systemd-timesyncd"
 
+printf "\n\nStock firmware updates\n"
+sh /home/dac/free-sleep/scripts/block_firmware_updates.sh status
+
 printf "\n\nFree Sleep Status\n"
 print_json_if_exists "/home/dac/free-sleep/server/src/serverInfo.json" "Server info"
 check_free_sleep_install

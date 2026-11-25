@@ -58,6 +58,9 @@ mv "$EXTRACTED_DIR" "$REPO_DIR"
 
 chown -R "$USERNAME":"$USERNAME" "$REPO_DIR"
 
+# Stop the stock updater, watchdog and telemetry before the long downloads below.
+sh "$REPO_DIR/scripts/block_firmware_updates.sh"
+
 # Synchronize installed biometrics before restarting services. Old updaters also
 # download this installer, so this repairs environments created before new dependencies.
 if [ -x /home/dac/venv/bin/python ]; then

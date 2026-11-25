@@ -168,6 +168,12 @@ systemctl disable --now swupdate-progress swupdate defibrillator eight-kernel te
 systemctl mask swupdate-progress swupdate defibrillator eight-kernel telegraf vector frankenfirmware dac swupdate.socket
 ```
 
+The installer and `fs-update` mask these again every time they run, and `fs-debug` shows their state under
+"Stock firmware updates". That only covers the boot slot you are running from: the other slot and the
+factory-reset image are stock, and U-Boot switches to the other slot if this one is never confirmed or fails
+to boot. `fs-debug` warns when that is about to happen. To stop updates from a stock slot as well, block
+`8slp.net` at your router or DNS filter (Pi-hole, AdGuard Home).
+
 ---
 
 ## 12. Setup internet access
