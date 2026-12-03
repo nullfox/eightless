@@ -258,6 +258,16 @@ EOF
         self.assertFalse((self.home / 'free-sleep-backup').exists())
         self.assertEqual(self.log.read_text().splitlines()[-1], 'block_internet_access new')
 
+    def test_a_failure_after_opening_internet_blocks_it_again(self):
+        # A file where the backup folder goes makes `mv` fail just after the unblock.
+        (self.home / 'free-sleep-backup').write_text('in the way')
+        result = self.run_update(install_exit=0)
+        self.assertNotEqual(result.returncode, 0)
+        calls = self.log.read_text().splitlines()
+        self.assertIn('unblock_internet_access old', calls)
+        self.assertGreater(calls.index('block_internet_access old'), calls.index('unblock_internet_access old'))
+        self.assertGreater(calls.index('systemctl enable free-sleep'), calls.index('systemctl disable free-sleep'))
+
     def test_masks_the_firmware_updater_before_disabling_the_server_and_opening_internet(self):
         self.run_update(install_exit=0)
         calls = self.log.read_text().splitlines()
