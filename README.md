@@ -1,11 +1,5 @@
 # eightless
 
-> **eightless is no longer actively maintained.** Use [sleepypod](https://github.com/sleepypod/core)
-> ([docs](https://sleepypod.github.io/)) instead: it supports Pod 3, 4 and 5, is actively developed, and has a
-> larger community. To move a Pod from eightless, run `scripts/migrate_to_sleepypod.sh` on the Pod as root (it
-> backs up `/persistent/free-sleep-data` and removes what eightless added). If sleepypod then logs `EPERM` on
-> `dac.sock`, run `rm /deviceinfo/dac.sock && systemctl restart sleepypod`.
-
 **Local control for 8 Sleep Pods. No cloud, no subscription, no internet required.**
 
 eightless installs a small server on the Pod's own embedded Linux computer. You get a phone-first web app for
