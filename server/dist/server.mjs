@@ -35630,10 +35630,8 @@ function planEvents(input2) {
   const key = (kind, side, date5, time3, anchor2) => `${kind}:${side}:${formatLocalDate(date5)}T${time3}${anchor2 ? `@${formatLocalDate(anchor2)}` : ""}`;
   const lastDate = addDays(localDateOf(input2.to, zone), 1);
   for (let date5 = addDays(localDateOf(input2.from, zone), -2); formatLocalDate(date5) <= formatLocalDate(lastDate); date5 = addDays(date5, 1)) {
-    const weekday = DAYS_OF_WEEK[weekdayIndex(date5)];
-    if (weekday === void 0) throw new Error("weekday out of range");
     for (const side of SIDES2) {
-      if (!settings2[side].awayMode) planSideDay(side, date5, schedules[side][weekday]);
+      if (!settings2[side].awayMode) planSideDay(side, date5, scheduleOn(side, date5));
     }
     planDaily(date5);
   }
@@ -35738,13 +35736,21 @@ function planEvents(input2) {
     const date5 = localDateOf(expiry, zone);
     return at3(date5, override.timeOverride) > expiry ? addDays(date5, -1) : date5;
   }
+  function scheduleOn(side, date5) {
+    const weekday = DAYS_OF_WEEK[weekdayIndex(date5)];
+    if (weekday === void 0) throw new Error("weekday out of range");
+    return schedules[side][weekday];
+  }
+  function alarmNight(side, date5, time3) {
+    const previous = scheduleOn(side, addDays(date5, -1));
+    const same = scheduleOn(side, date5);
+    return time3 < previous.power.on ? previous : same;
+  }
   function planAlarmOverride(side) {
     const override = settings2[side].scheduleOverrides.alarm;
     const date5 = movedAlarmDate(side);
     if (settings2[side].awayMode || date5 === void 0) return;
-    const weekday = DAYS_OF_WEEK[weekdayIndex(date5)];
-    if (weekday === void 0) throw new Error("weekday out of range");
-    const { alarm } = schedules[side][weekday];
+    const { alarm } = alarmNight(side, date5, override.timeOverride);
     add({
       key: key("alarm-override", side, date5, override.timeOverride),
       at: at3(date5, override.timeOverride),
