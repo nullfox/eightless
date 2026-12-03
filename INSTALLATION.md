@@ -172,6 +172,14 @@ systemctl mask swupdate-progress swupdate defibrillator eight-kernel telegraf ve
 
 ## 12. Setup internet access
 
+First check whether the Pod is already on Wi-Fi (a Pod 5 usually is). If this prints an address, skip
+this step: adding a second profile and running the `sed` line below gives every profile the same UUID,
+and Wi-Fi may not come back after a reboot (upstream free-sleep #67).
+
+```
+nmcli -g ip4.address device show wlan0
+```
+
 ```
 # Replace WIFI_NAME and PASSWORD with your actual WiFi credentials
 # (WIFI_NAME appears twice)
