@@ -62,10 +62,8 @@ export function planEvents(input: PlanInput): PlannedEvent[] {
     formatLocalDate(date) <= formatLocalDate(lastDate);
     date = addDays(date, 1)
   ) {
-    const weekday = DAYS_OF_WEEK[weekdayIndex(date)];
-    if (weekday === undefined) throw new Error('weekday out of range');
     for (const side of SIDES) {
-      if (!settings[side].awayMode) planSideDay(side, date, schedules[side][weekday]);
+      if (!settings[side].awayMode) planSideDay(side, date, scheduleOn(side, date));
     }
     planDaily(date);
   }
@@ -189,14 +187,26 @@ export function planEvents(input: PlanInput): PlannedEvent[] {
     return at(date, override.timeOverride) > expiry ? addDays(date, -1) : date;
   }
 
-  // A one-off alarm at the moved time, with that weekday's vibration.
+  function scheduleOn(side: Side, date: LocalDate): DailySchedule {
+    const weekday = DAYS_OF_WEEK[weekdayIndex(date)];
+    if (weekday === undefined) throw new Error('weekday out of range');
+    return schedules[side][weekday];
+  }
+
+  // The night a moved alarm at `time` on `date` ends. By dateFor's rule, a time before the previous
+  // night's power-on is that night's morning (upstream free-sleep #76); otherwise it is the day's own.
+  function alarmNight(side: Side, date: LocalDate, time: string): DailySchedule {
+    const previous = scheduleOn(side, addDays(date, -1));
+    const same = scheduleOn(side, date);
+    return time < previous.power.on ? previous : same;
+  }
+
+  // A one-off alarm at the moved time, with the vibration of the night it ends.
   function planAlarmOverride(side: Side) {
     const override = settings[side].scheduleOverrides.alarm;
     const date = movedAlarmDate(side);
     if (settings[side].awayMode || date === undefined) return;
-    const weekday = DAYS_OF_WEEK[weekdayIndex(date)];
-    if (weekday === undefined) throw new Error('weekday out of range');
-    const { alarm } = schedules[side][weekday];
+    const { alarm } = alarmNight(side, date, override.timeOverride);
     add({
       key: key('alarm-override', side, date, override.timeOverride),
       at: at(date, override.timeOverride),

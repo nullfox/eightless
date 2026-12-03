@@ -155,6 +155,64 @@ describe('planEvents', () => {
     expect(alarms[0]).toMatchObject({ vibrationIntensity: 80, durationSeconds: 30 });
   });
 
+  // Upstream free-sleep #76: a Tuesday-morning override read Tuesday's alarm, not Monday night's.
+  test("a moved morning alarm uses the vibration of the night it ends, not the calendar day's", () => {
+    const settings = settingsIn();
+    settings.left.scheduleOverrides.alarm = {
+      disabled: false,
+      timeOverride: '07:45',
+      expiresAt: '2026-11-03T07:47:00-08:00',
+    };
+    const schedules = scheduleWeek();
+    schedules.left.monday.alarm = {
+      ...schedules.left.monday.alarm,
+      vibrationIntensity: 55,
+      duration: 120,
+      alarmTemperature: 88,
+    };
+    schedules.left.tuesday.alarm = {
+      ...schedules.left.tuesday.alarm,
+      enabled: false,
+      vibrationIntensity: 10,
+    };
+    const alarms = plan({
+      settings,
+      schedules,
+      from: '2026-11-02T12:00',
+      to: '2026-11-03T12:00',
+    }).filter((event) => event.kind === 'alarm');
+    expect(alarms).toHaveLength(1);
+    expect(alarms[0]).toMatchObject({
+      at: localSeconds('2026-11-03T07:45'),
+      vibrationIntensity: 55,
+      durationSeconds: 120,
+      // Autopilot's pre-wake ceiling comes from this event too.
+      alarmTemperatureF: 88,
+    });
+  });
+
+  test("a moved alarm after that day's power-on uses that day's night", () => {
+    const settings = settingsIn();
+    settings.left.scheduleOverrides.alarm = {
+      disabled: false,
+      timeOverride: '23:00',
+      expiresAt: '2026-11-03T23:02:00-08:00',
+    };
+    const schedules = scheduleWeek();
+    schedules.left.tuesday.alarm = { ...schedules.left.tuesday.alarm, vibrationIntensity: 40 };
+    const alarms = plan({
+      settings,
+      schedules,
+      from: '2026-11-03T12:00',
+      to: '2026-11-04T00:00',
+    }).filter((event) => event.kind === 'alarm');
+    expect(alarms).toHaveLength(1);
+    expect(alarms[0]).toMatchObject({
+      at: localSeconds('2026-11-03T23:00'),
+      vibrationIntensity: 40,
+    });
+  });
+
   // The old server rang twice here: the override expires before the scheduled time.
   test('an alarm moved earlier replaces that morning’s scheduled alarm, not the next one', () => {
     const settings = settingsIn();
