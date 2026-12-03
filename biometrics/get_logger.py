@@ -81,7 +81,9 @@ def _get_file_handler(data_folder_path: str, name: str):
         filename=f"{folder_path}/{name}.log",
         mode='a',
         maxBytes=10 * 1024 * 1024,  # 10MB max file size
-        backupCount=0,  # No rotation, just truncate when max size is reached
+        # One older file (name.log.1), so a log takes at most 20MB. With none, Python never rolls the
+        # file over and it grows without limit.
+        backupCount=1,
         encoding="utf-8",
     )
     handler.setFormatter(FORMATTER)
