@@ -68,6 +68,11 @@ curl -X POST http://127.0.0.1:3000/api/services \
   }'
 
 sh /home/dac/free-sleep/scripts/block_internet_access.sh
+# A first calibration. On a new install there is rarely enough sensor data yet, so a failure is reported
+# in the app but does not fail the installation. It runs as dac, as the server's calibrations do: run as
+# root, it leaves calibrate-sensor.log owned by root, and every later calibration fails to open it.
 if [ "$biometrics_installed" = false ]; then
-  cd /home/dac/free-sleep/biometrics/sleep_detection && /home/dac/venv/bin/python calibrate_sensor_thresholds.py
+  cd /home/dac/free-sleep/biometrics/sleep_detection \
+    && sudo -u dac /home/dac/venv/bin/python calibrate_sensor_thresholds.py \
+    || echo "The first calibration did not finish. It needs five minutes of empty bed; run it again from the app."
 fi

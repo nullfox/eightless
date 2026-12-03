@@ -122,6 +122,36 @@ fi
         self.assertNotIn('setup_python', commands)
         self.assertNotIn('calibrate_sensor_thresholds.py', commands)
 
+    def setup_fresh_enable_script(self):
+        # sudo runs the command after -u USER; the venv python fails calibration when CALIBRATE_EXIT says so.
+        self.write_executable(self.commands / 'sudo', '''#!/bin/sh
+printf 'sudo %s\\n' "$*" >> "$DEPENDENCY_LOG"
+shift 2
+exec "$@"
+''')
+        self.write_executable(self.python, '''#!/bin/sh
+printf 'venv-python %s\\n' "$*" >> "$DEPENDENCY_LOG"
+case "$*" in *calibrate_sensor_thresholds.py*) exit "${CALIBRATE_EXIT:-0}" ;; esac
+exit "${PIP_EXIT_CODE:-0}"
+''')
+        (self.repository / 'biometrics/sleep_detection').mkdir(parents=True)
+        return self.setup_enable_script()
+
+    def test_fresh_enable_calibrates_as_dac(self):
+        result = self.run_script(self.setup_fresh_enable_script(), shell='sh', INSTALLATION_STATUS='0')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        commands = self.log.read_text().splitlines()
+        self.assertIn(f'sudo -u dac {self.python} calibrate_sensor_thresholds.py', commands)
+
+    def test_fresh_enable_succeeds_when_the_first_calibration_fails(self):
+        result = self.run_script(self.setup_fresh_enable_script(), shell='sh', INSTALLATION_STATUS='0',
+                                 CALIBRATE_EXIT='1')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        commands = self.log.read_text()
+        self.assertIn('"status": "healthy"', commands)
+        self.assertNotIn('"status": "failed"', commands)
+        self.assertIn('The first calibration did not finish', result.stdout)
+
     def test_enable_restores_firewall_and_reports_dependency_failure(self):
         result = self.run_script(self.setup_enable_script(), shell='sh', INSTALLATION_STATUS='1', PIP_EXIT_CODE='17')
         self.assertEqual(result.returncode, 17, result.stderr)
