@@ -36,7 +36,7 @@ import { SchedulerRunner } from './scheduling/runner.ts';
 import { rebootPod, runCommand, startBiometricsInstall, updatePod } from './system/commands.ts';
 import { buildHealth } from './system/health.ts';
 import { createHealthRecorder } from './system/healthHistory.ts';
-import { createSampler, readMachine } from './system/samples.ts';
+import { createSampler, readDisk, readMachine } from './system/samples.ts';
 import { startSentry, stopSentry } from './system/sentry.ts';
 import { checkForUpdate, loadServerInfo } from './system/version.ts';
 import { readWifiSignal } from './system/wifi.ts';
@@ -246,6 +246,7 @@ const deps: ApiDeps = {
         someoneInBed: presence.get().left.present || presence.get().right.present,
       },
       wifiStrength,
+      disk: readDisk(config.dataFolder),
       autopilot: autopilot?.health(),
     }),
   logFolders: [path.join(config.dataFolder, 'logs'), '/var/log'],

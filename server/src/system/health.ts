@@ -12,6 +12,12 @@ import type { SchedulerHealth } from '../scheduling/runner.ts';
 export const STALE_STATUS_READ_SECONDS = 60;
 /** Someone in bed with no heart-rate reading this long means the biometrics chain has stalled. */
 export const STALE_VITALS_SECONDS = 20 * 60;
+/**
+ * Below this share of the data partition free, disk is degraded. The raw file pruner keeps 20% free,
+ * so this means something else is filling it. Never failed: /api/health answering 503 would make
+ * install.sh roll back an update, which frees nothing.
+ */
+export const LOW_DISK_FRACTION = 0.1;
 
 export type HealthInputs = {
   /** Epoch seconds, to judge how old each component's last output is. */
@@ -28,6 +34,8 @@ export type HealthInputs = {
   /** The newest vitals row of either side (null: none yet) and whether someone is in bed. */
   vitals: { latestAt: number | null; someoneInBed: boolean };
   wifiStrength: number;
+  /** The data folder's partition. */
+  disk: { freeBytes: number; totalBytes: number };
   /** Undefined when Autopilot is not running (it does not after a failed import). */
   autopilot: AutopilotHealth | undefined;
 };
@@ -182,6 +190,14 @@ export function buildHealth(inputs: HealthInputs): Health {
     inputs.wifiStrength > 0
       ? component('wifi', 'ok', `signal ${String(inputs.wifiStrength)}%`)
       : component('wifi', 'degraded', 'no active Wi-Fi network reported'),
+  );
+
+  const { freeBytes, totalBytes } = inputs.disk;
+  const freeMessage = `${String(Math.round(freeBytes / 1_000_000))} MB free (${String(Math.round((freeBytes / totalBytes) * 100))}%)`;
+  components.push(
+    freeBytes / totalBytes < LOW_DISK_FRACTION
+      ? component('disk', 'degraded', freeMessage)
+      : component('disk', 'ok', freeMessage),
   );
 
   if (inputs.autopilot) {

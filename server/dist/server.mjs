@@ -45177,6 +45177,7 @@ function composeDeviceStatus(status, context2) {
 // src/system/health.ts
 var STALE_STATUS_READ_SECONDS = 60;
 var STALE_VITALS_SECONDS = 20 * 60;
+var LOW_DISK_FRACTION = 0.1;
 var component = (name2, status, message, since = null, lastOutputAt = null) => ({
   name: name2,
   status,
@@ -45292,6 +45293,11 @@ function buildHealth(inputs) {
   }
   components.push(
     inputs.wifiStrength > 0 ? component("wifi", "ok", `signal ${String(inputs.wifiStrength)}%`) : component("wifi", "degraded", "no active Wi-Fi network reported")
+  );
+  const { freeBytes, totalBytes } = inputs.disk;
+  const freeMessage = `${String(Math.round(freeBytes / 1e6))} MB free (${String(Math.round(freeBytes / totalBytes * 100))}%)`;
+  components.push(
+    freeBytes / totalBytes < LOW_DISK_FRACTION ? component("disk", "degraded", freeMessage) : component("disk", "ok", freeMessage)
   );
   if (inputs.autopilot) {
     const latestEvaluation = Math.max(0, ...Object.values(inputs.autopilot).map((side) => side.at));
@@ -45992,8 +45998,11 @@ function readFlash(dev, sysRoot) {
     flashPreEol: existsSync5(preEolFile) ? Number(readFileSync3(preEolFile, "utf8").trim()) : null
   };
 }
-function readMachine(dataFolder) {
+function readDisk(dataFolder) {
   const disk = statfsSync(dataFolder);
+  return { freeBytes: disk.bavail * disk.bsize, totalBytes: disk.blocks * disk.bsize };
+}
+function readMachine(dataFolder) {
   const [load1m = 0] = os.loadavg();
   return {
     bootId: process.platform === "linux" ? readFileSync3("/proc/sys/kernel/random/boot_id", "utf8").trim() : "local",
@@ -46002,7 +46011,7 @@ function readMachine(dataFolder) {
     memAvailableBytes: os.freemem(),
     serverRssBytes: process.memoryUsage.rss(),
     load1m,
-    diskFreeBytes: disk.bavail * disk.bsize,
+    diskFreeBytes: readDisk(dataFolder).freeBytes,
     ...process.platform === "linux" ? readFlash(statSync2(dataFolder).dev, "/sys") : NO_FLASH
   };
 }
@@ -80752,6 +80761,7 @@ var deps = {
       someoneInBed: presence.get().left.present || presence.get().right.present
     },
     wifiStrength,
+    disk: readDisk(config2.dataFolder),
     autopilot: autopilot?.health()
   }),
   logFolders: [path8.join(config2.dataFolder, "logs"), "/var/log"],
