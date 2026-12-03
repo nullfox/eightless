@@ -197,6 +197,8 @@ if __name__ == "__main__":
             update_health(job_key, 'failed', 'Interrupted')
         else:
             update_health_both_sides('failed', 'Interrupted')
+        # The server reads exit code 0 as success and would record this job as healthy.
+        sys.exit(1)
     except Exception as error:
         logger.error(error)
         stack = traceback.format_exc()
@@ -206,3 +208,5 @@ if __name__ == "__main__":
             update_health(job_key, 'failed', repr(error))
         else:
             update_health_both_sides('failed', repr(error))
+        # The server reads exit code 0 as success and would record this job as healthy.
+        sys.exit(1)
