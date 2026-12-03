@@ -8,6 +8,7 @@ import {
 } from '../../src/db/repositories/systemSamples.ts';
 import {
   createSampler,
+  readDisk,
   readFlash,
   readMachine,
   SAMPLE_INTERVAL_MS,
@@ -175,5 +176,11 @@ describe('system samples', () => {
     expect(machine.uptimeSeconds).toBeGreaterThan(0);
     expect(machine.memAvailableBytes).toBeGreaterThan(0);
     expect(machine.diskFreeBytes).toBeGreaterThan(0);
+  });
+
+  test('readDisk reads the partition size and what is free on it', () => {
+    const disk = readDisk(import.meta.dirname);
+    expect(disk.freeBytes).toBeGreaterThan(0);
+    expect(disk.totalBytes).toBeGreaterThan(disk.freeBytes);
   });
 });

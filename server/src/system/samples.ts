@@ -60,9 +60,14 @@ export function readFlash(dev: number, sysRoot: string): FlashReadings {
 }
 export type SampleCounters = Pick<SystemSample, 'frankenReconnects' | 'statusReadFailures'>;
 
+/** The partition holding `dataFolder`: bytes free to the server (as df shows them) and its size. */
+export function readDisk(dataFolder: string): { freeBytes: number; totalBytes: number } {
+  const disk = statfsSync(dataFolder);
+  return { freeBytes: disk.bavail * disk.bsize, totalBytes: disk.blocks * disk.bsize };
+}
+
 /** This machine now. The boot id is Linux's; elsewhere (a laptop) it is 'local'. */
 export function readMachine(dataFolder: string): MachineReadings {
-  const disk = statfsSync(dataFolder);
   const [load1m = 0] = os.loadavg();
   return {
     bootId:
@@ -74,7 +79,7 @@ export function readMachine(dataFolder: string): MachineReadings {
     memAvailableBytes: os.freemem(),
     serverRssBytes: process.memoryUsage.rss(),
     load1m,
-    diskFreeBytes: disk.bavail * disk.bsize,
+    diskFreeBytes: readDisk(dataFolder).freeBytes,
     ...(process.platform === 'linux' ? readFlash(statSync(dataFolder).dev, '/sys') : NO_FLASH),
   };
 }

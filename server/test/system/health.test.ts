@@ -17,6 +17,7 @@ const healthy: HealthInputs = {
   streamer: { name: 'stream', status: 'healthy', message: '', updatedAt: 9 },
   vitals: { latestAt: 90, someoneInBed: true },
   wifiStrength: 70,
+  disk: { freeBytes: 14_000_000_000, totalBytes: 15_000_000_000 },
   autopilot: {},
 };
 
@@ -26,6 +27,19 @@ const statusOf = (inputs: HealthInputs, name: string) =>
 describe('buildHealth', () => {
   test('all good is ok', () => {
     expect(buildHealth(healthy).status).toBe('ok');
+  });
+
+  test('disk under 10% free is degraded, never failed', () => {
+    const disk = (freeBytes: number) =>
+      buildHealth({ ...healthy, disk: { freeBytes, totalBytes: 1_000_000_000 } });
+    expect(disk(100_000_000).components.find((entry) => entry.name === 'disk')).toMatchObject({
+      status: 'ok',
+      message: '100 MB free (10%)',
+    });
+    expect(disk(99_000_000).components.find((entry) => entry.name === 'disk')?.status).toBe(
+      'degraded',
+    );
+    expect(disk(0).status).toBe('degraded');
   });
 
   test.each<[string, Partial<HealthInputs>, string, 'degraded' | 'failed']>([
