@@ -35701,18 +35701,7 @@ function planEvents(input2) {
   }
   function planDaily(date5) {
     const prime = settings2.primePodDaily;
-    if (!prime.enabled) return;
-    add({ key: key("prime", "both", date5, prime.time), at: at3(date5, prime.time), kind: "prime" });
     const [hourText = "", minuteText = ""] = prime.time.split(":");
-    const hour = Number(hourText);
-    if (settings2.rebootDaily && hour >= 1) {
-      const rebootTime = `${String(hour - 1).padStart(2, "0")}:${minuteText}`;
-      add({
-        key: key("reboot", "both", date5, rebootTime),
-        at: at3(date5, rebootTime),
-        kind: "reboot"
-      });
-    }
     if (input2.biometricsEnabled && !settings2.holdCapBaseline) {
       for (const [side, minute] of [
         ["left", "00"],
@@ -35726,6 +35715,17 @@ function planEvents(input2) {
           side
         });
       }
+    }
+    if (!prime.enabled) return;
+    add({ key: key("prime", "both", date5, prime.time), at: at3(date5, prime.time), kind: "prime" });
+    const hour = Number(hourText);
+    if (settings2.rebootDaily && hour >= 1) {
+      const rebootTime = `${String(hour - 1).padStart(2, "0")}:${minuteText}`;
+      add({
+        key: key("reboot", "both", date5, rebootTime),
+        at: at3(date5, rebootTime),
+        kind: "reboot"
+      });
     }
   }
   function movedAlarmDate(side) {

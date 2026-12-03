@@ -282,7 +282,7 @@ describe('planEvents', () => {
     ]);
   });
 
-  test('no priming means no reboot or calibration either (as before)', () => {
+  test('with priming off, calibration still runs at the priming time; prime and reboot do not', () => {
     const settings = settingsIn();
     settings.primePodDaily = { enabled: false, time: '14:20' };
     const events = plan({
@@ -291,6 +291,18 @@ describe('planEvents', () => {
       from: '2026-11-02T00:00',
       to: '2026-11-03T00:00',
     });
+    expect(
+      summary(events.filter((event) => ['prime', 'reboot', 'calibrate'].includes(event.kind))),
+    ).toEqual([
+      '2026-11-02T14:00:00-08:00 calibrate left',
+      '2026-11-02T14:30:00-08:00 calibrate right',
+    ]);
+  });
+
+  test('with priming off and biometrics off, nothing daily is scheduled', () => {
+    const settings = settingsIn();
+    settings.primePodDaily = { enabled: false, time: '14:20' };
+    const events = plan({ settings, from: '2026-11-02T00:00', to: '2026-11-03T00:00' });
     expect(events.some((event) => ['prime', 'reboot', 'calibrate'].includes(event.kind))).toBe(
       false,
     );

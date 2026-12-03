@@ -180,3 +180,14 @@ test('Logs is a row linking to its page', async () => {
   const logs = await screen.findByRole('link', { name: 'Logs' });
   expect(logs.getAttribute('href')).toBe('/settings/logs');
 });
+
+test('with priming off, the daily time can still be changed, since calibration runs at it', async () => {
+  const { calls } = renderWithApi(<SettingsPage />, { responses });
+  const time = await screen.findByLabelText('Daily time');
+  expect(time).toHaveProperty('disabled', false);
+  fireEvent.change(time, { target: { value: '15:30' } });
+  fireEvent.blur(time);
+  await waitFor(() => {
+    expect(inputsOf(calls, 'settings.update')).toEqual([{ primePodDaily: { time: '15:30' } }]);
+  });
+});
