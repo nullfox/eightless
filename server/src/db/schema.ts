@@ -309,6 +309,12 @@ export const systemSamples = sqliteTable(
     diskFreeBytes: integer('disk_free_bytes').notNull(),
     frankenReconnects: integer('franken_reconnects').notNull(),
     statusReadFailures: integer('status_read_failures').notNull(),
+    /** Bytes written to the data folder's disk since boot; null when it is not a block device. */
+    flashWrittenBytes: integer('flash_written_bytes'),
+    /** The eMMC's estimate of its life used: 1 is 0-10%, 10 is 90-100%, 11 past it; null if unknown. */
+    flashLifeUsed: integer('flash_life_used'),
+    /** The eMMC's spare blocks: 1 normal, 2 warning (80% used), 3 urgent; null if unknown. */
+    flashPreEol: integer('flash_pre_eol'),
   },
   (table) => [
     index('system_samples_at_idx').on(table.at),

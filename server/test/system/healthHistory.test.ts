@@ -139,6 +139,9 @@ describe('createHealthRecorder', () => {
     diskFreeBytes: 1,
     frankenReconnects: 0,
     statusReadFailures: 0,
+    flashWrittenBytes: null,
+    flashLifeUsed: null,
+    flashPreEol: null,
   });
 
   test('stores every component at first, then only the ones that changed', () => {

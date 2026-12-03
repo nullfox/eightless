@@ -14,6 +14,9 @@ const columns = {
   diskFreeBytes: systemSamples.diskFreeBytes,
   frankenReconnects: systemSamples.frankenReconnects,
   statusReadFailures: systemSamples.statusReadFailures,
+  flashWrittenBytes: systemSamples.flashWrittenBytes,
+  flashLifeUsed: systemSamples.flashLifeUsed,
+  flashPreEol: systemSamples.flashPreEol,
 };
 
 export function addSystemSample(db: Db, sample: SystemSample): void {

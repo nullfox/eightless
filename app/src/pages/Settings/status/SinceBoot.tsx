@@ -21,6 +21,28 @@ function formatUptime(seconds: number): string {
 const megabytes = (bytes: number) => `${Math.round(bytes / 1_000_000).toLocaleString()} MB`;
 const gigabytes = (bytes: number) => `${(bytes / 1_000_000_000).toFixed(1)} GB`;
 
+/** Under an hour between samples, a day's rate would mostly reflect start-up writes. */
+const MIN_RATE_SPAN_SECONDS = 60 * 60;
+
+/** Bytes written to flash per day between the boot's first and latest samples, or null. */
+function flashWritesPerDay(first: SystemSample, latest: SystemSample): number | null {
+  const span = latest.at - first.at;
+  if (first.flashWrittenBytes === null || latest.flashWrittenBytes === null) return null;
+  if (span < MIN_RATE_SPAN_SECONDS) return null;
+  return ((latest.flashWrittenBytes - first.flashWrittenBytes) / span) * DAY_SECONDS;
+}
+
+/** The eMMC's life_time level (1 is 0-10% used, 11 past its rated life) and spare-block state. */
+function formatFlashWear(lifeUsed: number, preEol: number | null): string {
+  const life =
+    lifeUsed >= 11
+      ? 'past rated life'
+      : `${String((lifeUsed - 1) * 10)}-${String(lifeUsed * 10)}% used`;
+  if (preEol === 2) return `${life}, spare blocks low`;
+  if (preEol === 3) return `${life}, spare blocks nearly gone`;
+  return life;
+}
+
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex min-h-12 items-center justify-between gap-3 py-2.5">
@@ -39,6 +61,7 @@ function Readings({
   latest: SystemSample;
   timeZone: string | undefined;
 }) {
+  const writesPerDay = flashWritesPerDay(first, latest);
   return (
     <>
       <dl className="flex flex-col divide-y divide-white/8">
@@ -58,6 +81,17 @@ function Readings({
         <Row label="Franken reconnects">{latest.frankenReconnects}</Row>
         <Row label="Failed status reads">{latest.statusReadFailures}</Row>
         <Row label="Free disk">{gigabytes(latest.diskFreeBytes)}</Row>
+        {latest.flashWrittenBytes !== null && (
+          <Row label="Flash writes">
+            {writesPerDay === null ? 'measuring' : `${megabytes(writesPerDay)} a day`}{' '}
+            <span className="text-muted-foreground">
+              ({megabytes(latest.flashWrittenBytes)} since boot)
+            </span>
+          </Row>
+        )}
+        {latest.flashLifeUsed !== null && (
+          <Row label="Flash wear">{formatFlashWear(latest.flashLifeUsed, latest.flashPreEol)}</Row>
+        )}
       </dl>
       <p className="text-muted-foreground py-3.5 text-xs">
         Reconnects and failed reads count since the server started.
