@@ -277,3 +277,41 @@ EOF
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class PruneRawFilesTimerTests(unittest.TestCase):
+    """The installer step that sets up the hourly raw file pruner, with the Pod's folders under a temporary root."""
+
+    def test_the_root_service_runs_a_root_owned_copy_hourly(self):
+        with tempfile.TemporaryDirectory() as temporary_folder:
+            root = Path(temporary_folder)
+            repository = root / 'home/dac/free-sleep'
+            (repository / 'scripts').mkdir(parents=True)
+            (repository / 'scripts/prune_raw_files.py').write_text('# pruner')
+            (root / 'persistent/free-sleep-maintenance').mkdir(parents=True)
+            (root / 'etc/systemd/system').mkdir(parents=True)
+            commands = root / 'commands'
+            commands.mkdir()
+            log = root / 'commands.log'
+            for name in ('systemctl', 'chown'):
+                stub = commands / name
+                stub.write_text('#!/bin/sh\nprintf "%s %s\\n" "' + name + '" "$*" >> "$COMMAND_LOG"\n')
+                stub.chmod(0o755)
+
+            installer = (scripts_path / 'install.sh').read_text()
+            step = '#' + installer.split('# Delete old raw sensor files hourly', 1)[1].split('# Biometrics enablement', 1)[0]
+            step = step.replace('/etc/systemd/system/', str(root / 'etc/systemd/system') + '/')
+            script = (f'set -euo pipefail\nREPO_DIR={repository}\n'
+                      f'MAINTENANCE_DIR={root}/persistent/free-sleep-maintenance\n' + step)
+            result = subprocess.run(['bash'], input=script, text=True, capture_output=True,
+                                    env=dict(os.environ, PATH=f'{commands}:{os.environ["PATH"]}', COMMAND_LOG=str(log)))
+            self.assertEqual(result.returncode, 0, result.stderr)
+
+            copy = root / 'persistent/free-sleep-maintenance/prune_raw_files.py'
+            self.assertEqual(copy.read_text(), '# pruner')
+            service = (root / 'etc/systemd/system/free-sleep-prune-raw.service').read_text()
+            self.assertIn(f'ExecStart=/usr/bin/python3 {copy}\n', service)
+            self.assertIn('OnUnitActiveSec=1h', (root / 'etc/systemd/system/free-sleep-prune-raw.timer').read_text())
+            calls = log.read_text().splitlines()
+            self.assertIn(f'chown root:root {copy}', calls)
+            self.assertEqual(calls[-1], 'systemctl enable --now free-sleep-prune-raw.timer')

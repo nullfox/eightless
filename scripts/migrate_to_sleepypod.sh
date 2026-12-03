@@ -128,6 +128,9 @@ remove_eightless_leftovers() {
   # The unit is missing on Pods that fell back to iptables, so a failed disable is fine.
   systemctl disable --now free-sleep-firewall.service 2>/dev/null || true
   rm -f "$SYSTEMD_DIR/free-sleep-firewall.service" "$ROOT/home/dac/dac_sock_path.txt"
+  # Its script lives in the maintenance folder removed below; sleepypod keeps raw files in RAM instead.
+  systemctl disable --now free-sleep-prune-raw.timer 2>/dev/null || true
+  rm -f "$SYSTEMD_DIR/free-sleep-prune-raw.timer" "$SYSTEMD_DIR/free-sleep-prune-raw.service"
   rm -rf "$SYSTEMD_DIR/free-sleep-update.service.d" "$BACKUP_FOLDER/free-sleep-maintenance" \
     "$ROOT/home/dac/free-sleep-backup" "$ROOT/home/dac/free-sleep-database"
   systemctl daemon-reload

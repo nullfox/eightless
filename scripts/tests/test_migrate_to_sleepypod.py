@@ -49,6 +49,8 @@ class MigrateTests(unittest.TestCase):
         self.write(self.root / 'etc/systemd/system/free-sleep-firewall.service', '')
         self.write(self.root / 'etc/systemd/system/free-sleep-update.service.d/sqlite-maintenance.conf', '')
         self.write(self.root / 'persistent/free-sleep-maintenance/update_service.sh', '')
+        self.write(self.root / 'etc/systemd/system/free-sleep-prune-raw.service', '')
+        self.write(self.root / 'etc/systemd/system/free-sleep-prune-raw.timer', '')
         self.write(self.root / 'home/dac/venv/bin/python', '')
         self.write(self.root / 'home/root/.profile', "export KEEP=1\nalias fs-debug='x'\nalias fs-token='y'\n")
         self.write(self.root / 'usr/lib/libstdc++.so.6', 'GLIBCXX_3.4.20 GLIBCXX_3.4.28')
@@ -96,6 +98,9 @@ class MigrateTests(unittest.TestCase):
         self.assertFalse((self.root / 'etc/systemd/system/free-sleep-firewall.service').exists())
         self.assertFalse((self.root / 'etc/systemd/system/free-sleep-update.service.d').exists())
         self.assertFalse((self.root / 'persistent/free-sleep-maintenance').exists())
+        self.assertIn('systemctl disable --now free-sleep-prune-raw.timer', calls)
+        self.assertFalse((self.root / 'etc/systemd/system/free-sleep-prune-raw.timer').exists())
+        self.assertFalse((self.root / 'etc/systemd/system/free-sleep-prune-raw.service').exists())
         self.assertEqual((self.root / 'home/root/.profile').read_text(), 'export KEEP=1\n')
 
     def test_leaves_the_old_venv_when_sleepypod_has_no_venv_yet(self):
