@@ -6,8 +6,8 @@ var __export = (target, all) => {
 };
 
 // src/main.ts
-import { existsSync as existsSync6 } from "node:fs";
-import path7 from "node:path";
+import { existsSync as existsSync7 } from "node:fs";
+import path8 from "node:path";
 
 // ../node_modules/@hono/node-server/dist/constants-BLSFu_RU.mjs
 var X_ALREADY_SENT = "x-hono-already-sent";
@@ -2262,10 +2262,10 @@ function mergeDefs(...defs) {
 function cloneDef(schema) {
   return mergeDefs(schema._zod.def);
 }
-function getElementAtPath(obj, path8) {
-  if (!path8)
+function getElementAtPath(obj, path9) {
+  if (!path9)
     return obj;
-  return path8.reduce((acc, key) => acc?.[key], obj);
+  return path9.reduce((acc, key) => acc?.[key], obj);
 }
 function promiseAllObject(promisesObj) {
   const keys = Object.keys(promisesObj);
@@ -2605,11 +2605,11 @@ function explicitlyAborted(x2, startIndex = 0) {
   }
   return false;
 }
-function prefixIssues(path8, issues) {
+function prefixIssues(path9, issues) {
   return issues.map((iss) => {
     var _a5;
     (_a5 = iss).path ?? (_a5.path = []);
-    iss.path.unshift(path8);
+    iss.path.unshift(path9);
     return iss;
   });
 }
@@ -3071,16 +3071,16 @@ function flattenError(error63, mapper = (issue2) => issue2.message) {
 }
 function formatError(error63, mapper = (issue2) => issue2.message) {
   const fieldErrors = { _errors: [] };
-  const processError = (error64, path8 = []) => {
+  const processError = (error64, path9 = []) => {
     for (const issue2 of error64.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path8, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path9, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path8, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path9, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path8, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path9, ...issue2.path]);
       } else {
-        const fullpath = [...path8, ...issue2.path];
+        const fullpath = [...path9, ...issue2.path];
         if (fullpath.length === 0) {
           fieldErrors._errors.push(mapper(issue2));
         } else {
@@ -3119,17 +3119,17 @@ function formatError(error63, mapper = (issue2) => issue2.message) {
 }
 function treeifyError(error63, mapper = (issue2) => issue2.message) {
   const result = { errors: [] };
-  const processError = (error64, path8 = []) => {
+  const processError = (error64, path9 = []) => {
     var _a5;
     for (const issue2 of error64.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path8, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path9, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path8, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path9, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path8, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path9, ...issue2.path]);
       } else {
-        const fullpath = [...path8, ...issue2.path];
+        const fullpath = [...path9, ...issue2.path];
         if (fullpath.length === 0) {
           result.errors.push(mapper(issue2));
           continue;
@@ -3168,8 +3168,8 @@ function treeifyError(error63, mapper = (issue2) => issue2.message) {
 }
 function toDotPath(_path) {
   const segs = [];
-  const path8 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
-  for (const seg of path8) {
+  const path9 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
+  for (const seg of path9) {
     if (typeof seg === "number")
       segs.push(`[${seg}]`);
     else if (typeof seg === "symbol")
@@ -20307,13 +20307,13 @@ function resolveRef(ref, ctx) {
   if (!ref.startsWith("#")) {
     throw new Error("External $ref is not supported, only local refs (#/...) are allowed");
   }
-  const path8 = ref.slice(1).split("/").filter(Boolean);
-  if (path8.length === 0) {
+  const path9 = ref.slice(1).split("/").filter(Boolean);
+  if (path9.length === 0) {
     return ctx.rootSchema;
   }
   const defsKey = ctx.version === "draft-2020-12" ? "$defs" : "definitions";
-  if (path8[0] === defsKey) {
-    const key = path8[1] === void 0 ? void 0 : decodeJSONPointerSegment(path8[1]);
+  if (path9[0] === defsKey) {
+    const key = path9[1] === void 0 ? void 0 : decodeJSONPointerSegment(path9[1]);
     if (!key || !ctx.defs[key]) {
       throw new Error(`Reference not found: ${ref}`);
     }
@@ -21509,7 +21509,10 @@ var SystemSampleSchema = external_exports.object({
   load1m: external_exports.number(),
   diskFreeBytes: external_exports.number().int(),
   frankenReconnects: external_exports.number().int(),
-  statusReadFailures: external_exports.number().int()
+  statusReadFailures: external_exports.number().int(),
+  flashWrittenBytes: external_exports.number().int().nullable(),
+  flashLifeUsed: external_exports.number().int().nullable(),
+  flashPreEol: external_exports.number().int().nullable()
 });
 var SampleRangeSchema = external_exports.strictObject({ from: external_exports.number().int(), to: external_exports.number().int() }).refine((range) => range.from <= range.to, "from must not be after to");
 var JobHealthSchema = external_exports.object({ status: ServiceStatusSchema, message: external_exports.string() });
@@ -29162,9 +29165,9 @@ function resolveNullableObjectPaths(columns3, joinsNotNullableMap) {
   const tableOf = /* @__PURE__ */ new Map();
   const order2 = [];
   const seen = /* @__PURE__ */ new Set();
-  for (const { path: path8, field, fieldType } of columns3) {
-    if (path8.length < 2) continue;
-    const key = path8[0];
+  for (const { path: path9, field, fieldType } of columns3) {
+    if (path9.length < 2) continue;
+    const key = path9[0];
     if (!seen.has(key)) {
       seen.add(key);
       order2.push(key);
@@ -29207,7 +29210,7 @@ function makeJitQueryMapperInner(columns3, nullableObjectPaths) {
   const nullableKeys = new Set(nullableObjectPaths ?? []);
   const decodes = new Array(columns3.length);
   for (let idx = 0; idx < columns3.length; ++idx) {
-    const { field, fieldType, path: path8, codec: codec2, arrayDimensions } = columns3[idx];
+    const { field, fieldType, path: path9, codec: codec2, arrayDimensions } = columns3[idx];
     let decoder;
     let decoderStr;
     let decoderFieldDestructure;
@@ -29237,24 +29240,24 @@ function makeJitQueryMapperInner(columns3, nullableObjectPaths) {
     if (codec2) decodedValue = `codec${idx}(${decodedValue}, ${arrayDimensions})`;
     if (decoderStr) decodedValue = `${decoderStr}(${decodedValue})`;
     decodes[idx] = colStr === decodedValue ? `${colStr}` : `${colStr} === null ? ${colStr} : ${decodedValue}`;
-    if (path8.length > 1) (descendantIds[path8[0]] ??= []).push(colStr);
+    if (path9.length > 1) (descendantIds[path9[0]] ??= []).push(colStr);
   }
   fn2.push(`mapped[i] = {`);
   let currentObjectPath = [];
   for (let idx = 0; idx < columns3.length; ++idx) {
-    const { path: path8 } = columns3[idx];
-    const jsonPath2 = path8.map((e2) => JSON.stringify(e2));
+    const { path: path9 } = columns3[idx];
+    const jsonPath2 = path9.map((e2) => JSON.stringify(e2));
     const decodedValue = decodes[idx];
-    const objectPath = path8.slice(0, -1);
+    const objectPath = path9.slice(0, -1);
     let commonLen = 0;
     while (commonLen < currentObjectPath.length && commonLen < objectPath.length && currentObjectPath[commonLen] === objectPath[commonLen]) commonLen++;
     for (let d3 = currentObjectPath.length - 1; d3 >= commonLen; --d3) fn2.push(`${"	".repeat(d3 + 1)}},`);
     for (let d3 = commonLen; d3 < objectPath.length; ++d3) {
-      const nullable2 = d3 === 0 && nullableKeys.has(path8[0]);
-      fn2.push(`${"	".repeat(d3 + 1)}${jsonPath2[d3]}: ${nullable2 ? `${descendantIds[path8[0]].map((c2) => `${c2} === null`).join(" && ")} ? null : {` : "{"}`);
+      const nullable2 = d3 === 0 && nullableKeys.has(path9[0]);
+      fn2.push(`${"	".repeat(d3 + 1)}${jsonPath2[d3]}: ${nullable2 ? `${descendantIds[path9[0]].map((c2) => `${c2} === null`).join(" && ")} ? null : {` : "{"}`);
     }
     currentObjectPath = objectPath;
-    fn2.push(`${"	".repeat(path8.length)}${jsonPath2[path8.length - 1]}: ${decodedValue},`);
+    fn2.push(`${"	".repeat(path9.length)}${jsonPath2[path9.length - 1]}: ${decodedValue},`);
   }
   for (let d3 = currentObjectPath.length - 1; d3 >= 0; --d3) fn2.push(`${"	".repeat(d3 + 1)}},`);
   fn2.push(`};`);
@@ -29321,11 +29324,11 @@ function makeDefaultQueryMapper(columns3, nullableObjectPaths) {
       const row = rows[j];
       const result = {};
       for (let i2 = 0; i2 < columns3.length; ++i2) {
-        const { path: path8 } = columns3[i2];
+        const { path: path9 } = columns3[i2];
         let node3 = result;
-        for (let p3 = 0; p3 < path8.length; ++p3) {
-          const pathChunk = path8[p3];
-          if (p3 < path8.length - 1) {
+        for (let p3 = 0; p3 < path9.length; ++p3) {
+          const pathChunk = path9[p3];
+          if (p3 < path9.length - 1) {
             if (!(pathChunk in node3)) node3[pathChunk] = {};
             node3 = node3[pathChunk];
           } else {
@@ -30783,15 +30786,15 @@ var relationsOrderAggregates = /* @__PURE__ */ new Set([
   "avg",
   "first"
 ]);
-function parseRelationsOrderValue(value, path8) {
-  if (typeof value !== "string") throw new DrizzleError({ message: `Invalid order "${path8}": expected a string, got ${value === null ? "null" : typeof value}` });
+function parseRelationsOrderValue(value, path9) {
+  if (typeof value !== "string") throw new DrizzleError({ message: `Invalid order "${path9}": expected a string, got ${value === null ? "null" : typeof value}` });
   const parts = value.split("(");
   const direction = parts[0];
-  if (direction !== "asc" && direction !== "desc") throw new DrizzleError({ message: `Invalid order "${path8}": unknown direction "${direction}" in "${value}", expected "asc" or "desc"` });
+  if (direction !== "asc" && direction !== "desc") throw new DrizzleError({ message: `Invalid order "${path9}": unknown direction "${direction}" in "${value}", expected "asc" or "desc"` });
   if (parts.length === 1) return { direction };
-  if (parts.length > 2 || !parts[1].endsWith(")")) throw new DrizzleError({ message: `Invalid order "${path8}": malformed value "${value}", expected "${direction}" or "${direction}(<aggregate>)"` });
+  if (parts.length > 2 || !parts[1].endsWith(")")) throw new DrizzleError({ message: `Invalid order "${path9}": malformed value "${value}", expected "${direction}" or "${direction}(<aggregate>)"` });
   const aggregate = parts[1].slice(0, -1);
-  if (!relationsOrderAggregates.has(aggregate)) throw new DrizzleError({ message: `Invalid order "${path8}": unknown aggregate "${aggregate}" in "${value}", expected one of: ${[...relationsOrderAggregates].join(", ")}` });
+  if (!relationsOrderAggregates.has(aggregate)) throw new DrizzleError({ message: `Invalid order "${path9}": unknown aggregate "${aggregate}" in "${value}", expected one of: ${[...relationsOrderAggregates].join(", ")}` });
   return {
     direction,
     aggregate
@@ -30800,10 +30803,10 @@ function parseRelationsOrderValue(value, path8) {
 function relationsOrderEntriesToSQL(table, orders, tableRelations, tablesRelations, withSubqueries, singleRowLimit, source, collectTo, start = collectTo.length) {
   for (const [target, value] of Object.entries(orders)) {
     if (!value) continue;
-    const path8 = source ? `${source.path}.${target}` : target;
+    const path9 = source ? `${source.path}.${target}` : target;
     if (Object.prototype.hasOwnProperty.call(table[TableColumns], target) && table[TableColumns][target]) {
-      const { direction, aggregate } = parseRelationsOrderValue(value, path8);
-      if (!!aggregate !== !!source?.isAggregated) throw new DrizzleError({ message: `Invalid order "${path8}": expected ${source?.isAggregated ? '"asc(<aggregate>)" or "desc(<aggregate>)", with aggregate being one of: min, max, count, avg, first' : '"asc" or "desc"'}, got "${value}"` });
+      const { direction, aggregate } = parseRelationsOrderValue(value, path9);
+      if (!!aggregate !== !!source?.isAggregated) throw new DrizzleError({ message: `Invalid order "${path9}": expected ${source?.isAggregated ? '"asc(<aggregate>)" or "desc(<aggregate>)", with aggregate being one of: min, max, count, avg, first' : '"asc" or "desc"'}, got "${value}"` });
       const column = fieldSelectionToSQL(table, target);
       if (collectTo.length > start) collectTo.push(commonStringChunks[", "]);
       if (!source) {
@@ -30828,10 +30831,10 @@ function relationsOrderEntriesToSQL(table, orders, tableRelations, tablesRelatio
       continue;
     }
     const relation = Object.prototype.hasOwnProperty.call(tableRelations, target) ? tableRelations[target] : void 0;
-    if (!relation) throw new DrizzleError({ message: `Unknown relational order field: "${path8}"` });
-    const count2 = relation.relationType === "many" && typeof value === "string" ? parseRelationsOrderValue(value, path8) : void 0;
+    if (!relation) throw new DrizzleError({ message: `Unknown relational order field: "${path9}"` });
+    const count2 = relation.relationType === "many" && typeof value === "string" ? parseRelationsOrderValue(value, path9) : void 0;
     const countDirection = count2?.aggregate === "count" ? count2.direction : void 0;
-    if (typeof value !== "object" && !countDirection) throw new DrizzleError({ message: `Invalid order "${path8}": expected an object with fields of relation to order by${relation.relationType === "many" ? ', "asc(count)" or "desc(count)"' : ""}, got "${value}"` });
+    if (typeof value !== "object" && !countDirection) throw new DrizzleError({ message: `Invalid order "${path9}": expected an object with fields of relation to order by${relation.relationType === "many" ? ', "asc(count)" or "desc(count)"' : ""}, got "${value}"` });
     if (withSubqueries) {
       collectSubqueryAndUsedTables(withSubqueries, relation.targetTable);
       collectSubqueryAndUsedTables(withSubqueries, relation.throughTable);
@@ -30865,7 +30868,7 @@ function relationsOrderEntriesToSQL(table, orders, tableRelations, tablesRelatio
       filters,
       isAggregated: !!source?.isAggregated || relation.relationType === "many",
       depth: depth + 1,
-      path: path8
+      path: path9
     }, collectTo, start);
   }
   return collectTo;
@@ -35325,7 +35328,13 @@ var systemSamples = sqliteTable(
     load1m: real("load_1m").notNull(),
     diskFreeBytes: integer2("disk_free_bytes").notNull(),
     frankenReconnects: integer2("franken_reconnects").notNull(),
-    statusReadFailures: integer2("status_read_failures").notNull()
+    statusReadFailures: integer2("status_read_failures").notNull(),
+    /** Bytes written to the data folder's disk since boot; null when it is not a block device. */
+    flashWrittenBytes: integer2("flash_written_bytes"),
+    /** The eMMC's estimate of its life used: 1 is 0-10%, 10 is 90-100%, 11 past it; null if unknown. */
+    flashLifeUsed: integer2("flash_life_used"),
+    /** The eMMC's spare blocks: 1 normal, 2 warning (80% used), 3 urgent; null if unknown. */
+    flashPreEol: integer2("flash_pre_eol")
   },
   (table) => [
     index("system_samples_at_idx").on(table.at),
@@ -36238,8 +36247,8 @@ function drizzle(...params) {
   const { connection, client, ...config3 } = params[0];
   if (client) return construct(client, config3);
   if (typeof connection === "object") {
-    const { path: path8, ...options } = connection;
-    return construct(new DatabaseSync(path8 ?? ":memory:", options), config3);
+    const { path: path9, ...options } = connection;
+    return construct(new DatabaseSync(path9 ?? ":memory:", options), config3);
   }
   return construct(new DatabaseSync(connection ?? ":memory:"), config3);
 }
@@ -40683,10 +40692,10 @@ var ENCODINGS = {
   gzip: ".gz"
 };
 var ENCODINGS_ORDERED_KEYS = Object.keys(ENCODINGS);
-var getStats = (path8) => {
+var getStats = (path9) => {
   let stats;
   try {
-    stats = statSync(path8);
+    stats = statSync(path9);
   } catch {
   }
   return stats;
@@ -40757,29 +40766,29 @@ var serveStatic = (options = { root: "" }) => {
       await options.onNotFound?.(c2.req.path, c2);
       return next();
     }
-    let path8 = join2(root, !optionPath && options.rewriteRequestPath ? options.rewriteRequestPath(filename, c2) : filename);
-    let stats = getStats(path8);
+    let path9 = join2(root, !optionPath && options.rewriteRequestPath ? options.rewriteRequestPath(filename, c2) : filename);
+    let stats = getStats(path9);
     if (stats && stats.isDirectory()) {
       const indexFile = options.index ?? "index.html";
-      path8 = join2(path8, indexFile);
-      stats = getStats(path8);
+      path9 = join2(path9, indexFile);
+      stats = getStats(path9);
     }
     if (!stats) {
-      await options.onNotFound?.(path8, c2);
+      await options.onNotFound?.(path9, c2);
       return next();
     }
-    const mimeType = getMimeType(path8);
+    const mimeType = getMimeType(path9);
     c2.header("Content-Type", mimeType || "application/octet-stream");
     if (options.precompressed && (!mimeType || mimeType === "application/octet-stream" || COMPRESSIBLE_CONTENT_TYPE_REGEX.test(mimeType))) {
       const acceptEncodingSet = new Set(c2.req.header("Accept-Encoding")?.split(",").map((encoding) => encoding.trim()));
       for (const encoding of ENCODINGS_ORDERED_KEYS) {
         if (!acceptEncodingSet.has(encoding)) continue;
-        const precompressedStats = getStats(path8 + ENCODINGS[encoding]);
+        const precompressedStats = getStats(path9 + ENCODINGS[encoding]);
         if (precompressedStats) {
           c2.header("Content-Encoding", encoding);
           c2.header("Vary", "Accept-Encoding", { append: true });
           stats = precompressedStats;
-          path8 = path8 + ENCODINGS[encoding];
+          path9 = path9 + ENCODINGS[encoding];
           break;
         }
       }
@@ -40794,7 +40803,7 @@ var serveStatic = (options = { root: "" }) => {
       result = c2.body(null);
     } else if (!range) {
       c2.header("Content-Length", size.toString());
-      result = c2.body(createStreamBody(createReadStream(path8)), 200);
+      result = c2.body(createStreamBody(createReadStream(path9)), 200);
     } else {
       c2.header("Accept-Ranges", "bytes");
       const resolvedRange = resolveByteRange(parseByteRange(range) ?? {
@@ -40807,7 +40816,7 @@ var serveStatic = (options = { root: "" }) => {
       } else {
         const { start, end } = resolvedRange;
         const chunkSize = end - start + 1;
-        const stream = createReadStream(path8, {
+        const stream = createReadStream(path9, {
           start,
           end
         });
@@ -40816,7 +40825,7 @@ var serveStatic = (options = { root: "" }) => {
         result = c2.body(createStreamBody(stream), 206);
       }
     }
-    await options.onFound?.(path8, c2);
+    await options.onFound?.(path9, c2);
     return result;
   };
 };
@@ -40925,28 +40934,28 @@ var noop2 = () => {
 var freezeIfAvailable = (obj) => {
   if (Object.freeze) Object.freeze(obj);
 };
-function createInnerProxy(callback, path8, memo3) {
+function createInnerProxy(callback, path9, memo3) {
   var _memo$cacheKey;
-  const cacheKey2 = path8.join(".");
+  const cacheKey2 = path9.join(".");
   (_memo$cacheKey = memo3[cacheKey2]) !== null && _memo$cacheKey !== void 0 || (memo3[cacheKey2] = new Proxy(noop2, {
     get(_obj, key) {
       if (typeof key !== "string" || key === "then") return;
-      return createInnerProxy(callback, [...path8, key], memo3);
+      return createInnerProxy(callback, [...path9, key], memo3);
     },
     apply(_1, _2, args) {
-      const lastOfPath = path8[path8.length - 1];
-      if (lastOfPath === "valueOf" || lastOfPath === "toString" || lastOfPath === "toJSON") return `tRPC.proxy(${path8.slice(0, -1).join(".")})`;
+      const lastOfPath = path9[path9.length - 1];
+      if (lastOfPath === "valueOf" || lastOfPath === "toString" || lastOfPath === "toJSON") return `tRPC.proxy(${path9.slice(0, -1).join(".")})`;
       let opts = {
         args,
-        path: path8
+        path: path9
       };
       if (lastOfPath === "call") opts = {
         args: args.length >= 2 ? [args[1]] : [],
-        path: path8.slice(0, -1)
+        path: path9.slice(0, -1)
       };
       else if (lastOfPath === "apply") opts = {
         args: args.length >= 2 ? args[1] : [],
-        path: path8.slice(0, -1)
+        path: path9.slice(0, -1)
       };
       freezeIfAvailable(opts.args);
       freezeIfAvailable(opts.path);
@@ -41083,12 +41092,12 @@ function _objectSpread2(e2) {
   return e2;
 }
 function getErrorShape(opts) {
-  const { path: path8, error: error63, config: config3 } = opts;
+  const { path: path9, error: error63, config: config3 } = opts;
   const formatted = getFormattedErrorShape(error63);
   if (formatted !== void 0) return formatted;
   const shape = getDefaultErrorShape({
     error: error63,
-    path: path8,
+    path: path9,
     isDev: config3.isDev
   });
   return config3.errorFormatter(_objectSpread2(_objectSpread2({}, opts), {}, { shape }));
@@ -41226,13 +41235,13 @@ function createRouterFactory(config3) {
       };
     }
     const separator = config3.pathSeparator;
-    function step(from, path8 = []) {
+    function step(from, path9 = []) {
       const aggregate = emptyObject();
       for (const [key, item] of Object.entries(from !== null && from !== void 0 ? from : {})) {
-        if (separator !== "." && key.includes(separator)) throw new Error(`Key "${[...path8, key].join(".")}" contains the pathSeparator ${JSON.stringify(separator)}, so its URL would be ambiguous. Rename it or pick another pathSeparator.`);
+        if (separator !== "." && key.includes(separator)) throw new Error(`Key "${[...path9, key].join(".")}" contains the pathSeparator ${JSON.stringify(separator)}, so its URL would be ambiguous. Rename it or pick another pathSeparator.`);
         if (isLazy(item)) {
-          lazy3[[...path8, key].join(".")] = createLazyLoader({
-            path: path8,
+          lazy3[[...path9, key].join(".")] = createLazyLoader({
+            path: path9,
             ref: item,
             key,
             aggregate
@@ -41240,14 +41249,14 @@ function createRouterFactory(config3) {
           continue;
         }
         if (isRouter(item)) {
-          aggregate[key] = step(getRouterInput(item), [...path8, key]);
+          aggregate[key] = step(getRouterInput(item), [...path9, key]);
           continue;
         }
         if (!isProcedure(item)) {
-          aggregate[key] = step(item, [...path8, key]);
+          aggregate[key] = step(item, [...path9, key]);
           continue;
         }
-        const newPath = [...path8, key].join(".");
+        const newPath = [...path9, key].join(".");
         if (procedures[newPath]) throw new Error(`Duplicate key: ${newPath}`);
         procedures[newPath] = item;
         aggregate[key] = item;
@@ -41271,14 +41280,14 @@ function createRouterFactory(config3) {
 function isProcedure(procedureOrRouter) {
   return typeof procedureOrRouter === "function";
 }
-async function getProcedureAtPath(router2, path8) {
+async function getProcedureAtPath(router2, path9) {
   const { _def } = router2;
-  let procedure = _def.procedures[path8];
+  let procedure = _def.procedures[path9];
   while (!procedure) {
-    const key = Object.keys(_def.lazy).find((key2) => path8 === key2 || path8.startsWith(key2 + "."));
+    const key = Object.keys(_def.lazy).find((key2) => path9 === key2 || path9.startsWith(key2 + "."));
     if (!key) return null;
     await _def.lazy[key].load();
-    procedure = _def.procedures[path8];
+    procedure = _def.procedures[path9];
   }
   return procedure;
 }
@@ -41287,15 +41296,15 @@ function createCallerFactory() {
     const { _def } = router2;
     return function createCaller(ctxOrCallback, opts) {
       return createRecursiveProxy(async (innerOpts) => {
-        const { path: path8, args } = innerOpts;
-        const fullPath = path8.join(".");
-        if (path8.length === 1 && path8[0] === "_def") return _def;
+        const { path: path9, args } = innerOpts;
+        const fullPath = path9.join(".");
+        if (path9.length === 1 && path9[0] === "_def") return _def;
         const procedure = await getProcedureAtPath(router2, fullPath);
         let ctx = void 0;
         try {
           if (!procedure) throw new TRPCError({
             code: "NOT_FOUND",
-            message: `No procedure found on path "${path8}"`
+            message: `No procedure found on path "${path9}"`
           });
           ctx = isFunction(ctxOrCallback) ? await Promise.resolve(ctxOrCallback()) : ctxOrCallback;
           return await procedure({
@@ -41355,9 +41364,9 @@ function mergeRouters(...routerList) {
 function resolvePathSeparator(value) {
   return value !== null && value !== void 0 ? value : ".";
 }
-function urlPathToProcedurePath(path8, separator) {
-  if (separator === ".") return path8;
-  return path8.split(separator).join(".");
+function urlPathToProcedurePath(path9, separator) {
+  if (separator === ".") return path9;
+  return path9.split(separator).join(".");
 }
 function _OverloadYield(e2, d3) {
   this.v = e2, this.k = d3;
@@ -41722,11 +41731,11 @@ var jsonContentTypeHandler = {
       }
       return acc;
     });
-    const calls = await Promise.all(paths.map(async (path8, index2) => {
-      const procedure = await getProcedureAtPath(opts.router, path8);
+    const calls = await Promise.all(paths.map(async (path9, index2) => {
+      const procedure = await getProcedureAtPath(opts.router, path9);
       return {
         batchIndex: index2,
-        path: path8,
+        path: path9,
         procedure,
         getRawInput: async () => {
           let input2 = (await getInputs.read())[index2];
@@ -42377,9 +42386,9 @@ function isPromise2(value) {
   return (isObject2(value) || isFunction(value)) && typeof (value === null || value === void 0 ? void 0 : value["then"]) === "function" && typeof (value === null || value === void 0 ? void 0 : value["catch"]) === "function";
 }
 var MaxDepthError = class extends Error {
-  constructor(path8) {
-    super("Max depth reached at path: " + path8.join("."));
-    this.path = path8;
+  constructor(path9) {
+    super("Max depth reached at path: " + path9.join("."));
+    this.path = path9;
   }
 };
 function createBatchStreamProducer(_x3) {
@@ -42397,16 +42406,16 @@ function _createBatchStreamProducer() {
       mergedIterables.add(iterable2);
       return idx;
     }
-    function encodePromise(promise2, path8) {
+    function encodePromise(promise2, path9) {
       return registerAsync(/* @__PURE__ */ (function() {
         var _ref = _wrapAsyncGenerator(function* (idx) {
-          const error63 = checkMaxDepth(path8);
+          const error63 = checkMaxDepth(path9);
           if (error63) {
             promise2.catch((cause) => {
               var _opts$onError;
               (_opts$onError = opts.onError) === null || _opts$onError === void 0 || _opts$onError.call(opts, {
                 error: cause,
-                path: path8
+                path: path9
               });
             });
             promise2 = Promise.reject(error63);
@@ -42416,20 +42425,20 @@ function _createBatchStreamProducer() {
             yield [
               idx,
               PROMISE_STATUS_FULFILLED,
-              encode4(next, path8)
+              encode4(next, path9)
             ];
           } catch (cause) {
             var _opts$onError2, _opts$formatError;
             (_opts$onError2 = opts.onError) === null || _opts$onError2 === void 0 || _opts$onError2.call(opts, {
               error: cause,
-              path: path8
+              path: path9
             });
             yield [
               idx,
               PROMISE_STATUS_REJECTED,
               (_opts$formatError = opts.formatError) === null || _opts$formatError === void 0 ? void 0 : _opts$formatError.call(opts, {
                 error: cause,
-                path: path8
+                path: path9
               })
             ];
           }
@@ -42439,12 +42448,12 @@ function _createBatchStreamProducer() {
         };
       })());
     }
-    function encodeAsyncIterable(iterable2, path8) {
+    function encodeAsyncIterable(iterable2, path9) {
       return registerAsync(/* @__PURE__ */ (function() {
         var _ref2 = _wrapAsyncGenerator(function* (idx) {
           try {
             var _usingCtx$2 = _usingCtx();
-            const error63 = checkMaxDepth(path8);
+            const error63 = checkMaxDepth(path9);
             if (error63) throw error63;
             const iterator = _usingCtx$2.a(iteratorResource(iterable2));
             try {
@@ -42454,28 +42463,28 @@ function _createBatchStreamProducer() {
                   yield [
                     idx,
                     ASYNC_ITERABLE_STATUS_RETURN,
-                    encode4(next.value, path8)
+                    encode4(next.value, path9)
                   ];
                   break;
                 }
                 yield [
                   idx,
                   ASYNC_ITERABLE_STATUS_YIELD,
-                  encode4(next.value, path8)
+                  encode4(next.value, path9)
                 ];
               }
             } catch (cause) {
               var _opts$onError3, _opts$formatError2;
               (_opts$onError3 = opts.onError) === null || _opts$onError3 === void 0 || _opts$onError3.call(opts, {
                 error: cause,
-                path: path8
+                path: path9
               });
               yield [
                 idx,
                 ASYNC_ITERABLE_STATUS_ERROR,
                 (_opts$formatError2 = opts.formatError) === null || _opts$formatError2 === void 0 ? void 0 : _opts$formatError2.call(opts, {
                   error: cause,
-                  path: path8
+                  path: path9
                 })
               ];
             }
@@ -42490,27 +42499,27 @@ function _createBatchStreamProducer() {
         };
       })());
     }
-    function checkMaxDepth(path8) {
-      if (opts.maxDepth && path8.length > opts.maxDepth) return new MaxDepthError(path8);
+    function checkMaxDepth(path9) {
+      if (opts.maxDepth && path9.length > opts.maxDepth) return new MaxDepthError(path9);
       return null;
     }
-    function encodeAsync3(value, path8) {
-      if (isPromise2(value)) return [CHUNK_VALUE_TYPE_PROMISE, encodePromise(value, path8)];
+    function encodeAsync3(value, path9) {
+      if (isPromise2(value)) return [CHUNK_VALUE_TYPE_PROMISE, encodePromise(value, path9)];
       if (isAsyncIterable(value)) {
-        if (opts.maxDepth && path8.length >= opts.maxDepth) throw new Error("Max depth reached");
-        return [CHUNK_VALUE_TYPE_ASYNC_ITERABLE, encodeAsyncIterable(value, path8)];
+        if (opts.maxDepth && path9.length >= opts.maxDepth) throw new Error("Max depth reached");
+        return [CHUNK_VALUE_TYPE_ASYNC_ITERABLE, encodeAsyncIterable(value, path9)];
       }
       return null;
     }
-    function encode4(value, path8) {
+    function encode4(value, path9) {
       if (value === void 0) return [[]];
-      const reg = encodeAsync3(value, path8);
+      const reg = encodeAsync3(value, path9);
       if (reg) return [[placeholder2], [null, ...reg]];
       if (!isPlainObject2(value)) return [[value]];
       const newObj = emptyObject();
       const asyncValues = [];
       for (const [key, item] of Object.entries(value)) {
-        const transformed = encodeAsync3(item, [...path8, key]);
+        const transformed = encodeAsync3(item, [...path9, key]);
         if (!transformed) {
           newObj[key] = item;
           continue;
@@ -42676,13 +42685,13 @@ var sseHeaders = {
   "X-Accel-Buffering": "no",
   Connection: "keep-alive"
 };
-function decodePath(path8) {
+function decodePath(path9) {
   try {
-    return decodeURIComponent(path8);
+    return decodeURIComponent(path9);
   } catch (cause) {
     throw new TRPCError({
       code: "BAD_REQUEST",
-      message: `Invalid URL-encoding in path "${path8}"`,
+      message: `Invalid URL-encoding in path "${path9}"`,
       cause
     });
   }
@@ -42951,11 +42960,11 @@ async function resolveResponse(opts) {
               var _call$procedure$_def$2, _call$procedure3, _opts$onError2;
               const error64 = getTRPCErrorFromUnknown(errorOpts.error);
               const input2 = call === null || call === void 0 ? void 0 : call.result();
-              const path8 = call === null || call === void 0 ? void 0 : call.path;
+              const path9 = call === null || call === void 0 ? void 0 : call.path;
               const type = (_call$procedure$_def$2 = call === null || call === void 0 || (_call$procedure3 = call.procedure) === null || _call$procedure3 === void 0 ? void 0 : _call$procedure3._def.type) !== null && _call$procedure$_def$2 !== void 0 ? _call$procedure$_def$2 : "unknown";
               (_opts$onError2 = opts.onError) === null || _opts$onError2 === void 0 || _opts$onError2.call(opts, {
                 error: error64,
-                path: path8,
+                path: path9,
                 input: input2,
                 ctx: ctxManager.valueOrUndefined(),
                 req: opts.req,
@@ -42966,7 +42975,7 @@ async function resolveResponse(opts) {
                 ctx: ctxManager.valueOrUndefined(),
                 error: error64,
                 input: input2,
-                path: path8,
+                path: path9,
                 type
               });
             }
@@ -43082,14 +43091,14 @@ async function resolveResponse(opts) {
           const call = info === null || info === void 0 ? void 0 : info.calls[errorOpts.path[0]];
           const error63 = getTRPCErrorFromUnknown(errorOpts.error);
           const input2 = call === null || call === void 0 ? void 0 : call.result();
-          const path8 = call === null || call === void 0 ? void 0 : call.path;
+          const path9 = call === null || call === void 0 ? void 0 : call.path;
           const type = (_call$procedure$_def$3 = call === null || call === void 0 || (_call$procedure4 = call.procedure) === null || _call$procedure4 === void 0 ? void 0 : _call$procedure4._def.type) !== null && _call$procedure$_def$3 !== void 0 ? _call$procedure$_def$3 : "unknown";
           return getErrorShape({
             config: config3,
             ctx: ctxManager.valueOrUndefined(),
             error: error63,
             input: input2,
-            path: path8,
+            path: path9,
             type
           });
         }
@@ -43162,10 +43171,10 @@ async function resolveResponse(opts) {
 }
 
 // ../node_modules/@trpc/server/dist/adapters/fetch/index.mjs
-var trimSlashes = (path8) => {
-  path8 = path8.startsWith("/") ? path8.slice(1) : path8;
-  path8 = path8.endsWith("/") ? path8.slice(0, -1) : path8;
-  return path8;
+var trimSlashes = (path9) => {
+  path9 = path9.startsWith("/") ? path9.slice(1) : path9;
+  path9 = path9.endsWith("/") ? path9.slice(0, -1) : path9;
+  return path9;
 };
 async function fetchRequestHandler(opts) {
   const resHeaders = new Headers();
@@ -43179,11 +43188,11 @@ async function fetchRequestHandler(opts) {
   const url2 = new URL(opts.req.url);
   const pathname = trimSlashes(url2.pathname);
   const endpoint = trimSlashes(opts.endpoint);
-  const path8 = trimSlashes(pathname.slice(endpoint.length));
+  const path9 = trimSlashes(pathname.slice(endpoint.length));
   return await resolveResponse(_objectSpread2(_objectSpread2({}, opts), {}, {
     req: opts.req,
     createContext,
-    path: path8,
+    path: path9,
     error: null,
     onError(o2) {
       var _opts$onError;
@@ -43279,26 +43288,26 @@ var throwNestingLimitExceeded = () => {
 };
 
 // ../node_modules/hono/dist/utils/url.js
-var splitPath = (path8) => {
-  const paths = path8.split("/");
+var splitPath = (path9) => {
+  const paths = path9.split("/");
   if (paths[0] === "") paths.shift();
   return paths;
 };
 var splitRoutingPath = (routePath2) => {
-  const { groups, path: path8 } = extractGroupsFromPath(routePath2);
-  const paths = splitPath(path8);
+  const { groups, path: path9 } = extractGroupsFromPath(routePath2);
+  const paths = splitPath(path9);
   return replaceGroupMarks(paths, groups);
 };
-var extractGroupsFromPath = (path8) => {
+var extractGroupsFromPath = (path9) => {
   const groups = [];
-  path8 = path8.replace(/\{[^}]+\}/g, (match4, index2) => {
+  path9 = path9.replace(/\{[^}]+\}/g, (match4, index2) => {
     const mark = `@${index2}`;
     groups.push([mark, match4]);
     return mark;
   });
   return {
     groups,
-    path: path8
+    path: path9
   };
 };
 var replaceGroupMarks = (paths, groups) => {
@@ -43361,8 +43370,8 @@ var getPath = (request2) => {
       const queryIndex = url2.indexOf("?", i2);
       const hashIndex = url2.indexOf("#", i2);
       const end = queryIndex === -1 ? hashIndex === -1 ? void 0 : hashIndex : hashIndex === -1 ? queryIndex : Math.min(queryIndex, hashIndex);
-      const path8 = url2.slice(start, end);
-      return tryDecodeURI2(path8.includes("%25") ? path8.replace(/%25/g, "%2525") : path8);
+      const path9 = url2.slice(start, end);
+      return tryDecodeURI2(path9.includes("%25") ? path9.replace(/%25/g, "%2525") : path9);
     } else if (charCode === 63 || charCode === 35) break;
   }
   return url2.slice(start, i2);
@@ -43384,9 +43393,9 @@ var mergePath = (base, sub, ...rest) => {
   if (rest.length) sub = mergePath(sub, ...rest);
   return `${base?.[0] === "/" ? "" : "/"}${base}${sub === "/" ? "" : `${base?.at(-1) === "/" ? "" : "/"}${sub?.[0] === "/" ? sub.slice(1) : sub}`}`;
 };
-var checkOptionalParameter = (path8) => {
-  if (path8.charCodeAt(path8.length - 1) !== 63 || !path8.includes(":")) return null;
-  const segments = path8.split("/");
+var checkOptionalParameter = (path9) => {
+  if (path9.charCodeAt(path9.length - 1) !== 63 || !path9.includes(":")) return null;
+  const segments = path9.split("/");
   const results = [];
   let basePath = "";
   segments.forEach((segment) => {
@@ -43497,9 +43506,9 @@ var HonoRequest = class {
   */
   path;
   bodyCache = {};
-  constructor(request2, path8 = "/", matchResult = [[]]) {
+  constructor(request2, path9 = "/", matchResult = [[]]) {
     this.raw = request2;
-    this.path = path8;
+    this.path = path9;
     this.#matchResult = matchResult;
   }
   param(key) {
@@ -44192,7 +44201,7 @@ var COMPOSED_HANDLER = "__COMPOSED_HANDLER";
 // ../node_modules/hono/dist/utils/mount.js
 var getPathPrefixLength = (c2, pathPrefix, routePath2) => {
   if (!/[:*]/.test(pathPrefix)) return pathPrefix.length;
-  const path8 = c2.req.path;
+  const path9 = c2.req.path;
   const matchResult = c2.req[GET_MATCH_RESULT];
   const paramNames = /* @__PURE__ */ new Set();
   let length = 0;
@@ -44207,8 +44216,8 @@ var getPathPrefixLength = (c2, pathPrefix, routePath2) => {
       const value = matchResult.length === 2 ? matchResult[1][matchResult[0][c2.req.routeIndex][1][pattern[1]]] : matchResult[0][c2.req.routeIndex][1][pattern[1]];
       length += value.length + 1;
     } else if (pattern || part.endsWith("*")) {
-      const end = path8.indexOf("/", length + 1);
-      length = end === -1 ? path8.length : end;
+      const end = path9.indexOf("/", length + 1);
+      length = end === -1 ? path9.length : end;
     } else length += part.length + 1;
   }
   return length;
@@ -44260,8 +44269,8 @@ var Hono = class Hono2 {
         return this;
       };
     });
-    this.on = (method, path8, ...handlers3) => {
-      for (const p3 of [path8].flat()) {
+    this.on = (method, path9, ...handlers3) => {
+      for (const p3 of [path9].flat()) {
         this.#path = p3;
         for (const m3 of [method].flat()) {
           const methodName = m3.toUpperCase();
@@ -44315,8 +44324,8 @@ var Hono = class Hono2 {
   * app.route("/api", app2) // GET /api/user
   * ```
   */
-  route(path8, app2) {
-    const subApp = this.basePath(path8);
+  route(path9, app2) {
+    const subApp = this.basePath(path9);
     app2.routes.map((r2) => {
       let handler;
       if (app2.errorHandler === errorHandler) handler = r2.handler;
@@ -44341,9 +44350,9 @@ var Hono = class Hono2 {
   * const api = new Hono().basePath('/api')
   * ```
   */
-  basePath(path8) {
+  basePath(path9) {
     const subApp = this.#clone();
-    subApp._basePath = mergePath(this._basePath, path8);
+    subApp._basePath = mergePath(this._basePath, path9);
     return subApp;
   }
   /**
@@ -44419,7 +44428,7 @@ var Hono = class Hono2 {
   * })
   * ```
   */
-  mount(path8, applicationHandler, options) {
+  mount(path9, applicationHandler, options) {
     let replaceRequest;
     let optionHandler;
     if (options) {
@@ -44441,25 +44450,25 @@ var Hono = class Hono2 {
       }
       return [c2.env, executionContext];
     };
-    const mergedPath = mergePath(this._basePath, path8);
+    const mergedPath = mergePath(this._basePath, path9);
     const defaultReplaceRequest = (c2) => createMountedRequest(c2, mergedPath.replace(/\/$/, ""), mergePath(mergedPath, "*"));
     const handler = async (c2, next) => {
       const res = await applicationHandler(replaceRequest ? replaceRequest(c2.req.raw) : defaultReplaceRequest(c2), ...getOptions(c2));
       if (res) return res;
       await next();
     };
-    this.#addRoute("ALL", mergePath(path8, "*"), handler);
+    this.#addRoute("ALL", mergePath(path9, "*"), handler);
     return this;
   }
-  #addRoute(method, path8, handler, baseRoutePath) {
-    path8 = mergePath(this._basePath, path8);
+  #addRoute(method, path9, handler, baseRoutePath) {
+    path9 = mergePath(this._basePath, path9);
     const r2 = {
       basePath: baseRoutePath !== void 0 ? mergePath(this._basePath, baseRoutePath) : this._basePath,
-      path: path8,
+      path: path9,
       method,
       handler
     };
-    this.router.add(method, path8, [handler, r2]);
+    this.router.add(method, path9, [handler, r2]);
     this.routes.push(r2);
   }
   #handleError(err, c2) {
@@ -44468,10 +44477,10 @@ var Hono = class Hono2 {
   }
   #dispatch(request2, executionCtx, env, method) {
     if (method === "HEAD") return (async () => new Response(null, await this.#dispatch(request2, executionCtx, env, "GET")))();
-    const path8 = this.getPath(request2, { env });
-    const matchResult = this.router.match(method, path8);
+    const path9 = this.getPath(request2, { env });
+    const matchResult = this.router.match(method, path9);
     const c2 = new Context(request2, {
-      path: path8,
+      path: path9,
       matchResult,
       env,
       executionCtx,
@@ -44559,19 +44568,19 @@ var createNullObject = () => /* @__PURE__ */ Object.create(null);
 
 // ../node_modules/hono/dist/router/reg-exp-router/matcher.js
 var emptyParam = [];
-function match2(method, path8) {
+function match2(method, path9) {
   const matchers = this.buildAllMatchers();
-  const match4 = ((method2, path9) => {
+  const match4 = ((method2, path10) => {
     const matcher2 = matchers[method2] || matchers["ALL"];
-    const staticMatch = matcher2[2][path9];
+    const staticMatch = matcher2[2][path10];
     if (staticMatch) return staticMatch;
-    const match5 = path9.match(matcher2[0]);
+    const match5 = path10.match(matcher2[0]);
     if (!match5) return [[], emptyParam];
     const index2 = match5.indexOf("", 1);
     return [matcher2[1][index2], match5];
   });
   this.match = match4;
-  return match4(method, path8);
+  return match4(method, path9);
 }
 
 // ../node_modules/hono/dist/router/reg-exp-router/node.js
@@ -44664,11 +44673,11 @@ var Trie = class {
   #root = new Node();
   #index = 0;
   paths = createNullObject();
-  insert(path8, isStatic) {
+  insert(path9, isStatic) {
     const keys = [];
     if (isStatic) {
-      this.#root.insert(path8.split(""), -1, [], this.#context, keys);
-      this.paths[path8] = [
+      this.#root.insert(path9.split(""), -1, [], this.#context, keys);
+      this.paths[path9] = [
         -1,
         [],
         keys
@@ -44677,7 +44686,7 @@ var Trie = class {
     }
     const paramAssoc = [];
     const groups = [];
-    let markedPath = path8;
+    let markedPath = path9;
     for (let i2 = 0; ; ) {
       let replaced = false;
       markedPath = markedPath.replace(/\{(?:\{[\d,]+\}|[^}])+\}/g, (m3) => {
@@ -44698,7 +44707,7 @@ var Trie = class {
       }
     }
     this.#root.insert(tokens, this.#index, paramAssoc, this.#context, keys);
-    this.paths[path8] = [
+    this.paths[path9] = [
       this.#index++,
       paramAssoc,
       keys
@@ -44751,14 +44760,14 @@ var RegExpRouter = class {
     this.#handlers = { ["ALL"]: [] };
     this.#tries = { ["ALL"]: new Trie() };
   }
-  #insertPath(method, path8) {
+  #insertPath(method, path9) {
     try {
-      this.#tries[method].insert(path8, !/\*|\/:/.test(path8));
+      this.#tries[method].insert(path9, !/\*|\/:/.test(path9));
     } catch (e2) {
-      throw e2 === PATH_ERROR ? new UnsupportedPathError(path8) : e2;
+      throw e2 === PATH_ERROR ? new UnsupportedPathError(path9) : e2;
     }
   }
-  add(method, path8, handler) {
+  add(method, path9, handler) {
     const handlers3 = this.#handlers;
     if (!handlers3) throw new Error(MESSAGE_MATCHER_IS_ALREADY_BUILT);
     const tries = this.#tries;
@@ -44767,12 +44776,12 @@ var RegExpRouter = class {
       handlers3[method] = [...handlers3["ALL"]];
       for (const p3 in tries["ALL"].paths) this.#insertPath(method, p3);
     }
-    if (path8 === "/*") path8 = "*";
+    if (path9 === "/*") path9 = "*";
     const methods = method === "ALL" ? Object.keys(handlers3) : [method];
-    const paths = checkOptionalParameter(path8) || [path8];
-    for (const path9 of paths) for (const m3 of methods) {
-      if (!tries[m3].paths[path9]) this.#insertPath(m3, path9);
-      handlers3[m3].push([handler, path9]);
+    const paths = checkOptionalParameter(path9) || [path9];
+    for (const path10 of paths) for (const m3 of methods) {
+      if (!tries[m3].paths[path10]) this.#insertPath(m3, path10);
+      handlers3[m3].push([handler, path10]);
     }
   }
   match = match2;
@@ -44797,14 +44806,14 @@ var RegExpRouter = class {
       }, createNullObject())];
     });
     const wildcards = Object.keys(own2).filter((p3) => endsWithWildcard(trie.paths[p3][2]));
-    for (const path8 in trie.paths) {
-      const [index2, , keys] = trie.paths[path8];
-      const indexes = [...own2[path8]];
-      for (const p3 of wildcards) if (p3 !== path8 && covers(trie.paths[p3][2], keys)) indexes.push(...own2[p3]);
+    for (const path9 in trie.paths) {
+      const [index2, , keys] = trie.paths[path9];
+      const indexes = [...own2[path9]];
+      for (const p3 of wildcards) if (p3 !== path9 && covers(trie.paths[p3][2], keys)) indexes.push(...own2[p3]);
       const data = indexes.sort((a2, b2) => a2 - b2).map((i2) => entries[i2]);
       if (index2 === -1) {
         const last = Math.max(-1, ...data.flatMap(([, map2]) => Object.values(map2)));
-        staticMap[path8] = [data, last === -1 ? emptyParam : path8.match(regexp).slice(0, last + 1)];
+        staticMap[path9] = [data, last === -1 ? emptyParam : path9.match(regexp).slice(0, last + 1)];
       } else handlerData[index2] = data;
     }
     return [
@@ -44823,15 +44832,15 @@ var SmartRouter = class {
   constructor(init2) {
     this.#routers = init2.routers;
   }
-  add(method, path8, handler) {
+  add(method, path9, handler) {
     if (!this.#routes) throw new Error(MESSAGE_MATCHER_IS_ALREADY_BUILT);
     this.#routes.push([
       method,
-      path8,
+      path9,
       handler
     ]);
   }
-  match(method, path8) {
+  match(method, path9) {
     if (!this.#routes) throw new Error("Fatal error");
     const routers = this.#routers;
     const routes = this.#routes;
@@ -44842,7 +44851,7 @@ var SmartRouter = class {
       const router2 = routers[i2];
       try {
         for (let i3 = 0, len2 = routes.length; i3 < len2; i3++) router2.add(...routes[i3]);
-        res = router2.match(method, path8);
+        res = router2.match(method, path9);
       } catch (e2) {
         if (e2 instanceof UnsupportedPathError) continue;
         throw e2;
@@ -44871,9 +44880,9 @@ var Node3 = class Node4 {
   #patterns = [];
   #pattern;
   #params = emptyParams;
-  insert(method, path8, handler) {
+  insert(method, path9, handler) {
     let curNode = this;
-    const parts = splitRoutingPath(path8);
+    const parts = splitRoutingPath(path9);
     const possibleKeys = /* @__PURE__ */ new Set();
     let i2 = 0;
     for (const p3 of parts) {
@@ -44909,11 +44918,11 @@ var Node3 = class Node4 {
       }
     }
   }
-  search(method, path8) {
+  search(method, path9) {
     const handlerSets = [];
     this.#params = emptyParams;
     let curNodes = [this];
-    const parts = splitPath(path8);
+    const parts = splitPath(path9);
     const curNodesQueue = [];
     const len = parts.length;
     let partOffsets = null;
@@ -44949,13 +44958,13 @@ var Node3 = class Node4 {
           if (matcher2 !== true) {
             if (!partOffsets) {
               partOffsets = [];
-              let offset2 = path8[0] === "/" ? 1 : 0;
+              let offset2 = path9[0] === "/" ? 1 : 0;
               for (let p3 = 0; p3 < len; p3++) {
                 partOffsets[p3] = offset2;
                 offset2 += parts[p3].length + 1;
               }
             }
-            const restPathString = path8.slice(partOffsets[i2]);
+            const restPathString = path9.slice(partOffsets[i2]);
             const m3 = matcher2.exec(restPathString);
             if (m3) {
               if (!Object.hasOwn(params, name2)) params[name2] = m3[0];
@@ -44996,11 +45005,11 @@ var Node3 = class Node4 {
 var TrieRouter = class {
   name = "TrieRouter";
   #node = new Node3();
-  add(method, path8, handler) {
-    for (const result of checkOptionalParameter(path8) || [path8]) this.#node.insert(method, result, handler);
+  add(method, path9, handler) {
+    for (const result of checkOptionalParameter(path9) || [path9]) this.#node.insert(method, result, handler);
   }
-  match(method, path8) {
-    return this.#node.search(method, path8);
+  match(method, path9) {
+    return this.#node.search(method, path9);
   }
 };
 
@@ -45116,7 +45125,10 @@ var columns = {
   load1m: systemSamples.load1m,
   diskFreeBytes: systemSamples.diskFreeBytes,
   frankenReconnects: systemSamples.frankenReconnects,
-  statusReadFailures: systemSamples.statusReadFailures
+  statusReadFailures: systemSamples.statusReadFailures,
+  flashWrittenBytes: systemSamples.flashWrittenBytes,
+  flashLifeUsed: systemSamples.flashLifeUsed,
+  flashPreEol: systemSamples.flashPreEol
 };
 function addSystemSample(db3, sample) {
   db3.insert(systemSamples).values(sample).run();
@@ -45544,9 +45556,9 @@ function createHttpApp(options) {
           remoteAddress: remoteAddress(context2)
         })
       }),
-      onError: ({ error: error63, path: path8 }) => {
+      onError: ({ error: error63, path: path9 }) => {
         if (error63.code === "INTERNAL_SERVER_ERROR")
-          console.error(`tRPC ${path8 ?? "?"} failed:`, error63.cause ?? error63);
+          console.error(`tRPC ${path9 ?? "?"} failed:`, error63.cause ?? error63);
       }
     })
   );
@@ -45954,10 +45966,32 @@ function healthChecksAround(db3, range) {
 }
 
 // src/system/samples.ts
-import { readFileSync as readFileSync3, statfsSync } from "node:fs";
+import { existsSync as existsSync5, readFileSync as readFileSync3, realpathSync, statfsSync, statSync as statSync2 } from "node:fs";
 import os from "node:os";
+import path6 from "node:path";
 var SAMPLE_INTERVAL_MS = 10 * 60 * 1e3;
 var RETENTION_SECONDS3 = 90 * 24 * 60 * 60;
+var NO_FLASH = { flashWrittenBytes: null, flashLifeUsed: null, flashPreEol: null };
+var SECTOR_BYTES = 512;
+function readFlash(dev, sysRoot) {
+  const major2 = Math.floor(dev / 256) & 4095;
+  const minor = dev & 255 | Math.floor(dev / 4096) & 1048320;
+  const link = path6.join(sysRoot, "dev/block", `${String(major2)}:${String(minor)}`);
+  if (!existsSync5(link)) return NO_FLASH;
+  const device = realpathSync(link);
+  const disk = existsSync5(path6.join(device, "partition")) ? path6.dirname(device) : device;
+  const sectorsWritten = Number(
+    readFileSync3(path6.join(disk, "stat"), "utf8").trim().split(/\s+/)[6]
+  );
+  const lifeFile = path6.join(disk, "device/life_time");
+  const preEolFile = path6.join(disk, "device/pre_eol_info");
+  return {
+    flashWrittenBytes: sectorsWritten * SECTOR_BYTES,
+    // Two estimates (type A and type B memory, as hex); the worse one counts.
+    flashLifeUsed: existsSync5(lifeFile) ? Math.max(...readFileSync3(lifeFile, "utf8").trim().split(/\s+/).map(Number)) : null,
+    flashPreEol: existsSync5(preEolFile) ? Number(readFileSync3(preEolFile, "utf8").trim()) : null
+  };
+}
 function readMachine(dataFolder) {
   const disk = statfsSync(dataFolder);
   const [load1m = 0] = os.loadavg();
@@ -45968,7 +46002,8 @@ function readMachine(dataFolder) {
     memAvailableBytes: os.freemem(),
     serverRssBytes: process.memoryUsage.rss(),
     load1m,
-    diskFreeBytes: disk.bavail * disk.bsize
+    diskFreeBytes: disk.bavail * disk.bsize,
+    ...process.platform === "linux" ? readFlash(statSync2(dataFolder).dev, "/sys") : NO_FLASH
   };
 }
 function createSampler(deps2) {
@@ -46535,8 +46570,8 @@ function getFramesFromEvent(event) {
   }
   return void 0;
 }
-function normalizeStackTracePath(path8) {
-  let filename = path8?.startsWith("file://") ? path8.slice(7) : path8;
+function normalizeStackTracePath(path9) {
+  let filename = path9?.startsWith("file://") ? path9.slice(7) : path9;
   if (filename?.match(/\/[A-Z]:/)) {
     filename = filename.slice(1);
   }
@@ -48393,8 +48428,8 @@ function isValidProtocol(protocol) {
   return protocol === "http" || protocol === "https";
 }
 function dsnToString(dsn, withPassword = false) {
-  const { host, path: path8, pass, port, projectId, protocol, publicKey } = dsn;
-  return `${protocol}://${publicKey}${withPassword && pass ? `:${pass}` : ""}@${host}${port ? `:${port}` : ""}/${path8 ? `${path8}/` : path8}${projectId}`;
+  const { host, path: path9, pass, port, projectId, protocol, publicKey } = dsn;
+  return `${protocol}://${publicKey}${withPassword && pass ? `:${pass}` : ""}@${host}${port ? `:${port}` : ""}/${path9 ? `${path9}/` : path9}${projectId}`;
 }
 function dsnFromString(str) {
   const match4 = DSN_REGEX.exec(str);
@@ -48405,11 +48440,11 @@ function dsnFromString(str) {
     return void 0;
   }
   const [protocol, publicKey, pass = "", host = "", port = "", lastPath = ""] = match4.slice(1);
-  let path8 = "";
+  let path9 = "";
   let projectId = lastPath;
   const split = projectId.split("/");
   if (split.length > 1) {
-    path8 = split.slice(0, -1).join("/");
+    path9 = split.slice(0, -1).join("/");
     projectId = split.pop();
   }
   if (projectId) {
@@ -48418,7 +48453,7 @@ function dsnFromString(str) {
       projectId = projectMatch[0];
     }
   }
-  return dsnFromComponents({ host, pass, path: path8, projectId, port, protocol, publicKey });
+  return dsnFromComponents({ host, pass, path: path9, projectId, port, protocol, publicKey });
 }
 function dsnFromComponents(components) {
   return {
@@ -53302,9 +53337,9 @@ function stripUrlQueryAndFragment(urlPath) {
   return urlPath.split(/[?#]/, 1)[0];
 }
 function getSanitizedUrlString(url2) {
-  const { protocol, host, path: path8 } = url2;
+  const { protocol, host, path: path9 } = url2;
   const filteredHost = host?.replace(/^.*@/, "[filtered]:[filtered]@").replace(/(:80)$/, "").replace(/(:443)$/, "") || "";
-  return `${protocol ? `${protocol}://` : ""}${filteredHost}${path8 || ""}`;
+  return `${protocol ? `${protocol}://` : ""}${filteredHost}${path9 || ""}`;
 }
 function stripDataUrlContent(url2, includeDataPrefix = true) {
   if (url2.startsWith("data:")) {
@@ -53383,7 +53418,7 @@ function resolveTunnelPaths(tunnelOptions, allowedDsns) {
     return [fixedPath];
   }
   const paths = allowedDsns.map((dsn) => getTunnelPath(dsn));
-  return [...new Set(paths.filter((path8) => !!path8))];
+  return [...new Set(paths.filter((path9) => !!path9))];
 }
 function getTunnelIgnoreSpanFilters(tunnelOptions, paths) {
   if (!paths.length) {
@@ -53399,8 +53434,8 @@ function getTunnelIgnoreSpanFilters(tunnelOptions, paths) {
   ];
 }
 function normalizeTunnelBasePath(basePath) {
-  const path8 = (basePath?.startsWith("./") ? basePath.slice(1) : basePath ?? "").replace(/\/$/, "");
-  return !path8 || path8.startsWith("/") ? path8 : `/${path8}`;
+  const path9 = (basePath?.startsWith("./") ? basePath.slice(1) : basePath ?? "").replace(/\/$/, "");
+  return !path9 || path9.startsWith("/") ? path9 : `/${path9}`;
 }
 function resolveAllowedDsns(allowedDsns, ownDsn) {
   const dsns = /* @__PURE__ */ new Set();
@@ -54627,8 +54662,8 @@ function splitPath2(filename) {
   const parts = splitPathRe.exec(truncated);
   return parts ? parts.slice(1) : [];
 }
-function dirname(path8) {
-  const result = splitPath2(path8);
+function dirname(path9) {
+  const result = splitPath2(path9);
   const root = result[0] || "";
   let dir = result[1];
   if (!root && !dir) {
@@ -56359,9 +56394,9 @@ function getRequestUrlObject(requestOptions) {
   const hostHeader = requestOptions.headers?.host && String(requestOptions.headers?.host);
   const hostname4 = hostHeader || requestOptions.hostname || requestOptions.host || "";
   const port = !requestOptions.port || requestOptions.port === 80 || requestOptions.port === 443 || /^(.*):(\d+)$/.test(hostname4) ? "" : `:${requestOptions.port}`;
-  const path8 = requestOptions.path ? requestOptions.path : "/";
+  const path9 = requestOptions.path ? requestOptions.path : "/";
   const base = `${protocol}//${hostname4}${port}`;
-  return new URL(path8.startsWith("//") ? `${base}${path8}` : path8, base);
+  return new URL(path9.startsWith("//") ? `${base}${path9}` : path9, base);
 }
 function getRequestUrlFromClientRequest(request2) {
   return String(getRequestUrl(getRequestOptions(request2)));
@@ -57053,11 +57088,11 @@ function shouldIgnoreSpansForIncomingRequest(request2, {
   return false;
 }
 function isStaticAssetRequest(urlPath) {
-  const path8 = stripUrlQueryAndFragment(urlPath);
-  if (path8.match(/\.(ico|png|jpg|jpeg|gif|svg|css|js|woff|woff2|ttf|eot|webp|avif)$/)) {
+  const path9 = stripUrlQueryAndFragment(urlPath);
+  if (path9.match(/\.(ico|png|jpg|jpeg|gif|svg|css|js|woff|woff2|ttf|eot|webp|avif)$/)) {
     return true;
   }
-  if (path8.match(/^\/(robots\.txt|sitemap\.xml|manifest\.json|browserconfig\.xml)$/)) {
+  if (path9.match(/^\/(robots\.txt|sitemap\.xml|manifest\.json|browserconfig\.xml)$/)) {
     return true;
   }
   return false;
@@ -61564,9 +61599,9 @@ var INTERNAL_REQUEST_SPAN_ACTIVE = /* @__PURE__ */ Symbol.for("sentry.hono.inter
 function isInternalRequestSpanActive() {
   return !!globalThis[INTERNAL_REQUEST_SPAN_ACTIVE];
 }
-function stripQueryAndHash(path8) {
-  const end = path8.search(/[?#]/);
-  return end === -1 ? path8 : path8.slice(0, end);
+function stripQueryAndHash(path9) {
+  const end = path9.search(/[?#]/);
+  return end === -1 ? path9 : path9.slice(0, end);
 }
 function extractPathname(input2) {
   if (typeof input2 === "string") {
@@ -61944,12 +61979,12 @@ var isPatchableExtMethod = (variableToCheck) => {
   return !Array.isArray(variableToCheck);
 };
 var getRouteMetadata = ({
-  path: path8,
+  path: path9,
   method,
   pluginName
 }) => {
   const attributes = {
-    [fl]: path8,
+    [fl]: path9,
     [Jo]: method
   };
   if (pluginName) {
@@ -61961,10 +61996,10 @@ var getRouteMetadata = ({
   const client = getClient();
   const isStreamedSpan = !!client && hasSpanStreamingEnabled(client);
   const fallbackName = pluginName ? REQUEST_HANDLER_SPAN_NAME_FALLBACK : ROUTER_SPAN_NAME_FALLBACK;
-  const staticName = method ? `${method} ${path8}` : path8;
+  const staticName = method ? `${method} ${path9}` : path9;
   return {
     attributes,
-    name: isStreamedSpan ? path8 || fallbackName : staticName
+    name: isStreamedSpan ? path9 || fallbackName : staticName
   };
 };
 var getExtMetadata = (extPoint, pluginName, methodName) => {
@@ -67076,8 +67111,8 @@ function wrapFieldResolver(getConfig, fieldResolver, isDefaultResolver = false) 
     if (!contextValue[GRAPHQL_DATA_SYMBOL]) {
       return fieldResolver.call(this, source, args, contextValue, info);
     }
-    const path8 = pathToArray(info.path);
-    const { field, spanAdded } = createFieldIfNotExists(contextValue, info, path8);
+    const path9 = pathToArray(info.path);
+    const { field, spanAdded } = createFieldIfNotExists(contextValue, info, path9);
     const span = field.span;
     return withActiveSpan(span, () => {
       try {
@@ -67114,53 +67149,53 @@ function endResolveSpan(span, shouldEndSpan, error63) {
   }
   span.end();
 }
-function createFieldIfNotExists(contextValue, info, path8) {
-  const existing = getField(contextValue, path8);
+function createFieldIfNotExists(contextValue, info, path9) {
+  const existing = getField(contextValue, path9);
   if (existing) {
     return { field: existing, spanAdded: false };
   }
-  const field = { span: createResolverSpan(info, path8, getParentFieldSpan(contextValue, path8)) };
-  addField(contextValue, path8, field);
+  const field = { span: createResolverSpan(info, path9, getParentFieldSpan(contextValue, path9)) };
+  addField(contextValue, path9, field);
   return { field, spanAdded: true };
 }
-function createResolverSpan(info, path8, parentSpan) {
+function createResolverSpan(info, path9, parentSpan) {
   const attributes = {
     [tb]: ORIGIN4,
     [eb]: NE,
     [GRAPHQL_PROCESSING_TYPE]: PROCESSING_TYPE_RESOLVE,
     [GRAPHQL_FIELD_NAME]: info.fieldName,
-    [GRAPHQL_FIELD_PATH]: path8.join("."),
+    [GRAPHQL_FIELD_PATH]: path9.join("."),
     [GRAPHQL_FIELD_TYPE]: info.returnType.toString(),
     [GRAPHQL_PARENT_NAME]: info.parentType.name
   };
   const client = getClient();
   return startInactiveSpan({
-    name: client && hasSpanStreamingEnabled(client) ? `GraphQL ${PROCESSING_TYPE_RESOLVE}` : `${SPAN_NAME_RESOLVE} ${path8.join(".")}`,
+    name: client && hasSpanStreamingEnabled(client) ? `GraphQL ${PROCESSING_TYPE_RESOLVE}` : `${SPAN_NAME_RESOLVE} ${path9.join(".")}`,
     attributes,
     parentSpan
   });
 }
-function addField(contextValue, path8, field) {
+function addField(contextValue, path9, field) {
   const data = contextValue[GRAPHQL_DATA_SYMBOL];
   if (data) {
-    data.fields[path8.join(".")] = field;
+    data.fields[path9.join(".")] = field;
   }
 }
-function getField(contextValue, path8) {
-  return contextValue[GRAPHQL_DATA_SYMBOL]?.fields[path8.join(".")];
+function getField(contextValue, path9) {
+  return contextValue[GRAPHQL_DATA_SYMBOL]?.fields[path9.join(".")];
 }
-function getParentFieldSpan(contextValue, path8) {
-  for (let i2 = path8.length - 1; i2 > 0; i2--) {
-    const field = getField(contextValue, path8.slice(0, i2));
+function getParentFieldSpan(contextValue, path9) {
+  for (let i2 = path9.length - 1; i2 > 0; i2--) {
+    const field = getField(contextValue, path9.slice(0, i2));
     if (field) {
       return field.span;
     }
   }
   return contextValue[GRAPHQL_DATA_SYMBOL]?.span;
 }
-function pathToArray(path8) {
+function pathToArray(path9) {
   const flattened = [];
-  let curr = path8;
+  let curr = path9;
   while (curr) {
     flattened.push(String(curr.key));
     curr = curr.prev;
@@ -67575,10 +67610,10 @@ function patchRouterDispatch(dispatchLayer, ignoreLayersType) {
   const router2 = dispatchLayer.router;
   const routesStack = router2?.stack ?? [];
   for (const pathLayer of routesStack) {
-    const path8 = pathLayer.path;
+    const path9 = pathLayer.path;
     const pathStack = pathLayer.stack;
     pathStack.forEach((routedMiddleware, j) => {
-      pathStack[j] = patchLayer(routedMiddleware, true, ignoreLayersType, path8);
+      pathStack[j] = patchLayer(routedMiddleware, true, ignoreLayersType, path9);
     });
   }
   return dispatchLayer;
@@ -72494,8 +72529,8 @@ function instrumentVercelAiOrchestrion(options) {
 
 // ../node_modules/@sentry/server-utils/build/esm/integrations/express/route.js
 var layerRegisteredPaths = /* @__PURE__ */ new WeakMap();
-function setLayerRegisteredPath(layer, path8) {
-  layerRegisteredPaths.set(layer, path8);
+function setLayerRegisteredPath(layer, path9) {
+  layerRegisteredPaths.set(layer, path9);
 }
 function getLayerRegisteredPath(layer) {
   return layerRegisteredPaths.get(layer);
@@ -72509,8 +72544,8 @@ function getStore(req) {
   }
   return store;
 }
-function pushLayerPath(req, path8) {
-  getStore(req).push(path8);
+function pushLayerPath(req, path9) {
+  getStore(req).push(path9);
 }
 function popLayerPath(req) {
   getStore(req).pop();
@@ -72528,11 +72563,11 @@ function extractLayerPathSegment(segment) {
 function getConstructedRoute(req) {
   const layersStore = getStore(req);
   let constructedRoute = "";
-  for (const path8 of layersStore) {
-    if (path8 === "/" || path8 === "/*") {
+  for (const path9 of layersStore) {
+    if (path9 === "/" || path9 === "/*") {
       continue;
     }
-    constructedRoute += !constructedRoute || constructedRoute.endsWith("/") ? path8 : `/${path8}`;
+    constructedRoute += !constructedRoute || constructedRoute.endsWith("/") ? path9 : `/${path9}`;
   }
   return constructedRoute.replace(/\/{2,}/g, "/");
 }
@@ -72542,7 +72577,7 @@ function getActualMatchedRoute(req, constructedRoute) {
     return void 0;
   }
   const originalUrl = typeof req.originalUrl === "string" ? req.originalUrl : "";
-  if (layersStore.every((path8) => path8 === "/")) {
+  if (layersStore.every((path9) => path9 === "/")) {
     return originalUrl === "/" ? "/" : void 0;
   }
   if (constructedRoute === "*") {
@@ -73619,11 +73654,11 @@ function isKnownPrefetchRequest2(req) {
   return req.headers["next-router-prefetch"] === "1";
 }
 function isStaticAssetRequest2(urlPath) {
-  const path8 = stripUrlQueryAndFragment(urlPath);
-  if (path8.match(/\.(ico|png|jpg|jpeg|gif|svg|css|js|woff|woff2|ttf|eot|webp|avif)$/)) {
+  const path9 = stripUrlQueryAndFragment(urlPath);
+  if (path9.match(/\.(ico|png|jpg|jpeg|gif|svg|css|js|woff|woff2|ttf|eot|webp|avif)$/)) {
     return true;
   }
-  if (path8.match(/^\/(robots\.txt|sitemap\.xml|manifest\.json|browserconfig\.xml)$/)) {
+  if (path9.match(/^\/(robots\.txt|sitemap\.xml|manifest\.json|browserconfig\.xml)$/)) {
     return true;
   }
   return false;
@@ -73937,19 +73972,19 @@ function getBreadcrumbData(request2) {
     return {};
   }
 }
-function getAbsoluteUrl2(origin, path8 = "/") {
+function getAbsoluteUrl2(origin, path9 = "/") {
   try {
-    const url2 = new URL(path8, origin);
+    const url2 = new URL(path9, origin);
     return url2.toString();
   } catch {
     const url2 = `${origin}`;
-    if (url2.endsWith("/") && path8.startsWith("/")) {
-      return `${url2}${path8.slice(1)}`;
+    if (url2.endsWith("/") && path9.startsWith("/")) {
+      return `${url2}${path9.slice(1)}`;
     }
-    if (!url2.endsWith("/") && !path8.startsWith("/")) {
-      return `${url2}/${path8}`;
+    if (!url2.endsWith("/") && !path9.startsWith("/")) {
+      return `${url2}/${path9}`;
     }
-    return `${url2}${path8}`;
+    return `${url2}${path9}`;
   }
 }
 
@@ -74205,15 +74240,15 @@ function getRequestMethod2(original) {
   }
   return "_OTHER";
 }
-function getAbsoluteUrl3(origin, path8 = "/") {
+function getAbsoluteUrl3(origin, path9 = "/") {
   const url2 = `${origin}`;
-  if (url2.endsWith("/") && path8.startsWith("/")) {
-    return `${url2}${path8.slice(1)}`;
+  if (url2.endsWith("/") && path9.startsWith("/")) {
+    return `${url2}${path9.slice(1)}`;
   }
-  if (!url2.endsWith("/") && !path8.startsWith("/")) {
-    return `${url2}/${path8}`;
+  if (!url2.endsWith("/") && !path9.startsWith("/")) {
+    return `${url2}/${path9}`;
   }
-  return `${url2}${path8}`;
+  return `${url2}${path9}`;
 }
 
 // ../node_modules/@sentry/node/build/esm/integrations/node-fetch/index.js
@@ -74776,10 +74811,10 @@ function emplace(map2, key, contents) {
   }
   return value;
 }
-function shouldSkipContextLinesForFile(path8) {
-  if (path8.startsWith("node:")) return true;
-  if (path8.startsWith("data:")) return true;
-  const pathname = stripUrlQueryAndFragment(path8).toLowerCase();
+function shouldSkipContextLinesForFile(path9) {
+  if (path9.startsWith("node:")) return true;
+  if (path9.startsWith("data:")) return true;
+  const pathname = stripUrlQueryAndFragment(path9).toLowerCase();
   if (pathname.endsWith(".min.js")) return true;
   if (pathname.endsWith(".min.cjs")) return true;
   if (pathname.endsWith(".min.mjs")) return true;
@@ -74830,9 +74865,9 @@ function makeLineReaderRanges(lines, linecontext) {
   }
   return out;
 }
-function getContextLinesFromFile(path8, ranges, output3) {
+function getContextLinesFromFile(path9, ranges, output3) {
   return new Promise((resolve3, _reject) => {
-    const stream = createReadStream2(path8);
+    const stream = createReadStream2(path9);
     const lineReaded = createInterface({
       input: stream
     });
@@ -74850,8 +74885,8 @@ function getContextLinesFromFile(path8, ranges, output3) {
     let rangeStart = range[0];
     let rangeEnd = range[1];
     function onStreamError(e2) {
-      LRU_FILE_CONTENTS_FS_READ_FAILED.set(path8, 1);
-      DEBUG_BUILD3 && debug.error(`Failed to read file: ${path8}. Error: ${e2}`);
+      LRU_FILE_CONTENTS_FS_READ_FAILED.set(path9, 1);
+      DEBUG_BUILD3 && debug.error(`Failed to read file: ${path9}. Error: ${e2}`);
       lineReaded.close();
       lineReaded.removeAllListeners();
       destroyStreamAndResolve();
@@ -75937,8 +75972,8 @@ import { resolve as resolve2 } from "node:path";
 
 // ../node_modules/@sentry/node/build/esm/utils/module.js
 import { posix, sep } from "node:path";
-function normalizeWindowsPath(path8) {
-  return path8.replace(/^[A-Z]:/, "").replace(/\\/g, "/");
+function normalizeWindowsPath(path9) {
+  return path9.replace(/^[A-Z]:/, "").replace(/\\/g, "/");
 }
 function createGetModuleFromFilename(basePath = process.argv[1] ? dirname(process.argv[1]) : process.cwd(), isWindows = sep === "\\") {
   const normalizedBase = isWindows ? normalizeWindowsPath(basePath) : basePath;
@@ -76608,7 +76643,7 @@ function registerPrepareSpanScope(client) {
 
 // ../node_modules/@sentry/server-runtime-injection/build/esm/register.js
 import { createHash as createHash2 } from "node:crypto";
-import { existsSync as existsSync5, readFileSync as readFileSync7 } from "node:fs";
+import { existsSync as existsSync6, readFileSync as readFileSync7 } from "node:fs";
 import * as require$$13 from "node:module";
 import { join as join9, dirname as dirname3 } from "node:path";
 import { pathToFileURL as pathToFileURL2, fileURLToPath as fileURLToPath3 } from "node:url";
@@ -78404,19 +78439,19 @@ var moduleDetailsFromPath = function(file2) {
       basedir += segments[i2] + sep2;
     }
   }
-  var path8 = "";
+  var path9 = "";
   var lastSegmentIndex = segments.length - 1;
   for (var i22 = index2 + offset2; i22 <= lastSegmentIndex; i22++) {
     if (i22 === lastSegmentIndex) {
-      path8 += segments[i22];
+      path9 += segments[i22];
     } else {
-      path8 += segments[i22] + sep2;
+      path9 += segments[i22] + sep2;
     }
   }
   return {
     name: name2,
     basedir,
-    path: path8
+    path: path9
   };
 };
 var parse7 = /* @__PURE__ */ getDefaultExportFromCjs(moduleDetailsFromPath);
@@ -78543,13 +78578,13 @@ var ModulePatch = class {
 };
 function dump(code, filename) {
   const os4 = require$$7;
-  const path8 = require$$12;
+  const path9 = require$$12;
   const fs2 = require$$03;
   const base = process.env.TRACING_DUMP_DIR ?? os4.tmpdir();
-  const dirname4 = path8.dirname(filename);
-  const basename2 = path8.basename(filename);
-  const targetDir = path8.join(base, dirname4.slice(path8.parse(dirname4).root.length));
-  const targetFile = path8.join(targetDir, basename2);
+  const dirname4 = path9.dirname(filename);
+  const basename2 = path9.basename(filename);
+  const targetDir = path9.join(base, dirname4.slice(path9.parse(dirname4).root.length));
+  const targetFile = path9.join(targetDir, basename2);
   debug2("Dumping patched code to: %s", targetFile);
   fs2.mkdirSync(targetDir, { recursive: true });
   fs2.writeFileSync(targetFile, code);
@@ -78596,8 +78631,8 @@ function resolveFromURL(url2) {
   }
   const resolvedModule = parse7(fileURLToPath2(url2.url));
   if (resolvedModule && packages.has(resolvedModule.name)) {
-    const path8 = resolvedModule.basedir;
-    const version3 = getPackageVersion$1(path8);
+    const path9 = resolvedModule.basedir;
+    const version3 = getPackageVersion$1(path9);
     const transformer2 = instrumentator.getTransformer(resolvedModule.name, version3, resolvedModule.path);
     if (transformer2) {
       transformers.set(url2.url, transformer2);
@@ -78696,7 +78731,7 @@ function getPackageType(dir) {
   }
   let type;
   const packageJsonPath = join9(dir, "package.json");
-  if (existsSync5(packageJsonPath)) {
+  if (existsSync6(packageJsonPath)) {
     try {
       type = JSON.parse(readFileSync7(packageJsonPath, "utf8")).type;
     } catch {
@@ -78826,7 +78861,7 @@ function registerDiagnosticsChannelInjection() {
       parentURL = import.meta.url;
       let hookPath;
       hookPath = join9(dirname3(fileURLToPath3(import.meta.url)), "hook.js");
-      const hookFound = existsSync5(hookPath);
+      const hookFound = existsSync6(hookPath);
       if (!hookFound) {
         debug.warn(`No orchestrion ESM hook at ${hookPath}; falling back to the package specifier.`);
       }
@@ -79782,11 +79817,11 @@ var protectedProcedure = publicProcedure.use(({ ctx, next }) => {
 
 // src/trpc/settings.ts
 var isPlainObject4 = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
-function mergeDeep(base, patch, path8 = []) {
-  if (!isPlainObject4(base) || !isPlainObject4(patch) || path8.at(-2) === "taps") return patch;
+function mergeDeep(base, patch, path9 = []) {
+  if (!isPlainObject4(base) || !isPlainObject4(patch) || path9.at(-2) === "taps") return patch;
   const merged = { ...base };
   for (const [key, value] of Object.entries(patch)) {
-    if (value !== void 0) merged[key] = mergeDeep(base[key], value, [...path8, key]);
+    if (value !== void 0) merged[key] = mergeDeep(base[key], value, [...path9, key]);
   }
   return merged;
 }
@@ -80448,7 +80483,7 @@ function createServicesRouter(deps2) {
 
 // src/system/logs.ts
 import { open as open2, readdir as readdir2, stat } from "node:fs/promises";
-import path6 from "node:path";
+import path7 from "node:path";
 async function listLogFiles(folders) {
   const files = [];
   for (const folder of folders) {
@@ -80460,18 +80495,18 @@ async function listLogFiles(folders) {
       throw error63;
     }
     for (const name2 of names.filter((candidate) => candidate.endsWith("log"))) {
-      const info = await stat(path6.join(folder, name2));
+      const info = await stat(path7.join(folder, name2));
       if (info.isFile()) files.push({ folder, name: name2, modifiedAt: Math.floor(info.mtimeMs / 1e3) });
     }
   }
   return files.sort((first, second) => second.modifiedAt - first.modifiedAt).map(({ name: name2, modifiedAt }) => ({ name: name2, modifiedAt }));
 }
 async function readLogTail(folders, name2, limits) {
-  if (name2 !== path6.basename(name2) || !name2.endsWith("log")) return void 0;
+  if (name2 !== path7.basename(name2) || !name2.endsWith("log")) return void 0;
   for (const folder of folders) {
     let handle;
     try {
-      handle = await open2(path6.join(folder, name2), "r");
+      handle = await open2(path7.join(folder, name2), "r");
     } catch {
       continue;
     }
@@ -80536,7 +80571,7 @@ function createAppRouter(deps2) {
 }
 
 // src/main.ts
-var serverDir = path7.resolve(import.meta.dirname, "..");
+var serverDir = path8.resolve(import.meta.dirname, "..");
 var config2 = loadConfig(process.env, serverDir);
 var isLocal = config2.env === "local";
 var now2 = () => Math.floor(Date.now() / 1e3);
@@ -80600,7 +80635,7 @@ var alarms = createAlarmExecutor({ driver, getSettings: getCurrentSettings, now:
 var python = withHealthReporting(
   createPythonJobs({
     pythonPath: PYTHON_PATH,
-    biometricsDir: path7.join(serverDir, "..", "biometrics"),
+    biometricsDir: path8.join(serverDir, "..", "biometrics"),
     executor: execPython,
     timeoutMs: 10 * 60 * 1e3
   }),
@@ -80710,7 +80745,7 @@ var deps = {
     monitor: monitor.state(),
     scheduler: scheduler?.health(),
     biometricsEnabled: biometricsEnabled(),
-    pythonVenvPresent: existsSync6(PYTHON_PATH),
+    pythonVenvPresent: existsSync7(PYTHON_PATH),
     streamer: initialized ? getServiceHealth(db2, "stream") : void 0,
     vitals: {
       latestAt: latestVitalsAt(db2),
@@ -80719,7 +80754,7 @@ var deps = {
     wifiStrength,
     autopilot: autopilot?.health()
   }),
-  logFolders: [path7.join(config2.dataFolder, "logs"), "/var/log"],
+  logFolders: [path8.join(config2.dataFolder, "logs"), "/var/log"],
   checkForUpdate: () => checkForUpdate({
     url: `https://raw.githubusercontent.com/${GITHUB_REPO}/main/server/src/serverInfo.json`,
     current: serverInfo,

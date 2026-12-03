@@ -168,6 +168,9 @@ export const SystemSampleSchema = z.object({
   diskFreeBytes: z.number().int(),
   frankenReconnects: z.number().int(),
   statusReadFailures: z.number().int(),
+  flashWrittenBytes: z.number().int().nullable(),
+  flashLifeUsed: z.number().int().nullable(),
+  flashPreEol: z.number().int().nullable(),
 });
 /** Epoch seconds, from <= to. */
 export const SampleRangeSchema = z

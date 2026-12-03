@@ -1,3 +1,6 @@
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import {
   currentBootSamples,
@@ -5,6 +8,7 @@ import {
 } from '../../src/db/repositories/systemSamples.ts';
 import {
   createSampler,
+  readFlash,
   readMachine,
   SAMPLE_INTERVAL_MS,
   type MachineReadings,
@@ -23,6 +27,9 @@ function setup() {
     serverRssBytes: 90_000_000,
     load1m: 0.4,
     diskFreeBytes: 3_000_000_000,
+    flashWrittenBytes: 400_000_000,
+    flashLifeUsed: 1,
+    flashPreEol: 1,
   };
   const counters = { frankenReconnects: 0, statusReadFailures: 0 };
   const sampler = createSampler({
@@ -106,6 +113,60 @@ describe('system samples', () => {
     expect(calls).toBe(2);
     expect(errors).toHaveBeenCalledTimes(2);
     errors.mockRestore();
+  });
+
+  describe('readFlash', () => {
+    // /persistent on a Pod 4: device 179:8 is mmcblk0p8, a partition of the eMMC mmcblk0.
+    const POD_DEV = (179 << 8) | 8;
+    const STAT =
+      '   14557     2913   752012     7728     7732     6606   343976    14719        0\n';
+    let sys: string;
+
+    /** A sysfs with the disk, its partition and /sys/dev/block/179:8 pointing at the partition. */
+    function fakeSysfs(device: { lifeTime?: string; preEol?: string }) {
+      sys = mkdtempSync(path.join(tmpdir(), 'sysfs-'));
+      const disk = path.join(sys, 'devices/mmc0/block/mmcblk0');
+      mkdirSync(path.join(disk, 'mmcblk0p8'), { recursive: true });
+      mkdirSync(path.join(disk, 'device'));
+      mkdirSync(path.join(sys, 'dev/block'), { recursive: true });
+      writeFileSync(path.join(disk, 'stat'), STAT);
+      writeFileSync(path.join(disk, 'mmcblk0p8/stat'), '1 2 3 4 5 6 99 8 9\n');
+      writeFileSync(path.join(disk, 'mmcblk0p8/partition'), '8\n');
+      if (device.lifeTime) writeFileSync(path.join(disk, 'device/life_time'), device.lifeTime);
+      if (device.preEol) writeFileSync(path.join(disk, 'device/pre_eol_info'), device.preEol);
+      symlinkSync(path.join(disk, 'mmcblk0p8'), path.join(sys, 'dev/block/179:8'));
+    }
+
+    afterEach(() => {
+      rmSync(sys, { recursive: true, force: true });
+    });
+
+    test("reads the whole eMMC's writes and its worse wear estimate", () => {
+      fakeSysfs({ lifeTime: '0x02 0x03\n', preEol: '0x01\n' });
+      expect(readFlash(POD_DEV, sys)).toEqual({
+        flashWrittenBytes: 343_976 * 512,
+        flashLifeUsed: 3,
+        flashPreEol: 1,
+      });
+    });
+
+    test('a disk without eMMC wear files has writes and no wear', () => {
+      fakeSysfs({});
+      expect(readFlash(POD_DEV, sys)).toEqual({
+        flashWrittenBytes: 343_976 * 512,
+        flashLifeUsed: null,
+        flashPreEol: null,
+      });
+    });
+
+    test('a device with no disk behind it has no flash readings', () => {
+      fakeSysfs({});
+      expect(readFlash((0 << 8) | 42, sys)).toEqual({
+        flashWrittenBytes: null,
+        flashLifeUsed: null,
+        flashPreEol: null,
+      });
+    });
   });
 
   test('readMachine reads this machine', () => {

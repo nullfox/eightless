@@ -12,7 +12,12 @@ import { StatusPage } from './StatusPage.tsx';
 // Vitest runs without globals, so Testing Library cannot register its own cleanup.
 afterEach(cleanup);
 
-const bootSample = (at: number, uptimeSeconds: number, serverRssBytes: number) => ({
+const bootSample = (
+  at: number,
+  uptimeSeconds: number,
+  serverRssBytes: number,
+  flashWrittenBytes: number,
+) => ({
   at,
   reason: 'interval',
   bootId: 'boot-b',
@@ -23,14 +28,17 @@ const bootSample = (at: number, uptimeSeconds: number, serverRssBytes: number) =
   diskFreeBytes: 3_200_000_000,
   frankenReconnects: 2,
   statusReadFailures: 5,
+  flashWrittenBytes,
+  flashLifeUsed: 2,
+  flashPreEol: 1,
 });
 
 const responses = {
   'system.health': healthFixture,
   'system.healthHistory': healthHistoryFixture,
   'system.currentBoot': {
-    first: bootSample(1_793_700_000, 60, 80_000_000),
-    latest: bootSample(1_793_980_000, 280_060, 95_000_000),
+    first: bootSample(1_793_700_000, 60, 80_000_000, 100_000_000),
+    latest: bootSample(1_793_980_000, 280_060, 95_000_000, 2_900_000_000),
   },
   'services.get': servicesFixture,
   'settings.get': settingsFixture,
@@ -79,6 +87,19 @@ test('shows how the Pod has held up since boot', async () => {
   expect(within(section).getByText('2')).toBeDefined();
   expect(within(section).getByText('5')).toBeDefined();
   expect(within(section).getByText('3.2 GB')).toBeDefined();
+  // 2,800 MB written in the 280,000 s between the boot's first and latest samples.
+  expect(within(section).getByText('864 MB a day')).toBeDefined();
+  expect(within(section).getByText('(2,900 MB since boot)')).toBeDefined();
+  expect(within(section).getByText('10-20% used')).toBeDefined();
+});
+
+test('waits for an hour of samples before giving a flash write rate', async () => {
+  const boot = responses['system.currentBoot'];
+  const latest = { ...boot.latest, at: boot.first.at + 59 * 60 };
+  renderWithApi(<StatusPage />, {
+    responses: { ...responses, 'system.currentBoot': { first: boot.first, latest } },
+  });
+  expect(await screen.findByText('measuring')).toBeDefined();
 });
 
 test('says so before the first sample', async () => {

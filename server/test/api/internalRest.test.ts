@@ -175,6 +175,9 @@ describe('Internal REST v1', () => {
         diskFreeBytes: 1,
         frankenReconnects: 0,
         statusReadFailures: 0,
+        flashWrittenBytes: null,
+        flashLifeUsed: null,
+        flashPreEol: null,
       });
     }
     const response = await api.http(LOOPBACK).request('/api/internal/samples?from=1500&to=3000');

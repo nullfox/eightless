@@ -23,6 +23,9 @@ const sample = (at: number, bootId: string, uptimeSeconds: number) => ({
   diskFreeBytes: 3_000_000_000,
   frankenReconnects: 0,
   statusReadFailures: 0,
+  flashWrittenBytes: null,
+  flashLifeUsed: null,
+  flashPreEol: null,
 });
 
 const codeOf = async (promise: Promise<unknown>) => {
