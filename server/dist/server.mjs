@@ -79386,7 +79386,7 @@ function readWifiSignal() {
   return new Promise((resolve3) => {
     execFile4(
       "nmcli",
-      ["-t", "-f", "ACTIVE,SSID,SIGNAL", "dev", "wifi"],
+      ["-t", "-f", "ACTIVE,SSID,SIGNAL", "dev", "wifi", "list", "--rescan", "no"],
       { timeout: 2e3 },
       (error63, stdout) => {
         resolve3(error63 ? 0 : parseWifiSignal(stdout));
