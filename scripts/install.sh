@@ -326,6 +326,35 @@ ExecStart=$MAINTENANCE_DIR/update_service.sh
 EOF
 systemctl daemon-reload
 
+# Delete old raw sensor files hourly; with internet blocked the firmware never does (see
+# prune_raw_files.py). Root runs its own copy in the maintenance folder, never a file dac can change.
+cp "$REPO_DIR/scripts/prune_raw_files.py" "$MAINTENANCE_DIR/prune_raw_files.py"
+chown root:root "$MAINTENANCE_DIR/prune_raw_files.py"
+chmod 644 "$MAINTENANCE_DIR/prune_raw_files.py"
+cat > /etc/systemd/system/free-sleep-prune-raw.service <<EOF
+[Unit]
+Description=Delete old raw sensor files from /persistent
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 $MAINTENANCE_DIR/prune_raw_files.py
+Nice=19
+IOSchedulingClass=idle
+EOF
+cat > /etc/systemd/system/free-sleep-prune-raw.timer <<EOF
+[Unit]
+Description=Delete old raw sensor files from /persistent every hour
+
+[Timer]
+OnBootSec=10min
+OnUnitActiveSec=1h
+
+[Install]
+WantedBy=timers.target
+EOF
+systemctl daemon-reload
+systemctl enable --now free-sleep-prune-raw.timer
+
 
 # Biometrics enablement
 SUDOERS_BIOMETRICS_RULE="$USERNAME ALL=(ALL) NOPASSWD: /bin/sh /home/dac/free-sleep/scripts/enable_biometrics.sh"
