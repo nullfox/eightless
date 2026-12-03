@@ -1,10 +1,17 @@
 # Sentry event-ingestion addresses (US), allowed out when ALLOW_SENTRY is not "false".
 # Source: https://docs.sentry.io/security-legal-pii/security/ip-ranges/#event-ingestion
 # This list goes stale: check it against that page when error reports stop arriving.
-# One IPv4 address or CIDR per line; lines starting with # are ignored.
+# One IPv4 address or CIDR per line; lines starting with # are ignored. The page also lists IPv6
+# ranges for organization subdomains, which the generator does not take.
+# The addresses the old block_internet_access.sh allowed; the first is the apex ingestion address.
 35.186.247.156
 34.120.195.249
 34.36.122.224
 34.36.87.148
 34.120.62.213
 130.211.36.74
+# Organization subdomains (the per-organization ingest hosts current DSNs use; upstream free-sleep #60).
+34.160.81.0
+34.102.210.18
+# Legacy ingestion.
+34.96.102.34

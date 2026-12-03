@@ -91,9 +91,10 @@ class RulesetGenerationTests(unittest.TestCase):
             self.assertNotIn(address, nft)
             self.assertNotIn(address, ipv4)
 
-    def test_sentry_list_keeps_the_old_addresses(self):
+    def test_sentry_list_keeps_the_old_addresses_and_has_the_current_ones(self):
         lines = (scripts_path / 'firewall/sentry_ips.txt').read_text().splitlines()
-        self.assertEqual([line for line in lines if line and not line.startswith('#')], old_sentry_addresses)
+        self.assertEqual([line for line in lines if line and not line.startswith('#')],
+                         old_sentry_addresses + ['34.160.81.0', '34.102.210.18', '34.96.102.34'])
 
     def test_malformed_sentry_line_fails_instead_of_generating(self):
         with tempfile.TemporaryDirectory() as directory:
