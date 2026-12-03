@@ -50,6 +50,7 @@ function PrimeNow() {
 export function PrimingSection({ settings }: { settings: Settings }) {
   const update = useUpdateSettings();
   const timeId = useId();
+  const timeHintId = useId();
   const [draftTime, setDraftTime] = useState<string | undefined>(undefined);
   const { enabled, time } = settings.primePodDaily;
 
@@ -71,13 +72,20 @@ export function PrimingSection({ settings }: { settings: Settings }) {
           update.mutate({ primePodDaily: { enabled: checked } });
         }}
       />
-      <SettingRow label="Prime time" labelFor={timeId}>
+      {/* Calibration runs at this time with priming off too, so the time stays editable. */}
+      <SettingRow
+        label="Daily time"
+        hint="Priming, if on, and sensor calibration"
+        labelFor={timeId}
+        hintId={timeHintId}
+      >
         <Input
           id={timeId}
           type="time"
+          aria-describedby={timeHintId}
           className="w-auto rounded-[10px] bg-white/8 px-2.5 text-base [color-scheme:dark]"
           value={draftTime ?? time}
-          disabled={update.isPending || !enabled}
+          disabled={update.isPending}
           onChange={(event) => {
             setDraftTime(event.target.value);
           }}
@@ -86,8 +94,9 @@ export function PrimingSection({ settings }: { settings: Settings }) {
       </SettingRow>
       <PrimeNow />
       <SettingsHint>
-        Regular priming helps prevent air bubbles and ensures even cooling and heating. Schedule
-        priming for a time when you are not on the bed.
+        Regular priming helps prevent air bubbles and ensures even cooling and heating. With
+        biometrics on, the sensors also calibrate at this time every day, reading the empty bed in
+        the hours before it. Pick a time when you are not on the bed.
       </SettingsHint>
     </SettingsGroup>
   );

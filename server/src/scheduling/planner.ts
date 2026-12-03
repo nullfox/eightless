@@ -144,22 +144,10 @@ export function planEvents(input: PlanInput): PlannedEvent[] {
 
   function planDaily(date: LocalDate) {
     const prime = settings.primePodDaily;
-    // Reboot and calibration were only ever scheduled alongside daily priming.
-    if (!prime.enabled) return;
-    add({ key: key('prime', 'both', date, prime.time), at: at(date, prime.time), kind: 'prime' });
     const [hourText = '', minuteText = ''] = prime.time.split(':');
-    const hour = Number(hourText);
-    // One hour before priming. With priming in the 00:xx hour the old scheduler got hour -1 and
-    // never rebooted; that is kept (no reboot) rather than rebooting at 23:xx the night before.
-    if (settings.rebootDaily && hour >= 1) {
-      const rebootTime = `${String(hour - 1).padStart(2, '0')}:${minuteText}`;
-      add({
-        key: key('reboot', 'both', date, rebootTime),
-        at: at(date, rebootTime),
-        kind: 'reboot',
-      });
-    }
-    // Holding the baseline keeps the last calibration; run it by hand from the Status page.
+    // Calibration runs at the priming hour whether or not priming is on (left at :00, right at :30),
+    // so it reads the empty-bed hours before it. Holding the baseline keeps the last calibration;
+    // run it by hand from the Status page.
     if (input.biometricsEnabled && !settings.holdCapBaseline) {
       for (const [side, minute] of [
         ['left', '00'],
@@ -173,6 +161,20 @@ export function planEvents(input: PlanInput): PlannedEvent[] {
           side,
         });
       }
+    }
+    // The reboot was only ever scheduled alongside daily priming.
+    if (!prime.enabled) return;
+    add({ key: key('prime', 'both', date, prime.time), at: at(date, prime.time), kind: 'prime' });
+    const hour = Number(hourText);
+    // One hour before priming. With priming in the 00:xx hour the old scheduler got hour -1 and
+    // never rebooted; that is kept (no reboot) rather than rebooting at 23:xx the night before.
+    if (settings.rebootDaily && hour >= 1) {
+      const rebootTime = `${String(hour - 1).padStart(2, '0')}:${minuteText}`;
+      add({
+        key: key('reboot', 'both', date, rebootTime),
+        at: at(date, rebootTime),
+        kind: 'reboot',
+      });
     }
   }
 

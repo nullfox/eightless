@@ -46,8 +46,10 @@ Measured by running the old node-schedule code, or read from it:
 | Priming at 00:xx (the reboot is an hour before) | the reboot never fired | kept: no reboot, rather than a new one at 23:xx the night before |
 | Clock gate | year ≥ 2025, gave up after 20 tries × 5 s | year ≥ 2025, checked every tick |
 
-- Reboot and calibration are scheduled only when daily priming is on. Calibration is also skipped while
-  `holdCapBaseline` is set (Settings > Device), which keeps the last baseline until it is run by hand.
+- The reboot is scheduled only when daily priming is on. Calibration runs at the priming hour whether
+  or not priming is on (changed 2026-12-03, upstream free-sleep #82: with priming off it never ran). It
+  is skipped while `holdCapBaseline` is set (Settings > Device), which keeps the last baseline until it
+  is run by hand.
 - Temperature steps run whenever the side is not away, with or without a power schedule.
 - The daily reboot is kept; upstream added it without naming a problem. `system_samples` records
   memory, load, disk, uptime and Franken reconnects every 10 minutes and before each reboot (kept
