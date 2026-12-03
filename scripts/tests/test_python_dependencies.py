@@ -106,7 +106,7 @@ fi
         self.assertNotIn('python', self.log.read_text())
 
     def setup_enable_script(self):
-        for name in ('unblock_internet_access', 'block_internet_access', 'setup_python', 'setup_streamer_service'):
+        for name in ('block_firmware_updates', 'unblock_internet_access', 'block_internet_access', 'setup_python', 'setup_streamer_service'):
             self.write_executable(self.repository / f'scripts/{name}.sh',
                                   '#!/bin/sh\nprintf "%s\\n" "' + name + '" >> "$DEPENDENCY_LOG"\n')
         self.write_executable(self.commands / 'curl', '#!/bin/sh\nprintf "curl %s\\n" "$*" >> "$DEPENDENCY_LOG"\nexit "${CURL_EXIT_CODE:-0}"\n')
