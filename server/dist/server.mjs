@@ -21596,6 +21596,7 @@ var SUSPEND_REASONS = [
   "away",
   "schedule-override",
   "alarm-active",
+  "priming",
   "manual-override",
   "paused",
   "no-schedule",
@@ -31149,7 +31150,9 @@ function phaseOffsetF(input2) {
     parameters.phaseCoolF + (parameters.phaseWarmF - parameters.phaseCoolF) * fraction
   );
 }
-function elevatedHeartRateAt(buckets, zThreshold) {
+var HEART_RATE_MAX_AGE = 10 * MINUTE;
+var HEART_RATE_MAX_GAP = 10 * MINUTE;
+function elevatedHeartRateAt(buckets, zThreshold, now3) {
   if (buckets.length < 6) return void 0;
   const ordered = [...buckets].sort((first, second) => first.timestamp - second.timestamp);
   const values = ordered.map((bucket) => bucket.heartRate);
@@ -31158,6 +31161,8 @@ function elevatedHeartRateAt(buckets, zThreshold) {
   if (spread === 0) return void 0;
   const [previous, latest] = ordered.slice(-2);
   if (!previous || !latest) return void 0;
+  if (now3 - latest.timestamp > HEART_RATE_MAX_AGE) return void 0;
+  if (latest.timestamp - previous.timestamp > HEART_RATE_MAX_GAP) return void 0;
   const elevated = (bucket) => (bucket.heartRate - center) / spread >= zThreshold;
   return elevated(previous) && elevated(latest) ? latest.timestamp : void 0;
 }
@@ -31186,7 +31191,7 @@ function decide(input2) {
   if (preWake !== void 0) {
     state.reactiveOffsetF = 0;
   } else {
-    const triggerAt = input2.present && input2.rules.elevatedHeartRate ? elevatedHeartRateAt(input2.heartRates, parameters.hrElevatedZ) : void 0;
+    const triggerAt = input2.present && input2.rules.elevatedHeartRate ? elevatedHeartRateAt(input2.heartRates, parameters.hrElevatedZ, now3) : void 0;
     if (triggerAt !== void 0 && triggerAt > state.lastTriggerBucketAt) {
       state.reactiveOffsetF = Math.max(
         state.reactiveOffsetF - parameters.stepF,
@@ -35887,7 +35892,8 @@ var AutopilotRunner = class {
     const config3 = getAutopilotConfig(db3, side);
     const previous = latestDecision(db3, side, now3 - 16 * HOUR2);
     const context2 = this.deps.loadContext();
-    const status = (await this.deps.driver.getStatus())[side];
+    const podStatus = await this.deps.driver.getStatus();
+    const status = podStatus[side];
     const baselineF = scheduledTargetAt(context2, side, now3);
     if (config3.mode === "off") {
       await this.restoreAfterDisable(
@@ -35922,6 +35928,7 @@ var AutopilotRunner = class {
     else if (settings2[side].awayMode) suspension = "away";
     else if (temperaturePauseActive(settings2, side, now3)) suspension = "schedule-override";
     else if (this.deps.alarms.isVibrating(side)) suspension = "alarm-active";
+    else if (podStatus.isPriming) suspension = "priming";
     else if (config3.pausedUntil > now3) suspension = "paused";
     else if (baselineF === void 0) suspension = "no-schedule";
     else if (now3 < state.manualSuspendUntil) suspension = "manual-override";
@@ -79958,6 +79965,7 @@ var REASON_TEXT = {
   away: "away mode",
   "schedule-override": "temperature schedule paused",
   "alarm-active": "the alarm was running",
+  priming: "the Pod was priming",
   "manual-override": "a manual change",
   paused: "paused for the night",
   "no-schedule": "no schedule running",
