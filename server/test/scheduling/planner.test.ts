@@ -213,6 +213,61 @@ describe('planEvents', () => {
     });
   });
 
+  test("a moved alarm whose night has its alarm off uses the next night's alarm that is on", () => {
+    const settings = settingsIn();
+    settings.left.scheduleOverrides.alarm = {
+      disabled: false,
+      timeOverride: '07:45',
+      expiresAt: '2026-11-03T07:47:00-08:00',
+    };
+    const schedules = scheduleWeek();
+    for (const weekday of DAYS_OF_WEEK) {
+      schedules.left[weekday].alarm = { ...schedules.left[weekday].alarm, enabled: false };
+    }
+    // Monday night owns the moved alarm but its alarm is off; Thursday's is the next one on.
+    schedules.left.thursday.alarm = {
+      ...schedules.left.thursday.alarm,
+      enabled: true,
+      vibrationIntensity: 65,
+      duration: 90,
+      alarmTemperature: 84,
+    };
+    schedules.left.sunday.alarm = { ...schedules.left.sunday.alarm, enabled: true, duration: 15 };
+    const alarms = plan({
+      settings,
+      schedules,
+      from: '2026-11-02T12:00',
+      to: '2026-11-03T12:00',
+    }).filter((event) => event.kind === 'alarm');
+    expect(alarms).toHaveLength(1);
+    expect(alarms[0]).toMatchObject({
+      at: localSeconds('2026-11-03T07:45'),
+      vibrationIntensity: 65,
+      durationSeconds: 90,
+      alarmTemperatureF: 84,
+    });
+  });
+
+  test('a moved alarm with no alarm on all week keeps the night it ends', () => {
+    const settings = settingsIn();
+    settings.left.scheduleOverrides.alarm = {
+      disabled: false,
+      timeOverride: '07:45',
+      expiresAt: '2026-11-03T07:47:00-08:00',
+    };
+    const schedules = scheduleWeek(night({ alarm: { ...night().alarm, enabled: false } }));
+    schedules.left.monday.alarm = { ...schedules.left.monday.alarm, duration: 45 };
+    const alarms = plan({
+      settings,
+      schedules,
+      from: '2026-11-02T12:00',
+      to: '2026-11-03T12:00',
+    }).filter((event) => event.kind === 'alarm');
+    expect(alarms.map((event) => [event.at, event.durationSeconds])).toEqual([
+      [localSeconds('2026-11-03T07:45'), 45],
+    ]);
+  });
+
   // The old server rang twice here: the override expires before the scheduled time.
   test('an alarm moved earlier replaces that morning’s scheduled alarm, not the next one', () => {
     const settings = settingsIn();
@@ -256,6 +311,9 @@ describe('planEvents', () => {
       to: '2026-11-03T00:00',
     });
     expect(summary(events)).toEqual([
+      // Sleep analysis runs at each side's power-off time even with the power schedule off.
+      '2026-11-02T07:30:00-08:00 analyze-sleep left',
+      '2026-11-02T09:00:00-08:00 analyze-sleep right',
       '2026-11-02T13:20:00-08:00 reboot',
       '2026-11-02T14:00:00-08:00 calibrate left',
       '2026-11-02T14:20:00-08:00 prime',
@@ -277,6 +335,9 @@ describe('planEvents', () => {
       to: '2026-11-03T00:00',
     });
     expect(summary(events)).toEqual([
+      // Sleep analysis runs at each side's power-off time even with the power schedule off.
+      '2026-11-02T07:30:00-08:00 analyze-sleep left',
+      '2026-11-02T09:00:00-08:00 analyze-sleep right',
       '2026-11-02T13:20:00-08:00 reboot',
       '2026-11-02T14:20:00-08:00 prime',
     ]);
@@ -316,15 +377,17 @@ describe('planEvents', () => {
     expect(events.filter((event) => event.kind === 'prime')).toHaveLength(1);
   });
 
-  test('biometrics adds sleep analysis at each power-off', () => {
+  test('biometrics adds sleep analysis at each power-off time, with or without a power schedule', () => {
     const events = plan({
       biometricsEnabled: true,
       from: '2026-11-02T12:00',
       to: '2026-11-03T12:00',
     });
-    expect(
-      events.filter((event) => event.kind === 'analyze-sleep').map((event) => iso(event.at)),
-    ).toEqual(['2026-11-03T07:30:00-08:00']);
+    // The right side keeps the defaults: power schedule off, power-off time 09:00.
+    expect(summary(events.filter((event) => event.kind === 'analyze-sleep'))).toEqual([
+      '2026-11-03T07:30:00-08:00 analyze-sleep left',
+      '2026-11-03T09:00:00-08:00 analyze-sleep right',
+    ]);
   });
 
   test.each([

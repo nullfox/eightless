@@ -92,14 +92,18 @@ export function planEvents(input: PlanInput): PlannedEvent[] {
         kind: 'power-off',
         side,
       });
-      if (input.biometricsEnabled) {
-        add({
-          key: key('analyze-sleep', side, offDate, power.off, anchor),
-          at: offAt,
-          kind: 'analyze-sleep',
-          side,
-        });
-      }
+    }
+
+    // Sleep analysis runs at the night's power-off time even with the power schedule off: a side
+    // that is never scheduled still has someone sleeping on it.
+    if (input.biometricsEnabled) {
+      const offDate = dateFor(anchor, power.off, power.on);
+      add({
+        key: key('analyze-sleep', side, offDate, power.off, anchor),
+        at: at(offDate, power.off),
+        kind: 'analyze-sleep',
+        side,
+      });
     }
 
     // Steps run whether or not the power schedule is enabled, as before.
@@ -197,18 +201,29 @@ export function planEvents(input: PlanInput): PlannedEvent[] {
 
   // The night a moved alarm at `time` on `date` ends. By dateFor's rule, a time before the previous
   // night's power-on is that night's morning (upstream free-sleep #76); otherwise it is the day's own.
-  function alarmNight(side: Side, date: LocalDate, time: string): DailySchedule {
-    const previous = scheduleOn(side, addDays(date, -1));
-    const same = scheduleOn(side, date);
-    return time < previous.power.on ? previous : same;
+  function alarmNightDate(side: Side, date: LocalDate, time: string): LocalDate {
+    const previousDate = addDays(date, -1);
+    return time < scheduleOn(side, previousDate).power.on ? previousDate : date;
   }
 
-  // A one-off alarm at the moved time, with the vibration of the night it ends.
+  // The alarm settings a moved alarm uses: those of the night it ends. When that night's alarm is
+  // off, its fields are leftovers (10 s for a night never set up), so take the next night in the
+  // week whose alarm is on, and the leftovers only when no night's is.
+  function movedAlarmSettings(side: Side, date: LocalDate, time: string): DailySchedule['alarm'] {
+    const nightDate = alarmNightDate(side, date, time);
+    for (let offset = 0; offset < DAYS_OF_WEEK.length; offset++) {
+      const { alarm } = scheduleOn(side, addDays(nightDate, offset));
+      if (alarm.enabled) return alarm;
+    }
+    return scheduleOn(side, nightDate).alarm;
+  }
+
+  // A one-off alarm at the moved time.
   function planAlarmOverride(side: Side) {
     const override = settings[side].scheduleOverrides.alarm;
     const date = movedAlarmDate(side);
     if (settings[side].awayMode || date === undefined) return;
-    const { alarm } = alarmNight(side, date, override.timeOverride);
+    const alarm = movedAlarmSettings(side, date, override.timeOverride);
     add({
       key: key('alarm-override', side, date, override.timeOverride),
       at: at(date, override.timeOverride),
