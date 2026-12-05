@@ -122,7 +122,7 @@ describe('replay: 8 days, 2026-10-28 to 2026-11-05, across fall back', () => {
 
   // The old scheduler fired a 01:30 job twice on this night (observed with node-schedule); plan
   // rule 7.2 fires it once, at the first occurrence (-07:00).
-  test('Friday: power schedule off, the step still runs (Friday 2026-10-30)', () => {
+  test('Friday: power schedule off, the step and sleep analysis still run (Friday 2026-10-30)', () => {
     expect(between('2026-10-30T20:00', '2026-10-31T12:00')).toEqual([
       '2026-10-30T22:00-07:00 setPower right true',
       '2026-10-30T22:00-07:00 setTargetTemperature right 78',
@@ -130,6 +130,7 @@ describe('replay: 8 days, 2026-10-28 to 2026-11-05, across fall back', () => {
       '2026-10-31T00:00-07:00 setTargetTemperature right 70',
       '2026-10-31T06:00-07:00 setPower right false',
       '2026-10-31T06:00-07:00 python analyze right',
+      '2026-10-31T07:30-07:00 python analyze left',
     ]);
   });
 
@@ -139,6 +140,7 @@ describe('replay: 8 days, 2026-10-28 to 2026-11-05, across fall back', () => {
       '2026-10-31T23:15-07:00 setTargetTemperature left 79',
       '2026-11-01T01:30-07:00 setTargetTemperature left 76',
       '2026-11-01T09:00-08:00 setAlarm left 80/double/30s',
+      '2026-11-01T09:00-08:00 python analyze right',
       '2026-11-01T13:00-08:00 reboot',
       '2026-11-01T13:15-08:00 setPower left false',
       '2026-11-01T13:15-08:00 python analyze left',
