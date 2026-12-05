@@ -70,15 +70,10 @@ def insert_vitals(data: dict):
     VALUES (:side, :timestamp, :heart_rate, :hrv, :breathing_rate)
     ON CONFLICT(side, timestamp) DO NOTHING;
     """
-    if np.isnan(data['hrv']):
-        data['hrv'] = 0
-    else:
-        data['hrv'] = math.floor(data['hrv'])
-
-    if np.isnan(data['breathing_rate']):
-        data['breathing_rate'] = 0
-    else:
-        data['breathing_rate'] = math.floor(data['breathing_rate'])
+    # None means no recent measurement and is stored as NULL.
+    for key in ('hrv', 'breathing_rate'):
+        if data[key] is not None:
+            data[key] = 0 if np.isnan(data[key]) else math.floor(data[key])
 
     data['heart_rate'] = math.floor(data['heart_rate'])
     logger.debug('Inserting vitals record...')
@@ -167,8 +162,13 @@ def insert_movement_df(movement_df: pd.DataFrame):
         logger.debug(f'Inserting {movement_df.shape[0]} rows into movement table...')
         movement_df['timestamp'] = pd.to_datetime(movement_df['timestamp']).astype(int) // 10 ** 9
 
-        # Upload to SQLite
-        movement_df.to_sql("movement", conn, if_exists='append', index=False)
+        # A re-run over the same hours repeats timestamps. Skip those rows instead of failing the
+        # whole batch on the unique (side, timestamp) index, which would lose the new rows too.
+        rows = movement_df[['timestamp', 'side', 'total_movement']].itertuples(index=False, name=None)
+        conn.executemany(
+            'INSERT OR IGNORE INTO movement (timestamp, side, total_movement) VALUES (?, ?, ?)',
+            [(int(timestamp), side, float(total_movement)) for timestamp, side, total_movement in rows],
+        )
 
         logger.debug('Finished inserting rows')
 

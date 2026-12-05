@@ -165,6 +165,11 @@ def _delete_other_side(decoded_data: dict, side: Side, sensor_count: int):
             del decoded_data[f'{del_side}1']
             if f'{del_side}2' in decoded_data:
                 del decoded_data[f'{del_side}2']
+            # Pod 5 piezo records (version 2) carry per-side maps such as {'left': {'gain': 400}}.
+            # Nothing reads them, and a dict-valued column makes drop_duplicates() raise.
+            for side_name in ('left', 'right'):
+                if isinstance(decoded_data.get(side_name), dict):
+                    del decoded_data[side_name]
         else:
             decoded_data.pop(del_side, None)
     except Exception as error:
