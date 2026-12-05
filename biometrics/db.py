@@ -167,8 +167,13 @@ def insert_movement_df(movement_df: pd.DataFrame):
         logger.debug(f'Inserting {movement_df.shape[0]} rows into movement table...')
         movement_df['timestamp'] = pd.to_datetime(movement_df['timestamp']).astype(int) // 10 ** 9
 
-        # Upload to SQLite
-        movement_df.to_sql("movement", conn, if_exists='append', index=False)
+        # A re-run over the same hours repeats timestamps. Skip those rows instead of failing the
+        # whole batch on the unique (side, timestamp) index, which would lose the new rows too.
+        rows = movement_df[['timestamp', 'side', 'total_movement']].itertuples(index=False, name=None)
+        conn.executemany(
+            'INSERT OR IGNORE INTO movement (timestamp, side, total_movement) VALUES (?, ?, ?)',
+            [(int(timestamp), side, float(total_movement)) for timestamp, side, total_movement in rows],
+        )
 
         logger.debug('Finished inserting rows')
 
