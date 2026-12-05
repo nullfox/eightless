@@ -117,6 +117,43 @@ class InstallSourceTests(unittest.TestCase):
         self.assertIn('curl -L -o free-sleep.zip https://example.invalid/main.zip', self.log.read_text())
 
 
+
+class InstallReplaceTests(unittest.TestCase):
+    """The step that swaps the unpacked copy in for the installed one."""
+
+    def setUp(self):
+        self.temporary_folder = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temporary_folder.cleanup)
+        self.folder = Path(self.temporary_folder.name)
+        self.installed = self.folder / 'free-sleep'
+        (self.installed / 'server' / 'dist').mkdir(parents=True)
+        (self.installed / 'server' / 'dist' / 'server.mjs').write_text('old')
+
+    def run_replace(self):
+        installer = (scripts_path / 'install.sh').read_text()
+        step = installer.split('# Clean up existing directory', 1)[1].split('\n', 1)[1]
+        step = step.split('\nchown', 1)[0]
+        preamble = f'set -euo pipefail\nEXTRACTED_DIR=eightless-main\nREPO_DIR={self.installed}\n'
+        return subprocess.run(['bash'], input=preamble + step, text=True, capture_output=True,
+                              cwd=self.folder)
+
+    def test_an_archive_with_another_folder_name_keeps_the_installed_copy(self):
+        (self.folder / 'eightless-feature').mkdir()
+        result = self.run_replace()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('keeping the installed copy', result.stderr)
+        self.assertEqual((self.installed / 'server' / 'dist' / 'server.mjs').read_text(), 'old')
+
+    def test_a_complete_copy_replaces_the_installed_one(self):
+        unpacked = self.folder / 'eightless-main' / 'server' / 'dist'
+        unpacked.mkdir(parents=True)
+        (unpacked / 'server.mjs').write_text('new')
+        result = self.run_replace()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual((self.installed / 'server' / 'dist' / 'server.mjs').read_text(), 'new')
+        self.assertFalse((self.folder / 'eightless-main').exists())
+
+
 class ServerDependencyTests(unittest.TestCase):
     """The installer's npm ci, with sudo replaced by a stub that records the command."""
 
