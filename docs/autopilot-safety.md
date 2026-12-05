@@ -12,7 +12,8 @@ clamped: the phase offset, the reactive (heart-rate) offset and the pre-wake off
 `decide.ts` evaluates, in order:
 
 - **Suspend** when the side is away or off, the schedule is paused, a manual change is holding
-  Autopilot off, or the alarm is vibrating. Offsets are frozen; nothing is applied.
+  Autopilot off, the alarm is vibrating, or the Pod is priming. Offsets are frozen; nothing is
+  applied.
 - **R1 Not in bed:** offsets decay toward zero (R4) and nothing else runs; a long absence also
   ends the reactive offset's hold.
 - **R2 Night phase:** cooler (`phaseCoolF`) in the first half of the night between sleep onset and
@@ -20,7 +21,8 @@ clamped: the phase offset, the reactive (heart-rate) offset and the pre-wake off
   phase offset for nights under 3 hours.
 - **R3 Elevated heart rate:** with at least 6 heart-rate buckets tonight, two consecutive buckets
   at or above `hrElevatedZ` (a robust z-score against tonight's median) add one cooling step,
-  held for `coolHoldMin`.
+  held for `coolHoldMin`. The newer bucket must be at most 10 minutes old and at most 10 minutes
+  after the one before it.
 - **R4 Decay:** after the hold, the reactive offset moves one step toward zero every
   `decayStepMin`.
 - **R5 Pre-wake:** in the last `preWakeLeadMin` before an alarm, warm one step every 15 minutes up
@@ -33,7 +35,7 @@ clamped: the phase offset, the reactive (heart-rate) offset and the pre-wake off
 |---|---|---|---|
 | 1 | Never beyond the schedule's baseline ± `maxDeltaF`, or outside 55-110 °F | band clamp in `decide.ts` | decide: "1. the target never leaves..." (every baseline 55-110 × device targets × offsets) |
 | 2 | At most one change per `minChangeIntervalMin` | rate limit in `decide.ts` | decide: "rate limit" and "2. at most one change..." |
-| 3 | Never acts when the side is off, away, nobody is in bed with no offset to undo, or during a schedule override | suspension checks in `runner.ts`; absent rule in `decide.ts` | runner: "safety 3: ... suspends Autopilot"; decide: "3. absent with no offset" |
+| 3 | Never acts when the side is off, away, nobody is in bed with no offset to undo, during a schedule override, or while the Pod primes | suspension checks in `runner.ts`; absent rule in `decide.ts` | runner: "safety 3: ... suspends Autopilot"; decide: "3. absent with no offset" |
 | 4 | A manual change suspends Autopilot | manual-override detection in `runner.ts` | runner: "safety 4: a +2 °F manual change at 02:00 holds Autopilot off until 03:00" |
 | 5 | Turned off, or with no memory of an offset, it restores only what it set itself | `restoreAfterDisable` in `runner.ts` | runner: both "safety 5" tests |
 | 6 | A driver failure never leaves an unrecorded change | failure branch in `runner.ts` | runner: "safety 6: a driver failure is recorded..." |
@@ -48,6 +50,7 @@ Two rule guards beyond these, also broken once to prove their tests:
 |---|---|---|
 | The heart-rate rule cools once per new pair of elevated 5-minute buckets (a tick would otherwise re-trigger on the same two) | `lastTriggerBucketAt` | "R3 ... once per new trigger" |
 | Pre-wake never warms above the alarm temperature | `byAlarmTemperature` cap | "R5 never warms above the alarm temperature" |
+| The heart-rate rule reads only a recent pair of readings, not two with a gap between them | `HEART_RATE_MAX_AGE` and `HEART_RATE_MAX_GAP` in `elevatedHeartRateAt` (each removed once) | "R3 reads only a recent pair of readings at most 10 minutes apart" |
 
 Dry run and the manual hold, also broken once each:
 

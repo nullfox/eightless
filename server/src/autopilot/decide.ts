@@ -116,13 +116,19 @@ export function phaseOffsetF(input: DecideInput): number {
   );
 }
 
+/** R3 reads only recent, back-to-back readings: twice the 5-minute bucket it is designed around. */
+const HEART_RATE_MAX_AGE = 10 * MINUTE;
+const HEART_RATE_MAX_GAP = 10 * MINUTE;
+
 /**
  * R3: the newest bucket's timestamp when the last two buckets both sit at least hrElevatedZ
- * robust z-scores (median and MAD of tonight) above tonight's median. Needs 6 buckets.
+ * robust z-scores (median and MAD of tonight) above tonight's median. Needs 6 buckets, the newest
+ * at most HEART_RATE_MAX_AGE old and at most HEART_RATE_MAX_GAP after the one before it.
  */
 export function elevatedHeartRateAt(
   buckets: readonly HeartRateBucket[],
   zThreshold: number,
+  now: number,
 ): number | undefined {
   if (buckets.length < 6) return undefined;
   const ordered = [...buckets].sort((first, second) => first.timestamp - second.timestamp);
@@ -132,6 +138,8 @@ export function elevatedHeartRateAt(
   if (spread === 0) return undefined;
   const [previous, latest] = ordered.slice(-2);
   if (!previous || !latest) return undefined;
+  if (now - latest.timestamp > HEART_RATE_MAX_AGE) return undefined;
+  if (latest.timestamp - previous.timestamp > HEART_RATE_MAX_GAP) return undefined;
   const elevated = (bucket: HeartRateBucket) => (bucket.heartRate - center) / spread >= zThreshold;
   return elevated(previous) && elevated(latest) ? latest.timestamp : undefined;
 }
@@ -170,7 +178,7 @@ export function decide(input: DecideInput): Decision {
   } else {
     const triggerAt =
       input.present && input.rules.elevatedHeartRate
-        ? elevatedHeartRateAt(input.heartRates, parameters.hrElevatedZ)
+        ? elevatedHeartRateAt(input.heartRates, parameters.hrElevatedZ, now)
         : undefined;
     if (triggerAt !== undefined && triggerAt > state.lastTriggerBucketAt) {
       // R3

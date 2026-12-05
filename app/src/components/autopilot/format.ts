@@ -23,6 +23,7 @@ export const REASON_LABEL: Record<AutopilotDecisionRow['reason'], string> = {
   away: 'away',
   'schedule-override': 'schedule paused',
   'alarm-active': 'alarm',
+  priming: 'priming',
   'manual-override': 'manual change',
   paused: 'paused tonight',
   'no-schedule': 'no schedule',

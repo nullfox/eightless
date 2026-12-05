@@ -107,13 +107,31 @@ describe('rules (6.5)', () => {
   });
 
   test('R3 needs six buckets and a real spread', () => {
-    expect(elevatedHeartRateAt(steadyHeartRates.slice(0, 5), 1)).toBeUndefined();
+    const now = ONSET + 46 * MINUTE;
+    expect(elevatedHeartRateAt(steadyHeartRates.slice(0, 5), 1, now)).toBeUndefined();
     expect(
       elevatedHeartRateAt(
         steadyHeartRates.map((bucket) => ({ ...bucket, heartRate: 60 })),
         1,
+        now,
       ),
     ).toBeUndefined();
+  });
+
+  test('R3 reads only a recent pair of readings at most 10 minutes apart', () => {
+    const withPair = (first: number, second: number) => [
+      ...steadyHeartRates,
+      { timestamp: ONSET + first * MINUTE, heartRate: 75 },
+      { timestamp: ONSET + second * MINUTE, heartRate: 76 },
+    ];
+    const z = standard.hrElevatedZ;
+    expect(elevatedHeartRateAt(withPair(50, 60), z, ONSET + 70 * MINUTE)).toBe(ONSET + 60 * MINUTE);
+    // The newest reading is over 10 minutes old (vitals stopped arriving).
+    expect(elevatedHeartRateAt(withPair(50, 60), z, ONSET + 71 * MINUTE)).toBeUndefined();
+    // Two readings with a gap between them are not two in a row.
+    expect(elevatedHeartRateAt(withPair(50, 61), z, ONSET + 62 * MINUTE)).toBeUndefined();
+    const stale = decide(input({ now: ONSET + 71 * MINUTE, heartRates: withPair(50, 60) }));
+    expect(stale.state.reactiveOffsetF).toBe(0);
   });
 
   test('R4 after the hold, the reactive offset decays one step per decayStepMin', () => {

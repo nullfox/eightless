@@ -122,6 +122,7 @@ export const SUSPEND_REASONS = [
   'away',
   'schedule-override',
   'alarm-active',
+  'priming',
   'manual-override',
   'paused',
   'no-schedule',

@@ -116,6 +116,14 @@ describe('AutopilotRunner', () => {
       },
     ],
     [
+      'priming',
+      async (autopilot: Awaited<ReturnType<typeof setup>>) => {
+        await autopilot.driver.prime();
+        // Priming can move the target; that must not read as a manual change either.
+        await autopilot.driver.setTargetTemperature('left', 90);
+      },
+    ],
+    [
       'schedule-override',
       (autopilot: Awaited<ReturnType<typeof setup>>) => {
         const settings = getSettings(autopilot.db);
