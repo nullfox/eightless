@@ -201,6 +201,13 @@ describe('SchedulerRunner', { timeout: 30_000 }, () => {
         end: '2026-11-03T16:30:00.000Z',
       },
       {
+        script: 'analyze',
+        side: 'right',
+        // The right side's defaults: no power schedule, power-off time 09:00 PST (17:00Z).
+        start: '2026-11-03T05:00:00.000Z',
+        end: '2026-11-03T18:00:00.000Z',
+      },
+      {
         script: 'calibrate',
         side: 'left',
         start: '2026-11-03T16:00:00.000Z',

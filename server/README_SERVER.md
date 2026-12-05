@@ -51,11 +51,16 @@ Measured by running the old node-schedule code, or read from it:
   is skipped while `holdCapBaseline` is set (Settings > Device), which keeps the last baseline until it
   is run by hand.
 - Temperature steps run whenever the side is not away, with or without a power schedule.
+- Sleep analysis also runs whenever the side is not away, at the night's power-off time, with or
+  without a power schedule (changed 2026-12-04: a side with no power schedule never got sleep
+  records). The app hides the off time while the schedule is off; the default is 09:00.
 - The daily reboot is kept; upstream added it without naming a problem. `system_samples` records
   memory, load, disk, uptime and Franken reconnects every 10 minutes and before each reboot (kept
   90 days) so it can be judged: if nothing worsens with uptime, it can go.
 - Fixed, not kept: moving tonight's alarm earlier used to ring at both the new and the scheduled
   time. The scheduled alarm is now skipped on the moved alarm's date.
+- A moved alarm uses the alarm settings of the night it ends. If that night's alarm is off, it uses
+  the next night in the week whose alarm is on; a night never set up would ring for 10 s.
 - `alarm.duration` is in seconds. `alarmTemperature` is used only as Autopilot's pre-wake ceiling;
   the alarm itself does not set a temperature.
 - Turning a side on sends 43200 s (12 h), as before, so a schedule longer than 12 hours may turn

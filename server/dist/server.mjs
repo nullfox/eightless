@@ -35666,14 +35666,15 @@ function planEvents(input2) {
         kind: "power-off",
         side
       });
-      if (input2.biometricsEnabled) {
-        add({
-          key: key("analyze-sleep", side, offDate, power.off, anchor2),
-          at: offAt,
-          kind: "analyze-sleep",
-          side
-        });
-      }
+    }
+    if (input2.biometricsEnabled) {
+      const offDate = dateFor(anchor2, power.off, power.on);
+      add({
+        key: key("analyze-sleep", side, offDate, power.off, anchor2),
+        at: at3(offDate, power.off),
+        kind: "analyze-sleep",
+        side
+      });
     }
     const temperatureOverride = settings2[side].scheduleOverrides.temperatureSchedules;
     const temperaturesPausedUntil = temperatureOverride.disabled ? parseExpiry(temperatureOverride.expiresAt) ?? Infinity : void 0;
@@ -35750,16 +35751,23 @@ function planEvents(input2) {
     if (weekday === void 0) throw new Error("weekday out of range");
     return schedules[side][weekday];
   }
-  function alarmNight(side, date5, time3) {
-    const previous = scheduleOn(side, addDays(date5, -1));
-    const same = scheduleOn(side, date5);
-    return time3 < previous.power.on ? previous : same;
+  function alarmNightDate(side, date5, time3) {
+    const previousDate = addDays(date5, -1);
+    return time3 < scheduleOn(side, previousDate).power.on ? previousDate : date5;
+  }
+  function movedAlarmSettings(side, date5, time3) {
+    const nightDate = alarmNightDate(side, date5, time3);
+    for (let offset2 = 0; offset2 < DAYS_OF_WEEK.length; offset2++) {
+      const { alarm } = scheduleOn(side, addDays(nightDate, offset2));
+      if (alarm.enabled) return alarm;
+    }
+    return scheduleOn(side, nightDate).alarm;
   }
   function planAlarmOverride(side) {
     const override = settings2[side].scheduleOverrides.alarm;
     const date5 = movedAlarmDate(side);
     if (settings2[side].awayMode || date5 === void 0) return;
-    const { alarm } = alarmNight(side, date5, override.timeOverride);
+    const alarm = movedAlarmSettings(side, date5, override.timeOverride);
     add({
       key: key("alarm-override", side, date5, override.timeOverride),
       at: at3(date5, override.timeOverride),
