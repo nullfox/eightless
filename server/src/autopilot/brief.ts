@@ -139,6 +139,7 @@ const REASON_TEXT: Record<AutopilotDecisionRow['reason'], string> = {
   away: 'away mode',
   'schedule-override': 'temperature schedule paused',
   'alarm-active': 'the alarm was running',
+  priming: 'the Pod was priming',
   'manual-override': 'a manual change',
   paused: 'paused for the night',
   'no-schedule': 'no schedule running',

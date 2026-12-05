@@ -108,7 +108,8 @@ export class AutopilotRunner {
     const config = getAutopilotConfig(db, side);
     const previous = latestDecision(db, side, now - 16 * HOUR);
     const context = this.deps.loadContext();
-    const status = (await this.deps.driver.getStatus())[side];
+    const podStatus = await this.deps.driver.getStatus();
+    const status = podStatus[side];
     const baselineF = scheduledTargetAt(context, side, now);
 
     if (config.mode === 'off') {
@@ -159,6 +160,8 @@ export class AutopilotRunner {
     else if (settings[side].awayMode) suspension = 'away';
     else if (temperaturePauseActive(settings, side, now)) suspension = 'schedule-override';
     else if (this.deps.alarms.isVibrating(side)) suspension = 'alarm-active';
+    // Priming runs the water loop on its own; a target it moves is not a manual change.
+    else if (podStatus.isPriming) suspension = 'priming';
     else if (config.pausedUntil > now) suspension = 'paused';
     else if (baselineF === undefined) suspension = 'no-schedule';
     else if (now < state.manualSuspendUntil) suspension = 'manual-override';
