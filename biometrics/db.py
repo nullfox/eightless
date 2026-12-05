@@ -70,15 +70,10 @@ def insert_vitals(data: dict):
     VALUES (:side, :timestamp, :heart_rate, :hrv, :breathing_rate)
     ON CONFLICT(side, timestamp) DO NOTHING;
     """
-    if np.isnan(data['hrv']):
-        data['hrv'] = 0
-    else:
-        data['hrv'] = math.floor(data['hrv'])
-
-    if np.isnan(data['breathing_rate']):
-        data['breathing_rate'] = 0
-    else:
-        data['breathing_rate'] = math.floor(data['breathing_rate'])
+    # None means no recent measurement and is stored as NULL.
+    for key in ('hrv', 'breathing_rate'):
+        if data[key] is not None:
+            data[key] = 0 if np.isnan(data[key]) else math.floor(data[key])
 
     data['heart_rate'] = math.floor(data['heart_rate'])
     logger.debug('Inserting vitals record...')

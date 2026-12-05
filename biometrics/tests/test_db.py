@@ -60,5 +60,20 @@ class MovementInsertTests(unittest.TestCase):
         self.assertEqual(rows, [(start, 0), (start + 120, 2), (start + 240, 4)])
 
 
+class VitalsInsertTests(unittest.TestCase):
+    def setUp(self):
+        db.conn.execute('DELETE FROM vitals')
+
+    def test_missing_hrv_and_breathing_are_stored_as_null(self):
+        db.insert_vitals({'side': 'left', 'timestamp': 1000, 'heart_rate': 58.7, 'hrv': None, 'breathing_rate': None})
+        row = db.conn.execute('SELECT heart_rate, hrv, breathing_rate FROM vitals').fetchone()
+        self.assertEqual(row, (58, None, None))
+
+    def test_measured_values_are_floored(self):
+        db.insert_vitals({'side': 'left', 'timestamp': 1000, 'heart_rate': 58.7, 'hrv': 41.9, 'breathing_rate': 14.2})
+        row = db.conn.execute('SELECT heart_rate, hrv, breathing_rate FROM vitals').fetchone()
+        self.assertEqual(row, (58, 41, 14))
+
+
 if __name__ == '__main__':
     unittest.main()
