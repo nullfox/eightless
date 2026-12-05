@@ -52,6 +52,12 @@ fi
 
 # Clean up existing directory and move new code into place
 echo "Setting up the installation directory..."
+# Check the unpacked copy before deleting the installed one: a zip made with another folder name
+# would otherwise leave the Pod with no code at all.
+if [ ! -f "$EXTRACTED_DIR/server/dist/server.mjs" ]; then
+  echo "The archive has no $EXTRACTED_DIR/server/dist/server.mjs; keeping the installed copy." >&2
+  exit 1
+fi
 rm -rf "$REPO_DIR"
 mv "$EXTRACTED_DIR" "$REPO_DIR"
 
