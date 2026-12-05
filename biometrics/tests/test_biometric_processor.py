@@ -70,5 +70,41 @@ class PresenceDetectionTests(unittest.TestCase):
         )
 
 
+
+class SlowVitalsFreshnessTests(unittest.TestCase):
+    """HRV and breathing rate are recalculated only now and then; an old value must not be reported."""
+
+    MEASUREMENT = {'bpm': 60.0, 'sdnn': 50.0, 'breathingrate': 0.25}  # 0.25 Hz is 15 breaths a minute
+
+    def setUp(self):
+        self.instance = biometric_processor.BiometricProcessor(side='left')
+        self.signal = quiet_signal()
+        patcher = patch.object(biometric_processor, 'process', return_value=(None, self.MEASUREMENT))
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        self.instance.calculate_hrv(self.signal, 1000)
+        self.instance.calculate_breath_rate(self.signal, 1000)
+
+    def slow_vitals_at(self, epoch):
+        measurement = self.instance._calculate_vitals(self.signal, epoch)
+        return measurement['hrv'], measurement['breathing_rate']
+
+    def test_values_are_reported_within_their_window(self):
+        self.assertEqual(self.slow_vitals_at(1030), (50.0, 15.0))
+
+    def test_each_value_expires_after_its_own_window(self):
+        self.assertEqual(self.slow_vitals_at(1031), (50.0, None))
+        self.assertEqual(self.slow_vitals_at(1301), (None, None))
+
+    def test_leaving_the_bed_clears_them(self):
+        self.instance.reset()
+        self.assertEqual(self.slow_vitals_at(1010), (None, None))
+
+    def test_combined_heart_rate_rows_carry_the_same_rule(self):
+        self.instance.calculate_heart_rate(1301, self.signal, self.signal)
+        row = self.instance.combined_measurements[-1]
+        self.assertEqual((row['hrv'], row['breathing_rate']), (None, None))
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -29,7 +29,7 @@ with patch.dict(sys.modules, {
 }):
     import load_raw_files
     from sleep_detection import cap_data, sleep_detector
-    from piezo_data import identify_baseline_period
+    from piezo_data import identify_baseline_period, load_piezo_df
     # The CLI imports cap_data by its script-local name.
     with patch.dict(sys.modules, {'cap_data': cap_data}):
         from sleep_detection import calibrate_sensor_thresholds as calibration
@@ -272,6 +272,44 @@ class CapacitanceNatsTests(unittest.TestCase):
                     for message in messages:
                         message.ack.assert_awaited_once()
                     connection.close.assert_awaited_once()
+
+
+
+def pod5_piezo_record(timestamp=TIMESTAMP, offset=0):
+    """Pod 5 piezo-dual (version 2) as described by a Pod 5 owner: per-side gain maps beside the samples."""
+    samples = struct.pack('<4i', 100 + offset, 200 + offset, 300 + offset, 400 + offset)
+    return {
+        'type': 'piezo-dual', 'ts': timestamp, 'freq': 500, 'adc': 66, 'gain': 400, 'version': 2,
+        'left': {'gain': 400}, 'right': {'gain': 400},
+        'left1': samples, 'left2': samples, 'right1': samples, 'right2': samples,
+    }
+
+
+class Pod5PiezoTests(unittest.TestCase):
+    def test_other_side_removal_drops_the_per_side_maps(self):
+        record = pod5_piezo_record()
+        load_raw_files._delete_other_side(record, 'right', sensor_count=1)
+        self.assertEqual(
+            sorted(record), ['adc', 'freq', 'gain', 'right1', 'ts', 'type', 'version'],
+        )
+
+    def test_merged_piezo_and_capacitance_rows_can_be_deduplicated(self):
+        piezo_records, cap_records = [], []
+        for second in range(60):
+            piezo = pod5_piezo_record(TIMESTAMP + second, offset=second * 1000)
+            load_raw_files._delete_other_side(piezo, 'right', sensor_count=1)
+            load_raw_files.load_piezo_row(piezo, 'right')
+            piezo['ts'] = datetime.fromtimestamp(piezo['ts'], timezone.utc).strftime('%Y-%m-%d %H:%M:%S')
+            piezo_records.append(piezo)
+            cap_records.append(cap_record(timestamp=TIMESTAMP + second, offset=second))
+
+        piezo_df = load_piezo_df({'piezo_dual': piezo_records}, 'right')
+        merged_df = piezo_df.merge(cap_frame(cap_records, 'right'), on='ts', how='inner')
+        row_count = len(merged_df)
+        self.assertGreater(row_count, 0)
+        # sleep_detector does this; a dict-valued column raised "unhashable type: 'dict'".
+        merged_df.drop_duplicates(inplace=True)
+        self.assertEqual(len(merged_df), row_count)
 
 
 if __name__ == '__main__':

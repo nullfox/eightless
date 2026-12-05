@@ -114,8 +114,6 @@ class BiometricProcessor:
         self.runtime_params = runtime_params
         self.init_tracking()
         self.no_presence_tolerance = 10
-        self.breathing_rate = 0
-        self.hrv = 0
         self.not_present_for = 0
         self.present_for = 0
         self.combined_measurements: Deque[Measurement] = deque([], maxlen=100)
@@ -130,6 +128,12 @@ class BiometricProcessor:
         self.upper_bound = None
         self.hr_moving_avg = None
         self.hr_std_2 = None
+        # Latest breathing rate and HRV with the epoch each was measured at; cleared when the
+        # sleeper leaves so the next person never inherits them.
+        self.breathing_rate = None
+        self.breathing_rate_measured_at = None
+        self.hrv = None
+        self.hrv_measured_at = None
 
     def reset(self):
         self.iteration_count = 0
@@ -235,6 +239,7 @@ class BiometricProcessor:
                     breathing_rate = sum(self.breath_rates) / len(self.breath_rates)
                     if not np.isnan(breathing_rate):
                         self.breathing_rate = breathing_rate
+                        self.breathing_rate_measured_at = epoch
 
             if update_hrv:
                 hrv = measurement['sdnn']
@@ -244,6 +249,7 @@ class BiometricProcessor:
 
                     if not np.isnan(hrv):
                         self.hrv = hrv
+                        self.hrv_measured_at = epoch
 
 
             if self.is_valid(measurement):
@@ -251,8 +257,7 @@ class BiometricProcessor:
                     'side': self.side,
                     'timestamp': epoch,
                     'heart_rate': measurement['bpm'],
-                    'hrv': self.hrv,
-                    'breathing_rate': self.breathing_rate,
+                    **self._recent_slow_vitals(epoch),
                 }
         except BadSignalWarning:
             return None
@@ -290,8 +295,7 @@ class BiometricProcessor:
                 'side': self.side,
                 'timestamp': epoch,
                 'heart_rate': heart_rate,
-                'hrv': self.hrv,
-                'breathing_rate': self.breathing_rate,
+                **self._recent_slow_vitals(epoch),
             })
 
         elif measurement_1 is not None:
@@ -328,6 +332,24 @@ class BiometricProcessor:
             measurement_2['heart_rate'] = heart_rate
             self.combined_measurements.append(measurement_2)
         self.next()
+
+    def _recent_slow_vitals(self, epoch: int) -> dict:
+        """HRV and breathing rate, each None once it is older than the window it is measured over.
+
+        Both are recalculated only now and then and keep their last value when a calculation is
+        rejected, so without this a value from hours ago would be written into every vitals row.
+        """
+        def recent(value, measured_at, window_seconds):
+            if measured_at is None or epoch - measured_at > window_seconds:
+                return None
+            return value
+
+        return {
+            'hrv': recent(self.hrv, self.hrv_measured_at, self.hrv_window_seconds),
+            'breathing_rate': recent(
+                self.breathing_rate, self.breathing_rate_measured_at, self.breath_rate_window_seconds,
+            ),
+        }
 
     def is_valid(self, measurement) -> bool:
         if np.isnan(measurement['bpm']):

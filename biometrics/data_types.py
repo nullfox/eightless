@@ -1,4 +1,4 @@
-from typing import TypedDict, Literal, List, Tuple
+from typing import TypedDict, Literal, List, Optional, Tuple
 from datetime import datetime
 from numpy import ndarray, float64, ma, int64
 from typing import TypedDict, Union
@@ -201,8 +201,8 @@ class Measurement(TypedDict):
     side: Side
     timestamp: int
     heart_rate: Union[float64, float]
-    hrv: Union[float64, float]
-    breathing_rate: Union[float64, float]
+    hrv: Optional[Union[float64, float]]
+    breathing_rate: Optional[Union[float64, float]]
 
 
 class PoincareData(TypedDict):

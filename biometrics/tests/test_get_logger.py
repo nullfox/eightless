@@ -29,5 +29,23 @@ class LogFileTests(unittest.TestCase):
         self.assertTrue(all(size <= 1000 for size in sizes.values()), sizes)
 
 
+
+class ErrorTracebackTests(unittest.TestCase):
+    def test_an_exception_is_logged_with_its_traceback(self):
+        logger = logger_module.BaseLogger('traceback-test')
+        records = []
+        handler = logging.Handler()
+        handler.emit = records.append
+        logger.addHandler(handler)
+        try:
+            raise ValueError('bad reading')
+        except ValueError as error:
+            logger.error(error)
+        messages = [record.getMessage() for record in records]
+        self.assertEqual(messages[0], 'bad reading')
+        self.assertIn('Traceback (most recent call last)', messages[1])
+        self.assertIn('ValueError: bad reading', messages[1])
+
+
 if __name__ == '__main__':
     unittest.main()
