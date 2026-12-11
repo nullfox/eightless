@@ -7,6 +7,7 @@ Key functionalities:
 - Tracks only the most recently modified .RAW file, avoiding stale data.
 - Reads CBOR-encoded lines from the active file and extracts biometric records.
 - Filters and processes `piezo-dual` sensor data, ensuring only recent entries are used.
+- Attaches the latest `capSense` reading to each piezo record, so an empty side can be recognized.
 - Loads parsed piezoelectric sensor data into `load_piezo_row` and queues it for processing.
 - Uses `StreamProcessor` to analyze incoming biometric records.
 - Runs the monitoring and processing loop in a separate thread for efficiency.
@@ -26,6 +27,7 @@ import asyncio
 if platform.system().lower() == 'linux':
     sys.path.append('/home/dac/free-sleep/biometrics/')
     sys.path.append('/home/dac/free-sleep/biometrics/stream/')
+    sys.path.append('/home/dac/free-sleep/biometrics/sleep_detection/')
 
 import time
 import os
@@ -116,6 +118,7 @@ class LatestRawFileHandler(FileSystemEventHandler):
         self.latest_file = None
         self.latest_file_obj = None
         self.last_pos = 0  # Track last read position
+        self.latest_cap_sense = None
         self.track_latest_file()
 
     def track_latest_file(self):
@@ -178,13 +181,19 @@ class LatestRawFileHandler(FileSystemEventHandler):
 
             try:
                 decoded_data = cbor2.loads(payload)
-                if not isinstance(decoded_data, dict) or decoded_data.get('type') != 'piezo-dual':
+                if not isinstance(decoded_data, dict):
+                    continue
+                if decoded_data.get('type') == 'capSense':
+                    self.latest_cap_sense = decoded_data
+                if decoded_data.get('type') != 'piezo-dual':
                     continue
                 recent_cutoff = datetime.now() - timedelta(minutes=2)
                 record_time = datetime.fromtimestamp(decoded_data['ts'])
                 if recent_cutoff > record_time:
                     continue
                 load_piezo_row(decoded_data, 'right')
+                # The NATS reader gets no capacitance, so presence there stays piezo-only.
+                decoded_data['cap_sense'] = self.latest_cap_sense
                 piezo_record_queue.put(decoded_data)
             except Exception as error:
                 logger.error(f"Error decoding RAW payload: {error}")

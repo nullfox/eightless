@@ -64,6 +64,7 @@ class MissingNatsTests(unittest.TestCase):
         handler = self.stream.LatestRawFileHandler.__new__(self.stream.LatestRawFileHandler)
         handler.latest_file_obj = BytesIO(wrapper)
         handler.last_pos = 0
+        handler.latest_cap_sense = None
         handler.follow_latest_file()
         self.assertEqual(self.stream.piezo_record_queue.qsize(), 1)
         np.testing.assert_array_equal(self.stream.piezo_record_queue.get()['right1'], [40, 50, 60])

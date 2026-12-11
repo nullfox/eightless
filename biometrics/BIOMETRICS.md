@@ -32,6 +32,7 @@ sudo bash -e -c '
 - `stream.py`: Monitors the latest `.RAW` file and continuously processes biometric data.
 - `stream_processor.py`: Buffers piezoelectric sensor data for presence detection and biometric calculations.
 - `biometric_processor.py`: Processes real-time piezo data to extract heart rate, HRV, and breathing rate.
+- `empty_side.py`: Uses capacitance and the saved empty-bed baseline to ignore movement carried over from the other side.
 
 ## Sleep Detection (`sleep_detection/`)
 

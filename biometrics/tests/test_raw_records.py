@@ -116,6 +116,7 @@ class RawConsumerTests(unittest.TestCase):
         handler = raw_stream.LatestRawFileHandler.__new__(raw_stream.LatestRawFileHandler)
         handler.latest_file_obj = raw_file
         handler.last_pos = 0
+        handler.latest_cap_sense = None
         return handler
 
     def test_stream_skips_placeholders_and_commits_filtered_records(self):
@@ -133,6 +134,26 @@ class RawConsumerTests(unittest.TestCase):
         self.assertEqual(raw_stream.piezo_record_queue.qsize(), 1)
         handler.follow_latest_file()
         self.assertEqual(raw_stream.piezo_record_queue.qsize(), 1)
+        test_logger.error.assert_not_called()
+
+    def test_stream_attaches_the_latest_capacitance_to_each_piezo_record(self):
+        def cap_payload(center):
+            side = {'out': 1, 'cen': center, 'in': 1, 'status': 'good'}
+            return cbor2.dumps({'type': 'capSense', 'ts': self.timestamp, 'left': side, 'right': side})
+
+        handler = self.create_handler(BytesIO(b''.join(wrap_payload(payload) for payload in (
+            piezo_payload(self.timestamp),
+            cap_payload(1400),
+            cap_payload(1401),
+            piezo_payload(self.timestamp),
+            cap_payload(4000),
+            piezo_payload(self.timestamp),
+        ))))
+        handler.follow_latest_file()
+        records = [raw_stream.piezo_record_queue.get_nowait() for _ in range(3)]
+        self.assertTrue(raw_stream.piezo_record_queue.empty())
+        centers = [record['cap_sense'] and record['cap_sense']['left']['cen'] for record in records]
+        self.assertEqual(centers, [None, 1401, 4000])
         test_logger.error.assert_not_called()
 
     def test_stream_retries_every_partial_write_without_duplicates(self):
