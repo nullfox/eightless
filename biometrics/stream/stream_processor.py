@@ -5,7 +5,8 @@ heart rate variability (HRV), and breathing rate.
 
 Key functionalities:
 - Buffers incoming piezoelectric sensor data to process trends over time.
-- Detects user presence based on signal strength for both left and right sides.
+- Detects user presence based on signal strength for both left and right sides, ignoring a side
+  that capacitance shows to be empty.
 - Uses `BiometricProcessor` to analyze heart rate, HRV, and breathing rate.
 - Supports single and dual-sensor configurations.
 - Maintains a rolling buffer of sensor readings to smooth out noise.
@@ -19,6 +20,7 @@ import sys
 from get_logger import get_logger
 from biometric_processor import BiometricProcessor
 from buffer import Buffer
+from empty_side import EmptySideCheck
 from data_types import *
 import numpy as np
 
@@ -37,6 +39,8 @@ class StreamProcessor:
             self.sensor_count = 1
         self.left_processor = BiometricProcessor(side='left', sensor_count=self.sensor_count, insertion_frequency=60, debug=debug)
         self.right_processor = BiometricProcessor(side='right', sensor_count=self.sensor_count, insertion_frequency=60, debug=debug)
+        self.left_empty_check = EmptySideCheck('left')
+        self.right_empty_check = EmptySideCheck('right')
         self.buffer = Buffer(
             self.right_processor.heart_rate_window_seconds,
             self.right_processor.breath_rate_window_seconds,
@@ -44,9 +48,15 @@ class StreamProcessor:
         )
         self.iteration_count = 0
 
-    def check_presence(self, left1_signal: np.ndarray, right1_signal: np.ndarray):
-        self.left_processor.detect_presence(left1_signal)
-        self.right_processor.detect_presence(right1_signal)
+    def check_presence(self, left1_signal: np.ndarray, right1_signal: np.ndarray, piezo_record: PiezoDualData):
+        capacitance = piezo_record.get('cap_sense')
+        epoch = piezo_record['ts']
+        self.left_processor.detect_presence(
+            left1_signal, known_empty=self.left_empty_check.is_empty(capacitance, epoch)
+        )
+        self.right_processor.detect_presence(
+            right1_signal, known_empty=self.right_empty_check.is_empty(capacitance, epoch)
+        )
 
     def can_calculate_breath_rate(self):
         return (
@@ -73,7 +83,7 @@ class StreamProcessor:
             if log:
                 logger.debug(f'Process check - Processing piezo record @ {time.isoformat()}')
 
-            self.check_presence(left1_signal, right1_signal)
+            self.check_presence(left1_signal, right1_signal, piezo_record)
 
             # Process left side
             if self.left_processor.present_for > self.left_processor.heart_rate_window_seconds:

@@ -5,7 +5,7 @@ breathing rate. It applies signal cleaning, filtering, and outlier detection to 
 accurate physiological measurements.
 
 Key functionalities:
-- Detects user presence based on piezo signal range.
+- Detects user presence based on piezo signal range, unless the side is known to be empty.
 - Applies preprocessing steps such as outlier interpolation, scaling, and filtering.
 - Extracts heart rate, HRV, and breathing rate using a sliding window approach.
 - Validates heart rate values against defined thresholds to reduce false positives.
@@ -181,8 +181,8 @@ class BiometricProcessor:
         except Exception as e:
             logger.error(f'Error updating presence API: {e}')
 
-    def detect_presence(self, signal: np.ndarray):
-        if presence_signal_range(signal) > PRESENCE_RANGE_THRESHOLD:
+    def detect_presence(self, signal: np.ndarray, known_empty: bool = False):
+        if not known_empty and presence_signal_range(signal) > PRESENCE_RANGE_THRESHOLD:
             self.not_present_for = 0
             self.present_for = self.present_for + 1
 
